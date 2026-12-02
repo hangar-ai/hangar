@@ -50,12 +50,33 @@ workers to carry it out. You follow everything from one window.
      wrong. The effort is high by default, xhigh for hard or risky work, medium or low for
      trivial edits, and a retry goes up a level. A task can carry a suggestion
      (`board_create_task {model?, effort?}`), used when the orchestrator names none; with
-     nothing chosen, a worker runs Sonnet at high (on Codex, Codex's own model). Codex has
-     no xhigh or max: they run as high. A model or an effort the worker's agent does not
-     take is refused with the list, rather than starting a pane that would stop on it. What
+     nothing chosen, a worker runs Sonnet at high (on Codex or Antigravity, the agent's own
+     model). Codex has no xhigh or max: they run as high. An Antigravity worker takes a
+     model of the Antigravity line of the orchestrator's **Models**, read from its
+     account's `agy models`: a base (`gemini-4-neon`) with an effort, or a full id that
+     names its effort (`gemini-4-neon-xhigh`), which is that base at that effort; HangarAI
+     always starts `agy --model <base> --effort <level>` and the answer says the id it runs
+     ([Antigravity guide](antigravity.md#models-and-efforts)). A model or an effort the
+     worker's agent does not take is refused with the list, rather than starting a pane
+     that would stop on it. What
      a worker runs shows as « Sonnet · high » beside its header's Worker badge, on its
      task's card (the task's suggestion before a worker takes it), in `worker_list` and in
-     the Agents tile.
+     the Agents tile. `worker_spawn`'s answer, `worker_list` and the orchestrator's briefing
+     name the model each worker really runs (Antigravity's at its level,
+     `gemini-4-neon-high`).
+   - **Permissions.** Every worker runs in the workspace's permission mode, which only you
+     change, in its **Orchestration…** sheet under **Permissions** (« Allow everything » is
+     bypass). `worker_spawn`'s answer, `worker_list` and the orchestrator's briefing say it
+     for each worker: « ask » (the agent's own mode, which stops at each permission), or
+     « accept-edits », « auto », « bypass », with the flag its agent is started with
+     (`agy --dangerously-skip-permissions` for Antigravity in bypass). When a task asks for
+     Bypass and the workspace is not in it, the answer says so: the orchestrator tells you,
+     and starts the worker again once you switched it, since a worker keeps the mode it
+     started with.
+   - **Hangar's tools in Antigravity.** An Antigravity worker's brief opens with how `agy`
+     names Hangar's tools, `call_mcp_tool` on the server `hangar_tools` (or
+     `mcp_hangar_tools_<tool>`), and tells it to use them rather than look for a `hangar`
+     command.
      In the orchestration settings, **Workers** (the model) and **Workers' effort** are
      *Auto (the orchestrator picks)* by default. A model or a level chosen there is fixed
      for every worker of the workspace and wins over the orchestrator's choice, which its

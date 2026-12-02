@@ -10,9 +10,29 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-02
+
 ### Added
 
+- **An orchestrator sees what its Antigravity workers run with.** `worker_spawn`'s answer, `worker_list` and its briefing say each worker's permission mode (« ask », « bypass »…, with `agy --dangerously-skip-permissions` for bypass) and that only you change it, in the workspace's **Orchestration… › Permissions**; a task that asks for Bypass while the workspace is not in it is pointed out. The briefing's **Models** has an Antigravity line, read from your account's `agy models`, each base with its efforts, and the answers name the model each worker really runs (`gemini-4-neon-high`): a worker takes a base with an effort or a full id, and HangarAI always starts `agy` on the base and the effort, which `agy` requires. An Antigravity worker's brief names HangarAI's tools as `agy` calls them (`call_mcp_tool` on `hangar_tools`).
 - **Install any offered agent where you look for it.** Settings › Accounts lists every agent HangarAI offers; one that is not installed shows « OpenCode isn't installed on this computer » with **Install OpenCode** (and npm, Homebrew or winget when they are on the machine), running the same installer as the **Set up your coding agents** sheet with its output in the card, and turning into the agent's accounts once your `PATH` has it. The sheet opens on purpose from the command palette (**Coding agents…**) and from **Install or check your coding agents** in Settings › Accounts.
+- **An Antigravity pane without Hangar's tools says so at once.** When its hooks have not spoken 20 seconds into its first turn, the Hangar plugin isn't loaded in it: the pane waits on you with « Hangar's tools aren't loaded here — connect Antigravity », the **Connect** card comes up in Needs you, and a worker's orchestrator hears it right away, to stop the worker and start it again once you connected, instead of learning at the end that it could neither read its task nor deliver.
+- **Mark a question of Needs you done.** Each question has **Done** (✓ beside **Answer**, in the row's menu, or Shift+Enter): the row leaves at once with « Marked done · Undo » for 5 seconds, then the task's needs-you label goes and its orchestrator is told you did your part.
+
+### Changed
+
+- **Fable and Mythos only when you ask for them.** An orchestrator picks them for a worker only when you ask, and then at effort high at most; no worker runs above effort xhigh unless you ask, and a retry stops at xhigh. HangarAI 3.1.0 gets this guidance too, without updating.
+
+### Fixed
+
+- **A Codex orchestrator hands work to HangarAI's workers, not to sub-agents of its own.** Codex's own sub-agents are off in an orchestrator's and a project manager's Codex panes, HangarAI's tools come first in every Codex role instead of hidden behind a search, the role stays through Codex's compactions, and a Codex orchestrator reads it in Codex's own terms: start workers with `worker_spawn`, then end its turn. Workers keep Codex's defaults.
+- **Codex workers on Windows get their brief.** A Codex pane on Windows showed « not attached » and never received its role or its brief: each one now has its own Codex server, ended with the pane. Without it, HangarAI types the role, the brief and your queued messages into Codex itself, so a pane no longer sits « Idle » with messages waiting.
+- **A connected computer's panes look as they do on that computer.** A Windows PC's panes were drawn garbled (words run together, overlapping lines, leftover fragments): a pane now starts from the PC's own screen instead of replaying its last output, and takes the size of the screen that last showed it or typed in it, without **Take over**. A PC still on 3.1.0 or earlier is made to redraw its console.
+- **A file or image dropped on a connected computer's pane goes to that computer.** Its agent was given this computer's path, where the file does not exist; the file is now sent over first, in the terminal and the chat view. Actions that cannot apply to a remote pane (its changes, its account, its shell, its queue) are greyed with the reason, and **New … pane** and the agent picker list that computer's own agents.
+- **A connected computer's pane answers as fast as the network allows.** A keypress took about 10 ms more than the link itself to come back, and fast typing up to 35 ms more: frames now leave at once from a quiet link, and the links to the relay send small writes without waiting. Through the relay, a key's echo now costs only 3 to 4 ms more than the network.
+- **Antigravity workers get their brief and HangarAI's tools.** The brief is submitted past `agy`'s announcement screen; turning on Settings › Sessions › Antigravity really installs HangarAI's plugin into `agy`; a worker refused for want of it asks you once in Needs you; signing in to Antigravity from HangarAI shows who signed in at once.
+- **Workers are no longer named after you.** Pane names skip your own names (your git user name, your system account's name, your HangarAI account's name), whatever their case or accents.
+- **Claude Code's chat view finds its conversation when the folder is a symbolic link**, and so do the context meter and the session list.
 
 ## [3.1.0] - 2026-12-02
 

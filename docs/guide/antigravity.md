@@ -77,6 +77,11 @@ terminal:
 - Hangar's tools are not there, so it cannot be an orchestrator or a worker: Hangar refuses
   the role and says « Connect HangarAI to Antigravity », with the button.
 
+Before it starts an Antigravity worker, Hangar asks `agy plugin list` whether the plugin is
+there. When that question itself fails, the worker is refused with what `agy` said, rather
+than started without Hangar's tools: try again, and if it keeps failing, look at
+**Settings › Sessions**.
+
 **Settings › General › OSC 7501 status**, on by default, is how Antigravity reports what it
 is doing (working, waiting, done). Turn it off only for a terminal reported broken: the
 pane's state is then read from the screen.
@@ -126,12 +131,59 @@ what Hangar expects (a release that changed it), nothing is typed, and the answe
   as Claude Code's reviewer loads a branch's project settings: the review's risk line says so.
 - **Models.** **Orchestration…** of a workspace has an Antigravity model for the
   orchestrator, the workers and the reviewer, each a model `agy models` lists (`gemini-…`),
-  and a reasoning effort, `low` to `max`; left empty, Antigravity picks its own.
+  and a reasoning effort, `low` to `max`; left empty, Antigravity picks its own. An
+  orchestrator picks a worker's per task, as [below](#models-and-efforts).
 - **Permissions.** The workspace's permission mode maps to Antigravity's own: *Accept edits*
   is `--mode accept-edits`; *Auto* is `--mode auto` (Antigravity runs it only with its
   terminal sandbox on a personal account, and falls back to its default mode otherwise);
-  *Bypass* is `--dangerously-skip-permissions`.
+  *Bypass* (« Allow everything ») is `--dangerously-skip-permissions`; with none chosen,
+  `agy` runs in the mode you set up for it, which asks. Only you change it, in the
+  workspace's **Orchestration…** sheet under **Permissions**, and a worker keeps the mode
+  it started with until it starts again. The orchestrator is told the mode of each worker,
+  with its flag: in `worker_spawn`'s answer (`permission: {mode: "bypass", flag:
+  "--dangerously-skip-permissions"}`, or `{mode: "ask"}`), in `worker_list` and in its
+  briefing (« Permissions: your workers run in … »), with where you change it. A task that
+  asks for Bypass while the workspace is not in it gets a line in the answer that says so,
+  for the orchestrator to tell you.
+- **Hangar's tools.** `agy` names a plugin's MCP server `<plugin>_<server>`, so Hangar's
+  tools are those of the server `hangar_tools`: the model calls `call_mcp_tool
+  {ServerName: "hangar_tools", ToolName: "board_comment_task", Arguments: {…}}` after
+  reading the tool's schema in `mcp/hangar_tools/<tool>.json` of Antigravity's data
+  folder, or `mcp_hangar_tools_<tool>` where its tool list shows them so. An Antigravity
+  worker's brief says exactly that, before its task, and to use these tools rather than
+  look for a `hangar` command (a first worker probed its shell for one).
 - **The playbook** goes into `AGENTS.md`, which Antigravity reads.
+
+### Models and efforts
+
+`agy models` lists ids that carry their effort: `gemini-4-neon-high`, `gemini-4-neon-xhigh`,
+`claude-sonnet-5-5-low`… Hangar reads that list for each Antigravity account (on its own
+`--app_data_dir`) and groups it by base: `gemini-4-neon` taking high, xhigh, medium and
+low. The orchestrator's briefing has an Antigravity line in its **Models**, one base each
+with its efforts (« gemini-4-neon (Gemini 4 Neon, default, efforts high, xhigh, medium,
+low) », « gemini-pro-orchestrator-neon (Orchestrator (Neon), no effort) »).
+
+What `agy` 1.5.22 does with them, read in its transcripts:
+
+| Launch | Runs |
+|---|---|
+| `--model gemini-4-neon --effort low` | `gemini-4-neon-low` |
+| `--model gemini-4-neon` | its first variant listed: `gemini-4-neon-high` (Carbon: `-medium`) |
+| no `--model` | the account's first model listed, at that effort |
+| `--model gemini-4-neon-high --effort high` | `gemini-4-neon-high` |
+| `--model gemini-4-neon-high --effort low` | refused: « conflicts with --effort=low » |
+| `--model gemini-pro-orchestrator-neon --effort high` | refused: « --effort is not supported » |
+| `--model claude-sonnet-5-5 --effort xhigh` | refused: « has no "xhigh" effort » |
+
+So the rule is one: **Hangar starts a worker on the base and its effort**, `agy --model
+<base> --effort <level>`. `worker_spawn` takes either the base with `effort`
+(`gemini-4-neon`, `high`), or a full id alone (`gemini-4-neon-xhigh`), read as that base
+at that effort; a full id with another `effort` beside it is refused, as `agy` refuses it.
+An effort a model does not take runs on the highest it takes below it, and a model listed
+with no effort starts with none. `worker_spawn`'s answer and `worker_list` give the id the
+worker runs (`gemini-4-neon-xhigh`); with no model named, the account's default at its
+effort. Any Antigravity pane gets the same line: a full id beside another effort is
+started as its base at that effort.
 
 A whole run of it, on a node with a signed-in `agy`: an Antigravity orchestrator puts a task
 on the board, starts an Antigravity worker with `worker_spawn`, and ends its turn; the
