@@ -1,0 +1,83 @@
+name: Antigravity bug report (beta)
+description: Something does not work in an Antigravity pane.
+title: "[Antigravity] "
+labels: ["antigravity", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antigravity support is **beta**. Google's `agy` is closed source, ships about a release a day and publishes no schema, so Hangar was written against what its documentation and a recorded run of one release say. What a newer release changes may break here, and your report is how we find out. Thank you.
+
+        For a problem in a Claude Code or plain shell pane, use the [Bug report](https://github.com/hangar-ai/hangar/issues/new?template=bug_report.yml) form. For a security problem, do not use a public issue: see [SECURITY.md](https://github.com/hangar-ai/hangar/blob/main/SECURITY.md).
+
+  - type: input
+    id: hangar-version
+    attributes:
+      label: Hangar version
+      description: Shown at the top of the navigator, and in Settings.
+      placeholder: "2.4.5"
+    validations:
+      required: true
+
+  - type: input
+    id: agy-version
+    attributes:
+      label: Antigravity CLI version
+      description: The output of `agy --version`, run in the same shell the pane uses (the WSL one, for a WSL pane). Run it again now if `agy` updated itself since the problem, as it checks for an update every 15 minutes.
+      placeholder: "1.5.21"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: connected
+    attributes:
+      label: Connected or not
+      description: |
+        Connected: Hangar's plugin is installed in Antigravity ("Connect Hangar to Antigravity" in the setup sheet or in Settings; `agy plugin list` shows it), so Hangar hears the session's hooks and gives it its tools. Plain: the pane runs the plain Antigravity terminal UI, as in any terminal. A pane is plain when the plugin is not installed or "Connect" is off, when `agy` is older than the connected mode needs or is a release Hangar lists as broken, or when connecting is not possible on your system.
+      options:
+        - Connected (the Hangar plugin is installed)
+        - Plain (the plain Antigravity TUI)
+        - I do not know
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows (the pane runs natively)
+        - Windows with WSL (the pane runs in WSL)
+        - macOS
+        - Linux
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version and shell
+      description: For example "Windows 11 24H2, PowerShell 7.5", "Ubuntu 24.04 in WSL2, bash", "macOS 15.4 on Apple Silicon, zsh".
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead. Say what the pane was for (an orchestrator, a worker, a plain pane, a delivery review), which Google account type it used (a personal account or a business one) and include any error message as text. Do not paste a sign-in link or a code.
+      placeholder: |
+        1. Start an Antigravity pane in a workspace
+        2. …
+        Expected: …
+        Instead: …
+    validations:
+      required: true
+
+  - type: textarea
+    id: hangar-log
+    attributes:
+      label: The pane's Hangar log
+      description: |
+        The lines of `hangar.log` from the time of the problem, which say what Hangar did with that pane. It is in `~/.local/share/com.simnjs.iabench/logs` on Linux, `~/Library/Logs/com.simnjs.iabench` on macOS and `%LOCALAPPDATA%\com.simnjs.iabench\logs` on Windows. Please remove tokens, keys, e-mail addresses and private paths first: the file `antigravity-oauth-token` and anything from `~/.gemini` that looks like a login never belongs in an issue.
+      render: text

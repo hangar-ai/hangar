@@ -2,8 +2,8 @@
 
 [← Hangar](../../README.md) · [Guide](README.md)
 
-Hangar has no usage telemetry. Your workspaces, the board, the memory and the statistics
-stay on your machine:
+Hangar sends no usage statistics unless you accept them (see **Usage statistics** below).
+Your workspaces, the board, the memory and the statistics stay on your machine:
 
 - each workspace's board is in `.hangar/board.json` in the project. Hangar keeps it out of
   `git status` through `.git/info/exclude`, unless you commit it yourself;
@@ -18,49 +18,83 @@ stay on your machine:
 
 HangarAI itself only goes online in these cases:
 
-- **The license.** HangarAI is paid from 3.0, after a 14-day trial; installs of 2.5.1 and
-  earlier get a free license. The app checks its license with HangarAI's account server
-  (`account.hangarai.dev`), and it sends nothing about how you use it. What it sends:
-  - **at the first launch**, to start the trial or get the free license (both after you
-    sign in to a HangarAI account): a hash of the machine and the app's version. The hash is an HMAC-SHA256 of the identifier your
-    operating system keeps for the machine; the identifier itself never leaves the PC. A
-    trial is started from your HangarAI account: you sign in to it in your browser, with
-    GitHub, and the server notes that the account had its trial;
-  - **with each activation and renewal**, a second signal: an HMAC of what the system says
-    of the computer (its name, model and processor; on a Mac, its serial number and model),
-    keyed by the machine's identifier, so
-    the server can neither tell what the computer is nor link two machines. The server
-    counts, per seat and per day, how many computers and addresses use a license, to see a
-    license copied to many computers, and forgets them the next day;
-  - **about once a day** while the app runs and the server can be reached, to renew the
-    license: the license's signed token, which holds only what the server gave it (the
-    license's id and kind, the machine's hash, its dates), and the app's version. Offline, the app keeps working for two weeks after it last reached
-    the server;
-  - **when you type a license key**: the key, the machine's hash and the app's version;
-  - **when you deactivate this machine**: the token, to free its seat;
-  - **when you are signed in to the Hangar account**: the token, with the account's, so
-    that the account knows this machine's license;
-  - **when the license on this PC fails its checks** (a token altered, signed by another
-    key, copied from another machine, or a clock set back): a report with the license's
-    id when there is one, the app's version and a reason code, and nothing else. The
-    server keeps reports 180 days.
+- **Usage statistics, only if you accept them.** At the first launch a card asks « Help
+  improve HangarAI », with Accept and Decline. Until you accept, nothing is sent; if you
+  decline, nothing is sent at all, not even that you declined. You can change your answer
+  at any time in Settings › Privacy. With your yes, the app sends to
+  [PostHog](https://posthog.com) Cloud, in the European Union, which features you open
+  and use (the views, the tiles, orchestration, Cloud Builds, dictation, images, kits,
+  Mobile pairing, the sheets), which kinds of agents you launch (Claude Code, Codex,
+  OpenCode, Antigravity) and in which role, the app's version, system, processor and
+  language at each start, the update applied, and errors by their code. Each of these is
+  a fixed word or a version number ([the event plan](../native/analytics.md)): your code, prompts,
+  messages, file and project names, paths, URLs, window titles, account, email and
+  plan are never sent, and the app refuses any value outside the list before it
+  leaves. The events carry a random id drawn when you accept and forgotten when you
+  decline, which nothing ties to your account or your computer; PostHog is
+  told to make no profile of you and not to locate your address, and the project
+  discards the address. Events go in small batches in the background; offline, they are
+  dropped, never kept for later. Setting `DO_NOT_TRACK=1` or `HANGAR_ANALYTICS=off`
+  turns them off whatever you answered.
+
+- **Your account and its plan.** HangarAI is paid from 3.0, after a 14-day trial; installs of
+  2.5.1 and earlier get a free plan. You use it with a HangarAI account, opened by signing in
+  with GitHub, which holds your plan, your credits and the computers you signed in on, with no
+  limit on their number. The app asks HangarAI's account server (`account.hangarai.dev`) what
+  your account is on, and it sends nothing about how you use it. The server answers with a
+  signed answer that says whether HangarAI may be used, on which plan and until when; the app
+  checks the signature, and that the answer is meant for your account and this computer. What
+  the app sends:
+  - **at launch, once you are signed in, then while the app runs** (every 10 minutes during a
+    trial, every hour otherwise, and when your account changes, a purchase for example): the
+    account's device token, a random number drawn for that question, the app's version, a hash
+    of the computer and a second signal of it. For the free plan of an earlier install, the
+    first question also carries what that version left in its data folder: each file's name,
+    size and dates, and a SHA-256 of the files' names and contents, never what they hold;
+  - **the computer's hash** is an HMAC-SHA256 of the identifier your operating system keeps for
+    the computer; the identifier itself never leaves the PC. It ties the computer your account
+    lists to the one you signed in on, and keeps the trial to one per computer. **The second
+    signal** is an HMAC of what the system says of the computer (its name, model and
+    processor; on a Mac, its serial number and model), keyed by the computer's identifier, so
+    the server can neither tell what the computer is nor link two computers. The server counts,
+    per account and per day, how many computers and addresses an account is seen from, to
+    notice an account shared by many people, and forgets them the next day; a flag is read by a
+    person, and nothing changes for you because of it;
+  - **the answer, kept on your computer**: each answer that lets the app open is kept beside
+    the device token, in the system's keychain or, where there is none (a server, a build
+    machine), in the file `cloud-device-token` of the app's data folder, readable by you alone.
+    It lets HangarAI open for up to 72 hours when the server cannot be reached, never after a
+    refusal; it is deleted when you sign out;
+  - **when you sign in without a browser** (`hangar-ai account sign-in`): the computer's name,
+    its system and its hash, and a hash of a secret the terminal keeps to itself. The short
+    code it prints works once, for ten minutes;
+  - **when the answer or the app fails its checks** (an answer altered, signed by another key
+    or meant for another account or computer; an executable that does not match its seal): a
+    report with the account's id when there is one, the app's version and a reason code, and
+    nothing else. The server keeps reports 180 days.
+- **The server stores**, for your plan: which one, how it was given and its dates, the payment
+  provider's id for its order or subscription; for each computer, its name, system, the
+  computer's hash and when it was linked and last seen (you rename or sign out each one in
+  Settings › Account or on hangarai.dev/account); and, to give a trial or a free plan only
+  once, hashes of what each was given for, which outlive the account and do not say who you are.
+  **Deleting your account** deletes its plan and its credits; a subscription is cancelled first.
 - **Credits and purchases.** HangarAI's hosted features are paid with credits. Settings ›
-  License reads the balance from the account server with the license's token. To buy, the
-  app asks the server for a checkout (the license's id or the machine's hash, the offer,
-  and a referral code if you typed one), then opens it in your browser. The payment is
+  Account reads the balance from the account server with the device token. To buy, you sign
+  in with GitHub, and the app or the site asks the server for a checkout (your account's id,
+  the offer, and a referral code if you typed one), then opens it in your browser. The payment is
   handled by [Stripe](https://stripe.com), the merchant of record, under its own privacy
   policy. The server counts how many credits each hosted request used, never what it
   processed.
 - **Dictation.** The audio you record is sent to HangarAI's account server, which has
   [Groq](https://groq.com) transcribe it and sends the text back. Groq receives the audio
-  only: nothing in it identifies your license, your machine or you, and the audio file's
+  only: nothing in it identifies your account, your computer or you, and the audio file's
   metadata is removed first. Neither the server nor Hangar keeps the audio or the text; the
-  server writes down only the license's id, how many seconds were billed and whether it
+  server writes down only the account's id, how many seconds were billed and whether it
   worked.
 - **Image generation**, when an agent draws or edits an image for you: the prompt, and the
   image to edit, go through HangarAI's server to [fal](https://fal.ai), in the United
   States, which is told not to keep them. The image comes back to your computer; the server
-  writes down only the license's id, the credits it took and how many images it drew
+  writes down only the account's id, the credits it took and how many images it drew
   that day.
 - **Share links**, when you or an agent publish one, after your OK: the files go to
   HangarAI's storage in the EU (Cloudflare R2) and stay there until the link expires, then
@@ -77,26 +111,37 @@ HangarAI itself only goes online in these cases:
   end, the work is brought back over SSH, or parked in Cloudflare R2 in the EU, sealed with a
   key only your computer holds, and deleted once restored, or after 7 days
   ([Hosted nodes](hosted-nodes.md)).
-- **Hangar Mobile from anywhere** (paid licenses and the trial, off unless you turn it on).
+- **Hangar Mobile from anywhere** (paid plans and the trial, off unless you turn it on).
   Your PC and your phones connect to a relay on HangarAI's account server, which passes their
   traffic along. That traffic is encrypted end to end between your devices, with keys the
   server never has: the relay cannot read your projects, messages or files. It sees when your
   devices connect and disconnect, the size and timing of what they exchange, the IP addresses
-  they connect from, and the license your PC uses. It stores none of this: nothing is written
+  they connect from, and the account your PC uses. It stores none of this: nothing is written
   to disk or to logs, and it is gone when the connection closes. A phone that pairs through
   the relay without Tailscale runs the Hangar Mobile web app the server serves: the encryption
   protects your data from the relay, but you rely on that app being the published one. To keep
   the server out of the picture entirely, pair over Tailscale.
-- **Your computers** (paid licenses and the trial, on by default; *Show to my other
+- **Your computers** (paid plans and the trial, on by default; *Show to my other
   computers* in Settings › Computers turns it off). Each computer with HangarAI open keeps a
-  connection to the same relay, so that your other computers on the license can list it: the
+  connection to the same relay, so that your other computers on the account can list it: the
   relay sees each computer's name and system and when it is connected, and tells them to
-  your license's other computers and nobody else. What two computers say to each other is
+  your account's other computers and nobody else. What two computers say to each other is
   encrypted end to end with keys they agree on when you pair them with a six-digit code: the
   relay sees its size and timing, and the IP addresses they connect from. It keeps none of it
   ([Your computers](computers.md)).
 - **Updates.** It checks the GitHub release feed for a new version, and installs one only
   when the feed and the build are signed with HangarAI's release key.
+- **Live data.** So that a wrong sentence, a Codex release that stopped working or a service in
+  trouble can be dealt with without a new release, the app fetches a small signed file, the
+  *pack* ([live data](../native/live-data.md)), from the public repository
+  `hangar-ai/live-data` on GitHub and from HangarAI's account server (`account.hangarai.dev`),
+  which copies it from there after checking it: at launch, then every 30 minutes while it
+  runs. Each request carries the app's version (`User-Agent: Hangar/<version>`) and nothing
+  else: no account, no plan, no computer identifier, no usage. The file is the same for
+  everyone, public, signed by a key that never leaves its author's computer, and checked by
+  the app before it is used; it holds values for things the app already knows (texts, lists of
+  versions, switches), never code. A file the app cannot verify is ignored. The server keeps
+  no record of who asked.
 - **Discord.** Rich Presence talks to your local Discord client, and only if you turn it
   on. HangarAI on Discord, once you set it up in Settings › Discord, posts what your
   orchestrators and workers do and say, their cards and the files agents share to your

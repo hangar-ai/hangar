@@ -6,8 +6,8 @@
    out) and the tab's page beside it, up to 1400 px wide. The page's
    grids follow the room their column has (container queries on
    .acct-main, and on each panel for what is inside it), not the
-   window's: wide, the license, its credits and their history side by
-   side; narrower, the license over the two others; on a phone one
+   window's: wide, the plan, its credits and their history side by
+   side; narrower, the plan over the two others; on a phone one
    column, and the sidebar becomes a name and a tab bar that stays
    under the site's bar. Signed out, the card sits in the middle.
    ═══════════════════════════════════════════════════════════════ */
@@ -330,15 +330,14 @@
   container: panel / inline-size;
 }
 
-/* License & credits. On a phone, one column: the license, its
-   credits, their history, the machines, a key to add. Narrower, the
-   license over its credits (the machines under them) beside the
-   history. Wide, three columns: the license with its machines and the
-   key, the credits, the history. */
+/* Plan & credits. On a phone, one column: the plan, its credits,
+   their history, an old key to type. Narrower, the plan over its
+   credits (the old key under them) beside the history. Wide, three
+   columns: the plan with the old key, the credits, the history. */
 .lic-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "lic" "cred" "hist" "seats" "key";
+  grid-template-areas: "lic" "cred" "hist" "key";
   gap: 20px;
   align-items: start;
 }
@@ -350,18 +349,16 @@
 .lic-grid .lic { grid-area: lic; }
 .lic-grid .credits { grid-area: cred; }
 .lic-grid .history { grid-area: hist; }
-.lic-grid .seats-card { grid-area: seats; }
 .lic-grid .addkey { grid-area: key; }
 
 @container acct (min-width: 760px) {
   .lic-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "lic lic"
       "cred hist"
-      "seats hist"
-      "key key";
+      "key hist";
   }
 }
 
@@ -383,64 +380,6 @@
   .lic-grid .lic-grid__a > * {
     grid-area: auto;
   }
-}
-
-/* the machines at a glance, beside the license */
-.seats-card__list {
-  display: grid;
-  gap: 2px;
-  margin-top: 14px;
-  padding: 0;
-  list-style: none;
-}
-
-.seats-card__list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.seats-card__icon {
-  display: grid;
-  grid-row: span 2;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--r);
-  background: var(--raised);
-  color: var(--fg-secondary);
-}
-
-.seats-card__name {
-  overflow: hidden;
-  color: var(--fg-hi);
-  font-size: 14px;
-  font-weight: 580;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.seats-card__meta {
-  color: var(--fg-muted);
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-
-.seats-card__more {
-  margin-top: 14px;
-  font-size: 13.5px;
-  font-weight: 560;
-}
-
-.seats-card__more a {
-  text-decoration: none;
-}
-
-.seats-card__more a:hover {
-  text-decoration: underline;
 }
 
 /* ── who is signed in, on a phone ────────────────────────────── */
@@ -624,48 +563,6 @@
   }
 }
 
-/* several licenses: which one is on screen */
-.lic-pick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.lic-pick__btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--chrome);
-  color: var(--fg);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 580;
-  text-align: left;
-  cursor: pointer;
-}
-
-.lic-pick__btn:hover {
-  border-color: var(--border-strong);
-  color: var(--fg-hi);
-}
-
-.lic-pick__btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
-  color: var(--fg-hi);
-}
-
-.lic-pick__id {
-  color: var(--fg-muted);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 400;
-}
-
 /* ── pills and chips ─────────────────────────────────────────── */
 
 .pill {
@@ -717,7 +614,7 @@
   letter-spacing: 0;
 }
 
-/* ── the license ─────────────────────────────────────────────── */
+/* ── the plan ────────────────────────────────────────────────── */
 
 .panel__eyebrow {
   color: var(--accent-hi);
@@ -779,55 +676,18 @@
   gap: 10px;
 }
 
-.lic__facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 36px;
-  margin: 24px 0 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-strong);
+.lic__more {
+  margin-top: 20px;
+  font-size: 13.5px;
+  font-weight: 560;
 }
 
-.lic__facts dt {
-  color: var(--fg-muted);
-  font-size: 12.5px;
+.lic__more a {
+  text-decoration: none;
 }
 
-.lic__facts dd {
-  margin: 2px 0 0;
-  color: var(--fg);
-  font-size: 14.5px;
-}
-
-.lic__facts code {
-  font-size: 13px;
-}
-
-/* the key: never shown again, a new one on demand, shown until the page is left */
-.lic__key {
-  flex-basis: 100%;
-}
-
-.newkey {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-
-.newkey__kept {
-  color: var(--fg-secondary);
-}
-
-.newkey__value {
-  padding: 5px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r);
-  background: var(--bg-sunken);
-  color: var(--fg-hi);
-  letter-spacing: 0.02em;
-  overflow-wrap: anywhere;
-  user-select: all;
+.lic__more a:hover {
+  text-decoration: underline;
 }
 
 .panel .notice {
@@ -977,6 +837,12 @@
   border-top-color: var(--accent-hi);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
+}
+
+.offers__none {
+  margin-top: 14px;
+  color: var(--fg-secondary);
+  font-size: 14.5px;
 }
 
 .offers__fine {
@@ -1281,24 +1147,6 @@
 
 /* ── machines ────────────────────────────────────────────────── */
 
-.seats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 14px;
-}
-
-.seats i {
-  width: 22px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--line-strong);
-}
-
-.seats i.on {
-  background: var(--accent);
-}
-
 .machines__list {
   margin-top: 8px;
   padding: 0;
@@ -1347,6 +1195,260 @@
   font-size: 14.5px;
 }
 
+.machine__text {
+  min-width: 0;
+}
+
+.machine__state {
+  margin: 3px 0 1px;
+}
+
+.machine__tag {
+  display: inline-flex;
+  white-space: nowrap;
+  padding: 1px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.machine__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* a computer signed out: kept in the list, quieter, nothing to do on it */
+.machines__out {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.machines__out-title {
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.machines__list--out {
+  margin-top: 4px;
+}
+
+.machine--out .machine__icon {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--fg-muted);
+}
+
+.machine--out .machine__name {
+  color: var(--fg-secondary);
+}
+
+/* renaming, in the row */
+.rename {
+  display: grid;
+  gap: 6px;
+}
+
+.rename__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rename__row input,
+.connect__row input {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: 14.5px;
+}
+
+.rename__row input {
+  flex: 1 1 180px;
+}
+
+.rename__row input:focus-visible,
+.connect__row input:focus-visible {
+  outline: 2px solid var(--accent-hi);
+  outline-offset: 1px;
+}
+
+.rename__row input[aria-invalid="true"],
+.connect__row input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.rename__error,
+.connect__error {
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+/* nothing to list yet */
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-lg);
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  border-radius: var(--r-lg);
+  background: var(--raised);
+  color: var(--fg-muted);
+}
+
+.empty__title {
+  color: var(--fg-hi);
+  font-size: 15px;
+  font-weight: 580;
+}
+
+.empty__text {
+  max-width: 46em;
+  color: var(--fg-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* ── connect a computer ──────────────────────────────────────── */
+
+.connect--lead {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.connect__lede {
+  max-width: 46em;
+  margin-top: 6px;
+  color: var(--fg-secondary);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+.connect__lede code,
+.signin__code code {
+  white-space: nowrap;
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--bg-sunken);
+  color: var(--fg-hi);
+  font-size: 13px;
+}
+
+.connect__form {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.connect__form label {
+  color: var(--fg-secondary);
+  font-size: 13.5px;
+}
+
+.connect__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.connect__row input {
+  flex: 0 1 220px;
+  min-height: 38px;
+  font-family: var(--mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.connect__row input::placeholder {
+  color: var(--fg-muted);
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+
+/* the computer that asks, and what became of it */
+.ask {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px 14px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
+}
+
+.ask__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-lg);
+  background: var(--raised);
+  color: var(--fg-secondary);
+}
+
+.ask__icon--ok {
+  background: color-mix(in srgb, var(--state-working) 16%, transparent);
+  color: var(--state-working);
+}
+
+.ask__title {
+  color: var(--fg-hi);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ask__meta {
+  margin-top: 2px;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.ask__fine {
+  max-width: 46em;
+  margin-top: 6px;
+  color: var(--fg-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ask__acts {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: 8px;
+}
+
+.ask--done {
+  border-color: color-mix(in srgb, var(--state-working) 45%, var(--border));
+}
+
 /* ── history ─────────────────────────────────────────────────── */
 
 .ledger {
@@ -1389,6 +1491,16 @@
   width: 8em;
   color: var(--fg-secondary);
   white-space: nowrap;
+}
+
+.ledger__month th {
+  padding-top: 14px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
 }
 
 .ledger__what {
@@ -1480,7 +1592,7 @@
   font-size: 13px;
 }
 
-/* ── a license key ───────────────────────────────────────────── */
+/* ── an old key ──────────────────────────────────────────────── */
 
 .addkey summary {
   display: flex;
@@ -1519,6 +1631,13 @@
   display: grid;
   gap: 8px;
   margin-top: 16px;
+}
+
+.addkey__lede {
+  max-width: 46em;
+  color: var(--fg-secondary);
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .addkey__form label {
@@ -1638,6 +1757,15 @@
   gap: 12px;
   min-height: 48px;
   color: var(--fg-secondary);
+}
+
+.signin__code {
+  margin-top: -6px;
+}
+
+.signin__code code {
+  font-size: 17px;
+  letter-spacing: 0.1em;
 }
 
 .signin__more {
@@ -1784,16 +1912,6 @@
 
 /* ── machines: a list, and tiles when there is room ──────────── */
 
-.machine--free .machine__icon {
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--border-strong);
-  color: var(--fg-muted);
-}
-
-.machine--free .machine__name {
-  color: var(--fg-secondary);
-}
-
 @container panel (min-width: 680px) {
   .machines__list {
     display: grid;
@@ -1813,15 +1931,13 @@
     background: var(--bg-sunken);
   }
 
-  .machine .btn {
+  .machine__acts {
     grid-column: 2;
-    justify-self: start;
     margin-top: 10px;
   }
 
-  .machine--free,
-  .machine--free:last-child {
-    border-style: dashed;
+  .machine--out,
+  .machine--out:last-child {
     background: transparent;
   }
 }
@@ -1880,9 +1996,8 @@
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .machine .btn {
+  .machine__acts {
     grid-column: 2;
-    justify-self: start;
     margin-top: 6px;
   }
 
@@ -1897,4 +2012,9 @@
     display: block;
     margin-left: 0;
   }
+}
+
+/* the mock banner's hint, in mock mode only */
+.mock__hint {
+  color: var(--fg-secondary);
 }

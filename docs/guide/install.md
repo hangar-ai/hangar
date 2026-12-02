@@ -34,9 +34,13 @@ neither is installed, HangarAI offers to install them the first time it opens (s
 
 ## The trial, then a plan
 
-HangarAI starts with a **14-day free trial**. Its first screen asks you to sign in with a
-HangarAI account (**Continue with GitHub**, in your browser); no card is asked, and an account
-has one trial. The trial includes 150 HangarAI credits for the hosted features.
+HangarAI is used with a **HangarAI account**. There is no key to type and no seat to count: the
+account holds your plan, your credits and your computers.
+
+HangarAI starts with a **14-day free trial**. Its first screen asks you to sign in
+(**Continue with GitHub**, in your browser); no card is asked. The trial starts there, and an
+account has one trial, and a computer has one. It includes 150 HangarAI credits for the hosted
+features.
 
 Then it takes a plan, VAT included, paid through Stripe
 ([pricing](https://hangarai.dev/pricing/)):
@@ -46,63 +50,86 @@ Then it takes a plan, VAT included, paid through Stripe
 | Price | 20 € a month, or 192 € a year | 39 € a month, or 374 € a year |
 | HangarAI credits | 3,000 a month | 10,000 a month |
 | [Cloud Builds](cloud.md) and [hosted nodes](hosted-nodes.md) | up to 3 machines at once, together | up to 5 machines at once, together; Cloud Builds first in the queue |
-| Computers | 3 | 3 |
 
 Both have the whole app, every update and every hosted feature: dictation, image generation,
-share links, Cloud Builds, hosted nodes and Hangar Mobile from anywhere ([HangarAI Cloud](features.md#hangarai-cloud)).
-There is no Lifetime license.
+share links, Cloud Builds, hosted nodes and Hangar Mobile from anywhere ([HangarAI Cloud](features.md#hangarai-cloud)),
+on every computer you sign in on. There is no Lifetime plan.
 
-- **Your key.** Enter the key you receive in **Settings → License**, or sign in there to find
-  a license bought with your HangarAI account. The page shows your plan, its renewal, its
-  computers and what each hosted feature costs; **Upgrade to Max** and **Manage
-  subscription** (change or cancel the plan, the card, the invoices) open your subscription at
-  Stripe, and a change between Pro and Max is prorated.
+- **Your account.** **Settings → Account** shows who is signed in, your plan and its renewal,
+  your credits and your computers. **Upgrade to Max** and **Manage subscription** (change or
+  cancel the plan, the card, the invoices) open your subscription at Stripe, and a change
+  between Pro and Max is prorated. The same page, with the same things, is on
+  [hangarai.dev/account](https://hangarai.dev/account).
 - **Credits.** The monthly credits do not roll over. Packs of 1,000 (3 €) and 5,000 (10 €)
-  never expire, and **pay as you go**, off until you turn it on in Settings → License, keeps
+  never expire, and **pay as you go**, off until you turn it on in Settings → Account, keeps
   hosted features running past your credits up to a monthly limit you set. Every cost shows
   in credits with its euros beside it before you spend.
-- **Computers.** A license runs on 3 computers. **Manage computers** (Settings → License, or
-  hangarai.dev/account) frees a seat for another one.
-- **Invite & earn.** Your link, from hangarai.dev/account, earns you 30 % of what the people
-  you bring pay, for as long as they pay; they get 1,000 credits.
-- **Without a license**, once the trial is over, HangarAI shows its license screen only: your
+- **Computers.** Every computer you sign in on is your account's: there is no count. They are
+  listed in **Settings → Account** and on hangarai.dev/account, each with its name, its system
+  and when it was last seen. **Rename** one, or **Sign out** one from there: it shows its
+  sign-in screen the next time it asks the server, and what runs on it keeps running until then.
+- **Invite & earn.** Your link, from Settings → Account or hangarai.dev/account, earns you 30 % of
+  what the people you bring pay, for as long as they pay; they get 1,000 credits.
+- **Without a plan**, once the trial is over, HangarAI shows its plans' screen only: your
   workspaces, board and memory wait for you, untouched.
-- **Installs of 2.5.1 and earlier** keep HangarAI for free: at their first launch of 3.0 you
-  sign in with GitHub (no card, nothing to pay) and get a free license on your HangarAI
-  account for that computer, with 30 credits a month for dictation.
+- **Installs of 2.5.1 and earlier** keep HangarAI for free: at their first launch of 3.0 or
+  later you sign in with GitHub (no card, nothing to pay) and your HangarAI account gets the
+  free plan, on every computer you sign in on, with 30 credits a month for dictation.
+- **Installs of 3.0** keep their plan: it moves to your HangarAI account when 3.1 first opens
+  (it asks you to sign in once if you were not signed in), with its credits and its subscription.
+  Nothing is typed.
 
-HangarAI checks the license online when it starts and about once a day (the license, a hash
-of the machine and the app version, as the [privacy page](privacy.md) says).
+HangarAI asks its server what your account is on when it starts and while it runs (about once
+an hour, every 10 minutes during the trial, and at once when you buy). If HangarAI's server
+cannot be reached when you open it, HangarAI opens on its last answer, for up to 72 hours; the
+title bar says that the server is out of reach and when it was last checked. What it sends is
+in the [privacy page](privacy.md).
 
 ### A computer without a screen
 
-On a server, a build machine or any computer you reach over SSH, activate your key from a
+On a server, a build machine or any computer you reach over SSH, sign in to your account from a
 terminal. `hangar-ai` is the app's own executable (its full path where it is not on your
 `PATH`):
 
 ```
-hangar-ai license activate
-hangar-ai license status
-hangar-ai license deactivate
+hangar-ai account sign-in
+hangar-ai account status
+hangar-ai account sign-out
 ```
 
-- **activate** asks for your license key, `HANGAR-…`, which the page after your purchase
-  shows; [hangarai.dev/account](https://hangarai.dev/account) makes a new one when you need it. It reads the key from the
-  standard input, so the key stays out of your shell's history: type it at the prompt, or
-  pipe it in (`hangar-ai license activate < key.txt`). `hangar-ai license activate <key>`
-  works too. The license is kept where the app keeps it, `license.bin` in its data folder
-  (under `HANGAR_DATA_ROOT` when you set it), and [`hangar-ai cloud run`](cloud.md) uses it.
-- **status** says your plan, until when, and how this computer shows in your account's
-  computers. When the license is due for its daily check, it asks HangarAI's server first, as
-  the app does when it starts. On a computer where the app never opens, run it now and then
-  (once a day from cron is plenty): a license not checked for 14 days stops until it is.
-- **deactivate** frees this computer's seat for another one.
+- **sign-in** prints an address and a short code:
 
-The free trial starts in the app, with your HangarAI account: there is no sign-in from a
-terminal. The command speaks English, or French when your system's language is French. Its
-exit code is 0 when it worked, 75 when HangarAI's server cannot be reached, 77 for a refusal
-(a key that is not one, no seat left), and, for **status**, 77 when this computer may not use
-HangarAI.
+  ```
+  Open https://hangarai.dev/account/?connect=K7QD-M2XP on any device,
+  or type the code K7QD-M2XP in your account's Computers.
+  Waiting…  Signed in as Ada. This computer is "build-01".
+  ```
+
+  Open the address from any browser, on your laptop or your phone, signed in to your HangarAI
+  account (or type the code in the Computers of hangarai.dev/account), and confirm with
+  **Connect**: the terminal signs itself in. The code works once, for ten minutes; after that,
+  run the command again. Where a computer is already signed in, the command says so and does
+  nothing.
+- **status** says who is signed in, your plan, until when, and this computer's name. It asks
+  HangarAI's server, as the app does when it starts; when the server cannot be reached, the last
+  answer stands for 72 hours, and the command says how old it is. On a computer where the app
+  never opens, run it to check that the sign-in still holds.
+- **sign-out** signs this computer out of the account. You can also sign it out from **Settings →
+  Account** or hangarai.dev/account, on any computer.
+
+The sign-in is kept in the operating system's keychain. Where there is none (a server, a build
+machine, a CI runner without a Secret Service), it is kept in the file `cloud-device-token` of the
+app's data folder (under `HANGAR_DATA_ROOT` when you set it), readable by you alone, and
+`sign-in` and `status` say so. Treat that file as a password: whoever has it is signed in as you
+on that computer, until you sign it out.
+
+The free trial starts at the first launch of the app, with your HangarAI account; a computer
+without a screen signs in to an account that already has a plan. The command speaks English, or
+French when your system's language is French. Its exit code is 0 when it worked, 64 for a command
+line that is not one of these, 70 for this computer's trouble (its keychain, its data folder),
+75 when HangarAI's server cannot be reached or the code was not confirmed in time, 77 for a
+refusal and, for **status**, 77 too when this computer is not signed in or may not use HangarAI
+(an ended trial or subscription, a suspended account).
 
 ## Coming from an earlier version
 

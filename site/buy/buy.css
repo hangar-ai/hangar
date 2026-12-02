@@ -115,8 +115,9 @@ html[data-buy="done"] #v-done {
   margin-bottom: 4px;
 }
 
-/* the marks over a card: a tick for thanks, a ring for an error */
+/* the marks over a card: a tick for thanks, a person for the sign-in, a ring for an error */
 .buy__check,
+.buy__lock,
 .buy__warn {
   position: relative;
   width: 48px;
@@ -163,40 +164,6 @@ html[data-buy="done"] #v-done {
 .buy__warn::after {
   top: 31px;
   height: 3px;
-}
-
-.steps {
-  display: grid;
-  gap: 10px;
-  margin: 6px 0 0;
-  padding: 0;
-  color: var(--fg-secondary);
-  font-size: 15px;
-  list-style: none;
-  counter-reset: step;
-  text-align: left;
-}
-
-.steps li {
-  position: relative;
-  padding-left: 34px;
-  counter-increment: step;
-}
-
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent-hi);
-  font-size: 12.5px;
-  font-weight: 640;
 }
 
 /* the list of products */
@@ -285,87 +252,41 @@ html[data-buy="done"] #v-done {
   }
 }
 
-/* the key of the license a checkout made */
-.buy__done {
-  display: grid;
-  gap: 18px;
-  width: 100%;
+/* sign in first: a person */
+.buy__lock {
+  background: var(--accent-soft);
 }
 
-.buy__done[hidden],
-.buy__done [hidden] {
-  display: none;
+.buy__lock::before,
+.buy__lock::after {
+  content: "";
+  position: absolute;
+  background: var(--accent-hi);
 }
 
-.buy__done .steps {
-  grid-template-columns: minmax(0, 1fr);
-  width: 100%;
+.buy__lock::before {
+  top: 11px;
+  left: 18.5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
 }
 
-.key {
-  display: grid;
-  justify-items: center;
-  width: 100%;
+.buy__lock::after {
+  top: 26px;
+  left: 14px;
+  width: 20px;
+  height: 10px;
+  border-radius: 10px 10px 3px 3px;
 }
 
-.key__wait {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--fg-secondary);
-  font-size: 15px;
-}
-
-.key__spinner {
-  width: 18px;
-  height: 18px;
-}
-
-.key__got {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-}
-
-.key__got[hidden],
-.key__wait[hidden] {
-  display: none;
-}
-
-.key__label {
-  color: var(--fg-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.key__row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--bg-sunken);
-}
-
-.key__value {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+/* what the checkout comes back with */
+.buy__text--lead {
   color: var(--fg-hi);
-  font-size: 13.5px;
-  user-select: all;
+  font-size: 18px;
+  font-weight: 560;
 }
 
-#key-copy.is-copied {
-  border-color: var(--state-working);
-  color: var(--state-working);
-}
-
-.key__fine {
-  color: var(--fg-muted);
-  font-size: 13px;
+.buy__fine--warn {
+  color: var(--danger);
 }

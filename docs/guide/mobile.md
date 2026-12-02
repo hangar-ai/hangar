@@ -22,8 +22,8 @@ options as large buttons, and a **Terminal** button still shows any pane's raw s
 keep the terminal view.
 
 It is a web app that Hangar itself serves, and that you add to the phone's Home Screen.
-There is no app store and no account. Your phone reaches your PC through your own
-Tailscale network, or, with a paid license, from anywhere through HangarAI's relay,
+There is no app store, and the phone has no account of its own. Your phone reaches your PC through your own
+Tailscale network, or, with a paid plan, from anywhere through HangarAI's relay,
 encrypted end to end (see [From anywhere, without Tailscale](#from-anywhere-without-tailscale)).
 
 **Set it up** (once, about a minute):
@@ -85,7 +85,7 @@ its key by itself, still uses Tailscale whenever it can, and goes through the re
 your tailnet is out of reach, then back to Tailscale as soon as it answers. A small globe
 beside the PC's name says when it goes through the relay.
 
-With a free license the section shows *Included with a paid license · Support HangarAI*,
+With the Free plan the section shows *Included with a paid plan · Support HangarAI*,
 and Hangar Mobile works through Tailscale as before.
 
 > [!NOTE]

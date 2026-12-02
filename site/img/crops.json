@@ -14,7 +14,8 @@
     "390 x 844 at scale 2 with an iPhone's safe areas, the PC and a workspace renamed; the page draws the phone.",
     "cloud, cloud-light: the Cloud space at work as 3.0 has it (a Cloud Builds machine, a hosted node, a share link, images and dictation); on no page now.",
     "cloud-builds, cloud-builds-light: Cloud Builds' price sheet with its machine picker (the catalog's classes, an RTX 4090 picked), cut to the sheet; the home's cloud pillar and the pricing page's Pro or Max.",
-    "license, license-light: Settings › License; plans, plans-light: the plans from a trial's badge; the pricing page.",
+    "account, account-light: Settings › Account, the whole page (Ada Lovelace's Pro plan, her credits, two computers, sync, invite, delete), 1640 px wide at scale 2, from hangar-app's ignored test settings::tests::pictures::account_page_pictures (its account-pro-page-en-… picture, copied as account.png, and the same run with the theme set to github-light as account-light.png); the pricing page.",
+    "plans, plans-light: the plans from a trial's badge (upgrade.png of marketing::pictures); the pricing page.",
     "pages: the pages whose data-crop tags the script fills, each with its way to img/."
   ],
   "scale": 1,
@@ -253,30 +254,30 @@
         1200
       ]
     },
-    "license": {
-      "src": "license.png",
+    "account": {
+      "src": "account.png",
       "rect": [
-        462,
-        203,
-        1956,
-        1394
+        8,
+        8,
+        1544,
+        2464
       ],
       "widths": [
-        980,
-        1956
+        560,
+        1120
       ]
     },
-    "license-light": {
-      "src": "license-light.png",
+    "account-light": {
+      "src": "account-light.png",
       "rect": [
-        462,
-        203,
-        1956,
-        1394
+        8,
+        8,
+        1544,
+        2464
       ],
       "widths": [
-        980,
-        1956
+        560,
+        1120
       ]
     },
     "plans": {

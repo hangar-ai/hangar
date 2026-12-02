@@ -2,17 +2,19 @@
    HangarAI account: hangarai.dev/account
 
    Signs in with the HangarAI account (GitHub, through the account
-   server) and shows what it holds: the license, its machines, the
-   credits and their history; subscribes to Pro or Max, buys credits,
-   opens Stripe's customer portal for the subscription (Pro to Max
-   and back are changed there) and the invoices; links the downloads.
-   Signed in, it is an app: a sidebar (who, the tabs, the invoices,
-   signing out) beside the tab's page.
-   The tabs are the address's hash: the license and its credits;
-   #referral, "Invite & earn", drawn by account/referral.js; #machines,
-   the machines and the downloads. The server's side
-   of it is docs/native/portal.md; ?mock=1 runs it against
-   account/mock.js.
+   server) and shows what it holds: its plan and credits (and their
+   history), its computers (rename, sign out, connect one that has no
+   browser), and the downloads; subscribes to Pro or Max, buys
+   credits, opens Stripe's customer portal for the subscription (Pro
+   to Max and back are changed there) and the invoices. Signed in, it
+   is an app: a sidebar (who, the tabs, the invoices, signing out)
+   beside the tab's page.
+   The tabs are the address's hash: Plan & credits (the default);
+   #referral, "Invite & earn", drawn by account/referral.js;
+   #computers. ?connect=<code> is the address `hangar-ai account
+   sign-in` prints: it fills the code of Connect a computer after the
+   sign-in. The server's side of it is docs/native/accounts-v2.md;
+   ?mock=1 runs it against account/mock.js.
 
    Everything is drawn from `state` by render(), with DOM calls and
    textContent only: nothing the server sends becomes HTML.
@@ -48,17 +50,18 @@
     return false;
   }
 
+
   /* ── 1. strings ────────────────────────────────────────────── */
 
   var STR = {
     en: {
       signin_title: 'Your HangarAI account',
-      signin_lede: 'Sign in to see your license, your machines and your credits, and to manage your subscription and invoices.',
+      signin_lede: 'Sign in to see your plan, your credits and your computers, and to manage your subscription and invoices.',
+      signin_lede_connect: 'Sign in to connect the computer that is asking for it.',
       signin_button: 'Sign in with GitHub',
-      signin_fine: 'The account you sign in to from Settings › Hangar account in the app. GitHub tells us your name and email address, nothing else.',
+      signin_fine: 'The account you sign in to from Settings › Account in the app. GitHub tells us your name and email address, nothing else.',
       signin_privacy: 'Privacy',
       signin_new: 'No account yet? It is made the first time you sign in.',
-      signin_key: 'Bought without an account? Sign in, then add your license key.',
       signing_in: 'Signing you in…',
       err_denied: 'The sign-in was cancelled at GitHub.',
       err_provider: 'GitHub did not complete the sign-in. Try again in a moment.',
@@ -67,20 +70,23 @@
       err_signed_out: 'You are signed out.',
       err_rate: 'Too many attempts. Try again in a minute.',
       down_title: 'The account server can’t be reached',
-      down_text: 'Check your connection, or try again in a moment. Your license keeps working in the app meanwhile.',
+      down_text: 'Check your connection, or try again in a moment. HangarAI keeps working in the app meanwhile.',
+      suspended_title: 'This account is suspended',
+      suspended_text: 'HangarAI is paused on this account. If that is a mistake, write to us and we will look at it.',
+      suspended_write: 'Write to us',
       retry: 'Try again',
       loading: 'Loading your account…',
       sign_out: 'Sign out',
       with_github: 'GitHub',
 
-      license: 'License',
-      licenses: 'Your licenses',
-      kind_subscription: 'HangarAI Pro',
-      kind_max: 'HangarAI Max',
-      kind_lifetime: 'HangarAI Lifetime',
-      kind_trial: 'Free trial',
-      kind_free_grant: 'Free license',
-      kind_unknown: 'License',
+      plan: 'Plan',
+      plan_pro: 'HangarAI Pro',
+      plan_max: 'HangarAI Max',
+      plan_lifetime: 'HangarAI Lifetime',
+      plan_trial: 'Free trial',
+      plan_free: 'Free plan',
+      plan_none: 'No plan yet',
+      plan_ended: 'Plan ended',
       plan_pro_monthly: 'Monthly',
       plan_pro_yearly: 'Yearly',
       plan_max_monthly: 'Monthly',
@@ -91,7 +97,7 @@
       st_canceling: 'Won’t renew',
       st_past_due: 'Payment failed',
       st_ended: 'Ended',
-      st_revoked: 'Revoked',
+      st_none: 'Nothing yet',
       renews: 'Renews on {date}',
       per_month: '{price} a month',
       per_year: '{price} a year',
@@ -102,21 +108,20 @@
       trial_today: 'Ends today',
       trial_day: 'Day {n} of 14',
       trial_ended: 'Your trial ended on {date}.',
-      ended_text: 'Ended on {date}. HangarAI is locked on its machines until you subscribe again; your purchased credits are kept.',
-      lifetime_text: 'The app and every update, forever. Bought on {date}.',
-      free_text: 'Thank you for using HangarAI before it was paid. This free license is your account’s, for one computer: the app and 30 credits a month. The statistics synced across your machines come with a paid license.',
-      revoked_text: 'This license was revoked on {date}. If that’s a mistake, write to contact@hangarai.dev.',
-      since_label: 'Since',
-      license_id: 'License',
+      ended_text: 'Ended on {date}. HangarAI is locked until you subscribe again; your purchased credits are kept.',
+      lifetime_text: 'The app and every update, forever.',
+      free_text: 'Thank you for using HangarAI before it was paid. Your free plan works on every computer you sign in on: the app and 30 credits a month. The statistics synced across your computers come with a paid plan.',
+      none_text: 'Nothing on this account yet. The 14-day free trial starts when you open HangarAI and sign in.',
       manage: 'Manage subscription',
       update_card: 'Update payment',
       invoices: 'Invoices',
+      plan_computers: 'Your computers',
       offers_trial: 'Keep HangarAI after your trial',
       offers_free: 'Support HangarAI',
-      offers_free_lede: 'If HangarAI helps you, a paid plan keeps it going, and adds the synced statistics and more credits. Your free license becomes that one.',
+      offers_free_lede: 'If HangarAI helps you, a paid plan keeps it going, and adds the synced statistics and more credits. It replaces your free plan.',
       offers_ended: 'Pick HangarAI up again',
       offers_none: 'Get HangarAI',
-      offers_none_lede: 'No license on this account yet. Download HangarAI for a 14-day free trial, or buy it now. Bought one without an account? Add its key below.',
+      offers_none_lede: 'Download HangarAI for a 14-day free trial, or buy a plan now: it goes on this account.',
       offer_pro_monthly: 'Pro, monthly',
       offer_pro_yearly: 'Pro, yearly',
       offer_max_monthly: 'Max, monthly',
@@ -147,7 +152,8 @@
       purchased: 'Purchased',
       purchased_left: '{n} left',
       purchased_fine: 'They never expire, and are spent once the allowance is gone.',
-      purchased_ended: 'Kept on your license for when you subscribe again.',
+      purchased_ended: 'Kept on your account for when you subscribe again.',
+      purchased_none: 'Buy a pack any time: it goes on your account, even before you open the app.',
       spent_period: 'This period',
       spent_none: 'Nothing spent yet this period.',
       buy_pack: 'Buy {n}',
@@ -169,25 +175,52 @@
       payg_on_toast: 'Pay as you go is on, up to {limit} a month.',
       payg_off_toast: 'Pay as you go is off.',
       payg_limit_toast: 'Monthly limit: {limit}.',
-      err_payg_unavailable: 'Pay as you go isn’t available on this license.',
+      err_payg_unavailable: 'Pay as you go isn’t available on this account right now.',
       err_bad_request: 'That value isn’t one we can take. Check it and try again.',
       h_payg: '{feature} · pay as you go',
 
-      machines: 'Machines',
-      machines_used: '{n} of {seats} in use',
-      machines_active: 'Active machines',
-      machines_manage: 'Manage machines and downloads',
-      machine_unnamed: 'Machine {hash}',
+      computers: 'Computers',
+      computers_title: 'Your computers',
+      computers_fine: 'HangarAI works on every computer you sign in on. Sign one out here and the app there asks to sign in again.',
+      computers_empty_title: 'No computer yet',
+      computers_empty: 'Open HangarAI and sign in from Settings › Account, or connect a computer that has no browser below. It shows here as soon as it is signed in.',
+      computer_legacy: 'HangarAI 3.0, not signed in yet',
+      computer_legacy_short: '3.0, not signed in',
+      computer_unnamed: 'Computer #{hash}',
       seen: 'seen {when}',
-      activated: 'activated {date}',
-      deactivate: 'Deactivate',
-      deactivate_label: 'Deactivate {name}',
-      machines_empty: 'No machine uses this license yet. Open HangarAI and enter your key, or sign in from Settings › License.',
-      machines_fine: 'To move HangarAI to another computer, deactivate one here, then enter your key there or sign in from Settings › License.',
-      confirm_title: 'Deactivate {name}?',
-      confirm_text: 'HangarAI on it stops within a day and asks for a license. Its projects and settings stay on it, and you can activate it again later.',
+      added: 'signed in {date}',
+      signed_out_on: 'Signed out {date}',
+      computers_out: 'Signed out',
+      rename: 'Rename',
+      rename_label: 'Rename {name}',
+      rename_field: 'Name of the computer',
+      rename_save: 'Save',
+      renamed: 'Renamed to {name}.',
+      err_rename: 'That name isn’t accepted: one line, 1 to 100 characters.',
+      sign_out_computer: 'Sign out',
+      sign_out_label: 'Sign out {name}',
+      confirm_title: 'Sign out {name}?',
+      confirm_text: 'HangarAI on it will ask to sign in again. Its projects and settings stay on it, and you can sign it in again later.',
+      confirm_text_legacy: 'HangarAI 3.0 on it stops at its next check and asks to sign in. Its projects and settings stay on it.',
       cancel: 'Cancel',
-      deactivated: '{name} is deactivated.',
+      signed_out_toast: '{name} is signed out.',
+
+      connect_title: 'Connect a computer',
+      connect_lede: 'For a server, a build machine or any computer without a browser: run {cmd} there, then type the code it shows.',
+      connect_label: 'Code',
+      connect_look: 'Continue',
+      connect_asks_title: '{name} asks to sign in',
+      connect_asks_text: 'This computer is asking to join your account. Connect it only if you started this sign-in.',
+      connect_go: 'Connect',
+      connect_refuse: 'Refuse',
+      connect_done_title: '{name} is connected',
+      connect_done_text: 'Back in its terminal, it signs in by itself in a few seconds.',
+      connect_another: 'Connect another',
+      connect_refused_title: 'Refused',
+      connect_refused_text: '{name} stays signed out, and its code stops working by itself.',
+      connect_invalid: 'That code isn’t valid any more. It works once, for ten minutes: run hangar-ai account sign-in again for a new one.',
+      connect_format: 'A code is 8 letters and digits, like K7QD-M2XP.',
+      err_invalid_code: 'That code isn’t valid any more. It works once, for ten minutes: run hangar-ai account sign-in again for a new one.',
 
       history: 'Credit history',
       history_caption: 'Credits granted and spent, newest first',
@@ -202,52 +235,41 @@
       h_gift: 'Gift',
       h_refund: 'Refund',
       h_admin: 'Adjustment',
+      h_referral: 'Invite bonus',
       history_empty: 'Nothing yet. What you are granted and what hosted features spend shows here.',
       history_more: 'Show more',
       history_error: 'The history couldn’t be loaded.',
 
-      seat_free_one: 'A free seat',
-      seat_free: '{n} free seats',
-      seat_free_text: 'On another computer, open HangarAI and enter your key, or sign in from Settings › License.',
-
-      nav_license: 'License',
+      nav_plan: 'Plan & credits',
+      nav_plan_short: 'Plan',
       nav_referral: 'Invite',
-      nav_machines: 'Machines',
+      nav_computers: 'Computers',
       nav_billing_short: 'Billing',
       nav_billing: 'Billing & invoices',
       nav_billing_where: '(at Stripe)',
-      page_license: 'Your license, your credits and their history.',
-      page_referral: '30\u00a0% of what each friend pays, for as long as they pay.',
-      page_machines: 'The computers your license is active on, and HangarAI for the next one.',
+      page_plan: 'Your plan, your credits and their history.',
+      page_referral: '30 % of what each friend pays, for as long as they pay.',
+      page_computers: 'The computers signed in to your account, and HangarAI for the next one.',
 
       downloads: 'Download HangarAI',
       version: 'Version {v}',
-      this_computer: 'This computer',
+      this_computer: 'Your system',
       all_files: 'Every file of the latest release',
       downloads_fallback: 'The downloads are on the home page.',
 
-      key_title: 'Have a license key?',
-      key_label: 'License key',
+      key_title: 'An old HANGAR- key?',
+      key_lede: 'Bought HangarAI before accounts? Type its key once: its plan moves to your account.',
+      key_label: 'Key',
       key_add: 'Add to my account',
-      key_added: 'The license is on your account.',
-      err_invalid_license: 'That isn’t a license key. A key starts with HANGAR-; the page after your purchase showed it.',
-      newkey_row: 'License key',
-      newkey_kept: 'Shown once, when it was made',
-      newkey: 'New key',
-      newkey_title: 'Make a new key?',
-      newkey_text: 'The current key stops working. The computers already using this license keep it; the next one takes the new key.',
-      newkey_confirm: 'Make a new key',
-      newkey_made: 'Here is your new key. Keep it somewhere safe: it is shown once.',
-      newkey_copy: 'Copy',
-      newkey_copied: 'Key copied',
-      err_license_held: 'That license is on another HangarAI account.',
+      key_added: 'The plan is on your account now.',
+      err_invalid_key: 'That isn’t a key we know. It starts with HANGAR-, and works once.',
+      err_claimed_elsewhere: 'That key is already on another HangarAI account.',
 
       feature_dictation: 'Dictation',
       unit_minute: 'min',
 
       thanks: 'Thank you! Your purchase shows here within a minute.',
-      err_already_subscribed: 'This license already has that. Manage it from Manage subscription.',
-      err_license_needed: 'Credits go on a license, and this account has none yet.',
+      err_already_subscribed: 'Your plan already has that. Manage it from Manage subscription.',
       err_billing_unavailable: 'Payments are unavailable right now. Try again in a few minutes.',
       err_no_customer: 'Nothing bought on this account yet: invoices appear after your first purchase.',
       err_generic: 'That didn’t work. Try again in a moment.',
@@ -257,18 +279,20 @@
       mock_text: 'Made-up data, and nothing leaves this page.',
       mock_account: 'Account',
       mock_go: 'Mock mode: here HangarAI would open {url}',
+      mock_hint_connect: 'Codes to try: K7QD-M2XP (build-01), M4CB-0K23 (MacBook de Léa).',
+      mock_hint_key: 'An old key ending in TAKEN is another account’s; any other well-formed one works.',
       ok: 'OK',
       today: 'today',
       just_now: 'just now'
     },
     fr: {
       signin_title: 'Ton compte HangarAI',
-      signin_lede: 'Connecte-toi pour voir ta licence, tes machines et tes crédits, et gérer ton abonnement et tes factures.',
+      signin_lede: 'Connecte-toi pour voir ton offre, tes crédits et tes ordinateurs, et gérer ton abonnement et tes factures.',
+      signin_lede_connect: 'Connecte-toi pour connecter l’ordinateur qui le demande.',
       signin_button: 'Se connecter avec GitHub',
-      signin_fine: 'Le compte auquel tu te connectes depuis Réglages › Compte Hangar dans l’app. GitHub nous donne ton nom et ton adresse e-mail, rien d’autre.',
+      signin_fine: 'Le compte auquel tu te connectes depuis Réglages › Compte dans l’app. GitHub nous donne ton nom et ton adresse e-mail, rien d’autre.',
       signin_privacy: 'Confidentialité',
-      signin_new: 'Pas encore de compte\u00a0? Il est créé à ta première connexion.',
-      signin_key: 'Acheté sans compte\u00a0? Connecte-toi, puis ajoute ta clé de licence.',
+      signin_new: 'Pas encore de compte ? Il est créé à ta première connexion.',
       signing_in: 'Connexion…',
       err_denied: 'La connexion a été annulée sur GitHub.',
       err_provider: 'GitHub n’a pas terminé la connexion. Réessaie dans un instant.',
@@ -277,56 +301,58 @@
       err_signed_out: 'Tu es déconnecté.',
       err_rate: 'Trop de tentatives. Réessaie dans une minute.',
       down_title: 'Le serveur de comptes est injoignable',
-      down_text: 'Vérifie ta connexion, ou réessaie dans un instant. Ta licence continue de fonctionner dans l’app en attendant.',
+      down_text: 'Vérifie ta connexion, ou réessaie dans un instant. HangarAI continue de fonctionner dans l’app en attendant.',
+      suspended_title: 'Ce compte est suspendu',
+      suspended_text: 'HangarAI est en pause sur ce compte. Si c’est une erreur, écris-nous et nous regarderons.',
+      suspended_write: 'Nous écrire',
       retry: 'Réessayer',
       loading: 'Chargement de ton compte…',
       sign_out: 'Se déconnecter',
       with_github: 'GitHub',
 
-      license: 'Licence',
-      licenses: 'Tes licences',
-      kind_subscription: 'HangarAI Pro',
-      kind_max: 'HangarAI Max',
-      kind_lifetime: 'HangarAI Lifetime',
-      kind_trial: 'Essai gratuit',
-      kind_free_grant: 'Licence offerte',
-      kind_unknown: 'Licence',
+      plan: 'Offre',
+      plan_pro: 'HangarAI Pro',
+      plan_max: 'HangarAI Max',
+      plan_lifetime: 'HangarAI Lifetime',
+      plan_trial: 'Essai gratuit',
+      plan_free: 'Offre gratuite',
+      plan_none: 'Pas encore d’offre',
+      plan_ended: 'Offre terminée',
       plan_pro_monthly: 'Mensuel',
       plan_pro_yearly: 'Annuel',
       plan_max_monthly: 'Mensuel',
       plan_max_yearly: 'Annuel',
       st_active: 'Active',
       st_trial: 'Essai',
-      st_free: 'Offerte',
+      st_free: 'Gratuite',
       st_canceling: 'Ne sera pas renouvelé',
       st_past_due: 'Paiement refusé',
       st_ended: 'Terminée',
-      st_revoked: 'Révoquée',
+      st_none: 'Rien pour l’instant',
       renews: 'Renouvelé le {date}',
       per_month: '{price} par mois',
       per_year: '{price} par an',
-      canceling_text: 'Active jusqu’au {date}. Tu changes d’avis\u00a0? Renouvelle-le depuis Gérer l’abonnement.',
-      past_due_text: 'Le dernier paiement n’est pas passé. Stripe réessaie\u00a0; mets ta carte à jour pour garder HangarAI.',
+      canceling_text: 'Active jusqu’au {date}. Tu changes d’avis ? Renouvelle-la depuis Gérer l’abonnement.',
+      past_due_text: 'Le dernier paiement n’est pas passé. Stripe réessaie ; mets ta carte à jour pour garder HangarAI.',
       trial_left: 'Encore {n} jours · se termine le {date}',
       trial_left_one: 'Encore 1 jour · se termine le {date}',
       trial_today: 'Se termine aujourd’hui',
       trial_day: 'Jour {n} sur 14',
       trial_ended: 'Ton essai s’est terminé le {date}.',
-      ended_text: 'Terminée le {date}. HangarAI est verrouillé sur ses machines jusqu’à un nouvel abonnement\u00a0; tes crédits achetés sont conservés.',
-      lifetime_text: 'L’app et toutes ses mises à jour, pour toujours. Achetée le {date}.',
-      free_text: 'Merci d’avoir utilisé HangarAI avant qu’il soit payant. Cette licence offerte est celle de ton compte, pour un ordinateur\u00a0: l’app et 30 crédits par mois. Les statistiques synchronisées entre tes machines viennent avec une licence payante.',
-      revoked_text: 'Cette licence a été révoquée le {date}. Si c’est une erreur, écris à contact@hangarai.dev.',
-      since_label: 'Depuis le',
-      license_id: 'Licence',
+      ended_text: 'Terminée le {date}. HangarAI est verrouillé jusqu’à un nouvel abonnement ; tes crédits achetés sont conservés.',
+      lifetime_text: 'L’app et toutes ses mises à jour, pour toujours.',
+      free_text: 'Merci d’avoir utilisé HangarAI avant qu’il soit payant. Ton offre gratuite fonctionne sur tous les ordinateurs où tu te connectes : l’app et 30 crédits par mois. Les statistiques synchronisées entre tes ordinateurs viennent avec une offre payante.',
+      none_text: 'Rien sur ce compte pour l’instant. L’essai gratuit de 14 jours commence quand tu ouvres HangarAI et te connectes.',
       manage: 'Gérer l’abonnement',
       update_card: 'Mettre à jour le paiement',
       invoices: 'Factures',
+      plan_computers: 'Tes ordinateurs',
       offers_trial: 'Garder HangarAI après l’essai',
       offers_free: 'Soutenir HangarAI',
-      offers_free_lede: 'Si HangarAI t’aide, une offre payante le fait vivre, et ajoute les statistiques synchronisées et plus de crédits. Ta licence offerte devient celle-là.',
+      offers_free_lede: 'Si HangarAI t’aide, une offre payante le fait vivre, et ajoute les statistiques synchronisées et plus de crédits. Elle remplace ton offre gratuite.',
       offers_ended: 'Reprendre HangarAI',
       offers_none: 'Obtenir HangarAI',
-      offers_none_lede: 'Aucune licence sur ce compte pour l’instant. Télécharge HangarAI pour 14 jours d’essai gratuit, ou achète-le maintenant. Acheté sans compte\u00a0? Ajoute sa clé plus bas.',
+      offers_none_lede: 'Télécharge HangarAI pour 14 jours d’essai gratuit, ou achète une offre maintenant : elle va sur ce compte.',
       offer_pro_monthly: 'Pro, mensuel',
       offer_pro_yearly: 'Pro, annuel',
       offer_max_monthly: 'Max, mensuel',
@@ -335,17 +361,17 @@
       offer_credits: '{n} crédits par mois',
       offer_month: '/ mois',
       offer_year: '/ an',
-      upgrade_title: 'Besoin de plus\u00a0? Passe à Max',
-      upgrade_lede: '{n} crédits par mois au lieu de {m}, et tes Cloud Builds en tête de file sur {k} machines à la fois. {month} par mois ou {year} par an\u00a0: Stripe calcule le changement au prorata, et les nouveaux crédits arrivent avec ta période suivante.',
+      upgrade_title: 'Besoin de plus ? Passe à Max',
+      upgrade_lede: '{n} crédits par mois au lieu de {m}, et tes Cloud Builds en tête de file sur {k} machines à la fois. {month} par mois ou {year} par an : Stripe calcule le changement au prorata, et les nouveaux crédits arrivent avec ta période suivante.',
       upgrade: 'Passer à Max',
       offers_fine: 'Prix TTC. Paiement et factures par Stripe, notre revendeur officiel.',
       dl_get: 'Télécharger {ext}',
 
       credits: 'Crédits',
-      per_credit: '1 crédit ≈ {n}\u00a0{unit} de {feature}',
-      per_unit: '{feature}\u00a0: {n} crédits par {unit}',
-      equiv_hours: 'Environ {n}\u00a0heures de {feature}',
-      equiv_minutes: 'Environ {n}\u00a0minutes de {feature}',
+      per_credit: '1 crédit ≈ {n} {unit} de {feature}',
+      per_unit: '{feature} : {n} crédits par {unit}',
+      equiv_hours: 'Environ {n} heures de {feature}',
+      equiv_minutes: 'Environ {n} minutes de {feature}',
       credits_left: 'crédits restants',
       allowance: 'Allocation du mois',
       allowance_trial: 'Crédits de l’essai',
@@ -355,7 +381,8 @@
       purchased: 'Achetés',
       purchased_left: '{n} restants',
       purchased_fine: 'Ils n’expirent jamais, et ne sont dépensés qu’une fois l’allocation épuisée.',
-      purchased_ended: 'Gardés sur ta licence pour ton prochain abonnement.',
+      purchased_ended: 'Gardés sur ton compte pour ton prochain abonnement.',
+      purchased_none: 'Achète une recharge quand tu veux : elle va sur ton compte, même avant d’ouvrir l’app.',
       spent_period: 'Cette période',
       spent_none: 'Rien de dépensé pour l’instant sur cette période.',
       buy_pack: 'Acheter {n}',
@@ -369,33 +396,60 @@
       payg_used: '{spent} sur {limit} utilisés ce mois-ci',
       payg_credits: '{n} crédits',
       payg_resets: 'Le compteur repart le {date}.',
-      payg_off_note: 'Désactivé\u00a0: les fonctions hébergées s’arrêtent quand tes crédits sont épuisés.',
+      payg_off_note: 'Désactivé : les fonctions hébergées s’arrêtent quand tes crédits sont épuisés.',
       payg_checkout_note: 'L’activer enregistre ta carte chez Stripe, sur un abonnement gratuit qui porte ce que tu utilises.',
       payg_r_first_purchase: 'Disponible après ton premier achat.',
-      payg_r_invoice_unpaid: 'En pause\u00a0: une facture est impayée. Règle-la depuis Gérer l’abonnement pour le réactiver.',
+      payg_r_invoice_unpaid: 'En pause : une facture est impayée. Règle-la depuis Gérer l’abonnement pour le réactiver.',
       payg_r_ended: 'Revient avec ton abonnement.',
       payg_on_toast: 'Le paiement à l’usage est activé, jusqu’à {limit} par mois.',
       payg_off_toast: 'Le paiement à l’usage est désactivé.',
-      payg_limit_toast: 'Limite mensuelle\u00a0: {limit}.',
-      err_payg_unavailable: 'Le paiement à l’usage n’est pas disponible sur cette licence.',
+      payg_limit_toast: 'Limite mensuelle : {limit}.',
+      err_payg_unavailable: 'Le paiement à l’usage n’est pas disponible sur ce compte pour le moment.',
       err_bad_request: 'Cette valeur n’est pas acceptée. Vérifie-la et réessaie.',
       h_payg: '{feature} · à l’usage',
 
-      machines: 'Machines',
-      machines_used: '{n} sur {seats} utilisées',
-      machines_active: 'Machines actives',
-      machines_manage: 'Gérer les machines et les téléchargements',
-      machine_unnamed: 'Machine {hash}',
-      seen: 'vue {when}',
-      activated: 'activée le {date}',
-      deactivate: 'Désactiver',
-      deactivate_label: 'Désactiver {name}',
-      machines_empty: 'Aucune machine n’utilise encore cette licence. Ouvre HangarAI et saisis ta clé, ou connecte-toi depuis Réglages › Licence.',
-      machines_fine: 'Pour passer HangarAI sur un autre ordinateur, désactive l’un des tiens ici, puis saisis ta clé sur le nouveau ou connecte-toi depuis Réglages › Licence.',
-      confirm_title: 'Désactiver {name}\u00a0?',
-      confirm_text: 'HangarAI s’y arrête dans la journée et demande une licence. Ses projets et réglages y restent, et tu pourras la réactiver plus tard.',
+      computers: 'Ordinateurs',
+      computers_title: 'Tes ordinateurs',
+      computers_fine: 'HangarAI fonctionne sur tous les ordinateurs où tu te connectes. Déconnecte-en un ici et l’app qui y tourne demande à se reconnecter.',
+      computers_empty_title: 'Aucun ordinateur pour l’instant',
+      computers_empty: 'Ouvre HangarAI et connecte-toi depuis Réglages › Compte, ou connecte plus bas un ordinateur sans navigateur. Il s’affiche ici dès qu’il est connecté.',
+      computer_legacy: 'HangarAI 3.0, pas encore connecté',
+      computer_legacy_short: '3.0, pas connecté',
+      computer_unnamed: 'Ordinateur #{hash}',
+      seen: 'vu {when}',
+      added: 'connecté {date}',
+      signed_out_on: 'Déconnecté {date}',
+      computers_out: 'Déconnectés',
+      rename: 'Renommer',
+      rename_label: 'Renommer {name}',
+      rename_field: 'Nom de l’ordinateur',
+      rename_save: 'Enregistrer',
+      renamed: 'Renommé en {name}.',
+      err_rename: 'Ce nom n’est pas accepté : une ligne, de 1 à 100 caractères.',
+      sign_out_computer: 'Déconnecter',
+      sign_out_label: 'Déconnecter {name}',
+      confirm_title: 'Déconnecter {name} ?',
+      confirm_text: 'HangarAI y demandera de se reconnecter. Ses projets et réglages y restent, et tu pourras le reconnecter plus tard.',
+      confirm_text_legacy: 'HangarAI 3.0 s’y arrête à sa prochaine vérification et demande de se connecter. Ses projets et réglages y restent.',
       cancel: 'Annuler',
-      deactivated: '{name} est désactivée.',
+      signed_out_toast: '{name} est déconnecté.',
+
+      connect_title: 'Connecter un ordinateur',
+      connect_lede: 'Pour un serveur, une machine de build ou tout ordinateur sans navigateur : lance {cmd} dessus, puis saisis le code qu’il affiche.',
+      connect_label: 'Code',
+      connect_look: 'Continuer',
+      connect_asks_title: '{name} demande à se connecter',
+      connect_asks_text: 'Cet ordinateur demande à rejoindre ton compte. Ne le connecte que si c’est toi qui as lancé cette connexion.',
+      connect_go: 'Connecter',
+      connect_refuse: 'Refuser',
+      connect_done_title: '{name} est connecté',
+      connect_done_text: 'De retour dans son terminal, il se connecte tout seul en quelques secondes.',
+      connect_another: 'En connecter un autre',
+      connect_refused_title: 'Refusé',
+      connect_refused_text: '{name} reste déconnecté, et son code cesse de fonctionner tout seul.',
+      connect_invalid: 'Ce code n’est plus valable. Il sert une fois, pendant dix minutes : relance hangar-ai account sign-in pour en avoir un nouveau.',
+      connect_format: 'Un code fait 8 lettres et chiffres, comme K7QD-M2XP.',
+      err_invalid_code: 'Ce code n’est plus valable. Il sert une fois, pendant dix minutes : relance hangar-ai account sign-in pour en avoir un nouveau.',
 
       history: 'Historique des crédits',
       history_caption: 'Crédits reçus et dépensés, du plus récent au plus ancien',
@@ -410,61 +464,52 @@
       h_gift: 'Cadeau',
       h_refund: 'Remboursement',
       h_admin: 'Ajustement',
+      h_referral: 'Bonus de parrainage',
       history_empty: 'Rien pour l’instant. Ce que tu reçois et ce que dépensent les fonctions hébergées s’affiche ici.',
       history_more: 'Afficher plus',
       history_error: 'L’historique n’a pas pu être chargé.',
 
-      seat_free_one: 'Une place libre',
-      seat_free: '{n} places libres',
-      seat_free_text: 'Sur un autre ordinateur, ouvre HangarAI et saisis ta clé, ou connecte-toi depuis Réglages › Licence.',
-
-      nav_license: 'Licence',
+      nav_plan: 'Offre et crédits',
+      nav_plan_short: 'Offre',
       nav_referral: 'Parrainage',
-      nav_machines: 'Machines',
+      nav_computers: 'Ordinateurs',
       nav_billing_short: 'Factures',
       nav_billing: 'Factures et paiement',
       nav_billing_where: '(chez Stripe)',
-      page_license: 'Ta licence, tes crédits et leur historique.',
-      page_referral: '30 % de ce que paie chaque filleul, tant qu’il paie.',
-      page_machines: 'Les ordinateurs où ta licence est active, et HangarAI pour le suivant.',
+      page_plan: 'Ton offre, tes crédits et leur historique.',
+      page_referral: '30 % de ce que paie chaque filleul, tant qu’il paie.',
+      page_computers: 'Les ordinateurs connectés à ton compte, et HangarAI pour le suivant.',
 
       downloads: 'Télécharger HangarAI',
       version: 'Version {v}',
-      this_computer: 'Cet ordinateur',
+      this_computer: 'Ton système',
       all_files: 'Tous les fichiers de la dernière version',
       downloads_fallback: 'Les téléchargements sont sur la page d’accueil.',
 
-      key_title: 'Tu as une clé de licence\u00a0?',
-      key_label: 'Clé de licence',
+      key_title: 'Une ancienne clé HANGAR- ?',
+      key_lede: 'Tu as acheté HangarAI avant les comptes ? Saisis sa clé une fois : son offre passe sur ton compte.',
+      key_label: 'Clé',
       key_add: 'Ajouter à mon compte',
-      key_added: 'La licence est sur ton compte.',
-      err_invalid_license: 'Ce n’est pas une clé de licence. Une clé commence par HANGAR-\u00a0; la page qui a suivi ton achat l’affichait.',
-      newkey_row: 'Clé de licence',
-      newkey_kept: 'Affichée une fois, quand elle a été faite',
-      newkey: 'Nouvelle clé',
-      newkey_title: 'Faire une nouvelle clé\u00a0?',
-      newkey_text: 'La clé actuelle cesse de fonctionner. Les ordinateurs qui utilisent déjà cette licence la gardent\u00a0; le suivant prend la nouvelle clé.',
-      newkey_confirm: 'Faire une nouvelle clé',
-      newkey_made: 'Voici ta nouvelle clé. Garde-la en lieu sûr\u00a0: elle n’est affichée qu’une fois.',
-      newkey_copy: 'Copier',
-      newkey_copied: 'Clé copiée',
-      err_license_held: 'Cette licence est sur un autre compte HangarAI.',
+      key_added: 'L’offre est sur ton compte maintenant.',
+      err_invalid_key: 'Cette clé n’est pas reconnue. Elle commence par HANGAR- et ne sert qu’une fois.',
+      err_claimed_elsewhere: 'Cette clé est déjà sur un autre compte HangarAI',
 
       feature_dictation: 'Dictée',
       unit_minute: 'min',
 
-      thanks: 'Merci\u00a0! Ton achat s’affiche ici d’ici une minute.',
-      err_already_subscribed: 'Cette licence l’a déjà. Gère-la depuis Gérer l’abonnement.',
-      err_license_needed: 'Les crédits vont sur une licence, et ce compte n’en a pas encore.',
+      thanks: 'Merci ! Ton achat s’affiche ici d’ici une minute.',
+      err_already_subscribed: 'Ton offre l’a déjà. Gère-la depuis Gérer l’abonnement.',
       err_billing_unavailable: 'Les paiements sont indisponibles pour le moment. Réessaie dans quelques minutes.',
-      err_no_customer: 'Rien d’acheté sur ce compte pour l’instant\u00a0: les factures apparaissent après ton premier achat.',
+      err_no_customer: 'Rien d’acheté sur ce compte pour l’instant : les factures apparaissent après ton premier achat.',
       err_generic: 'Ça n’a pas marché. Réessaie dans un instant.',
       err_network: 'Le serveur de comptes est injoignable. Vérifie ta connexion.',
 
       mock_label: 'Mode démo',
       mock_text: 'Données inventées, et rien ne quitte cette page.',
       mock_account: 'Compte',
-      mock_go: 'Mode démo\u00a0: ici HangarAI ouvrirait {url}',
+      mock_go: 'Mode démo : ici HangarAI ouvrirait {url}',
+      mock_hint_connect: 'Codes à essayer\u00a0: K7QD-M2XP (build-01), M4CB-0K23 (MacBook de Léa).',
+      mock_hint_key: 'Une ancienne clé qui finit par TAKEN est celle d’un autre compte\u00a0; toute autre clé bien formée marche.',
       ok: 'OK',
       today: 'aujourd’hui',
       just_now: 'à l’instant'
@@ -568,36 +613,49 @@
   /* ── 3. state ──────────────────────────────────────────────── */
 
   var api = null;
-  var TABS = ['license', 'referral', 'machines'];
+  var TABS = ['plan', 'referral', 'computers'];
 
   // The tab is the address's hash: #referral is "Invite & earn" (the
-  // app's Settings › License links there), #machines the machines and
-  // the downloads, anything else the license and its credits.
+  // app's Settings › Account links there), #computers the computers and
+  // the downloads (#machines, as it was called, too), anything else the
+  // plan and its credits.
   function tabOf(hash) {
     if (RF_MOD && /^#referral$/.test(hash || '')) return 'referral';
-    return /^#machines$/.test(hash || '') ? 'machines' : 'license';
+    return /^#(computers|machines)$/.test(hash || '') ? 'computers' : 'plan';
   }
+
+  // A code of `hangar-ai account sign-in`: 8 capitals and digits, as typed
+  // with or without the hyphen in the middle.
+  function cleanCode(raw) {
+    var code = String(raw || '').toUpperCase().replace(/[\s-]/g, '');
+    return /^[A-Z0-9]{8}$/.test(code) ? code : null;
+  }
+
+  function showCode(code) {
+    return code.slice(0, 4) + '-' + code.slice(4);
+  }
+
+  // ?connect=<code>: the address the terminal printed.
+  var asked = cleanCode(params.get('connect'));
 
   var state = {
-    tab: tabOf(location.hash),
-    view: 'loading',      // loading | signedout | signingin | down | ready
+    tab: asked ? 'computers' : tabOf(location.hash),
+    view: 'loading',      // loading | signedout | signingin | down | suspended | ready
     notice: null,         // { tone, key } over the sign-in card
-    summary: null,
-    current: null,        // the license on screen
-    history: {},          // license id → { entries, next, loading, error }
+    summary: null,        // GET /v1/portal/account
+    history: null,        // { entries, next, loading, error, done } once asked
     downloads: null,      // { version, plats, all } once read from the home page
-    busy: {},             // what is under way: 'buy:<product>', 'portal', 'seat:<id>', 'key', 'newkey:<id>', 'signin'
+    busy: {},             // what is under way: 'buy:<product>', 'portal', 'out:<id>', 'key', 'signin'
     keyError: null,
-    keys: {},             // license id → the new key made for it, shown until the page is left
-    flash: null           // an error shown in the license panel
+    keyValue: '',
+    flash: null,          // an error shown in the plan panel
+    rename: null,         // { id, value, error, busy }: the computer being renamed
+    // Connect a computer: idle (the field), looking, asking (the computer
+    // that asks, with « Connect »), connecting, done, refused. `lead`: the
+    // code came in the address, so the panel comes first.
+    connect: { phase: 'idle', value: asked ? showCode(asked) : '', code: null, computer: null, error: null, lead: !!asked, auto: !!asked }
   };
   var after = null;       // a selector to focus once drawn
-
-  function license() {
-    var list = (state.summary && state.summary.licenses) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === state.current) return list[i];
-    return list[0] || null;
-  }
 
   function errorKey(err) {
     var code = err && err.code;
@@ -633,6 +691,7 @@
         sessionStorage.setItem(PENDING, JSON.stringify({
           state: p.state, verifier: p.verifier, at: Date.now(),
           buy: A.PRODUCTS.indexOf(next) >= 0 ? next : null,
+          connect: state.connect.lead ? cleanCode(state.connect.value) : null,
           tab: state.tab
         }));
       } catch (e) { /* without storage the return is refused as expired, and says so */ }
@@ -647,10 +706,16 @@
   function finishSignIn(code, returnedState, error) {
     var pending = readPending();
     cleanUrl(['code', 'state', 'error']);
-    // GitHub's way back drops the hash: the tab comes from the sign-in.
+    // GitHub's way back drops the hash and the query: the tab, the code
+    // of the computer that asks and the product to buy come from the sign-in.
     if (pending && TABS.indexOf(pending.tab) > 0) {
       state.tab = pending.tab;
       history.replaceState(null, '', location.pathname + location.search + '#' + pending.tab);
+    }
+    var back = pending && cleanCode(pending.connect);
+    if (back) {
+      state.tab = 'computers';
+      state.connect = { phase: 'idle', value: showCode(back), code: null, computer: null, error: null, lead: true, auto: true };
     }
     if (error) {
       state.view = 'signedout';
@@ -665,7 +730,11 @@
     state.view = 'signingin';
     render();
     api.session(code, pending.verifier).then(function () {
-      if (pending.buy) params.set('buy', pending.buy);
+      if (pending.buy) {
+        params.set('buy', pending.buy);
+        // From buy/, the way back from Stripe is buy/'s too.
+        state.buyBack = pending.back === 'buy';
+      }
       load({ focus: '#acct-title' });
     }, function (err) {
       state.view = err.code === 'network' ? 'down' : 'signedout';
@@ -674,29 +743,42 @@
     });
   }
 
+  // A refusal that is not the call's own: the session ended (the sign-in
+  // again), or the account was suspended (its own screen). True when it
+  // was handled.
+  function gone(err) {
+    if (err && err.status === 401) {
+      load();
+      return true;
+    }
+    if (err && err.code === 'account_suspended') {
+      state.summary = null;
+      state.view = 'suspended';
+      render();
+      return true;
+    }
+    return false;
+  }
+
   function load(opts) {
     opts = opts || {};
     if (!state.summary) {
       state.view = 'loading';
       render();
     }
-    return api.summary().then(function (summary) {
+    return api.account().then(function (summary) {
       seen(true);
       state.summary = summary;
-      var still = summary.licenses.some(function (l) { return l.id === state.current; });
-      if (!still) state.current = summary.licenses.length ? summary.licenses[0].id : null;
-      var lic = license();
       // The first page of the history before the page is drawn, the first
       // time: it comes in whole rather than growing under the reader.
-      var first = state.view !== 'ready' && lic && !state.history[lic.id];
-      var history = lic && (!state.history[lic.id] || opts.fresh)
-        ? loadHistory(lic.id, true, first) : Promise.resolve();
+      var first = state.view !== 'ready' && !state.history;
+      var history = !state.history || opts.fresh ? loadHistory(true, first) : Promise.resolve();
       return (first ? history : Promise.resolve()).then(function () {
         state.view = 'ready';
         after = opts.focus || after;
         render();
         if (state.tab === 'referral' && RF) RF.load();
-        resumeBuy();
+        resume();
       });
     }, function (err) {
       if (err.status === 401) {
@@ -705,6 +787,10 @@
         state.summary = null;
         state.view = 'signedout';
         state.notice = was || opts.focus ? { tone: 'warn', key: 'err_session' } : state.notice;
+      } else if (err.code === 'account_suspended') {
+        seen(true);
+        state.summary = null;
+        state.view = 'suspended';
       } else {
         state.view = 'down';
       }
@@ -713,15 +799,15 @@
   }
 
   // The first page holds a dozen lines; each "Show more" thirty.
-  function loadHistory(id, fresh, quiet) {
-    var h = state.history[id];
-    if (!h || fresh) h = state.history[id] = { entries: [], next: null, loading: false, error: false, done: false };
+  function loadHistory(fresh, quiet) {
+    var h = state.history;
+    if (!h || fresh) h = state.history = { entries: [], next: null, loading: false, error: false, done: false };
     if (h.loading) return Promise.resolve();
     h.loading = true;
     h.error = false;
     if (!quiet) render();
     var count = h.entries.length;
-    return api.history(id, fresh ? null : h.next, count ? 30 : 12).then(function (page) {
+    return api.history(fresh ? null : h.next, count ? 30 : 12).then(function (page) {
       h.entries = h.entries.concat(page.entries || []);
       h.next = page.next || null;
       h.done = true;
@@ -731,7 +817,7 @@
     }, function (err) {
       h.loading = false;
       h.error = true;
-      if (err.status === 401 && !quiet) return load();
+      if (!quiet && gone(err)) return;
       if (!quiet) render();
     });
   }
@@ -749,21 +835,19 @@
     location.assign(url);
   }
 
-  function buy(product, lic, extra) {
+  function buy(product, extra) {
     var key = 'buy:' + product;
     if (state.busy[key]) return;
     state.busy[key] = true;
     state.flash = null;
     render();
-    var body = Object.assign({ product: product, 'return': 'account' }, extra || {});
-    if (lic) body.license = lic.id;
-    api.checkout(body).then(function (res) {
+    api.checkout(Object.assign({ product: product, 'return': 'account' }, extra || {})).then(function (res) {
       delete state.busy[key];
       render();
       go(res.url);
     }, function (err) {
       delete state.busy[key];
-      if (err.status === 401) return load();
+      if (gone(err)) return;
       state.flash = errorKey(err);
       after = '#flash';
       render();
@@ -772,64 +856,69 @@
 
   /* pay as you go ------------------------------------------------- */
 
-  function payg(lic) {
-    return lic && lic.credits && lic.credits.payg;
+  function payg() {
+    return state.summary && state.summary.credits && state.summary.credits.payg;
   }
 
-  function setPayg(lic, body, toastKey) {
+  function setPayg(body, toastKey) {
     if (state.busy.payg) return;
     state.busy.payg = true;
     state.paygError = null;
     render();
-    api.setPayg(lic.id, body).then(function (res) {
+    api.setPayg(body).then(function (res) {
       delete state.busy.payg;
-      lic.credits.payg = res.payg;
+      state.summary.credits.payg = res.payg;
       state.paygCustom = false;
       toast(t(toastKey, { limit: price(res.payg.limit) }));
       after = '#payg-switch';
       render();
     }, function (err) {
       delete state.busy.payg;
-      if (err.status === 401) return load();
-      if (err.code === 'payg_checkout_needed') return buy('payg', lic, { payg_limit: body.limit });
+      if (gone(err)) return;
+      if (err.code === 'payg_checkout_needed') return buy('payg', { payg_limit: body.limit });
       state.paygError = errorKey(err);
       render();
     });
   }
 
-  function togglePayg(lic) {
-    var p = payg(lic);
-    if (p.enabled) return setPayg(lic, { enabled: false }, 'payg_off_toast');
+  function togglePayg() {
+    var p = payg();
+    if (p.enabled) return setPayg({ enabled: false }, 'payg_off_toast');
     var presets = (p.limits && p.limits.presets) || [];
     var limit = p.limit || { amount: presets[1] || presets[0] || 1000, currency: 'EUR' };
     // Without a subscription to carry it, the first time goes through
     // Stripe to save a card; the webhook turns it on with this limit.
-    if (p.setup === 'checkout') return buy('payg', lic, { payg_limit: limit });
-    setPayg(lic, { enabled: true, limit: limit }, 'payg_on_toast');
+    if (p.setup === 'checkout') return buy('payg', { payg_limit: limit });
+    setPayg({ enabled: true, limit: limit }, 'payg_on_toast');
   }
 
-  function setLimit(lic, amount) {
-    var p = payg(lic);
-    setPayg(lic, { enabled: true, limit: { amount: amount, currency: (p.limit && p.limit.currency) || 'EUR' } }, 'payg_limit_toast');
+  function setLimit(amount) {
+    var p = payg();
+    setPayg({ enabled: true, limit: { amount: amount, currency: (p.limit && p.limit.currency) || 'EUR' } }, 'payg_limit_toast');
   }
 
-  // ?buy=<product>, from buy/ when a pack needed a license: once signed
-  // in, the checkout for the license on screen.
-  function resumeBuy() {
+  // What the address brought: ?buy=<product> (a link of the old buy
+  // page), once signed in, goes to its checkout; ?connect=<code> looks the
+  // code up, so that « Connect » is one click.
+  function resume() {
     var product = params.get('buy');
-    if (!product) return;
-    params.delete('buy');
-    cleanUrl(['buy']);
-    if (A.PRODUCTS.indexOf(product) < 0) return;
-    var lic = license();
-    if (/^credits_/.test(product) && !lic) {
-      state.flash = 'err_license_needed';
-      return render();
+    if (product !== null) {
+      params.delete('buy');
+      cleanUrl(['buy']);
+      if (A.PRODUCTS.indexOf(product) >= 0) buy(product, state.buyBack ? { 'return': 'buy' } : null);
     }
-    buy(product, lic);
+    if (params.get('connect') !== null) {
+      params.delete('connect');
+      cleanUrl(['connect']);
+    }
+    if (state.connect.auto) {
+      state.connect.auto = false;
+      var code = cleanCode(state.connect.value);
+      if (code) connectLook(state.connect.value);
+    }
   }
 
-  // From the license panel, a refusal shows in it; from the sidebar,
+  // From the plan panel, a refusal shows in it; from the sidebar,
   // which stays beside every tab, in a toast.
   function openPortal(opts) {
     var fromSide = !!(opts && opts.side);
@@ -837,14 +926,13 @@
     state.busy.portal = true;
     state.flash = null;
     render();
-    var lic = license();
-    api.billingPortal(lic ? { license: lic.id } : {}).then(function (res) {
+    api.billingPortal().then(function (res) {
       delete state.busy.portal;
       render();
       go(res.url);
     }, function (err) {
       delete state.busy.portal;
-      if (err.status === 401) return load();
+      if (gone(err)) return;
       if (fromSide) {
         toast(t(errorKey(err)));
         return render();
@@ -855,98 +943,158 @@
     });
   }
 
-  function machineName(m) {
-    return m.name || t('machine_unnamed', { hash: m.machine });
+  /* computers ------------------------------------------------------ */
+
+  function startRename(c) {
+    state.rename = { id: c.id, value: c.name, error: null, busy: false };
+    after = '#rename-input';
+    render();
   }
 
-  function deactivate(lic, m) {
-    var name = machineName(m);
+  function stopRename(c) {
+    state.rename = null;
+    after = '[data-computer="' + c.id + '"] .machine__rename';
+    render();
+  }
+
+  function saveRename(c) {
+    var r = state.rename;
+    var name = r.value.trim();
+    if (!name || name.length > 100 || /[\r\n]/.test(name)) {
+      r.error = 'err_rename';
+      after = '#rename-input';
+      return render();
+    }
+    if (name === c.name) return stopRename(c);
+    r.busy = true;
+    r.error = null;
+    render();
+    api.renameComputer(c.id, name).then(function () {
+      state.rename = null;
+      toast(t('renamed', { name: name }));
+      after = '[data-computer="' + c.id + '"] .machine__rename';
+      load();
+    }, function (err) {
+      r.busy = false;
+      if (gone(err)) return;
+      r.error = err.code === 'bad_request' ? 'err_rename' : errorKey(err);
+      after = '#rename-input';
+      render();
+    });
+  }
+
+  function signOutComputer(c) {
     dialog({
-      title: t('confirm_title', { name: name }),
-      text: t('confirm_text'),
-      confirm: t('deactivate'),
+      title: t('confirm_title', { name: c.name }),
+      text: t(c.legacy ? 'confirm_text_legacy' : 'confirm_text'),
+      confirm: t('sign_out_computer'),
       cancel: t('cancel'),
       danger: true
     }).then(function (yes) {
       if (!yes) return;
-      var key = 'seat:' + m.id;
+      var key = 'out:' + c.id;
       state.busy[key] = true;
       render();
-      api.deactivate(lic.id, m.id).then(function () {
+      api.signOutComputer(c.id).then(function () {
         delete state.busy[key];
-        toast(t('deactivated', { name: name }));
-        load({ focus: '#machines-title' });
+        toast(t('signed_out_toast', { name: c.name }));
+        load({ focus: '#computers-title' });
       }, function (err) {
         delete state.busy[key];
-        if (err.status === 401) return load();
+        if (gone(err)) return;
+        // Gone already (signed out from elsewhere): the list is drawn again.
+        if (err.status === 404) return load({ focus: '#computers-title' });
         toast(t(errorKey(err)));
         render();
       });
     });
   }
 
-  function claim(key) {
+  /* connect a computer ---------------------------------------------- */
+
+  // Looks the code up: the computer that asks, with its name and system.
+  function connectLook(raw) {
+    var c = state.connect;
+    var code = cleanCode(raw);
+    c.value = String(raw || '');
+    c.error = null;
+    if (!code) {
+      c.phase = 'idle';
+      c.error = 'connect_format';
+      after = '#connect-input';
+      return render();
+    }
+    c.phase = 'looking';
+    c.code = code;
+    render();
+    api.asking(code).then(function (who) {
+      c.phase = 'asking';
+      c.computer = who;
+      after = '#connect-go';
+      render();
+    }, function (err) {
+      if (gone(err)) return;
+      c.phase = 'idle';
+      c.error = err.code === 'invalid_code' ? 'connect_invalid' : errorKey(err);
+      after = '#connect-input';
+      render();
+    });
+  }
+
+  function connectGo() {
+    var c = state.connect;
+    if (c.phase !== 'asking') return;
+    c.phase = 'connecting';
+    render();
+    api.connect(c.code).then(function (who) {
+      c.phase = 'done';
+      c.computer = who;
+      c.lead = false;
+      after = '#connect-again';
+      render();
+      // It is on the list now.
+      load();
+    }, function (err) {
+      if (gone(err)) return;
+      c.phase = 'idle';
+      c.error = err.code === 'invalid_code' ? 'connect_invalid' : errorKey(err);
+      after = '#connect-input';
+      render();
+    });
+  }
+
+  function connectRefuse() {
+    var c = state.connect;
+    c.phase = 'refused';
+    after = '#connect-again';
+    render();
+  }
+
+  function connectAgain() {
+    state.connect = { phase: 'idle', value: '', code: null, computer: null, error: null, lead: false, auto: false };
+    after = '#connect-input';
+    render();
+  }
+
+  /* an old key ------------------------------------------------------ */
+
+  function claimKey(key) {
     if (state.busy.key) return;
     state.busy.key = true;
     state.keyError = null;
     render();
-    api.claim(key).then(function (res) {
+    api.claimKey(key).then(function () {
       delete state.busy.key;
-      state.current = res.license.id;
+      state.keyValue = '';
       toast(t('key_added'));
-      load({ focus: '#lic-title', fresh: true });
+      load({ focus: '#plan-title', fresh: true });
     }, function (err) {
       delete state.busy.key;
-      if (err.status === 401) return load();
+      if (gone(err)) return;
       state.keyError = errorKey(err);
       after = '#key-input';
       render();
     });
-  }
-
-  // A new key for a license of the account (POST …/licenses/{id}/key):
-  // shown on the license's panel until the page is left, never kept.
-  function newKey(lic) {
-    dialog({
-      title: t('newkey_title'),
-      text: t('newkey_text'),
-      confirm: t('newkey_confirm'),
-      cancel: t('cancel')
-    }).then(function (yes) {
-      if (!yes) return;
-      var key = 'newkey:' + lic.id;
-      state.busy[key] = true;
-      render();
-      api.newKey(lic.id).then(function (res) {
-        delete state.busy[key];
-        state.keys[lic.id] = res.key;
-        after = '#newkey-copy';
-        toast(t('newkey_made'));
-        render();
-      }, function (err) {
-        delete state.busy[key];
-        if (err.status === 401) return load();
-        toast(t(errorKey(err)));
-        render();
-      });
-    });
-  }
-
-  function copyKey(text) {
-    function select() {
-      var code = document.getElementById('newkey-value');
-      if (!code) return;
-      var range = document.createRange();
-      range.selectNodeContents(code);
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast(t('newkey_copied')); }, select);
-    } else {
-      select();
-    }
   }
 
   function signOut() {
@@ -956,7 +1104,8 @@
     function done() {
       seen(false);
       if (RF) RF.reset();
-      state = Object.assign(state, { view: 'signedout', summary: null, history: {}, busy: {}, flash: null,
+      state = Object.assign(state, { view: 'signedout', summary: null, history: null, busy: {}, flash: null, rename: null,
+        connect: { phase: 'idle', value: '', code: null, computer: null, error: null, lead: false, auto: false },
         notice: { tone: 'info', key: 'err_signed_out' } });
       after = '#signin-title';
       render();
@@ -1014,7 +1163,9 @@
     computer: '<rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 13.75h5M8 11.25v2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     offline: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.75v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".85" fill="currentColor"/>',
     external: '<path d="M6.5 3.25h-3a1 1 0 0 0-1 1v8.25a1 1 0 0 0 1 1h8.25a1 1 0 0 0 1-1v-3M9.25 2.5h4.25v4.25M13.25 2.75 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
-    license: '<circle cx="5.25" cy="10.75" r="2.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="m7.25 8.75 5.5-5.5M10.5 5.5l1.75 1.75M12.25 3.75 13.5 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    plan: '<rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M1.75 6.5h12.5M4.5 10h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+    pause: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 5.5v5M9.5 5.5v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    check: '<path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
     gift: '<rect x="2.25" y="5.75" width="11.5" height="3" rx=".75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.25 8.75v4.5c0 .41.34.75.75.75h8c.41 0 .75-.34.75-.75v-4.5M8 5.75V14M8 5.75S6.75 2.25 4.9 2.5c-1.2.16-1.25 1.9-.05 2.55C5.9 5.6 8 5.75 8 5.75Zm0 0s1.25-3.5 3.1-3.25c1.2.16 1.25 1.9.05 2.55C10.1 5.6 8 5.75 8 5.75Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     receipt: '<path d="M3.5 1.75h9v12.5l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1V1.75Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75H8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     signout: '<path d="M6.25 2.75h-2.5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h2.5M10.25 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1059,11 +1210,13 @@
     var busy = !!state.busy.signin || state.view === 'signingin';
     var notice = state.notice;
     var invite = state.tab === 'referral';
+    var connect = state.connect.lead;
     return h('section.signin', { 'aria-labelledby': 'signin-title' },
       h('div.signin__card' + (invite ? '.signin__card--invite' : ''),
         h('div.signin__mark', brandMark(36)),
         h('h1.signin__title#signin-title', { tabindex: '-1' }, t(invite ? 'rf_signin_title' : 'signin_title')),
-        h('p.signin__lede', t(invite ? 'rf_signin_lede' : 'signin_lede')),
+        h('p.signin__lede', t(invite ? 'rf_signin_lede' : connect ? 'signin_lede_connect' : 'signin_lede')),
+        connect ? h('p.signin__code', h('code', state.connect.value)) : null,
         notice ? h('div.notice.notice--' + notice.tone, { role: notice.tone === 'error' ? 'alert' : 'status' }, h('p', t(notice.key))) : null,
         state.view === 'signingin'
           ? h('p.signin__wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), t('signing_in'))
@@ -1071,8 +1224,7 @@
         h('p.signin__fine', t('signin_fine'), ' ', h('a', { href: '../privacy.html' }, t('signin_privacy')), '.')
       ),
       h('ul.signin__more',
-        h('li', t('signin_new')),
-        h('li', t('signin_key'))
+        h('li', t('signin_new'))
       )
     );
   }
@@ -1088,6 +1240,20 @@
           render();
           load().then(function () { delete state.busy.retry; render(); });
         } })
+      )
+    );
+  }
+
+  // The owner suspended the account (403 account_suspended): nothing to
+  // draw but what to do, and the way out.
+  function viewSuspended() {
+    return h('section.signin', { 'aria-labelledby': 'susp-title' },
+      h('div.signin__card',
+        h('div.signin__mark.signin__mark--down', svg(ICON.pause, 28)),
+        h('h1.signin__title#susp-title', { tabindex: '-1' }, t('suspended_title')),
+        h('p.signin__lede', t('suspended_text')),
+        h('a.btn.btn--primary.btn--block.btn--lg', { href: 'mailto:contact@hangarai.dev' }, t('suspended_write')),
+        button(t('sign_out'), { block: true, busy: state.busy.signout, onclick: signOut })
       )
     );
   }
@@ -1115,7 +1281,7 @@
           h('div.panel.panel--bones', bone('bone--line'), bone('bone--row'), bone('bone--row')),
           h('div.panel.panel--bones', bone('bone--line'), bone('bone--big'), bone('bone--line')),
           h('div.panel.panel--bones.rf-funnel', bone('bone--line'), bone('bone--row'), bone('bone--row'))));
-    } else if (state.tab === 'machines') {
+    } else if (state.tab === 'computers') {
       body = h('div.acct-stack', { 'aria-hidden': 'true' },
         h('div.panel.panel--bones', bone('bone--line'), bone('bone--row'), bone('bone--row')),
         h('div.panel.panel--bones', bone('bone--line'), bone('bone--row')));
@@ -1150,51 +1316,31 @@
   }
 
   function pageTab() {
-    return state.tab === 'referral' && !RF ? 'license' : state.tab;
+    return state.tab === 'referral' && !RF ? 'plan' : state.tab;
   }
 
   function pageBody(s) {
     var tab = pageTab();
-    var lic = license();
     var head = h('header.acct-page__head',
       h('h1.acct-page__title#acct-title', { tabindex: '-1' },
-        t(tab === 'referral' ? 'tab_referral' : tab === 'machines' ? 'machines' : 'tab_license')),
+        t(tab === 'referral' ? 'tab_referral' : tab === 'computers' ? 'computers' : 'nav_plan')),
       h('p.acct-page__lede', t('page_' + tab)));
-    var several = tab !== 'referral' && s.licenses.length > 1 ? picker(s.licenses) : null;
     if (tab === 'referral') return [head, RF.view()];
-    if (tab === 'machines') return [head, several, lic ? machinesPanel(lic) : null, downloadsPanel()];
-    if (!lic) return [head, h('div.acct-stack', nonePanel(s), downloadsPanel(), keyPanel())];
-    // Wide, the license, its credits and their history side by side;
-    // narrower, the license over the two others; on a phone, one column.
-    return [head, several,
+    if (tab === 'computers') {
+      // A code that came in the address comes first: it is what the visit
+      // is for.
+      var lead = state.connect.lead;
+      return [head, h('div.acct-stack',
+        lead ? connectPanel() : null, computersPanel(s), lead ? null : connectPanel(), downloadsPanel())];
+    }
+    // Wide, the plan with an old key to type, its credits and their
+    // history side by side; narrower, the plan over the two others; on a
+    // phone, one column.
+    return [head,
       h('div.lic-grid',
-        h('div.lic-grid__a', licensePanel(lic, s), seatsPanel(lic), keyPanel()),
-        creditsPanel(lic, s),
-        historyPanel(lic))];
-  }
-
-  // The machines at a glance, beside the license: the Machines tab has
-  // the rest (deactivating one, the downloads).
-  function seatsPanel(l) {
-    return h('section.panel.seats-card', { 'aria-labelledby': 'seats-title' },
-      h('div.panel__head',
-        h('h2.panel__title#seats-title', t('machines')),
-        h('p.panel__aside', t('machines_used', { n: num(l.machines.length), seats: num(l.seats) }))),
-      h('div.seats', { 'aria-hidden': 'true' },
-        Array.apply(null, Array(Math.min(l.seats, 12))).map(function (_, i) {
-          return h('i' + (i < l.machines.length ? '.on' : ''));
-        })),
-      l.machines.length
-        ? h('ul.seats-card__list', l.machines.map(function (m) {
-          return h('li',
-            h('span.seats-card__icon', svg(ICON.computer, 14)),
-            h('span.seats-card__name', machineName(m)),
-            h('span.seats-card__meta', [osName(m.os), t('seen', { when: ago(m.last_seen_at) })].filter(Boolean).join(' · ')));
-        }))
-        : h('p.machines__empty', t('machines_empty')),
-      h('p.seats-card__more', h('a', { href: '#machines', onclick: function (ev) { goTab(ev, 'machines'); } },
-        t('machines_manage'), ' ', h('span', { 'aria-hidden': 'true' }, '\u2192')))
-    );
+        h('div.lic-grid__a', planPanel(s), keyPanel(s)),
+        creditsPanel(s),
+        historyPanel())];
   }
 
   // A link to another tab of the page: the hash says which, and the
@@ -1226,7 +1372,6 @@
 
   function sidebar(s) {
     var a = s.account;
-    var lic = license();
     var name = a.display_name || a.email || t('signin_title');
     return h('div.acct-side',
       h('div.acct-side__in',
@@ -1236,11 +1381,11 @@
             h('p.acct-who__name#acct-name', { title: name }, name),
             a.email ? h('p.acct-who__mail', { title: a.email }, a.email) : null)),
         h('nav.acct-nav', { 'aria-label': t('tabs_label') },
-          navTab('license', ICON.license, 'tab_license', 'nav_license'),
+          navTab('plan', ICON.plan, 'nav_plan', 'nav_plan_short'),
           RF ? navTab('referral', ICON.gift, 'tab_referral', 'nav_referral',
-            h('span.acct-nav__rate', { 'aria-hidden': 'true' }, '30 %')) : null,
-          navTab('machines', ICON.computer, 'machines', 'nav_machines',
-            lic ? h('span.acct-nav__count', { 'aria-hidden': 'true' }, num(lic.machines.length) + '/' + num(lic.seats)) : null),
+            h('span.acct-nav__rate', { 'aria-hidden': 'true' }, '30 %')) : null,
+          // (No count: a computer is never one of so many.)
+          navTab('computers', ICON.computer, 'computers', 'nav_computers'),
           // Invoices and the subscription live at Stripe, the merchant of
           // record: this one leaves the page, and says so.
           s.billing && s.billing.portal ? [
@@ -1301,87 +1446,83 @@
     return avatarCache.el;
   }
 
-  function picker(list) {
-    return h('div.lic-pick', { role: 'group', 'aria-label': t('licenses') },
-      list.map(function (l) {
-        return h('button.lic-pick__btn', {
-          type: 'button',
-          'aria-pressed': String(l.id === (license() || {}).id),
-          onclick: function () {
-            state.current = l.id;
-            state.flash = null;
-            if (!state.history[l.id]) loadHistory(l.id, true);
-            render();
-          }
-        }, kindName(l), h('span.lic-pick__id', l.id));
-      })
-    );
-  }
-
-  // A subscription is HangarAI Pro or HangarAI Max, by its product.
-  function kindName(l) {
-    if (l.kind === 'subscription' && isMax(l)) return t('kind_max');
-    return t('kind_' + (STR.en['kind_' + l.kind] ? l.kind : 'unknown'));
-  }
-
-  function isMax(l) {
-    return /^max_/.test(l.plan || '');
-  }
-
   function planOf(s, product) {
     return (s.plans || []).filter(function (p) { return p.product === product; })[0] || null;
   }
 
-  // The status line: a pill and a sentence, by kind and status.
-  function statusOf(l, s) {
-    var plan = l.plan && (s.plans || []).filter(function (p) { return p.product === l.plan; })[0];
-    var planPrice = plan ? t(plan.interval === 'year' ? 'per_year' : 'per_month', { price: price(plan.price) }) : null;
-    if (l.status === 'revoked') return { pill: pill(t('st_revoked'), 'danger'), text: t('revoked_text', { date: date(l.ends_at || Date.now()) }) };
-    if (l.kind === 'trial') {
-      if (l.status === 'ended') return { pill: pill(t('st_ended'), 'muted'), text: t('trial_ended', { date: date(l.ends_at) }) };
-      var left = daysUntil(l.ends_at);
+  // What the account is on, in words: a name, a pill and a sentence, from
+  // its plan, its subscription and its trial. `offers` says what the panel
+  // sells under it, if anything.
+  function situation(s) {
+    var plan = s.plan;
+    var sub = s.subscription;
+    if (plan === 'trial') {
+      var end = s.until || (s.trial && s.trial.ends_at) || Date.now();
+      var left = daysUntil(end);
       return {
-        pill: pill(t('st_trial'), 'yours'),
-        text: left === 0 ? t('trial_today') : t(left === 1 ? 'trial_left_one' : 'trial_left', { n: left, date: date(l.ends_at) }),
-        trial: Math.min(14, Math.max(1, 14 - left + 1))
+        id: 'trial', name: t('plan_trial'), pill: pill(t('st_trial'), 'yours'),
+        text: left === 0 ? t('trial_today') : t(left === 1 ? 'trial_left_one' : 'trial_left', { n: left, date: date(end) }),
+        trial: Math.min(14, Math.max(1, 14 - left + 1)), offers: 'offers_trial'
       };
     }
-    if (l.kind === 'subscription') {
-      if (l.status === 'ended') return { pill: pill(t('st_ended'), 'muted'), text: t('ended_text', { date: date(l.ends_at) }) };
-      if (l.status === 'canceling') return { pill: pill(t('st_canceling'), 'waiting'), text: t('canceling_text', { date: date(l.ends_at) }) };
-      if (l.status === 'past_due') return { pill: pill(t('st_past_due'), 'waiting'), text: t('past_due_text') };
-      return { pill: pill(t('st_active'), 'ok'), text: [l.renews_at ? t('renews', { date: date(l.renews_at) }) : null, planPrice].filter(Boolean).join(' · ') };
+    if (plan === 'free') {
+      return { id: 'free', name: t('plan_free'), pill: pill(t('st_free'), 'muted'), text: t('free_text'),
+        offers: 'offers_free', lede: 'offers_free_lede' };
     }
-    if (l.kind === 'lifetime') return { pill: pill(t('st_active'), 'ok'), text: t('lifetime_text', { date: date(l.created_at) }) };
-    if (l.kind === 'free_grant') return { pill: pill(t('st_free'), 'muted'), text: t('free_text') };
-    return { pill: pill(t('st_' + l.status) || l.status, 'muted'), text: '' };
+    if (plan === 'lifetime') {
+      return { id: 'lifetime', name: t('plan_lifetime'), pill: pill(t('st_active'), 'ok'), text: t('lifetime_text') };
+    }
+    if (plan === 'pro' || plan === 'max') {
+      var status = sub && sub.status;
+      var product = sub && sub.product;
+      var info = product && planOf(s, product);
+      var perPrice = info ? t(info.interval === 'year' ? 'per_year' : 'per_month', { price: price(info.price) }) : null;
+      var out = { id: plan, name: t('plan_' + plan), chip: product && STR.en['plan_' + product] ? t('plan_' + product) : null, sub: true };
+      if (status === 'canceling') {
+        return Object.assign(out, { pill: pill(t('st_canceling'), 'waiting'), text: t('canceling_text', { date: date((sub && sub.ends_at) || s.until || Date.now()) }) });
+      }
+      if (status === 'past_due') {
+        return Object.assign(out, { pill: pill(t('st_past_due'), 'waiting'), text: t('past_due_text'), due: true });
+      }
+      return Object.assign(out, {
+        pill: pill(t('st_active'), 'ok'),
+        text: [sub && sub.renews_at ? t('renews', { date: date(sub.renews_at) }) : null, perPrice].filter(Boolean).join(' · ')
+      });
+    }
+    // None: a subscription that ended, a trial that ended, or an account
+    // that never opened the app.
+    if (sub && sub.status === 'ended') {
+      return { id: 'ended', name: t('plan_ended'), pill: pill(t('st_ended'), 'muted'),
+        text: t('ended_text', { date: date(sub.ends_at || Date.now()) }), offers: 'offers_ended' };
+    }
+    if (s.trial && s.trial.ends_at && !s.trial.available) {
+      return { id: 'trial_ended', name: t('plan_ended'), pill: pill(t('st_ended'), 'muted'),
+        text: t('trial_ended', { date: date(s.trial.ends_at) }), offers: 'offers_trial' };
+    }
+    return { id: 'none', name: t('plan_none'), pill: pill(t('st_none'), 'muted'), text: t('none_text'),
+      offers: 'offers_none', lede: 'offers_none_lede' };
   }
 
-  function licensePanel(l, s) {
-    var st = statusOf(l, s);
-    var sub = l.kind === 'subscription' && l.status !== 'ended' && l.status !== 'revoked';
+  function planPanel(s) {
+    var st = situation(s);
+    var portal = s.billing && s.billing.portal;
     var actions = [];
-    if (sub && s.billing.portal) {
-      actions.push(button(l.status === 'past_due' ? t('update_card') : t('manage'), {
-        primary: l.status === 'past_due', busy: state.busy.portal, external: true, onclick: openPortal
+    if (st.sub && portal) {
+      actions.push(button(st.due ? t('update_card') : t('manage'), {
+        primary: !!st.due, busy: state.busy.portal, external: true, onclick: openPortal
       }));
     }
-    if (s.billing.portal) actions.push(button(t('invoices'), { busy: state.busy.portal && !sub, external: true, onclick: openPortal }));
+    if (portal) actions.push(button(t('invoices'), { busy: state.busy.portal && !st.sub, external: true, onclick: openPortal }));
 
     var offers = null;
-    if (l.kind === 'trial' || l.kind === 'free_grant' || (l.kind === 'subscription' && l.status === 'ended')) {
-      offers = offersBlock(l, s, l.kind === 'trial' ? 'offers_trial' : l.kind === 'free_grant' ? 'offers_free' : 'offers_ended',
-        l.kind === 'free_grant' ? 'offers_free_lede' : null);
-    } else if (l.kind === 'subscription' && l.status === 'active' && !isMax(l) && s.billing.portal) {
-      offers = upgradeBlock(l, s);
-    }
+    if (st.offers) offers = offersBlock(s, st.offers, st.lede);
+    else if (st.id === 'pro' && !st.due && portal && s.subscription && s.subscription.status !== 'canceling') offers = upgradeBlock(s);
 
-    return h('section.panel.lic', { 'aria-labelledby': 'lic-title' },
+    return h('section.panel.lic.lic--' + st.id, { 'aria-labelledby': 'plan-title' },
       h('div.lic__top',
         h('div.lic__main',
-          h('p.panel__eyebrow', t('license')),
-          h('h2.lic__name#lic-title', { tabindex: '-1' }, kindName(l),
-            l.plan && STR.en['plan_' + l.plan] ? h('span.chip', t('plan_' + l.plan)) : null),
+          h('p.panel__eyebrow', t('plan')),
+          h('h2.lic__name#plan-title', { tabindex: '-1' }, st.name, st.chip ? h('span.chip', st.chip) : null),
           h('p.lic__status', st.pill, h('span', st.text))
         ),
         actions.length ? h('div.lic__actions', actions) : null
@@ -1389,30 +1530,8 @@
       st.trial ? trialBar(st.trial) : null,
       state.flash ? h('div.notice.notice--error#flash', { role: 'alert', tabindex: '-1' }, h('p', t(state.flash))) : null,
       offers,
-      h('dl.lic__facts',
-        h('div', h('dt', t('license_id')), h('dd', h('code', l.id))),
-        h('div', h('dt', t('machines')), h('dd', h('a', { href: '#machines', onclick: function (ev) { goTab(ev, 'machines'); } },
-          t('machines_used', { n: num(l.machines.length), seats: num(l.seats) })))),
-        h('div', h('dt', t('since_label')), h('dd', date(l.created_at))),
-        keyFact(l)
-      )
-    );
-  }
-
-  // The key of a bought license: never shown again, a new one on demand.
-  function keyFact(l) {
-    if ((l.kind !== 'subscription' && l.kind !== 'lifetime') || l.status === 'revoked') return null;
-    var made = state.keys[l.id];
-    var busy = state.busy['newkey:' + l.id];
-    return h('div.lic__key',
-      h('dt', t('newkey_row')),
-      made
-        ? h('dd.newkey',
-          h('code.newkey__value#newkey-value', made),
-          button(t('newkey_copy'), { small: true, id: 'newkey-copy', onclick: function () { copyKey(made); } }))
-        : h('dd.newkey',
-          h('span.newkey__kept', t('newkey_kept')),
-          button(t('newkey'), { small: true, quiet: true, busy: busy, onclick: function () { newKey(l); } }))
+      h('p.lic__more', h('a', { href: '#computers', onclick: function (ev) { goTab(ev, 'computers'); } },
+        t('plan_computers'), ' ', h('span', { 'aria-hidden': 'true' }, '→')))
     );
   }
 
@@ -1421,16 +1540,6 @@
     return h('div.trial',
       h('div.trial__bar', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + pct + '%' })),
       h('p.trial__label', t('trial_day', { n: day }))
-    );
-  }
-
-  function nonePanel(s) {
-    return h('section.panel.lic', { 'aria-labelledby': 'lic-title' },
-      h('p.panel__eyebrow', t('license')),
-      h('h2.lic__name#lic-title', { tabindex: '-1' }, t('offers_none')),
-      h('p.lic__lede', t('offers_none_lede')),
-      state.flash ? h('div.notice.notice--error#flash', { role: 'alert', tabindex: '-1' }, h('p', t(state.flash))) : null,
-      offersBlock(null, s, null, null)
     );
   }
 
@@ -1445,7 +1554,7 @@
   // Pro and Max, by the month and by the year: what the server has on
   // sale, two by two. A product this site no longer sells (Lifetime,
   // from a server before 3.0) is left out.
-  function offersBlock(l, s, titleKey, ledeKey) {
+  function offersBlock(s, titleKey, ledeKey) {
     var plans = (s.plans || []).filter(function (p) {
       return A.PRODUCTS.indexOf(p.product) >= 0 && (p.interval === 'month' || p.interval === 'year');
     });
@@ -1457,7 +1566,7 @@
       return h('button.offer' + (p.product === 'pro_yearly' ? '.offer--accent' : ''), {
         type: 'button',
         'aria-busy': state.busy['buy:' + p.product] ? 'true' : null,
-        onclick: function () { buy(p.product, l); }
+        onclick: function () { buy(p.product); }
       },
         h('span.offer__name', STR.en['offer_' + p.product] ? t('offer_' + p.product) : p.product),
         h('span.offer__price', h('b', price(p.price)), ' ', per),
@@ -1468,20 +1577,22 @@
     return h('div.offers',
       titleKey ? h('h3.offers__title', t(titleKey)) : null,
       ledeKey ? h('p.offers__lede', t(ledeKey)) : null,
-      h('div.offers__tiles', tiles),
-      h('p.offers__fine', t('offers_fine'))
+      // Nothing on sale (the server has no payment provider configured, or
+      // none of its prices): say so, rather than draw nothing.
+      tiles.length ? h('div.offers__tiles', tiles) : h('p.offers__none', { role: 'status' }, t('err_billing_unavailable')),
+      tiles.length ? h('p.offers__fine', t('offers_fine')) : null
     );
   }
 
   // A Pro subscriber: Max, one step away. The plan is changed in Stripe's
   // customer portal (the same subscription, prorated), never by a second
   // checkout, which the server refuses (already_subscribed).
-  function upgradeBlock(l, s) {
+  function upgradeBlock(s) {
     var month = planOf(s, 'max_monthly');
     var year = planOf(s, 'max_yearly');
     if (!month || !year) return null;
-    var mine = planOf(s, l.plan);
-    var allowance = l.credits && l.credits.allowance;
+    var mine = planOf(s, s.subscription && s.subscription.product);
+    var allowance = s.credits && s.credits.allowance;
     return h('div.offers.upgrade',
       h('div.upgrade__text',
         h('h3.offers__title', t('upgrade_title')),
@@ -1496,11 +1607,11 @@
     );
   }
 
-  function creditsPanel(l, s) {
-    var c = l.credits || { allowance: null, purchased_left: 0, spent_this_period: [] };
+  function creditsPanel(s) {
+    var c = s.credits || { allowance: null, purchased_left: 0, spent_this_period: [] };
     var a = c.allowance;
     var total = (a ? a.left : 0) + (c.purchased_left || 0);
-    var ended = l.status === 'ended' || l.status === 'revoked';
+    var none = s.plan === 'none';
     // What a credit buys, from the first hosted feature's rate as the
     // server has it: never a figure of this page's own.
     var rate = (s.rates || [])[0];
@@ -1518,8 +1629,13 @@
           : t('equiv_minutes', { n: num(Math.round(minutes)), feature: feature });
       }
     }
-    var packs = ended ? [] : (s.packs || []);
-    var spent = c.spent_this_period || [];
+    // A pack is bought for the account, whatever its plan: before the app
+    // ever ran too.
+    var packs = s.packs || [];
+    // The biggest spend first; the feature's name ends a tie.
+    var spent = (c.spent_this_period || []).slice().sort(function (a, b) {
+      return (b.credits - a.credits) || String(a.feature).localeCompare(String(b.feature));
+    });
 
     return h('section.panel.credits', { 'aria-labelledby': 'credits-title' },
       h('div.panel__head',
@@ -1529,15 +1645,15 @@
       h('p.credits__total', h('span.credits__num', num(total)), h('span.credits__unit', t('credits_left'))),
       equiv ? h('p.credits__equiv', equiv) : null,
       a ? h('div.meter-row',
-        h('div.meter-row__label', h('span', l.kind === 'trial' ? t('allowance_trial') : t('allowance')),
+        h('div.meter-row__label', h('span', s.plan === 'trial' ? t('allowance_trial') : t('allowance')),
           h('span.meter-row__value', t('allowance_left', { left: num(a.left), total: num(a.total) }))),
         h('div.meter', { 'aria-hidden': 'true' }, h('i', { style: 'width:' + (a.total ? Math.round(a.left / a.total * 100) : 0) + '%' })),
-        h('p.meter-row__fine', l.kind === 'trial' ? t('trial_until', { date: date(a.resets_at) }) : t('resets', { date: date(a.resets_at) }))
+        h('p.meter-row__fine', s.plan === 'trial' ? t('trial_until', { date: date(a.resets_at) }) : t('resets', { date: date(a.resets_at) }))
       ) : null,
       h('div.meter-row',
         h('div.meter-row__label', h('span', t('purchased')),
           h('span.meter-row__value', t('purchased_left', { n: num(c.purchased_left || 0) }))),
-        h('p.meter-row__fine', ended ? t('purchased_ended') : t('purchased_fine'))
+        h('p.meter-row__fine', none ? t(c.purchased_left > 0 ? 'purchased_ended' : 'purchased_none') : t('purchased_fine'))
       ),
       h('div.spent',
         h('h3.spent__title', t('spent_period')),
@@ -1552,17 +1668,17 @@
       packs.length ? h('div.packs',
         packs.map(function (p) {
           return button(t('buy_pack', { n: num(p.credits) }) + ' · ' + price(p.price), {
-            small: true, busy: state.busy['buy:' + p.product], onclick: function () { buy(p.product, l); }
+            small: true, busy: state.busy['buy:' + p.product], onclick: function () { buy(p.product); }
           });
         }),
         h('p.packs__fine', t('packs_fine'))
       ) : null,
-      paygBlock(l)
+      paygBlock()
     );
   }
 
-  function paygBlock(l) {
-    var p = payg(l);
+  function paygBlock() {
+    var p = payg();
     if (!p) return null;
     var on = !!(p.enabled && p.available);
     var lede = p.price ? t('payg_lede', { price: price(p.price), n: num(p.price.credits) }) : null;
@@ -1583,7 +1699,7 @@
             limits.presets.map(function (amount) {
               return h('button.chip-btn', {
                 type: 'button', 'aria-pressed': String(!custom && current === amount),
-                onclick: function () { state.paygCustom = false; if (current !== amount) setLimit(l, amount); }
+                onclick: function () { state.paygCustom = false; if (current !== amount) setLimit(amount); }
               }, price({ amount: amount, currency: 'EUR' }));
             }),
             h('button.chip-btn', {
@@ -1599,7 +1715,7 @@
                 state.paygError = 'err_bad_request';
                 return render();
               }
-              setLimit(l, euros);
+              setLimit(euros);
             }
           },
             h('label', { 'for': 'payg-custom' }, t('payg_custom', { min: price({ amount: limits.min, currency: 'EUR' }), max: price({ amount: limits.max, currency: 'EUR' }) })),
@@ -1630,7 +1746,7 @@
           type: 'button', role: 'switch', 'aria-checked': String(on),
           'aria-labelledby': 'payg-title', 'aria-describedby': lede ? 'payg-lede' : null,
           'aria-busy': state.busy.payg || state.busy['buy:payg'] ? 'true' : null,
-          onclick: function () { if (!state.busy.payg) togglePayg(l); }
+          onclick: function () { if (!state.busy.payg) togglePayg(); }
         }, h('i')) : null
       ),
       body,
@@ -1638,42 +1754,204 @@
     );
   }
 
-  function machinesPanel(l) {
-    var free = Math.max(0, l.seats - l.machines.length);
-    return h('section.panel.machines', { 'aria-labelledby': 'machines-title' },
+  /* the computers ------------------------------------------------- */
+
+  // What the server calls a computer of HangarAI 3.0 that nothing named.
+  var LEGACY_NAME = 'HangarAI 3.0';
+
+  function computerName(c) {
+    return c.name || t('computer_unnamed', { hash: c.machine || '' });
+  }
+
+  // The account's computers: those signed in (the ones that run HangarAI
+  // 3.0 without being signed in yet among them), then, quieter, those
+  // signed out. No count, no gap to fill: a computer is just there.
+  function computersPanel(s) {
+    var all = s.computers || [];
+    // The most recently seen first, the id ending a tie; the signed-out ones
+    // below, the latest signed out first.
+    var live = all.filter(function (c) { return !c.revoked_at; }).sort(function (a, b) {
+      return ((b.last_seen_at || 0) - (a.last_seen_at || 0)) || String(a.id).localeCompare(String(b.id));
+    });
+    var out = all.filter(function (c) { return c.revoked_at; }).sort(function (a, b) {
+      return (b.revoked_at - a.revoked_at) || String(a.id).localeCompare(String(b.id));
+    });
+    return h('section.panel.machines', { 'aria-labelledby': 'computers-title' },
       h('div.panel__head',
-        h('h2.panel__title#machines-title', { tabindex: '-1' }, t('machines_active')),
-        h('p.panel__aside', t('machines_used', { n: num(l.machines.length), seats: num(l.seats) }))
+        h('h2.panel__title#computers-title', { tabindex: '-1' }, t('computers_title') + (live.length ? ' · ' + num(live.length) : ''))
       ),
-      h('div.seats', { 'aria-hidden': 'true' },
-        Array.apply(null, Array(Math.min(l.seats, 12))).map(function (_, i) {
-          return h('i' + (i < l.machines.length ? '.on' : ''));
-        })),
-      l.machines.length
-        ? h('ul.machines__list', l.machines.map(function (m) {
-          var name = machineName(m);
-          var meta = [osName(m.os), t('seen', { when: ago(m.last_seen_at) })].filter(Boolean).join(' · ');
-          return h('li.machine',
-            h('span.machine__icon', svg(ICON.computer, 18)),
-            h('div.machine__text',
-              h('p.machine__name', name),
-              h('p.machine__meta', meta),
-              h('p.machine__meta', t('activated', { date: date(m.activated_at) }))
-            ),
-            button(t('deactivate'), {
-              small: true, label: t('deactivate_label', { name: name }),
-              busy: state.busy['seat:' + m.id], onclick: function () { deactivate(l, m); }
-            })
-          );
-        }).concat(free ? h('li.machine.machine--free',
-          h('span.machine__icon', svg(ICON.plus, 18)),
-          h('div.machine__text',
-            h('p.machine__name', free === 1 ? t('seat_free_one') : t('seat_free', { n: num(free) })),
-            h('p.machine__meta', t('seat_free_text')))) : []))
-        : h('p.machines__empty', t('machines_empty')),
-      l.machines.length ? h('p.panel__fine', t('machines_fine')) : null
+      live.length
+        ? h('ul.machines__list', live.map(liveRow))
+        : h('div.empty',
+          h('span.empty__icon', svg(ICON.computer, 20)),
+          h('p.empty__title', t('computers_empty_title')),
+          h('p.empty__text', t('computers_empty'))),
+      live.length ? h('p.panel__fine', t('computers_fine')) : null,
+      out.length ? h('div.machines__out',
+        h('h3.machines__out-title', t('computers_out') + ' · ' + num(out.length)),
+        h('ul.machines__list.machines__list--out', out.map(outRow))) : null
     );
   }
+
+  function liveRow(c) {
+    var name = computerName(c);
+    var editing = state.rename && state.rename.id === c.id;
+    var seenAt = c.last_seen_at ? t('seen', { when: ago(c.last_seen_at) }) : null;
+    // A computer of HangarAI 3.0 that no device of the account ever named
+    // is called by what it is, with the start of its hash to tell it from
+    // another.
+    var unnamed = c.legacy && c.name === LEGACY_NAME;
+    // Every card reads « name · state »: a 3.0 computer nobody named is
+    // titled by its system when known, else by its hash.
+    var title = unnamed ? (osName(c.os) || t('computer_unnamed', { hash: c.machine || '' })) : name;
+    return h('li.machine' + (c.legacy ? '.machine--legacy' : ''), { 'data-computer': c.id },
+      h('span.machine__icon', svg(ICON.computer, 18)),
+      h('div.machine__text',
+        editing ? renameForm(c) : h('p.machine__name', title),
+        c.legacy ? h('p.machine__state', h('span.machine__tag', { title: t('computer_legacy'), 'aria-label': t('computer_legacy') }, t('computer_legacy_short'))) : null,
+        h('p.machine__meta', [unnamed && osName(c.os) ? null : osName(c.os), c.legacy && c.machine && !(unnamed && !osName(c.os)) ? '#' + c.machine : null, seenAt].filter(Boolean).join(' · ')),
+        c.legacy ? null : h('p.machine__meta', t('added', { date: date(c.created_at) }))
+      ),
+      editing ? null : h('div.machine__acts',
+        // A computer of HangarAI 3.0 takes its name when it signs in.
+        c.legacy ? null : button(t('rename'), {
+          small: true, cls: 'machine__rename', label: t('rename_label', { name: name }),
+          onclick: function () { startRename(c); }
+        }),
+        button(t('sign_out_computer'), {
+          small: true, label: t('sign_out_label', { name: title }),
+          busy: state.busy['out:' + c.id], onclick: function () { signOutComputer(c); }
+        }))
+    );
+  }
+
+  function renameForm(c) {
+    var r = state.rename;
+    return h('form.rename', {
+      novalidate: true,
+      onsubmit: function (ev) { ev.preventDefault(); if (!r.busy) saveRename(c); },
+      onkeydown: function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); stopRename(c); } }
+    },
+      h('label.sr-only', { 'for': 'rename-input' }, t('rename_field')),
+      h('div.rename__row',
+        h('input#rename-input', {
+          type: 'text', name: 'name', value: r.value, maxlength: 100, autocomplete: 'off', spellcheck: 'false',
+          'aria-invalid': r.error ? 'true' : null, 'aria-describedby': r.error ? 'rename-error' : null,
+          oninput: function (ev) { r.value = ev.target.value; }
+        }),
+        button(t('rename_save'), { small: true, submit: true, primary: true, busy: r.busy }),
+        button(t('cancel'), { small: true, quiet: true, onclick: function () { stopRename(c); } })),
+      r.error ? h('p.rename__error#rename-error', { role: 'alert' }, t(r.error)) : null
+    );
+  }
+
+  function outRow(c) {
+    return h('li.machine.machine--out', { 'data-computer': c.id },
+      h('span.machine__icon', svg(ICON.computer, 18)),
+      h('div.machine__text',
+        h('p.machine__name', computerName(c)),
+        h('p.machine__meta', [osName(c.os), t('signed_out_on', { date: ago(c.revoked_at) })].filter(Boolean).join(' · '))
+      )
+    );
+  }
+
+  /* connect a computer -------------------------------------------- */
+
+  // The sign-in of a computer without a browser (`hangar-ai account
+  // sign-in`): the code, the computer that asks, « Connect ».
+  function connectPanel() {
+    var c = state.connect;
+    var parts = t('connect_lede', {}).split('{cmd}');
+    var body;
+    if (c.phase === 'asking' || c.phase === 'connecting') {
+      var who = c.computer || {};
+      var busy = c.phase === 'connecting';
+      body = h('div.ask', { role: 'group', 'aria-labelledby': 'ask-title' },
+        h('span.ask__icon', svg(ICON.computer, 20)),
+        h('div.ask__text',
+          h('h3.ask__title#ask-title', t('connect_asks_title', { name: who.name })),
+          h('p.ask__meta', [osName(who.os), showCode(c.code)].filter(Boolean).join(' · ')),
+          h('p.ask__fine', t('connect_asks_text'))),
+        h('div.ask__acts',
+          button(t('connect_go'), { primary: true, id: 'connect-go', busy: busy, onclick: connectGo }),
+          button(t('connect_refuse'), { quiet: true, onclick: busy ? null : connectRefuse })));
+    } else if (c.phase === 'done') {
+      body = h('div.ask.ask--done', { role: 'status' },
+        h('span.ask__icon.ask__icon--ok', svg(ICON.check, 20)),
+        h('div.ask__text',
+          h('h3.ask__title', t('connect_done_title', { name: (c.computer || {}).name })),
+          h('p.ask__fine', t('connect_done_text'))),
+        h('div.ask__acts', button(t('connect_another'), { id: 'connect-again', onclick: connectAgain })));
+    } else if (c.phase === 'refused') {
+      body = h('div.ask.ask--refused', { role: 'status' },
+        h('span.ask__icon', svg(ICON.pause, 20)),
+        h('div.ask__text',
+          h('h3.ask__title', t('connect_refused_title')),
+          h('p.ask__fine', t('connect_refused_text', { name: (c.computer || {}).name || '' }))),
+        h('div.ask__acts', button(t('connect_another'), { id: 'connect-again', onclick: connectAgain })));
+    } else {
+      var looking = c.phase === 'looking';
+      body = h('form.connect__form', {
+        novalidate: true,
+        onsubmit: function (ev) {
+          ev.preventDefault();
+          if (!looking) connectLook(document.getElementById('connect-input').value);
+        }
+      },
+        h('label', { 'for': 'connect-input' }, t('connect_label')),
+        h('div.connect__row',
+          h('input#connect-input', {
+            type: 'text', name: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', maxlength: 12,
+            placeholder: 'K7QD-M2XP', value: c.value || null,
+            'aria-invalid': c.error ? 'true' : null, 'aria-describedby': c.error ? 'connect-error' : null,
+            oninput: function (ev) { c.value = ev.target.value; }
+          }),
+          button(t('connect_look'), { submit: true, primary: true, busy: looking })),
+        c.error ? h('p.connect__error#connect-error', { role: 'alert' }, t(c.error)) : null);
+    }
+    return h('section.panel.connect' + (c.lead ? '.connect--lead' : ''), { 'aria-labelledby': 'connect-title' },
+      h('div.panel__head', h('h2.panel__title#connect-title', t('connect_title'))),
+      h('p.connect__lede', parts[0], h('code', 'hangar-ai account sign-in'), parts[1] || ''),
+      body
+    );
+  }
+
+  /* an old key ---------------------------------------------------- */
+
+  // « Une ancienne clé HANGAR- ? »: one quiet field, there only while the
+  // server says a key can still be typed.
+  function keyPanel(s) {
+    if (!s.can_claim_key) return null;
+    var err = state.keyError;
+    return h('section.panel.addkey',
+      h('details', { open: err || state.busy.key ? true : null },
+        h('summary', t('key_title')),
+        h('form.addkey__form', {
+          novalidate: true,
+          onsubmit: function (ev) {
+            ev.preventDefault();
+            claimKey(document.getElementById('key-input').value.trim());
+          }
+        },
+          h('p.addkey__lede', t('key_lede')),
+          h('label', { 'for': 'key-input' }, t('key_label')),
+          h('div.addkey__row',
+            h('input#key-input', {
+              type: 'text', name: 'key', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
+              placeholder: 'HANGAR-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
+              'aria-invalid': err ? 'true' : null, 'aria-describedby': err ? 'key-error' : null,
+              value: state.keyValue || null,
+              oninput: function (ev) { state.keyValue = ev.target.value; }
+            }),
+            button(t('key_add'), { submit: true, busy: state.busy.key })
+          ),
+          err ? h('p.addkey__error#key-error', { role: 'alert' }, t(err)) : null
+        )
+      )
+    );
+  }
+
+  /* the history --------------------------------------------------- */
 
   function historyLabel(e) {
     if (e.type === 'spend') return e.payg ? t('h_payg', { feature: featureName(e.feature) }) : featureName(e.feature);
@@ -1682,6 +1960,7 @@
     if (e.source === 'trial') return t('h_trial');
     if (e.source === 'lifetime') return t('h_lifetime');
     if (e.source === 'gift') return t('h_gift');
+    if (e.source === 'referral') return t('h_referral');
     if (e.source === 'purchase') {
       var n = /^credits_(\d+)$/.exec(e.product || '');
       return n ? t('h_purchase', { n: num(+n[1]) }) : t('h_purchase_any');
@@ -1689,15 +1968,32 @@
     return e.source || e.type;
   }
 
-  function historyPanel(l) {
-    var hist = state.history[l.id] || { entries: [], loading: true };
+  // A ledger line's month: the spend's own day when it has one (its `at` is
+  // the day's latest debit), else the moment.
+  function ledgerMs(e) {
+    return e.day ? Date.parse(e.day + 'T12:00:00Z') : e.at;
+  }
+
+  function monthKey(e) {
+    var d = new Date(ledgerMs(e));
+    return d.getFullYear() * 12 + d.getMonth();
+  }
+
+  function monthLabel(e) {
+    var d = new Date(ledgerMs(e));
+    var text = new Intl.DateTimeFormat(lang(), { month: 'long', year: 'numeric' }).format(d);
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function historyPanel() {
+    var hist = state.history || { entries: [], loading: true };
     var rates = (state.summary.rates || []);
     var body;
     if (!hist.done && hist.loading) {
       body = h('div.ledger-wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), h('span.sr-only', t('loading')));
     } else if (hist.error && !hist.entries.length) {
       body = h('div.notice.notice--error', { role: 'alert' }, h('p', t('history_error')),
-        h('p', button(t('retry'), { small: true, onclick: function () { loadHistory(l.id, true); } })));
+        h('p', button(t('retry'), { small: true, onclick: function () { loadHistory(true); } })));
     } else if (!hist.entries.length) {
       body = h('p.ledger-empty', t('history_empty'));
     } else {
@@ -1705,20 +2001,24 @@
         h('caption.sr-only', t('history_caption')),
         h('thead', h('tr', h('th', { scope: 'col' }, t('col_date')), h('th', { scope: 'col' }, t('col_what')), h('th.num', { scope: 'col' }, t('col_credits')))),
         h('tbody', hist.entries.map(function (e, i) {
+          var month = monthKey(e);
+          var head = i === 0 || monthKey(hist.entries[i - 1]) !== month
+            ? h('tr.ledger__month', h('th', { scope: 'colgroup', colspan: '3' }, monthLabel(e))) : null;
           var r = e.type === 'spend' ? rates.filter(function (rr) { return rr.feature === e.feature; })[0] : null;
           var sign = e.credits > 0 ? '+' : e.credits < 0 ? '−' : '';
-          return h('tr' + (e.credits > 0 ? '.is-grant' : ''), { id: 'ledger-row-' + i, tabindex: '-1' },
+          var line = h('tr' + (e.credits > 0 ? '.is-grant' : ''), { id: 'ledger-row-' + i, tabindex: '-1' },
             h('td.ledger__date', h('time', { datetime: new Date(e.at).toISOString() }, shortDate(e.day ? Date.parse(e.day + 'T12:00:00Z') : e.at))),
             h('td.ledger__what', historyLabel(e), r && e.units ? h('span.ledger__units', num(e.units) + ' ' + unitName(r.unit)) : null),
             h('td.num.ledger__credits', sign + num(Math.abs(e.credits)))
           );
-        }))
+          return head ? [head, line] : line;
+        }).reduce(function (all, x) { return all.concat(x); }, []))
       );
     }
     return h('section.panel.history', { 'aria-labelledby': 'history-title' },
-      h('div.panel__head', h('h2.panel__title#history-title', t('history'))),
+      h('div.panel__head', h('h2.panel__title#history-title', t('history') + (hist.entries.length ? ' · ' + num(hist.entries.length) + (hist.next ? '+' : '') : ''))),
       body,
-      hist.next ? h('div.ledger-more', button(t('history_more'), { small: true, busy: hist.loading, onclick: function () { loadHistory(l.id, false); } })) : null,
+      hist.next ? h('div.ledger-more', button(t('history_more'), { small: true, busy: hist.loading, onclick: function () { loadHistory(false); } })) : null,
       hist.error && hist.entries.length ? h('p.panel__fine', { role: 'alert' }, t('history_error')) : null
     );
   }
@@ -1746,36 +2046,6 @@
         }))
         : h('p.panel__fine', t('downloads_fallback'), ' ', h('a', { href: '../#download' }, '../#download')),
       d && d.all ? h('p.panel__fine', h('a', { href: d.all }, t('all_files'))) : null
-    );
-  }
-
-  function keyPanel() {
-    var err = state.keyError;
-    return h('section.panel.addkey',
-      h('details', { open: err || state.busy.key ? true : null },
-        h('summary', t('key_title')),
-        h('form.addkey__form', {
-          novalidate: true,
-          onsubmit: function (ev) {
-            ev.preventDefault();
-            var input = document.getElementById('key-input');
-            claim(input.value.trim());
-          }
-        },
-          h('label', { 'for': 'key-input' }, t('key_label')),
-          h('div.addkey__row',
-            h('input#key-input', {
-              type: 'text', name: 'key', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false',
-              placeholder: 'HANGAR-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX',
-              'aria-invalid': err ? 'true' : null, 'aria-describedby': err ? 'key-error' : null,
-              value: state.keyValue || null,
-              oninput: function (ev) { state.keyValue = ev.target.value; }
-            }),
-            button(t('key_add'), { submit: true, busy: state.busy.key })
-          ),
-          err ? h('p.addkey__error#key-error', { role: 'alert' }, t(err)) : null
-        )
-      )
     );
   }
 
@@ -1883,7 +2153,9 @@
     return h('div.mock', { role: 'note' },
       h('b', t('mock_label')), h('span', t('mock_text')),
       pick(t('mock_account'), 'as', api.scenarios, api.scenario),
-      api.refScenarios && state.tab === 'referral' ? pick(t('tab_referral'), 'ref', api.refScenarios, api.refScenario) : null
+      api.refScenarios && state.tab === 'referral' ? pick(t('tab_referral'), 'ref', api.refScenarios, api.refScenario) : null,
+      state.view === 'ready' && state.tab === 'computers' ? h('span.mock__hint', t('mock_hint_connect')) : null,
+      state.view === 'ready' && state.tab === 'plan' && state.summary && state.summary.can_claim_key ? h('span.mock__hint', t('mock_hint_key')) : null
     );
   }
 
@@ -1895,9 +2167,10 @@
     if (!app) return;
     var view = state.view === 'ready' && state.summary ? viewReady()
       : state.view === 'down' ? viewDown()
-        : state.view === 'loading' ? (seen() ? viewLoading() : viewWait())
-          : viewSignIn();
-    // Keep the key being typed, and the focus on the button that was
+        : state.view === 'suspended' ? viewSuspended()
+          : state.view === 'loading' ? (seen() ? viewLoading() : viewWait())
+            : viewSignIn();
+    // Keep the field being typed, and the focus on the button that was
     // pressed when it is drawn again.
     var focused = document.activeElement;
     var focusId = focused && app.contains(focused) && focused.id ? focused.id : null;
@@ -1969,7 +2242,7 @@
 
   function start() {
     api = MOCK
-      ? window.HangarMock.create({ as: params.get('as'), ref: params.get('ref'), slow: params.get('slow') === '1', signin: params.get('signin') })
+      ? window.HangarMock.create({ as: params.get('as'), ref: params.get('ref'), slow: params.get('slow') === '1', signin: params.get('signin'), keys: params.get('keys') })
       : A.create();
     if (Lang) Lang.on(render);
     readDownloads();
@@ -1980,8 +2253,7 @@
       return finishSignIn(code, params.get('state'), error);
     }
     if (params.get('checkout') === 'done') {
-      // (The session the checkout came back with is buy/'s business: a
-      // purchase from here lands on this account's license.)
+      // (A purchase from here lands on this account.)
       cleanUrl(['checkout', 'session']);
       toast(t('thanks'));
       load().then(function () { setTimeout(function () { if (state.view === 'ready') load({ fresh: true }); }, 4000); });

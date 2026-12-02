@@ -358,6 +358,12 @@
   margin-inline: auto;
 }
 
+/* Settings › Account, the whole page: tall and narrow, as the app draws it. */
+.shot--account {
+  max-width: 560px;
+  margin-inline: auto;
+}
+
 /* Cloud Builds' price sheet, under the comparison: the app's 600 points. */
 .shot--run {
   max-width: 600px;

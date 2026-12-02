@@ -16,9 +16,9 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 
 <link rel="preload" href="../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../styles.css?v=925761be91">
+<link rel="stylesheet" href="../styles.css?v=289c274b2b">
 <link rel="stylesheet" href="../assets/pages.css?v=5c88bbfa1c">
-<link rel="stylesheet" href="buy.css?v=8772027e8f">
+<link rel="stylesheet" href="buy.css?v=7a71d3ede0">
 <script>
 (function (r) {
   r.classList.add('js');
@@ -220,59 +220,37 @@
       <p><a class="btn btn--quiet btn--sm" href="../pricing/"><span data-l="en">Cancel</span><span data-l="fr">Annuler</span></a></p>
     </section>
 
-    <!-- Back from Stripe -->
+    <!-- Back from Stripe: it is on the account, nothing to type -->
     <section class="buy__view buy__card" id="v-done" aria-labelledby="done-title" hidden>
       <span class="buy__check" aria-hidden="true"></span>
       <h1 class="buy__title" id="done-title" tabindex="-1"><span data-l="en">Thank you!</span><span data-l="fr">Merci&nbsp;!</span></h1>
       <p class="buy__what" data-slot="product"></p>
-      <div class="buy__done" data-done="license">
-        <!-- The key of the license this checkout made (POST /v1/billing/key) -->
-        <div class="key" id="key" aria-live="polite">
-          <p class="key__wait" id="key-wait"><span class="spinner key__spinner" aria-hidden="true"></span><span data-l="en">Getting your license key…</span><span data-l="fr">Récupération de ta clé de licence…</span></p>
-          <div class="key__got" id="key-got" hidden>
-            <p class="key__label" id="key-label"><span data-l="en">Your license key</span><span data-l="fr">Ta clé de licence</span></p>
-            <div class="key__row">
-              <code class="key__value" id="key-value" aria-labelledby="key-label"></code>
-              <button type="button" class="btn btn--sm" id="key-copy"><span data-l="en">Copy</span><span data-l="fr">Copier</span></button>
-            </div>
-            <p class="key__fine"><span data-l="en">Keep it somewhere safe. Signed in to your HangarAI account, you can always make a new one.</span><span data-l="fr">Garde-la en lieu sûr. Connecté à ton compte HangarAI, tu peux toujours en faire une nouvelle.</span></p>
-          </div>
-        </div>
-        <ol class="steps" id="key-steps" hidden>
-          <li><span data-l="en">In HangarAI, open Settings › License and paste the key, or sign in with your HangarAI account.</span><span data-l="fr">Dans HangarAI, ouvre Réglages › Licence et colle la clé, ou connecte-toi avec ton compte HangarAI.</span></li>
-          <li><span data-l="en">Your receipt comes by email from Link, Stripe’s reseller.</span><span data-l="fr">Ton reçu arrive par e-mail de la part de Link, la société de revente de Stripe.</span></li>
-        </ol>
-        <!-- No key to give: the payment went on a license that has one, or it is not in yet -->
-        <div id="key-none" hidden>
-          <p class="buy__text"><span data-l="en">Nothing to enter: HangarAI picks up your license by itself, in Settings › License. If it isn’t there in a few minutes, try again here, or open your account: it shows the license and can give it a new key.</span><span data-l="fr">Rien à saisir&nbsp;: HangarAI récupère ta licence tout seul, dans Réglages › Licence. Si elle n’y est pas d’ici quelques minutes, réessaie ici, ou ouvre ton compte&nbsp;: il affiche la licence et peut lui donner une nouvelle clé.</span></p>
-          <p><button type="button" class="btn btn--quiet btn--sm" id="key-retry"><span data-l="en">Try again</span><span data-l="fr">Réessayer</span></button></p>
-          <p class="buy__fine"><span data-l="en">Your receipt comes by email from Link, Stripe’s reseller.</span><span data-l="fr">Ton reçu arrive par e-mail de la part de Link, la société de revente de Stripe.</span></p>
-        </div>
-      </div>
-      <div data-done="credits" hidden>
-        <p class="buy__text"><span data-l="en">The credits are on your license within a minute. HangarAI shows them in Settings › License.</span><span data-l="fr">Les crédits sont sur ta licence d’ici une minute. HangarAI les affiche dans Réglages › Licence.</span></p>
-        <p class="buy__fine"><span data-l="en">Your receipt comes by email from Link, Stripe’s reseller.</span><span data-l="fr">Ton reçu arrive par e-mail de la part de Link, la société de revente de Stripe.</span></p>
-      </div>
+      <p class="buy__text buy__text--lead"><span data-l="en">It’s on your account. Open HangarAI.</span><span data-l="fr">C’est sur ton compte. Ouvre HangarAI.</span></p>
+      <p class="buy__fine"><span data-l="en">The app picks it up by itself within a minute. Your receipt comes by email from Link, Stripe’s reseller.</span><span data-l="fr">L’app le récupère toute seule d’ici une minute. Ton reçu arrive par e-mail de la part de Link, la société de revente de Stripe.</span></p>
       <div class="buy__actions">
         <a class="btn btn--primary" href="../account/"><span data-l="en">Open your account</span><span data-l="fr">Ouvrir ton compte</span></a>
         <a class="btn" href="../#download"><span data-l="en">Download HangarAI</span><span data-l="fr">Télécharger HangarAI</span></a>
       </div>
     </section>
 
-    <!-- A pack, and no license to put it on -->
-    <section class="buy__view buy__card" id="v-needs" aria-labelledby="needs-title" hidden>
-      <h1 class="buy__title" id="needs-title" tabindex="-1"><span data-l="en">Credits go on a license</span><span data-l="fr">Les crédits vont sur une licence</span></h1>
+    <!-- Signed out: sign in first, then the checkout -->
+    <section class="buy__view buy__card" id="v-signin" aria-labelledby="signin-title" hidden>
+      <span class="buy__lock" aria-hidden="true"></span>
+      <h1 class="buy__title" id="signin-title" tabindex="-1"><span data-l="en">Sign in to buy</span><span data-l="fr">Connecte-toi pour acheter</span></h1>
+      <p class="buy__what" data-slot="product"></p>
       <p class="buy__text">
-        <span data-l="en">Sign in to your HangarAI account to put them on its license.</span>
-        <span data-l="fr">Connecte-toi à ton compte HangarAI pour les mettre sur sa licence.</span>
+        <span data-l="en">What you buy goes on your HangarAI account. Sign in, and you go straight to the checkout.</span>
+        <span data-l="fr">Ce que tu achètes va sur ton compte HangarAI. Connecte-toi, et tu arrives directement au paiement.</span>
       </p>
       <div class="buy__actions">
-        <a class="btn btn--primary" id="needs-signin" href="../account/"><span data-l="en">Sign in and continue</span><span data-l="fr">Se connecter et continuer</span></a>
+        <button type="button" class="btn btn--primary btn--lg" id="signin-go"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg><span data-l="en">Continue with GitHub</span><span data-l="fr">Continuer avec GitHub</span></button>
       </div>
       <p class="buy__fine">
-        <span data-l="en">Or buy them in HangarAI, under Settings › License: it knows this computer’s license.</span>
-        <span data-l="fr">Ou achète-les dans HangarAI, sous Réglages › Licence&nbsp;: elle connaît la licence de cet ordinateur.</span>
+        <span data-l="en">GitHub tells us your name and email address, nothing else.</span>
+        <span data-l="fr">GitHub nous donne ton nom et ton adresse e-mail, rien d’autre.</span>
+        <a href="../privacy.html"><span data-l="en">Privacy</span><span data-l="fr">Confidentialité</span></a>
       </p>
+      <p class="buy__fine buy__fine--warn" id="signin-error" role="alert" hidden></p>
     </section>
 
     <!-- Something went wrong -->
@@ -281,7 +259,8 @@
       <h1 class="buy__title" id="error-title" tabindex="-1"><span data-l="en">The checkout didn’t open</span><span data-l="fr">Le paiement ne s’est pas ouvert</span></h1>
       <p class="buy__text" data-error="billing_unavailable"><span data-l="en">Payments are unavailable right now. Try again in a few minutes.</span><span data-l="fr">Les paiements sont indisponibles pour le moment. Réessaie dans quelques minutes.</span></p>
       <p class="buy__text" data-error="network"><span data-l="en">The account server can’t be reached. Check your connection, then try again.</span><span data-l="fr">Le serveur de comptes est injoignable. Vérifie ta connexion, puis réessaie.</span></p>
-      <p class="buy__text" data-error="already_subscribed"><span data-l="en">This license already has it. Manage your subscription from your account.</span><span data-l="fr">Cette licence l’a déjà. Gère ton abonnement depuis ton compte.</span></p>
+      <p class="buy__text" data-error="already_subscribed"><span data-l="en">Your plan already has that. Manage your subscription from your account.</span><span data-l="fr">Ton offre l’a déjà. Gère ton abonnement depuis ton compte.</span></p>
+      <p class="buy__text" data-error="account_suspended"><span data-l="en">This account is suspended. If that is a mistake, write to <a href="mailto:contact@hangarai.dev">contact@hangarai.dev</a>.</span><span data-l="fr">Ce compte est suspendu. Si c’est une erreur, écris à <a href="mailto:contact@hangarai.dev">contact@hangarai.dev</a>.</span></p>
       <p class="buy__text" data-error="rate_limited"><span data-l="en">Too many attempts. Try again in a minute.</span><span data-l="fr">Trop de tentatives. Réessaie dans une minute.</span></p>
       <p class="buy__text" data-error="other"><span data-l="en">Something went wrong on our side. Try again in a moment.</span><span data-l="fr">Un problème est survenu chez nous. Réessaie dans un instant.</span></p>
       <div class="buy__actions">
@@ -319,7 +298,7 @@
       </svg>
           <span class="brand__name">HangarAI</span>
         </a>
-        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local, with no usage telemetry.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local, sans télémétrie d’usage.</span></p>
+        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local first: usage statistics only if you turn them on.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local d’abord : statistiques d’usage seulement si tu les actives.</span></p>
         <div class="foot__social">
           <a href="https://github.com/hangar-ai/hangar" aria-label="HangarAI on GitHub" data-fr="HangarAI sur GitHub"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg></a>
           <a href="https://discord.gg/hangarai" aria-label="HangarAI on Discord" data-fr="HangarAI sur Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.37-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .04-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"></path></svg></a>
@@ -379,9 +358,9 @@
 </footer>
 <!-- /site footer -->
 
-<script src="../assets/lang.js?v=3f125a4686" defer></script>
-<script src="../assets/api.js?v=26e9592a61" defer></script>
-<script src="buy.js?v=2add1a5650" defer></script>
+<script src="../assets/lang.js?v=a961f665bf" defer></script>
+<script src="../assets/api.js?v=8fdbef71b4" defer></script>
+<script src="buy.js?v=64482e66f0" defer></script>
 <script src="../assets/nav.js?v=a2538a43ce" defer></script>
 </body>
 </html>

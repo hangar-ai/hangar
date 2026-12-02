@@ -7,7 +7,7 @@
 <p align="center"><sub>Hangar 2.0's panes view on checkout-v2, a sample repository.</sub></p>
 
 HangarAI is a native desktop app for Windows, macOS and Linux. It runs coding agents,
-Claude Code and Codex (beta), as many sessions as you need, each in a real terminal next to
+Claude Code, Codex (beta) and OpenCode, as many sessions as you need, each in a real terminal next to
 plain shells, and gives them a shared place to coordinate.
 
 **Hangar 2.0 is native.** The whole app is written in Rust and drawn with
@@ -16,8 +16,8 @@ terminals take a few hundred megabytes instead of several gigabytes
 ([Performance](#performance)). It reads the data of Hangar 1.x as it is, and a 1.x install
 updates to it by itself.
 
-HangarAI launches the agents installed on your machine, Claude Code, Codex or both, with your
-accounts and your settings. Either one alone is enough. It is not a model provider: your
+HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode or several, with your
+accounts and your settings. Any one alone is enough. It is not a model provider: your
 agents run on your own subscriptions. Its hosted features, [HangarAI Cloud](#hangarai-cloud),
 are paid with HangarAI credits and cost nothing until you use them.
 
@@ -41,10 +41,10 @@ are paid with HangarAI credits and cost nothing until you use them.
 
 ## Agents and terminals
 
-- **Claude Code, Codex and shells.** Each pane runs Claude Code, Codex (beta) or a plain
-  shell: PowerShell, cmd, Git Bash, WSL, zsh, bash, fish, Nushell… A pane saved with Gemini
-  CLI or OpenCode, which 2.0 dropped, opens as a shell in the same folder. What differs with
-  Codex: [Codex (beta)](codex.md).
+- **Claude Code, Codex, OpenCode and shells.** Each pane runs Claude Code, Codex (beta),
+  OpenCode or a plain shell: PowerShell, cmd, Git Bash, WSL, zsh, bash, fish, Nushell… A pane
+  saved with Gemini CLI, which 2.0 dropped, opens as a shell in the same folder. What differs
+  with Codex: [Codex (beta)](codex.md); with OpenCode: [OpenCode](opencode.md).
 - **Terminals of its own.** Hangar draws its terminals itself, on alacritty_terminal: true
   colour, mouse modes, links, search, bracketed paste, and dead keys that compose.
 - **Clickable file paths.** A path a pane prints (`src/a.rs:12:5`, `a.ts(12,5)`, a Python
@@ -59,18 +59,18 @@ are paid with HangarAI credits and cost nothing until you use them.
   brings the window back, at its size and place: a second launch never starts a second copy.
   *Quit HangarAI* (`Ctrl`+`Shift`+`Q`, `Cmd`+`Q` on macOS) asks first while agents are
   working. Turn the background off in **Settings → General**.
-- **Several accounts.** Claude Code and Codex accounts sit side by side (**Settings →
+- **Several accounts.** Claude Code, Codex and OpenCode accounts sit side by side (**Settings →
   Accounts**), chosen per pane, workspace or folder. With more than one in use, the status
   bar shows a chip for each, with how many panes run on it; click one to see where its
   agents are and to switch. **Switch accounts before a limit** (off by default) starts a new
   pane or worker on the account with the most room once its own has passed 80, 90 or 95 % of
   its window, and an agent stopped at its limit gets a card in Needs you to restart on
   another account, on the same conversation.
-- **A side channel per agent.** For Claude Code, a small mod (hangar-bridge); for Codex,
-  Hangar attaches to the server Codex's own terminal runs on. Either reports turns,
+- **A side channel per agent.** For Claude Code, a small mod (hangar-bridge); for Codex and OpenCode,
+  Hangar attaches to the server the agent's own terminal runs on. Each reports turns,
   permission prompts, context fill and plan usage, so pane states are exact rather than
   guessed. When an agent edits a file another pane just changed, it is told who changed it
-  and asked to re-read it. Without one (the mod off, a Codex Hangar cannot attach to), Hangar
+  and asked to re-read it. Without one (the mod off, a Codex or OpenCode Hangar cannot attach to), Hangar
   reads the terminal as before.
 - **Broadcast.** Send one instruction to every pane at once. Agent panes with a side channel
   can also hold it until their agent is free.
@@ -120,7 +120,7 @@ are paid with HangarAI credits and cost nothing until you use them.
   and edit them in the Memory tile (`Ctrl`/`Cmd`+`Alt`+`K` over the grid).
 - **Usage statistics.** Tokens, active time and the equivalent cost at API prices, per
   project, model and agent. They are read from the transcripts Claude Code and Codex keep on
-  disk; the sessions of a project's worktrees count under the project, even once the
+  disk and, for OpenCode, from the account's own OpenCode; the sessions of a project's worktrees count under the project, even once the
   worktree is gone. On a subscription, the cost figure is an equivalent, not a bill. In the
   Statistics tile, `Ctrl`/`Cmd`+`Alt`+`U` over the grid.
 - **Replays.** Show what your agents built: **Export replay…**, in a workspace's menu,
@@ -140,7 +140,7 @@ and each shows what it costs, in credits with its euros beside it, before it run
   command palette: your balance, the machines and share links at work, and the history of
   what each service spent, by day, filtered by service and period, with a receipt for every
   line. **Settings → Cloud** lists each service with its rate and what leaves this computer;
-  packs of credits and pay as you go are in **Settings → License**.
+  packs of credits and pay as you go are in **Settings → Account**.
 - **Dictation.** Hold a key, speak, let go, and the text is typed into the focused pane. The
   recording goes to HangarAI's server, which has Groq transcribe it on HangarAI's own key;
   neither keeps the audio or the text. About 0.66 credit a minute (Settings → Dictation shows
@@ -269,7 +269,7 @@ files, its activity in Activity, and `Ctrl`/`Cmd`+`Alt`+`I` opens Agents.
 The conversation tile:
 
 - The agent's questions and permission prompts become cards you answer in the
-  conversation, and the images a Codex agent makes show in its messages; kits, previews and
+  conversation, and the images a Codex or OpenCode agent makes show in its messages; kits, previews and
   the 3D view open as tiles beside it.
 - **Drop anything on the conversation**: a folder, a file, an image, several at once, from any
   folder. Each becomes a chip in the composer, where the caret was (its icon, its name, its
@@ -320,7 +320,8 @@ Hangar knowing anything about it. It can bring a plugin for the agents (skills, 
 agents, MCP servers, hooks), setup commands that you see verbatim and run once, and tabs:
 pages of its own that talk to Hangar through a small, declared API, each permission accepted
 by you. Claude Code loads the whole plugin; Codex loads its MCP servers at each launch, and
-its skills and hooks once you **Add to Codex** the kit; each kit lists what reaches which
+its skills and hooks once you **Add to Codex** the kit; OpenCode loads its MCP servers, skills,
+commands and agents at each launch, never hooks; each kit lists what reaches which
 agent.
 
 - **HTML tabs** are the tabs of 1.x, with the same `window.hangar` API, the same

@@ -1,11 +1,23 @@
-# The Hangar account (optional)
+# The HangarAI account
 
-A Hangar account ("Compte Hangar") links several machines: sign in with GitHub
-on each, and the usage statistics of all of them can be read from any of them.
+A HangarAI account ("Compte HangarAI") is how HangarAI is used since 3.1
+([accounts-v2.md](accounts-v2.md)): sign in with GitHub on each computer, and
+the account holds the **plan** (the trial, Free, Pro or Max), the
+subscription, the credits and the list of computers, the same on every one.
+The statistics of all of them can be read from any of them, when the person
+turns the statistics sync on.
 
-It is optional and off by default. A Hangar nobody signed in with never calls
-the account server, has no code path waiting on it, and works exactly as it
-did before the account existed. Nothing in the app requires one, now or later.
+The app asks the account server what the account is on when it starts and
+while it runs, and opens on the answer ([accounts-v2.md](accounts-v2.md), "The
+answer the app goes by"). There is no license: no key, no seat, no limit on
+computers. Everything else the account server does for the app (credits,
+Cloud Builds, the relay) is the account's. It was optional until 3.0.x: an
+install of 3.0.x runs a trial or a license of its own until it is updated
+([license.md](license.md)).
+
+The account is **not** a limit on what HangarAI does with your files: the
+workspaces, the board, the memory and the agents stay on the computer, and the
+server holds none of them.
 
 Not to be confused with the *Claude accounts* a pane runs under
 (`crates/hangar-core/src/accounts.rs`): those are Claude Code's logins, kept on
@@ -17,7 +29,7 @@ the PC, and have nothing to do with this.
 |---|---|---|
 | Protocol types | `crates/hangar-cloud-api` | Requests, answers, paths, limits, `API_VERSION`. Serde only; both sides build from it. |
 | Server | `crates/hangar-cloud` | One binary (axum, SQLite through rusqlite's `bundled`), one database file, a Docker image behind Cloudflare at `https://account.hangarai.dev`. |
-| Desktop | `crates/hangar-core/src/cloud/` | Sign-in, the device token in the OS keychain, the sync. Behind hangar-core's `desktop` feature: a node has no browser to sign in with. |
+| Desktop | `crates/hangar-core/src/cloud/` | Sign-in (with a browser, or without: `cli.rs`), the device token in the OS keychain or a file (`token.rs`), the plan's answer and how long it is kept (`plan.rs`), the sync. Behind hangar-core's `desktop` feature: a node has no browser to sign in with. |
 
 The desktop reaches `https://account.hangarai.dev`, or the address in
 `HANGAR_CLOUD_URL` when that variable is set (a local server, while developing).
@@ -28,8 +40,14 @@ The desktop reaches `https://account.hangarai.dev`, or the address in
 
 Nothing, until the person signs in.
 
-At sign-in, once: the machine's name, its operating system (`windows`, `macos`
-or `linux`) and an id the desktop drew at random for this install.
+At sign-in, once: the computer's name, its operating system (`windows`,
+`macos` or `linux`), an id the desktop drew at random for this install and the
+computer's hash (an HMAC of the system's machine id, [license.md](license.md),
+"The machine"). Signed in, the app also asks for the account's plan, at launch
+and while it runs: the device token, a random nonce, the app's version, the
+computer's hash and a second signal of it
+([accounts-v2.md](accounts-v2.md), "The answer the app goes by"; the site's
+privacy page, « Your plan and your computers »).
 
 After that, **only while the statistics sync is on** (a setting of its own,
 which signing in does not turn on by itself), totals per machine, day, model
@@ -55,16 +73,26 @@ one.
   for the person. GitHub is asked for `read:user user:email`. Its access
   token is used once, to read that profile, and is not kept. An address
   GitHub does not vouch for is not stored at all.
-- **The devices**: for each machine, the server's id, the machine's id, name
-  and operating system, when it was linked and last seen, and the SHA-256 of
-  its token. The token itself is sent once, at the exchange, and exists
-  afterwards only in the machine's keychain.
+- **The devices**: for each computer, the server's id, the install's id, name
+  and operating system, the computer's hash, when it was linked and last seen,
+  and the SHA-256 of its token. The token itself is sent once, at the
+  exchange, and exists afterwards only in the computer's keychain, or in a file
+  where there is none (below).
+- **The plan record**: one per account (`licenses`, `account_id`): its kind
+  (trial, subscription, lifetime, free grant, none), its plan, its dates and
+  the payment provider's id ([accounts-v2.md](accounts-v2.md), "The data
+  model"). Beside it, what the plan's credits and purchases are
+  ([credits.md](credits.md), [billing.md](billing.md)).
 - **The statistics rows** each device sent.
 - **Sign-ins in progress**: what `/v1/auth/start` was given (the port, the
   desktop's state and challenge, the machine's name) with the server's own
   state (as its SHA-256) and PKCE verifier, until the provider sends the
   browser back and for ten minutes at most; then the link code (as its
   SHA-256), for five minutes at most.
+- **Sign-ins without a browser in progress** (`auth_device_codes`): the
+  code's SHA-256, the SHA-256 of the terminal's secret, the computer asking
+  (name, system, hash), the account once confirmed, until the code ends (ten
+  minutes).
 
 The server keeps no request log of its own and stores no IP address: the rate
 limits count addresses in memory, for a minute. Cloudflare, in front of it,
@@ -83,15 +111,25 @@ changes with it.
 - **Forgetting a machine** (`DELETE /v1/devices/{id}?forget=true`) deletes the
   device and every row it sent.
 - **Deleting the account** (`DELETE /v1/account`) deletes everything: the
-  account, its identities, its devices and their tokens, every row. At once,
-  with nothing kept aside. The desktop then forgets its token too.
+  account, its identities, its devices and their tokens, its plan and its
+  credits, every row. At once, with nothing kept aside, but for the hashes
+  that say a trial or a Free plan was given (they do not say who). A
+  subscription is cancelled at the payment provider first, and when the
+  provider does not answer nothing is deleted and the person is told to try
+  again ([accounts-v2.md](accounts-v2.md), D7). The desktop then forgets its
+  token too.
 
 On the PC, the token is in the operating system's keychain (Credential Manager,
 the macOS Keychain, the Secret Service), like the Groq key
-(`crates/hangar-core/src/voice/key.rs`), and nowhere else. When no keychain
-answers, sign-in fails and says so: the token is not written to a file instead.
-With `HANGAR_CLOUD_URL` set, the keychain entry is `hangar-account@<url>`, one
-per server: a development server is never sent the real server's token.
+(`crates/hangar-core/src/voice/key.rs`). **Where no keychain answers** (a
+server, a build machine, a CI runner without a Secret Service) it is kept in the
+file `cloud-device-token` of the app's data folder, readable by its owner only
+(mode `0600`), and the sign-in says so. Beside it, in the keychain or the
+file, is the last answer of the plan that said `open`, for the 72 hours of
+"When the server does not answer" ([accounts-v2.md](accounts-v2.md)). With
+`HANGAR_CLOUD_URL` set, the keychain entry is `hangar-account@<url>` and the
+file has a name of its own, one per server: a development server is never
+sent the real server's token.
 
 ## Signing in
 
@@ -162,6 +200,33 @@ desktop                          browser                 server                 
   identity is another account. The address is the one of `/user/emails` that
   is both primary and verified (never the public `email` of `/user`).
 
+### Without a browser
+
+For a server, a build machine, a CI runner: `hangar-ai account sign-in`
+([install guide](../guide/install.md#a-computer-without-a-screen);
+[accounts-v2.md](accounts-v2.md), "Signing in without a browser").
+
+```
+terminal                                  server                         browser (any device)
+   |  draw a secret                         |                                  |
+   |-- POST /v1/auth/device {computer,     |                                  |
+   |     sha256(secret)} ------------------>| code K7QD-M2XP, address           |
+   |<-- {code, url, interval} ---------------|                                  |
+   |  prints the address and the code       |<-- the account area, signed in,   |
+   |                                        |    « Connect » -------------------|
+   |-- POST /v1/auth/device/token           | POST /v1/portal/computers/connect |
+   |     {code, secret}, every 5 s -------->| check the code, the secret        |
+   |<-- {token, account, device} ------------|                                  |
+   |  token -> keychain, or the file        |                                  |
+```
+
+The code is 8 characters without look-alikes, works once, for ten minutes. The
+terminal polls with a secret of its own that never shows on screen: the server
+keeps the SHA-256 of the code and of the secret, never either. An unknown, used
+or expired code, or a secret that is not the challenge's, is one refusal
+(`invalid_code`), which says not which; a wrong secret does not use the code
+up. Both routes take the limits of the exchange.
+
 ## The protocol
 
 Everything is under `/v1` (`API_VERSION`), over HTTPS, with JSON bodies in
@@ -192,9 +257,19 @@ the desktop words what it shows from `error`.
 | `internal` | 500 | The server's fault. |
 | `provider_error` | 502 | GitHub refused, or answered nonsense. |
 | `provider_unavailable` | 503 | This server has no OAuth client for the provider. |
+| `plan_required` | 402 | A route that needs a plan, and the account has none that opens it. |
+| `free_plan`, `trial_plan` | 402 | A route the Free plan, or the trial, does not include (`cloud`; `compute`: Cloud Builds, hosted nodes). |
+| `account_suspended` | 403 | The owner suspended the account. |
+| `trial_used` | 403 | The account, a sign-in or mailbox of it, or the computer had its trial ([license.md](license.md), "Trials"). |
+| `claimed_elsewhere` | 409 | The old plan asked for is on another account. |
+| `invalid_key` | 400 | The old `HANGAR-` key typed on the site is not one. |
+| `signing_unavailable` | 503 | The server has no key to sign the plan's answer with. |
 
 A desktop reads a code it does not know as a refusal like any other
-(`ErrorCode::Unknown`).
+(`ErrorCode::Unknown`). A 3.0.x app is answered the codes it knows
+(`license_required`, `free_license`, `license_revoked`, …,
+[license.md](license.md)) until the clean-up: the server words a refusal by the
+credential the request came with.
 
 ### Without a token
 
@@ -360,6 +435,24 @@ a `to` that is not a day.
 Deletes everything (see "Deleting"). `204`. Every token of the account,
 this one included, is `401` from then on.
 
+### The plan
+
+What the account is on, asked with the device token ([accounts-v2.md](accounts-v2.md)
+has each body, "The answer the app goes by" and "New routes"):
+
+| Route | With | What |
+|---|---|---|
+| `POST /v1/account/plan` | device token | `{nonce, version, computer, signal?}`: the signed answer the app goes by (`hga1.<kid>.<claims>.<signature>`: `plan`, `open`, `includes`, `until`, `issued_at`, `again_in`), with the account, the device, the subscription and the trial. |
+| `POST /v1/account/trial` | device token | Starts the account's trial ([license.md](license.md), "Trials"). `403 trial_used`. |
+| `POST /v1/account/legacy` | device token | The Free plan of an install from before the closure, with its evidence, until 2027-01-31 ([license.md](license.md), "Legacy installs"). |
+| `POST /v1/account/claim` | device token | `{token}`: the 3.1 app, once, with the 3.0 token it found in `license.bin`; attaches the record that waits for its account. `204`; `409 claimed_elsewhere`. |
+| `POST /v1/account/report` | none | The integrity report ([protection.md](protection.md), "Reports"). |
+| `POST /v1/auth/device`, `POST /v1/auth/device/token` | none | The sign-in without a browser, above. |
+
+`GET /v1/devices` is no longer behind the `cloud` entitlement: the list of
+computers is every plan's, and `GET /v1/events` gains `account_changed` (the
+plan, the credits or the computers moved).
+
 ### Limits
 
 | | |
@@ -377,12 +470,14 @@ this one included, is `401` from then on.
 | Link code, from the callback to the exchange | 5 minutes |
 
 And per caller, a minute (`crates/hangar-cloud/src/limit.rs`): 300 requests
-under `/v1` from one address that no license token signs, of which 10 exchanges
-and 10 starts; 120 requests with one device's token; 600 with one license's
-token on the desktop's routes that take it (Cloud Builds, hosted nodes, the
-credits, images, share links' owner routes, the events), counted by the license
-whatever the address it comes from (a household or an office share one, the app
-and a CLI too). `429 rate_limited` past them, with `Retry-After`.
+under `/v1` from one address that no token signs, of which 10 exchanges
+and 10 starts (the sign-in without a browser counts as an exchange); 120
+requests with one device's token on the account's own routes; 600 with one
+account's device token on the desktop's routes that take it (the plan, Cloud
+Builds, hosted nodes, the credits, images, share links' owner routes, the
+events), counted by the account whatever the address it comes from (a household
+or an office share one, the app and a CLI too). A 3.0.x app's license token
+counts for its record, the same account's. `429 rate_limited` past them, with `Retry-After`.
 
 They are constants of `hangar-cloud-api`, which the desktop applies before it
 sends: a folder name over 100 characters is cut to 100.
@@ -395,6 +490,19 @@ they do not know and neither may require a field the other did not always
 send. Anything else (a field removed or renamed, a meaning changed) is a `/v2`
 beside `/v1`, which the server keeps answering for as long as desktops that
 speak it are in use. `GET /health` says which version a server speaks.
+
+**One exception, decided with accounts** ([accounts-v2.md](accounts-v2.md),
+"Routes that go"): the license routes (`/v1/license/*`, `POST /v1/billing/key`,
+`/v1/portal/licenses…`) leave `/v1` after the required update, though a route
+removed is a `/v2` by the rule above. A `/v2` beside `/v1` would double every
+hosted route for a change that the required update makes safe: once no app older
+than 3.1 runs, nothing calls them, and until then they answer 3.0.x as before.
+After the clean-up they answer the sentence that tells an old app to update, as
+the Stripe checkout does for 3.0.0 ([update.md](update.md)). A route that
+replaces one is added, never changed: `POST /v1/account/plan`, `/v1/account/trial`,
+`/v1/account/legacy`, `/v1/account/claim`, `/v1/account/report`,
+`/v1/auth/device`, `/v1/auth/device/token`, `GET /v1/portal/account` and the
+others of "New routes".
 
 ## Running the server
 

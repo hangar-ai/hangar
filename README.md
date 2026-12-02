@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Run a team of coding agents in one native window, and steer them from your phone.</b><br>
-  <sub>Claude Code and Codex (beta), side by side. Either one is enough.</sub>
+  <sub>Claude Code, Codex (beta), Antigravity (beta) and OpenCode, side by side. Any one is enough.</sub>
 </p>
 
 <p align="center">
@@ -25,8 +25,8 @@
 ![The chat view of a Recipes workspace: you talk to Iris, the orchestrator, who split the app into four board tasks and started workers; the side panel shows each task's progress, and the inspector shows Iris's session and context use.](docs/images/chat-view.png)
 
 HangarAI is a native desktop app (Rust, no Electron) that runs the coding agents already on
-your machine — Claude Code and Codex (beta), either one or both — as many sessions as you
-need, with a shared board, a shared memory and an orchestrator. No usage telemetry; the
+your machine — Claude Code, Codex (beta), Antigravity (beta) and OpenCode, any one or several — as many
+sessions as you need, with a shared board, a shared memory and an orchestrator. No usage telemetry; the
 optional HangarAI account and what it sends are described on the
 [privacy page](https://hangarai.dev/privacy.html).
 
@@ -35,12 +35,12 @@ tracker. The source code is not public.
 
 ## What it does
 
-- 🖥️ **Many agents, one window.** Up to 16 terminals per workspace, Claude Code, Codex or any
-  shell, each showing whether its agent is working, waiting for you, or done.
+- 🖥️ **Many agents, one window.** Up to 16 terminals per workspace, Claude Code, Codex,
+  Antigravity, OpenCode or any shell, each showing whether its agent is working, waiting for you, or done.
 - 📋 **A shared board and memory over MCP.** Agents claim tasks atomically, leave notes,
   and record what the next session should know.
-- 🧭 **Orchestrator and workers, of either agent.** One agent plans, Claude Code or Codex;
-  workers, of the same agent or the other, each get a git worktree and a branch. Every
+- 🧭 **Orchestrator and workers, of any agent.** One agent plans, Claude Code, Codex,
+  Antigravity or OpenCode; workers, of the same agent or another, each get a git worktree and a branch. Every
   delivery is merged in a scratch worktree, run through your check command, read by a
   reviewer agent, then landed locally. Hangar never pushes.
 - 🤝 **Delegate.** An agent hands a sub-task to the other one — a review, a question about
@@ -64,26 +64,30 @@ tracker. The source code is not public.
   audio goes to HangarAI's server, then to Groq to be transcribed, and is not stored.
 
 More: [features](docs/guide/features.md) · [orchestration](docs/guide/orchestration.md) ·
-[Codex (beta)](docs/guide/codex.md) · [MCP tools](docs/guide/mcp.md) · [privacy](docs/guide/privacy.md)
+[Codex (beta)](docs/guide/codex.md) · [Antigravity (beta)](docs/guide/antigravity.md) ·
+[OpenCode](docs/guide/opencode.md) ·
+[MCP tools](docs/guide/mcp.md) · [privacy](docs/guide/privacy.md)
 
-## Claude Code and Codex
+## Claude Code, Codex, Antigravity and OpenCode
 
 Hangar asks each agent what it can do, never which agent it is, so every feature works with
-either one alone, and says so where one does less:
+any one alone, and says so where one does less:
 
-| | Claude Code | Codex (beta) |
-|---|---|---|
-| Orchestrator, workers, project manager | yes | yes |
-| Delivery reviewer | `claude -p` | `codex exec`, read-only |
-| Chat view, answers from Mobile and Discord | yes | yes; keys checked on screen when Hangar cannot attach |
-| Context gauge, plan limits | yes | yes, exact, with their reset times |
-| Several accounts | yes | yes |
-| Kits | everything | MCP servers; skills and hooks once added to Codex; commands and agents: Claude Code only |
-| Usage statistics | yes | yes |
-| Generates images | no | yes |
-| `delegate`, as the one asked | yes | yes |
+| | Claude Code | Codex (beta) | Antigravity (beta) | OpenCode |
+|---|---|---|---|---|
+| Orchestrator, workers | yes | yes | yes, once HangarAI is connected to it (a plugin) | yes |
+| Delivery reviewer | `claude -p` | `codex exec`, read-only | `agy -p`, read-only | `opencode run`, read-only |
+| Chat view, answers from Mobile and Discord | yes | yes; keys checked on screen when Hangar cannot attach | yes; keys checked on screen | yes, questions with typed fields too |
+| Context gauge, plan limits | yes | yes, exact, with their reset times | yes, with their reset times | context yes; limits per provider: OpenCode Go's windows with their reset times, « limited until » where a provider refuses |
+| Several accounts | yes | yes | yes, after a warning about Google's terms | yes, one login per provider per account, apart from your own OpenCode |
+| Kits | everything | MCP servers; skills and hooks once added to Codex; commands and agents: Claude Code only | everything but output styles, once added to Antigravity | MCP servers, skills, commands and agents at each launch; no hooks, no output styles |
+| Usage statistics | yes | yes | yes | yes |
+| Generates images | no | yes | no | yes, where a connected provider has an image model |
+| `delegate`, as the one asked | yes | yes | yes | yes |
 
-The full table, and what Hangar does when it cannot attach to Codex: [Codex (beta)](docs/guide/codex.md).
+The full tables, and what Hangar does when it cannot attach to Codex or OpenCode or is not
+connected to Antigravity: [Codex (beta)](docs/guide/codex.md),
+[Antigravity (beta)](docs/guide/antigravity.md), [OpenCode](docs/guide/opencode.md).
 
 Codex support is **beta** until its users confirm it. Hangar was written against the protocol
 OpenAI publishes for Codex, without a recorded session, and relies on a few things only
@@ -93,6 +97,24 @@ an image is written in its newer session files. On Windows, Codex panes run with
 attached ([what that changes](docs/guide/codex.md#attached-or-the-plain-terminal)).
 Something wrong in a Codex pane? Use the
 [Codex bug form](https://github.com/hangar-ai/hangar/issues/new?template=codex-bug.yml).
+
+Antigravity support is **beta** too. Google's Antigravity CLI is closed source and ships about
+a release a day with no published schema, so Hangar was written against its documentation and
+a recorded run of one release. Its panes reach Hangar through a plugin that Antigravity installs
+when you choose « Connect HangarAI to Antigravity »; approvals and questions are answered by
+typing the dialog's keys, checked on screen; several Google accounts rest on options Google does
+not document ([what it can and cannot do](docs/guide/antigravity.md#what-antigravity-cannot-do-in-hangar)).
+Something wrong in an Antigravity pane? Use the
+[Antigravity bug form](https://github.com/hangar-ai/hangar/issues/new?template=antigravity-bug.yml).
+
+OpenCode is offered like Claude Code, with no beta label: its whole path, from an OpenCode
+orchestrator to OpenCode workers and from each of the other agents to OpenCode ones, was run on
+the real OpenCode 2 (2.4.3) before it appeared, and a weekly check watches OpenCode's own
+interface for changes. It needs **OpenCode 2**; OpenCode 1 runs as a plain terminal. An OpenCode
+account in Hangar is separate from your own OpenCode, which Hangar never runs on nor
+reconfigures; Windows panes run without Hangar attached
+([what it does and does not do](docs/guide/opencode.md)). Something wrong in an OpenCode pane?
+Use the [OpenCode bug form](https://github.com/hangar-ai/hangar/issues/new?template=opencode-bug.yml).
 
 ## Install
 
@@ -111,9 +133,11 @@ HangarAI starts with a 14-day free trial, no card asked. Then **HangarAI Pro**, 
 credits of the hosted features; VAT included, see the
 [pricing](https://hangarai.dev/pricing/). Installs of 2.5.1 and earlier keep HangarAI for free.
 
-You also need [Claude Code](https://code.claude.com/docs/en/overview) or
-[Codex](https://developers.openai.com/codex) installed and signed in (HangarAI's first-run
-sheet installs either one for you). Then create a workspace (`Ctrl`/`Cmd`+`Shift`+`N`): it
+You also need [Claude Code](https://code.claude.com/docs/en/overview),
+[Codex](https://developers.openai.com/codex) or
+[Antigravity CLI](https://antigravity.google/docs/cli/),
+[OpenCode](https://opencode.ai) installed and signed in (HangarAI's
+first-run sheet installs any of them for you). Then create a workspace (`Ctrl`/`Cmd`+`Shift`+`N`): it
 starts with one agent pane, its orchestrator. Tell it what you want built.
 
 More: [install guide](docs/guide/install.md) · [Hangar Mobile](docs/guide/mobile.md) ·
@@ -122,7 +146,7 @@ More: [install guide](docs/guide/install.md) · [Hangar Mobile](docs/guide/mobil
 ## Bugs and ideas
 
 [Open an issue](https://github.com/hangar-ai/hangar/issues/new/choose) — there is a form for
-bugs, one for Codex (beta) and one for ideas — or come to
+bugs, one for Codex (beta), one for OpenCode and one for ideas — or come to
 [Discord](https://discord.gg/hangarai). Security issues: [SECURITY.md](SECURITY.md).
 
 ## 💝 Contributors

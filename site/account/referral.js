@@ -29,7 +29,7 @@
 
   var STR = {
     en: {
-      tab_license: 'License & credits',
+      tab_plan: 'Plan & credits',
       tab_referral: 'Invite & earn',
       tabs_label: 'Account sections',
       rf_signin_title: 'Invite friends, earn 30 % for life',
@@ -150,6 +150,8 @@
       rf_nothing_yet: 'Nothing yet',
       rf_people_more: 'Show all {n}',
       rf_people_less: 'Show fewer',
+      rf_ended_show: 'Ended · {n}',
+      rf_ended_hide: 'Hide ended · {n}',
       rf_people_beyond: 'And {n} more, not listed.',
       rf_people_empty: 'Your first friend will bring you ~{amount} a month, for life.',
       rf_people_empty_text: 'They show here as soon as they start a trial with your link, never by name: who they are stays theirs.',
@@ -237,7 +239,7 @@
       rf_updated: 'Updated {date}'
     },
     fr: {
-      tab_license: 'Licence et crédits',
+      tab_plan: 'Offre et crédits',
       tab_referral: 'Parrainer et gagner',
       tabs_label: 'Sections du compte',
       rf_signin_title: 'Parraine, gagne 30 % à vie',
@@ -358,6 +360,8 @@
       rf_nothing_yet: 'Rien encore',
       rf_people_more: 'Tout afficher ({n})',
       rf_people_less: 'Afficher moins',
+      rf_ended_show: 'Terminés · {n}',
+      rf_ended_hide: 'Masquer les terminés · {n}',
       rf_people_beyond: 'Et {n} de plus, non listés.',
       rf_people_empty: 'Ton premier filleul te rapportera ~{amount} par mois, à vie.',
       rf_people_empty_text: 'Il apparaît ici dès qu’il lance un essai avec ton lien, jamais par son nom : son identité reste la sienne.',
@@ -517,6 +521,7 @@
       codeValue: null,
       codeError: null,
       allPeople: false,
+      showEnded: false,
       payoutEdit: false,
       form: null,
       formErrors: {},
@@ -1260,15 +1265,34 @@
       var list = (d.referrals || []).slice().sort(function (a, b) {
         var oa = ORDER[a.status] === undefined ? 4 : ORDER[a.status];
         var ob = ORDER[b.status] === undefined ? 4 : ORDER[b.status];
-        return oa - ob || b.since - a.since;
+        return oa - ob || b.since - a.since || String(a.id || '').localeCompare(String(b.id || ''));
       });
+      // The ended and refunded ones are folded below: «Ended · N».
+      var gone = list.filter(function (r) { return r.status === 'ended' || r.status === 'refunded'; });
+      list = list.filter(function (r) { return gone.indexOf(r) < 0; });
       var p = program();
       var customers = d.stats.customers;
       var trials = list.filter(function (r) { return r.status === 'trial'; }).length;
       var LIMIT = 6;
+      function personRow(r, i) {
+        var value;
+        if (r.status === 'trial') value = h('span.rf-person__value.is-muted', t('rf_nothing_yet'));
+        else if (r.monthly) value = h('span.rf-person__value', t('rf_per_month', { amount: money(r.monthly) }));
+        else if (r.product === 'lifetime' && r.earned.amount > 0) value = h('span.rf-person__value', t('rf_once', { amount: money(r.earned) }));
+        else value = h('span.rf-person__value.is-muted', money(r.earned));
+        return h('li.rf-person.rf-person--' + r.status, { id: 'rf-person-' + i, tabindex: '-1' },
+          h('span.rf-person__icon', icon(personIcon(r))),
+          h('div.rf-person__text',
+            h('p.rf-person__name', personLabel(r)),
+            h('p.rf-person__meta', r.status === 'trial' ? t('rf_started', { when: ctx.ago(r.since) }) : t('rf_since', { when: sinceMonth(r.since) }))),
+          h('div.rf-person__money',
+            value,
+            r.status !== 'trial' && r.earned.amount > 0 && (r.monthly || r.product !== 'lifetime')
+              ? h('span.rf-person__sofar', t('rf_so_far', { amount: money(r.earned) })) : null));
+      }
       var shown = R.allPeople ? list : list.slice(0, LIMIT);
       var body;
-      if (!list.length) {
+      if (!list.length && !gone.length) {
         var cut = example('pro_monthly') || eur(458);
         body = h('div.rf-empty',
           h('span.rf-empty__art', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
@@ -1277,22 +1301,7 @@
           btn(t('rf_copy_link'), { small: true, icon: 'copy', onclick: function (ev) { copyLink(d, ev.currentTarget); } }));
       } else {
         body = [
-          h('ul.rf-people__list', shown.map(function (r, i) {
-            var value;
-            if (r.status === 'trial') value = h('span.rf-person__value.is-muted', t('rf_nothing_yet'));
-            else if (r.monthly) value = h('span.rf-person__value', t('rf_per_month', { amount: money(r.monthly) }));
-            else if (r.product === 'lifetime' && r.earned.amount > 0) value = h('span.rf-person__value', t('rf_once', { amount: money(r.earned) }));
-            else value = h('span.rf-person__value.is-muted', money(r.earned));
-            return h('li.rf-person.rf-person--' + r.status, { id: 'rf-person-' + i, tabindex: '-1' },
-              h('span.rf-person__icon', icon(personIcon(r))),
-              h('div.rf-person__text',
-                h('p.rf-person__name', personLabel(r)),
-                h('p.rf-person__meta', r.status === 'trial' ? t('rf_started', { when: ctx.ago(r.since) }) : t('rf_since', { when: sinceMonth(r.since) }))),
-              h('div.rf-person__money',
-                value,
-                r.status !== 'trial' && r.earned.amount > 0 && (r.monthly || r.product !== 'lifetime')
-                  ? h('span.rf-person__sofar', t('rf_so_far', { amount: money(r.earned) })) : null));
-          })),
+          h('ul.rf-people__list', shown.map(personRow)),
           list.length > LIMIT ? h('div.rf-people__more', btn(R.allPeople ? t('rf_people_less') : t('rf_people_more', { n: ctx.num(list.length) }), {
             small: true, quiet: true, onclick: function () {
               R.allPeople = !R.allPeople;
@@ -1300,6 +1309,10 @@
               ctx.render();
             }
           })) : null,
+          gone.length ? h('div.rf-people__more', btn(t(R.showEnded ? 'rf_ended_hide' : 'rf_ended_show', { n: ctx.num(gone.length) }), {
+            small: true, quiet: true, onclick: function () { R.showEnded = !R.showEnded; ctx.render(); }
+          })) : null,
+          gone.length && R.showEnded ? h('ul.rf-people__list', gone.map(function (r, i) { return personRow(r, 1000 + i); })) : null,
           d.referrals_more ? h('p.panel__fine', t('rf_people_beyond', { n: ctx.num(d.referrals_more) })) : null
         ];
       }
@@ -1307,7 +1320,7 @@
       return h('section.panel.rf-people', { 'aria-labelledby': 'rf-people-title' },
         h('div.panel__head',
           h('h2.panel__title#rf-people-title', t('rf_people')),
-          list.length ? h('p.panel__aside', t(customers === 1 ? 'rf_people_aside_one' : 'rf_people_aside', { n: ctx.num(customers), m: ctx.num(trials) })) : null),
+          (list.length || gone.length) ? h('p.panel__aside', t(customers === 1 ? 'rf_people_aside_one' : 'rf_people_aside', { n: ctx.num(customers), m: ctx.num(trials) })) : null),
         body);
     }
 

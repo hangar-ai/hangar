@@ -2,11 +2,11 @@
 
 [← Hangar](../../README.md) · [Guide](README.md)
 
-With HangarAI open on two computers of the same license, one drives the other. On your
+With HangarAI open on two computers of the same account, one drives the other. On your
 laptop, **Your computers** (« Tes ordinateurs ») in the navigator lists your PC; you open
 its workspaces as if they were on the laptop, with their tiles, terminals, conversations,
 board and deliveries, and the work runs on the PC. Its agents never notice you changed
-seat. It comes with the paid licenses (subscription, lifetime, and the trial).
+seat. It comes with the paid plans (Pro, Max) and the trial.
 
 Nothing to install and nothing to open: both computers connect out to HangarAI's relay,
 which puts them through to each other, and everything they say is encrypted end to end
@@ -14,7 +14,7 @@ with keys only they have.
 
 ## Connect a computer, once
 
-1. **Open HangarAI on both**, with the same license. Each one lists the other under
+1. **Open HangarAI on both**, signed in to the same account. Each one lists the other under
    **Your computers**, by its name and its system, as soon as both are open. It is on by
    default; nothing to turn on.
 2. **On the laptop, click Connect** beside the PC. A sheet shows six digits, big: « Type
@@ -33,8 +33,8 @@ open.
 > The code is typed on the PC, not compared. A request to drive a computer is a request
 > for a shell on it: whoever raised it would need you to type six digits that are on
 > **their** screen. A request you did not start is the sign that someone holds your
-> license or your account: refuse it, with **Refuse and don't ask again** if it comes
-> back, and check your license's computers.
+> account: refuse it, with **Refuse and don't ask again** if it comes
+> back, and check your account's computers.
 
 ## Working on the PC from the laptop
 
@@ -96,7 +96,7 @@ On each computer:
   `127.0.0.1`, and every request on it needs the session's ticket: another program on the
   laptop, or a web page, gets nothing.
 - The relay sees each computer's name and system, so that the others can list it, and when
-  it is connected; it tells them to the other computers of your license and nobody else.
+  it is connected; it tells them to the other computers of your account and nobody else.
   Of what two computers say to each other (workspaces, terminals, conversations, files) it
   sees only the size and timing. It keeps none of it. See the
   [privacy page](https://hangarai.dev/privacy.html#your-computers).

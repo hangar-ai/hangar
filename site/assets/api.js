@@ -1,11 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════
    HangarAI site: the account server, as account/ and buy/ call it
 
-   The contract is docs/native/portal.md. Every call is a fetch to
-   https://account.hangarai.dev with the session cookie
-   (credentials: "include"), JSON in and out, Content-Type the only
-   header. A refusal comes back as an ApiError with the protocol's
-   code (`unauthorized`, `license_needed`…), a network failure as the
+   The contract is docs/native/portal.md and docs/native/accounts-v2.md.
+   Every call is a fetch to https://account.hangarai.dev with the
+   session cookie (credentials: "include"), JSON in and out,
+   Content-Type the only header. A refusal comes back as an ApiError with the protocol's
+   code (`unauthorized`, `invalid_code`…), a network failure as the
    code `network`. account/mock.js makes an object with the same
    methods for ?mock=1.
 
@@ -165,26 +165,30 @@
       },
       session: function (code, verifier) { return call('POST', '/v1/portal/session', { code: code, verifier: verifier }); },
       signOut: function () { return call('DELETE', '/v1/portal/session'); },
-      summary: function () { return call('GET', '/v1/portal/summary'); },
-      history: function (license, before, limit) {
-        var path = '/v1/portal/licenses/' + q(license) + '/credits/history?limit=' + (limit || 30);
+      // What the account area draws: the account, its plan, its credits, its
+      // computers, what is on sale, and whether an old key can still be
+      // typed (`can_claim_key`). Every route below is the session's account's:
+      // none takes an id of a plan.
+      account: function () { return call('GET', '/v1/portal/account'); },
+      history: function (before, limit) {
+        var path = '/v1/portal/credits/history?limit=' + (limit || 30);
         if (before) path += '&before=' + q(before);
         return call('GET', path);
       },
-      deactivate: function (license, seat) {
-        return call('DELETE', '/v1/portal/licenses/' + q(license) + '/machines/' + q(seat));
-      },
-      claim: function (key) { return call('POST', '/v1/portal/licenses', { key: key }); },
-      setPayg: function (license, body) { return call('PUT', '/v1/portal/licenses/' + q(license) + '/payg', body); },
+      setPayg: function (body) { return call('PUT', '/v1/portal/payg', body); },
+      renameComputer: function (id, name) { return call('PATCH', '/v1/portal/computers/' + q(id), { name: name }); },
+      signOutComputer: function (id) { return call('DELETE', '/v1/portal/computers/' + q(id)); },
+      // A sign-in without a browser (`hangar-ai account sign-in`): the
+      // computer that asks with this code, then « Connect ». Both answer
+      // `400 invalid_code` for a code that is unknown, expired or used.
+      asking: function (code) { return call('GET', '/v1/portal/computers/connect?code=' + q(code)); },
+      connect: function (code) { return call('POST', '/v1/portal/computers/connect', { code: code }); },
+      // An old HANGAR- key typed once more: `400 invalid_key`, `409
+      // claimed_elsewhere`; the answer is the account, as `account()` says it.
+      claimKey: function (key) { return call('POST', '/v1/portal/claim', { key: key }); },
+      // The checkout is the signed-in account's: `401 unauthorized` otherwise.
       checkout: function (body) { return call('POST', '/v1/billing/checkout', withReferral(body)); },
-      billingPortal: function (body) { return call('POST', '/v1/billing/portal', body || {}); },
-      // The key of the license a checkout made, from its Checkout Session
-      // (`cs_…`, on the way back); 404 until the payment is in, or when it
-      // went on a license that had one already.
-      billingKey: function (session) { return call('POST', '/v1/billing/key', { session: session }, true); },
-      // A new key for a license of the account: the old one stops working,
-      // the computers already active keep it.
-      newKey: function (license) { return call('POST', '/v1/portal/licenses/' + q(license) + '/key'); },
+      billingPortal: function () { return call('POST', '/v1/billing/portal', {}); },
 
       // The referral program (portal.md, "The referral program").
       referral: function () { return call('GET', '/v1/referral'); },

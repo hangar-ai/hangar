@@ -11,8 +11,8 @@ and rendering, or exactly the GPU, memory, threads and disk you ask for. It is b
 the second, in credits, kept a couple of minutes for your next run, then wiped and
 destroyed.
 
-It comes with HangarAI 3.0, for **Pro and Max** licenses. The trial and the
-free license of installs of 2.5.1 and earlier cannot rent machines.
+It comes with HangarAI 3.0, for **Pro and Max** plans. The trial and the
+Free plan of installs of 2.5.1 and earlier cannot rent machines.
 
 ## Run something
 
@@ -156,19 +156,19 @@ hangar-ai cloud run --class vm_rtx --data games:yotei -- ./bench.sh --perf
 hangar-ai cloud run --gpu 4090 --kernel 6.7 --root -- sudo bpftrace -e 'tracepoint:syscalls:sys_enter_mprotect { @ = count(); }' -c ./game
 ```
 
-**In the sheet**, a class your license cannot rent stays in its place, greyed, with why.
+**In the sheet**, a class your plan cannot rent stays in its place, greyed, with why.
 **Advanced** starts from the class
 you were on. The machine you run on is the project's from then on: its next sheet opens
 with it. A run typed in a terminal names its own (32 threads unless it says), and
 `hangar-ai cloud classes` prints the catalog with its rates and free machines now, the GPU
-models `--gpu` takes and whether your license may rent a GPU (`--any-region`: anywhere).
+models `--gpu` takes and whether your plan may rent a GPU (`--any-region`: anywhere).
 
 **Agents** can propose a machine too: they say what they need and why, and you approve
 it, unless it fits in the workspace's daily budget ([Machines for agents](#machines-for-agents)).
 
 **With a GPU.** A run of a GPU class or spec gets the machine's GPUs: their devices, and
 `CUDA_VISIBLE_DEVICES` set to them, for its command alone. A CPU run never reaches the
-GPU a machine may carry. GPU machines are for **Pro and Max** licenses, like
+GPU a machine may carry. GPU machines are for **Pro and Max** plans, like
 every machine, and they count in your machines at once (3, or 5 with Max, your hosted nodes
 among them). There is no
 limit of hours, on a GPU or a CPU: a machine runs as long as your credits pay for it.
@@ -362,7 +362,7 @@ runs with the same `group`. Only you add, sync or delete a set: an agent asks yo
 
 ## Prices
 
-Cloud Builds is paid with your license's credits, at a rate shown before the run starts.
+Cloud Builds is paid with your account's credits, at a rate shown before the run starts.
 From HangarAI's credits configuration:
 
 - **Credits**: Pro includes 3,000 a month, Max 10,000 a month. Packs
@@ -401,7 +401,7 @@ machine, and one whose machine failed cost nothing.
 | Full VMs | Linux 6.8; root only on the VM class or with `--root`; about 2 minutes to start, 10 at most before the machine is given up and the run tried again; no image of yours. |
 | Time limit | 30 minutes by default, 2 hours on a machine with a GPU; 1 minute to 24 hours. The cache's restore counts in it. |
 | Kept after a run | The project's setting: 2 minutes unless the sheet chose none, 5, 10 or 30 (5 for delivery checks); 30 at most, or less if HangarAI's server says so. |
-| At once | 4 runs side by side on a machine; Pro 3 machines, Max 5, GPU machines and [hosted nodes](hosted-nodes.md) among them: with 2 hosted nodes running, a Pro license has 1 build machine. |
+| At once | 4 runs side by side on a machine; Pro 3 machines, Max 5, GPU machines and [hosted nodes](hosted-nodes.md) among them: with 2 hosted nodes running, a Pro plan has 1 build machine. |
 | The queue | Max first, then Pro, first come first served within each; a waiting run moves up a class every 10 minutes, so Pro never waits more than 10 minutes behind Max. |
 | Hours | No limit of hours a day, on a CPU or a GPU: your credits are the limit. A machine itself lives 29 h 20 at most: a run that would end less than an hour before that goes to a new machine instead, and a machine is never kept past it, so no run is ever cut, a day-long one included. |
 | Traffic | 20 GB out of the machine per run. |
@@ -464,7 +464,7 @@ Claude Code and Codex in Hangar have four tools to pick a machine, run on it and
 - The machine is in Europe unless you chose **Any region** for a run; then it may be in
   any country with a certified datacenter, and your files go there for that run.
 - No mining, proxies, scanning, attacks or mail: a run that does is stopped, not
-  refunded, and mining freezes Cloud Builds on the license until a review. On a GPU, a
+  refunded, and mining freezes Cloud Builds on the account until a review. On a GPU, a
   known miner (by its name or its fingerprint), a connection to a mining pool, a GPU held
   full for 10 minutes with a miner's still memory by something that is not your
   command, or held full for 10 minutes while a connection to an unusual port stays open

@@ -5,8 +5,9 @@
   scripts/remote/rbuild check [--keep-going] the CI rust job's Linux checks in one remote call (the workspace check)
   scripts/remote/rbuild check --affected [--base REF]
                                              the same checks for the crates the branch changes and those that depend on
-                                             them (files differing from REF's merge-base, origin/main by default); the full
-                                             check when that cannot be told
+                                             them (files differing from REF's merge-base; by default local main for a branch
+                                             built on it, the last commit that passed in the workspace's own checkout, else
+                                             origin/main); the full check when that cannot be told
   scripts/remote/rbuild up | status | stop | ssh [command] | offers | reap [--watch | --github] | seed [pull]
 
 The machine is one Vast.ai instance (the CPU cores of a GPU host), rented on the first call, labelled
@@ -24,6 +25,7 @@ import fcntl
 import hashlib
 import json
 import os
+import posixpath
 import re
 import shlex
 import shutil
@@ -36,7 +38,41 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VM_DIR = os.path.join(HERE, "vm")
-STATE = os.environ.get("HANGAR_RBUILD_STATE") or os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "hangar-rbuild")
+
+
+def _pool_size():
+    """How many build machines work side by side (HANGAR_RBUILD_POOL, else ~/.config/hangar-rbuild/pool, else 1):
+    each worktree always goes to the same one (its lanes' caches stay there), chosen from its path."""
+    value = os.environ.get("HANGAR_RBUILD_POOL")
+    if not value:
+        try:
+            with open(os.path.expanduser("~/.config/hangar-rbuild/pool"), encoding="utf-8") as f:
+                value = f.read().strip()
+        except OSError:
+            value = "1"
+    try:
+        return max(1, min(8, int(value)))
+    except ValueError:
+        return 1
+
+
+def _pool_index():
+    if POOL == 1 or os.environ.get("HANGAR_RBUILD_STATE") or os.environ.get("HANGAR_RBUILD_LABEL"):
+        return 0
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
+                             timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        top = ""
+    return int(hashlib.sha1((top or os.getcwd()).encode()).hexdigest(), 16) % POOL
+
+
+POOL = _pool_size()
+POOL_INDEX = _pool_index()
+# Machine 0 keeps the names of a pool of one, so the machine already up stays the first of the pool.
+STATE = os.environ.get("HANGAR_RBUILD_STATE") or os.path.join(
+    os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+    "hangar-rbuild" + (f"-{POOL_INDEX}" if POOL_INDEX else ""))
 CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "hangar-rbuild")
 SEED = os.path.join(CACHE, "seed")
 EVENTS = os.path.join(STATE, "events.jsonl")
@@ -71,7 +107,7 @@ LANES = int(env_float("HANGAR_RBUILD_LANES", 4))
 IMAGE = os.environ.get("HANGAR_RBUILD_IMAGE", "ubuntu:22.04")
 SKIP = {int(x) for x in re.split(r"[\s,]+", os.environ.get("HANGAR_RBUILD_SKIP_MACHINES", "")) if x.isdigit()}
 UNAVAILABLE = 75
-LABEL = os.environ.get("HANGAR_RBUILD_LABEL", "hangar-rbuild")  # another one (with another HANGAR_RBUILD_STATE) for a trial machine
+LABEL = os.environ.get("HANGAR_RBUILD_LABEL", "hangar-rbuild" + (f"-{POOL_INDEX}" if POOL_INDEX else ""))  # another one (with another HANGAR_RBUILD_STATE) for a trial machine
 EUROPE = set("AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MT NL NO PL PT RO RS SE SI SK".split())
 ONSTART = ("mkdir -p /root/hb/state; if [ -f /root/hb/bin/watchdog.sh ]; then "
            "(setsid nohup bash /root/hb/bin/watchdog.sh >/dev/null 2>&1 </dev/null &); fi; true")
@@ -89,7 +125,9 @@ CHECK_STEPS = [
     {"name": "clippy", "argv": ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]},
     {"name": "clippy core headless", "argv": ["cargo", "clippy", "-p", "hangar-core", "--no-default-features", "--all-targets",
                                               "--locked", "--", "-D", "warnings"], "only": "hangar-core"},
-    {"name": "test core headless", "argv": ["cargo", "test", "-p", "hangar-core", "--no-default-features", "--locked"],
+    # --no-fail-fast, as the workspace's step: cargo then lists every target that failed, which vm/flaky.py runs once more
+    {"name": "test core headless", "argv": ["cargo", "test", "-p", "hangar-core", "--no-default-features", "--locked",
+                                            "--no-fail-fast"],
      "unset": ["ICED_TEST_BACKEND"], "only": "hangar-core"},
     {"name": "clippy webview engine", "argv": ["cargo", "clippy", "-p", "hangar-webview", "--all-targets", "--features", "engine",
                                                "--locked", "--", "-D", "warnings"], "only": "hangar-webview"},
@@ -515,7 +553,8 @@ def hello(m):
 
 
 def create_fresh():
-    other = [i for i in family() if not ((i.get("label") or "").startswith(LABEL + " ") or (i.get("label") or "") == LABEL)]
+    pool = {"hangar-rbuild"} | {f"hangar-rbuild-{k}" for k in range(1, POOL)}
+    other = [i for i in family() if ((i.get("label") or "").strip().split(" ") or [""])[0] not in pool]
     if other:
         raise Unavailable(f"another build machine ({other[0].get('label')}, instance {other[0]['id']}) is up: one machine "
                           f"at a time. Destroy it (rbuild reap, or vastai destroy instance {other[0]['id']}) or use it")
@@ -780,32 +819,130 @@ def git_out(top, *args):
     return r.returncode, r.stdout
 
 
-def changed_files(top, base=None):
-    """What `check --affected` judges: the files that differ from the merge-base of HEAD and the base branch, as the
-    worktree is now: committed, staged, unstaged and untracked ones (git's ignored ones never), deletions and both
-    sides of a rename included. The base is `--base`, else $HANGAR_RBUILD_BASE, else origin/main, else main: nothing
-    is fetched, so a stale origin/main only widens the list (the full check is the worst it comes to). An unpushed
-    main that the checkout is built on widens it too: `--base` names a nearer one.
-    -> {"base", "merge_base", "files"}, or {"base", "error"} when there is nothing to compare with (the box then
-    runs the full check). SystemExit(2) for a --base that is not a commit."""
+PASSED = "passed.json"
+
+
+def passed_read():
+    """{worktree key: the commit whose `check` last exited 0 in that checkout} (STATE/passed.json)."""
+    try:
+        with open(os.path.join(STATE, PASSED), encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def passed_record(top, sha):
+    """A `check` of this checkout passed on `sha`: the next `check --affected` in it compares with that commit."""
+    with Flock("passed.lock", "passed"):
+        d = passed_read()
+        d[worktree_key(top)] = sha
+        os.makedirs(STATE, exist_ok=True)
+        tmp = os.path.join(STATE, PASSED + f".{os.getpid()}")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(d, f, indent=1)
+        os.replace(tmp, os.path.join(STATE, PASSED))
+
+
+def clean_head(top):
+    """HEAD's sha when the worktree is exactly that commit (nothing modified, staged or untracked that git does not
+    ignore), else None: only then does a passed check vouch for the commit itself."""
+    rc, head = git_out(top, "rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+    rc2, status = git_out(top, "status", "--porcelain", "-z", "--untracked-files=all")
+    return head.decode().strip() if rc == 0 and rc2 == 0 and not status.strip(b"\0") else None
+
+
+def is_commit(top, ref):
+    return git_out(top, "rev-parse", "--verify", "--quiet", ref + "^{commit}")[0] == 0
+
+
+def merge_base(top, ref):
+    rc, out = git_out(top, "merge-base", "HEAD", ref)
+    return out.decode().strip() if rc == 0 and out.strip() else None
+
+
+def choose_base(top, base=None):
+    """-> (ref, why), ref None when there is nothing to compare with (why then says so). SystemExit(2) for an explicit
+    base that is not a commit.
+      1. `--base` / $HANGAR_RBUILD_BASE;
+      2. HEAD is local main itself (the workspace's own checkout, or a clean one at a commit of main): the last commit
+         whose `check` passed here, when it
+         is still an ancestor of HEAD; origin/main otherwise (never main: it is HEAD);
+      3. a branch built on local main, whose merge-base with main is newer than with origin/main: main;
+      4. origin/main, else main."""
     explicit = base or os.environ.get("HANGAR_RBUILD_BASE")
-    ref = next((c for c in ([explicit] if explicit else ["origin/main", "main"])
-                if git_out(top, "rev-parse", "--verify", "--quiet", c + "^{commit}")[0] == 0), None)
-    if ref is None:
-        if explicit:
+    if explicit:
+        if not is_commit(top, explicit):
             print(f"rbuild: --base {explicit}: not a commit here", file=sys.stderr)
             sys.exit(2)
-        return {"base": "origin/main", "error": "neither origin/main nor main exists here: nothing to compare with"}
-    rc, out = git_out(top, "merge-base", "HEAD", ref)
-    if rc != 0 or not out.strip():
-        return {"base": ref, "error": f"HEAD and {ref} have no merge-base"}
-    sha = out.decode().strip()
+        return explicit, "--base" if base else "$HANGAR_RBUILD_BASE"
+    has_origin, has_main = is_commit(top, "origin/main"), is_commit(top, "main")
+    rc, branch = git_out(top, "symbolic-ref", "--quiet", "--short", "HEAD")
+    on_main = rc == 0 and branch.decode().strip() == "main"
+    if not on_main and has_main:
+        # A clean checkout at a commit of main (where Hangar checks what it just landed, main's tip or, once
+        # other deliveries landed behind it, an older commit of main) is main itself too: compared with main it
+        # would show no file, and an empty list runs the full check. A checkout with changes of its own to
+        # tracked files is a branch on main, compared with main as below; untracked files (notes, a tool's
+        # leftovers) do not make it one.
+        within = git_out(top, "merge-base", "--is-ancestor", "HEAD", "main")
+        dirty = git_out(top, "status", "--porcelain", "--untracked-files=no")
+        on_main = within[0] == 0 and dirty[0] == 0 and not dirty[1].strip()
+    if on_main:
+        sha = passed_read().get(worktree_key(top))
+        if isinstance(sha, str) and sha:
+            if is_commit(top, sha) and git_out(top, "merge-base", "--is-ancestor", sha, "HEAD")[0] == 0:
+                return sha, "the last commit whose check passed in this checkout"
+            fallback = " (it is no ancestor of HEAD: history rewritten)" if is_commit(top, sha) else " (it is gone)"
+            return ("origin/main", f"the last passed commit {sha[:8]} cannot be used{fallback}") if has_origin else \
+                (None, f"the last passed commit {sha[:8]} cannot be used{fallback}, and there is no origin/main")
+        if has_origin:
+            return "origin/main", "no passed check recorded for this checkout yet"
+        return None, "this is main itself, with no origin/main and no passed check recorded: nothing to compare with"
+    if has_origin and has_main:
+        mo, mm = merge_base(top, "origin/main"), merge_base(top, "main")
+        if mo and mm and mo != mm and git_out(top, "merge-base", "--is-ancestor", mo, mm)[0] == 0:
+            return "main", "the branch is built on local main, which is ahead of origin/main"
+    if has_origin:
+        return "origin/main", "the default"
+    if has_main:
+        return "main", "there is no origin/main"
+    return None, "neither origin/main nor main exists here: nothing to compare with"
+
+
+def earlier_texts(top, sha, files):
+    """{path: its text at `sha`, None when it did not exist there} for Cargo.lock and every Cargo.toml in `files`: what
+    vm/affected.py compares the lane's files with."""
+    old = {}
+    for f in files:
+        if posixpath.basename(f) in ("Cargo.lock", "Cargo.toml"):
+            rc, out = git_out(top, "show", f"{sha}:{f}")
+            old[f] = out.decode("utf-8", "surrogateescape") if rc == 0 else None
+    return old
+
+
+def changed_files(top, base=None):
+    """What `check --affected` judges: the files that differ from the merge-base of HEAD and the base, as the
+    worktree is now: committed, staged, unstaged and untracked ones (git's ignored ones never), deletions and both
+    sides of a rename included. The base (choose_base()): `--base`, else $HANGAR_RBUILD_BASE, else, in the workspace's own
+    checkout (HEAD is main), the last commit whose check passed there, else, in a branch built on a local main that
+    origin/main has not caught up with, main, else origin/main, else main. Nothing is fetched. A stale base only widens
+    the list; a recorded commit that is no ancestor of HEAD is never used (never under-check).
+    -> {"base", "why", "merge_base", "files", "old"}, `old` being the earlier text of Cargo.lock and each Cargo.toml in
+    `files` (earlier_texts()); or {"base", "why", "error"} when there is nothing to compare with (the box then
+    runs the full check). SystemExit(2) for a --base that is not a commit."""
+    ref, why = choose_base(top, base)
+    if ref is None:
+        return {"base": "origin/main", "why": why, "error": why}
+    sha = merge_base(top, ref)
+    if sha is None:
+        return {"base": ref, "why": why, "error": f"HEAD and {ref} have no merge-base"}
     rc1, tracked = git_out(top, "diff", "--name-only", "-z", "--no-renames", sha)
     rc2, untracked = git_out(top, "ls-files", "-z", "-o", "--exclude-standard")
     if rc1 != 0 or rc2 != 0:
-        return {"base": ref, "merge_base": sha, "error": "git could not list the changed files"}
-    files = {x.decode("utf-8", "surrogateescape") for x in (tracked + b"\0" + untracked).split(b"\0") if x}
-    return {"base": ref, "merge_base": sha, "files": sorted(files)}
+        return {"base": ref, "why": why, "merge_base": sha, "error": "git could not list the changed files"}
+    files = sorted({x.decode("utf-8", "surrogateescape") for x in (tracked + b"\0" + untracked).split(b"\0") if x})
+    return {"base": ref, "why": why, "merge_base": sha, "files": files, "old": earlier_texts(top, sha, files)}
 
 
 def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
@@ -813,6 +950,7 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
     top = toplevel()
     files, skipped = file_list(top)
     key = worktree_key(top)
+    head = clean_head(top) if kind == "check" else None  # what a passing check vouches for, when the tree is exactly it
     t0 = time.time()
     m = ensure_instance("busy")
     vm_s = time.time() - t0
@@ -919,7 +1057,10 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
         say(f"the box's disk filled up during this run ({gb1(exit_info['free'])} left): cargo's failure says nothing about the code. "
             "Exit 75; run it again, the next run prunes idle lanes first")
     if plan:
-        say(plan_text(plan))
+        say(plan_text(plan, changed))
+    report_flaky(top, exit_info["steps"])
+    if head and code == 0 and clean_head(top) == head:
+        passed_record(top, head)
     # the mirror takes its dependencies from a lane that tested the whole workspace, not from a partial run's
     if kind == "check" and exit_info.get("tested", any(s["name"] == "test" for s in exit_info["steps"])):
         if seed_stale(exit_info.get("seed_key"), exit_info.get("rustc")):
@@ -929,7 +1070,40 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
     return code
 
 
-def plan_text(plan):
+def report_flaky(top, steps):
+    """The targets that failed under the check's load and passed alone (vm/flaky.py says so on the box): named again here,
+    last in the run's lines, and appended to flaky.jsonl so the same tests can be fixed later."""
+    found = [(f["target"], f["tests"]) for s in steps for f in s.get("flaky") or []]
+    if not found:
+        return
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("hangar_rbuild_flaky", os.path.join(VM_DIR, "flaky.py"))
+    flaky, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
+    sys.dont_write_bytecode = True  # a __pycache__ in vm/ would be shipped to the box
+    try:
+        spec.loader.exec_module(flaky)
+    finally:
+        sys.dont_write_bytecode = keep
+    try:
+        flaky.log_flaky(os.path.join(STATE, "flaky.jsonl"), top, steps)
+    except OSError as e:
+        say(f"flaky.jsonl: {e}")
+    for target, tests in found:
+        say(flaky.flaky_line(target, tests))
+
+
+def base_text(changed):
+    """What the files were compared with, and why: the end of the « affected: » line."""
+    if not changed or not changed.get("why"):
+        return ""
+    return f"; compared with {changed['base']} ({changed['why']})"
+
+
+def plan_text(plan, changed=None):
+    return plan_line(plan) + base_text(changed)
+
+
+def plan_line(plan):
     if plan["mode"] == "affected":
         return f"affected: {len(plan['packages'])} of {plan['total']} crates checked ({', '.join(plan['packages'])})"
     if plan["mode"] == "fmt":
@@ -1112,8 +1286,8 @@ def cmd_check(args):
         return 2
     changed = changed_files(toplevel(), base) if affected else None
     if changed and "files" in changed:
-        say(f"{len(changed['files'])} file(s) differ from {changed['base']} (merge-base {changed['merge_base'][:8]}): "
-            "the box maps them to crates")
+        say(f"{len(changed['files'])} file(s) differ from {changed['base']} (merge-base {changed['merge_base'][:8]}; "
+            f"{changed['why']}): the box maps them to crates")
     return remote_run("check", CHECK_STEPS, keep_going=keep_going, changed=changed)
 
 

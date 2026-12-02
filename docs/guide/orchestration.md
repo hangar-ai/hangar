@@ -127,7 +127,7 @@ workers to carry it out. You follow everything from one window.
      checking". A red check undoes it with a new commit (never a reset or a force push)
      and sends it back to its worker with the output; the next delivery puts the change
      back with the fix. Only a risky change is reviewed first: one that touches
-     licensing, billing or payments, sign-in, secrets, database migrations, release
+     plans, billing or payments, sign-in, secrets, database migrations, release
      scripts or CI workflows, deletes files, or changes more than 400 lines. The task's
      card says why it was reviewed, or why not ("small change, no risky path"). Every
      workspace is Balanced unless you chose another mode for it.

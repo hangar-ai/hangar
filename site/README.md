@@ -265,7 +265,7 @@ machine; Ben (Claude Code) sorts the list, Dan (Codex) writes the search, Eva
 link waits on a question only the person can answer. The app's own packages
 hold all of it as they would: the board in its cache, the panes as the
 bridge reports them, Iris's conversation as the desk reads it, the deliveries'
-stages, Needs you, the license and the Cloud space. What the agents printed
+stages, Needs you, the account's plan and the Cloud space. What the agents printed
 is `marketing/screens.rs`, written for the size each terminal measures. No
 process, file or network is involved.
 
@@ -294,9 +294,9 @@ The captures, all of the main window:
 | `board` | the board, every stage, zoomed over « Chat + team » from the bar | 2880 × 1800 |
 | `cloud`, `cloud-light` | the Cloud space at work: the delivery's check on a Cloud Builds machine, a build setting up, a hosted node, a job queued behind them, a share link, the history of images and dictation (no page shows it now) | 2880 × 1800 |
 | `cloud-builds`, `cloud-builds-light` | Cloud Builds' price sheet over « Chat + team »: the machine picker (the catalog's cards, an RTX 4090 picked for Recipes' photo tagger), the rate on the best machine free now, the files that go and the estimate (the pricing page's Pro or Max, the home's cloud pillar) | 2880 × 1800 |
-| `license`, `license-light` | Settings › License: HangarAI Pro, Upgrade to Max, this computer, the credits (the pricing page's credits) | 2880 × 1800 |
+| `account`, `account-light` | Settings › Account, the whole page, tall and narrow: Ada Lovelace's Pro plan, Upgrade to Max, the credits, pay as you go, the history, her two computers (rename, sign out, no count), the sync, the invitation, Delete my account (the pricing page's credits and computers). **Not drawn by `marketing::pictures`**, whose demo has no signed-in account: it is the ignored test `settings::tests::pictures::account_page_pictures` (`HANGAR_ACCOUNT_SNAPSHOTS=<folder>`, the runner trick of `settings/tests/pictures.rs`), whose `account-pro-page-en-graphite-tiny-skia.png` is copied here as `account.png`; `account-light.png` is the same run with the test's `theme` set to `github-light` | 1640 × 5000 (the window is 1560 × 2480 of it) |
 | `upgrade`, `upgrade-light` | the plans sheet a trial's badge opens: Pro and Max as the server sells them (the pricing page's offers, cut as `plans`) | 2880 × 1800 |
-| `plans`, `plans-light` | the screen after a trial: the plans, the key field | 2880 × 1800 |
+| `plans`, `plans-light` | the screen after a trial: the plans (no field to type in) | 2880 × 1800 |
 | `trial` | the hero on a trial: its badge in the title bar | 2880 × 1800 |
 | `nodes` | Settings › Nodes, a node connected with Claude Code and Codex | 2880 × 1800 |
 
@@ -374,7 +374,7 @@ too.
 | Page | What it is | Its facts come from |
 |---|---|---|
 | `legal/notice.html` | The *mentions légales* the LCEN requires: publisher, director of publication, contact, hosts, the seller, intellectual property, credits | The publisher's own details (below), each host's own legal pages, and Stripe's for the seller |
-| `legal/terms-app.html` | The app's terms: the license and its seats, the trial, the free license of 2.x installs, Pro and Max (prices, renewal, cancelling, plan changes), the right of withdrawal, acceptable use, ending, guarantees and liability, law and disputes. These are the product's terms that Link's buyer terms ask the buyer to read | `pricing/` and `CHANGELOG.md` for what the plans include; Link's *Sold through Link terms* (link.com/terms#sold-through-link-terms) for the sale |
+| `legal/terms-app.html` | The app's terms: the license to use the software, which comes with the account's plan, the account and its computers (no count), the trial, the free plan of 2.x installs, Pro and Max (prices, renewal, cancelling, plan changes), the right of withdrawal, acceptable use, ending, guarantees and liability, law and disputes. These are the product's terms that Link's buyer terms ask the buyer to read | `pricing/` and `CHANGELOG.md` for what the plans include; Link's *Sold through Link terms* (link.com/terms#sold-through-link-terms) for the sale |
 | `terms/` | HangarAI Cloud: credits, refunds, each service's rules, takedowns | `crates/hangar-app/src/cloud/service.rs`, the server |
 | `legal/affiliate-terms.html` | The referral program | `docs/native/referral.md` |
 | `privacy.html` | What leaves the computer and what is kept, then the GDPR's parts: *Who is responsible* (`#controller`), *Why, and on what legal basis* (`#bases`), *Who receives it, and transfers outside the EU* (`#recipients`), *Your rights*, *Automated decisions*, *Security*, *Cookies and browser storage* (`#cookies`) | The server's code and `docs/native/*.md`; each provider's own privacy policy for its country and transfer mechanism |
@@ -460,9 +460,10 @@ professionals the courts of Saint-Étienne, consumers keeping their own
 under Stripe Managed Payments, whose checkout collects no request for immediate
 supply nor any acknowledgment of losing the right of withdrawal, so the 14 days
 apply as Link's terms write them, refunded in full (`#withdrawal`); refunds as `terms/#credits`
-says; the free license of 2.x installs, held by the HangarAI account, on up
-to 3 computers like Pro and Max (`#license`, `#licenses`, `pricing/`'s
-questions, `privacy.html#license`); an account from 16, buying from 18 or with a parent's permission
+says; the free plan of 2.x installs, held by the HangarAI account, on every computer
+of the account like Pro and Max (`#license`, `#plans`, `pricing/`'s
+questions, `privacy.html#plan`); sharing an account flagged for a person and
+never blocked (`#license`, `#termination`, `privacy.html#automated`); an account from 16, buying from 18 or with a parent's permission
 (`#age`, and `privacy.html#rights`).
 
 ## Releasing a new version

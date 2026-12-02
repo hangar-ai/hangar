@@ -1,0 +1,86 @@
+name: OpenCode bug report
+description: Something does not work in an OpenCode pane.
+title: "[OpenCode] "
+labels: ["opencode"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        OpenCode ships several releases a week, and Hangar reads its API at the release it was written against. The versions below tell us which side moved. Thank you.
+
+        For a problem in a Claude Code, Codex or plain shell pane, use the [Bug report](https://github.com/hangar-ai/hangar/issues/new?template=bug_report.yml) or the Codex form. For a security problem, do not use a public issue: see [SECURITY.md](https://github.com/hangar-ai/hangar/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead. Say what the pane was for (an orchestrator, a worker, a plain pane, a delivery review) and include any error message as text.
+      placeholder: |
+        1. Start an OpenCode pane in a workspace
+        2. …
+        Expected: …
+        Instead: …
+    validations:
+      required: true
+
+  - type: input
+    id: opencode-version
+    attributes:
+      label: OpenCode version
+      description: The output of `opencode --version`, run in the same shell the pane uses (the WSL one, for a WSL pane).
+      placeholder: "2.4.3"
+    validations:
+      required: true
+
+  - type: input
+    id: hangar-version
+    attributes:
+      label: Hangar version
+      description: Shown at the top of the navigator, and in Settings.
+      placeholder: "2.4.5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Attached or plain TUI
+      description: |
+        Attached: Hangar is a client of OpenCode's server, so it shows the conversation and holds approvals itself. Floor: the pane runs the plain OpenCode terminal UI, as in any terminal. A pane runs on the floor when attaching is off in Settings, when OpenCode is older than the attached mode needs or is a release Hangar lists as broken, or when attaching is not possible on your system.
+      options:
+        - Attached
+        - Floor (the plain OpenCode TUI)
+        - I do not know
+    validations:
+      required: true
+
+  - type: input
+    id: provider-model
+    attributes:
+      label: Provider and model
+      description: The provider and the model the pane used, as OpenCode shows them.
+      placeholder: "anthropic / claude-sonnet-4-5"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows (the pane runs natively)
+        - Windows with WSL (the pane runs in WSL)
+        - macOS
+        - Linux
+    validations:
+      required: true
+
+  - type: textarea
+    id: hangar-log
+    attributes:
+      label: The pane's Hangar log
+      description: |
+        The lines of `hangar.log` from the time of the problem, which say what Hangar did with that pane. It is in `~/.local/share/com.simnjs.iabench/logs` on Linux, `~/Library/Logs/com.simnjs.iabench` on macOS and `%LOCALAPPDATA%\com.simnjs.iabench\logs` on Windows. Please remove tokens, keys and private paths first.
+      render: text
+    validations:
+      required: true

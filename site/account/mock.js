@@ -2,19 +2,24 @@
    HangarAI account: a fake account server, for ?mock=1
 
    The same methods as assets/api.js, answering inside the page as
-   docs/native/portal.md says the server will: the sign-in (the trip
-   to GitHub skipped), the summary, the history and its pages,
-   deactivating a machine, adding a key, a new key, the checkout and
-   the customer portal, the key a checkout made, and their refusals.
-   Nothing leaves the browser.
+   docs/native/accounts-v2.md says the server does (GET /v1/portal/account
+   and its siblings): the sign-in (the trip to GitHub skipped), the
+   account, the history and its pages, renaming and signing out a
+   computer, the sign-in of a computer without a browser, an old key
+   typed once more, the checkout and the customer portal, and their
+   refusals. Nothing leaves the browser.
 
-   &as= picks the account (portal.md, "Mock mode"); &ref= its referral
+   &as= picks the account: pro, max, monthly (a payment failed),
+   canceling, ended, lifetime, trial, free, none (never opened the app),
+   suspended, down (the server cannot be reached). &ref= its referral
    program (active, new, starting, waiting, top); &slow=1 makes every
    call take a second; &signin=denied comes back from "GitHub" with
-   access_denied. On buy/, &session=cs_… is the checkout coming back:
-   its key comes at the third ask (the webhook takes a moment), never
-   for a session ending in _existing (a license that had a key). Changes
-   last until the page is reloaded; being signed in lasts the tab.
+   access_denied; &keys=1 or &keys=0 forces the old-key field on or off.
+   The code of a computer to connect is K7QD-M2XP (build-01, Linux) or
+   M4CB-0K23 (MacBook de Léa, macOS), as ?connect=K7QD-M2XP; any other
+   code is refused. An old key ending in TAKEN is another account's, any
+   other well-formed one works once. Changes last until the page is
+   reloaded; being signed in lasts the tab.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -24,7 +29,13 @@
   var SIGNED_IN = 'hangar.mock.session';
   var CHALLENGE = 'hangar.mock.challenge';
 
-  var SCENARIOS = ['pro', 'max', 'monthly', 'canceling', 'lifetime', 'trial', 'free', 'ended', 'none', 'several', 'down'];
+  var SCENARIOS = ['pro', 'max', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'free', 'none', 'suspended', 'down'];
+
+  // The computers that ask to be connected, by their code.
+  var CODES = {
+    K7QDM2XP: { name: 'build-01', os: 'linux' },
+    M4CB0K23: { name: 'MacBook de Léa', os: 'macos' }
+  };
 
   function euro(cents) {
     return { amount: cents, currency: 'EUR' };
@@ -78,128 +89,211 @@
     }, o || {});
   }
 
-  function machine(id, hash, name, os, activatedDaysAgo, seenHoursAgo, now) {
-    return {
-      id: id, machine: hash, name: name, os: os,
-      activated_at: now - activatedDaysAgo * DAY,
+  /* ── the accounts &as= names ──────────────────────────────────
+     GET /v1/portal/account, as accounts-v2.md says it: the plan, the
+     subscription, the trial, one balance, the computers (signed in,
+     signed out, and the ones that still run HangarAI 3.0). Dates are
+     counted from now, so that a trial always has its nine days left. */
+
+  function computer(id, name, os, hash, createdDaysAgo, seenHoursAgo, now, extra) {
+    return Object.assign({
+      id: id, name: name, os: os, machine: hash,
+      created_at: now - createdDaysAgo * DAY,
       last_seen_at: now - seenHoursAgo * 3600000
-    };
+    }, extra || {});
   }
 
-  // The accounts &as= names. Dates are counted from now, so that a
-  // trial always has its nine days left.
   function build(as, now) {
-    var pro = {
-      id: 'lic_8Q2TK4MZ', kind: 'subscription', tier: 'paid', plan: 'pro_yearly', status: 'active',
-      created_at: now - 200 * DAY, renews_at: now + 165 * DAY, ends_at: null, seats: 3,
-      machines: [
-        machine('seat_a1', '3f9a1c2e', 'Atelier', 'windows', 200, 2, now),
-        machine('seat_a2', '8b04d7e1', null, 'linux', 41, 77, now)
-      ],
-      credits: {
-        allowance: { total: 3000, left: 2219.5, resets_at: now + 11 * DAY },
-        purchased_left: 5000,
-        spent_this_period: [dictation(780.5)],
-        payg: payg(now)
-      }
-    };
-    var licenses;
     var billing = true;
+    var claim = true;
+    var plan = 'pro';
+    var until;
+    var subscription = { product: 'pro_yearly', status: 'active', renews_at: now + 165 * DAY, ends_at: null };
+    var trial = { available: false, ends_at: null };
+    var created = now - 200 * DAY;
+    var credits = {
+      allowance: { total: 3000, left: 2219.5, resets_at: now + 11 * DAY },
+      purchased_left: 5000,
+      spent_this_period: [dictation(780.5)],
+      payg: payg(now)
+    };
+    var computers = [
+      computer('dev_a1', 'Atelier', 'windows', '3f9a1c2e', 200, 2, now),
+      computer('dev_a2', 'build-box', 'linux', '8b04d7e1', 41, 77, now),
+      // HangarAI 3.0 on the account's plan, not signed in to it yet.
+      computer('seat_3b1e07c4d9a2', 'MacBook Air', 'macos', undefined, 120, 30, now, { legacy: true }),
+      // One that no device of the account ever named, nor said the system of.
+      computer('seat_9d41a07be2c8', 'HangarAI 3.0', '', '51d0ab3f', 60, 140, now, { legacy: true })
+    ];
     switch (as) {
       case 'max':
-        licenses = [Object.assign({}, pro, {
-          id: 'lic_M4XPL4N5', plan: 'max_monthly', renews_at: now + 19 * DAY,
-          credits: { allowance: { total: 10000, left: 7342.5, resets_at: now + 19 * DAY }, purchased_left: 0,
-            spent_this_period: [dictation(2657.5)],
-            payg: payg(now) }
-        })];
+        plan = 'max';
+        claim = false;
+        subscription = { product: 'max_monthly', status: 'active', renews_at: now + 19 * DAY, ends_at: null };
+        credits = { allowance: { total: 10000, left: 7342.5, resets_at: now + 19 * DAY }, purchased_left: 0,
+          spent_this_period: [dictation(2657.5)], payg: payg(now) };
+        computers = [
+          computer('dev_m1', 'Atelier', 'windows', '3f9a1c2e', 90, 0.4, now),
+          computer('dev_m2', 'MacBook Air', 'macos', 'c7e2019a', 70, 6, now),
+          computer('dev_m3', 'build-01', 'linux', '51d0ab3f', 33, 20, now),
+          computer('dev_m4', 'ci-runner', 'linux', '92ae6d10', 12, 160, now),
+          computer('dev_m5', 'Bureau', 'windows', 'e4410b7c', 400, 24 * 40, now, { revoked_at: now - 38 * DAY })
+        ];
         break;
       case 'monthly':
-        licenses = [Object.assign({}, pro, {
-          id: 'lic_3HV7PD2C', plan: 'pro_monthly', status: 'past_due', renews_at: null,
-          machines: [pro.machines[0]],
-          credits: { allowance: { total: 3000, left: 40, resets_at: now + 3 * DAY }, purchased_left: 0,
-            spent_this_period: [dictation(2960)],
-            payg: payg(now, { available: false, reason: 'invoice_unpaid' }) }
-        })];
+        claim = false;
+        subscription = { product: 'pro_monthly', status: 'past_due', renews_at: null, ends_at: null };
+        credits = { allowance: { total: 3000, left: 40, resets_at: now + 3 * DAY }, purchased_left: 0,
+          spent_this_period: [dictation(2960)],
+          payg: payg(now, { available: false, reason: 'invoice_unpaid' }) };
+        computers = [computers[0]];
         break;
       case 'canceling':
-        licenses = [Object.assign({}, pro, {
-          id: 'lic_C4NC3L1N', plan: 'pro_monthly', status: 'canceling', renews_at: null, ends_at: now + 6 * DAY,
-          credits: { allowance: { total: 3000, left: 0, resets_at: now + 6 * DAY }, purchased_left: 0,
-            spent_this_period: [dictation(4400)],
-            payg: payg(now, { enabled: true, limit: euro(2500), spent: euro(420), credits: 1400 }) }
-        })];
-        break;
-      case 'lifetime':
-        licenses = [{
-          id: 'lic_L1F3T1M3', kind: 'lifetime', tier: 'paid', status: 'active',
-          created_at: now - 260 * DAY, renews_at: null, ends_at: null, seats: 3,
-          machines: [
-            machine('seat_b1', '3f9a1c2e', 'Atelier', 'windows', 260, 1, now),
-            machine('seat_b2', 'c7e2019a', 'MacBook Air', 'macos', 120, 30, now),
-            machine('seat_b3', '51d0ab3f', 'build-box', 'linux', 12, 200, now)
-          ],
-          credits: { allowance: null, purchased_left: 3612,
-            spent_this_period: [dictation(214)],
-            payg: payg(now, { setup: 'checkout', limit: null }) }
-        }];
-        break;
-      case 'trial':
-        billing = false;
-        licenses = [{
-          id: 'lic_TR14L5DY', kind: 'trial', tier: 'paid', status: 'active',
-          created_at: now - 5 * DAY, renews_at: null, ends_at: now + 9 * DAY, seats: 1,
-          machines: [machine('seat_c1', '3f9a1c2e', 'Atelier', 'windows', 5, 0.2, now)],
-          credits: { allowance: { total: 150, left: 96, resets_at: now + 9 * DAY }, purchased_left: 0,
-            spent_this_period: [dictation(54)],
-            payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) }
-        }];
-        break;
-      case 'free':
-        billing = false;
-        licenses = [{
-          id: 'lic_FR33GR4N', kind: 'free_grant', tier: 'free', status: 'active',
-          created_at: now - 2 * DAY, renews_at: null, ends_at: null, seats: 1,
-          machines: [machine('seat_d1', '8b04d7e1', 'thinkpad', 'linux', 2, 5, now)],
-          credits: { allowance: { total: 30, left: 18, resets_at: startOfNextMonthUtc(now) }, purchased_left: 0,
-            spent_this_period: [dictation(12)],
-            payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) }
-        }];
+        claim = false;
+        until = now + 6 * DAY;
+        subscription = { product: 'pro_monthly', status: 'canceling', renews_at: null, ends_at: until };
+        credits = { allowance: { total: 3000, left: 0, resets_at: now + 6 * DAY }, purchased_left: 0,
+          spent_this_period: [dictation(4400)],
+          payg: payg(now, { enabled: true, limit: euro(2500), spent: euro(420), credits: 1400 }) };
+        computers = computers.slice(0, 2);
         break;
       case 'ended':
-        licenses = [Object.assign({}, pro, {
-          id: 'lic_3ND3D0K2', plan: 'pro_monthly', status: 'ended', renews_at: null, ends_at: now - 12 * DAY,
-          machines: [pro.machines[0]],
-          credits: { allowance: null, purchased_left: 4300, spent_this_period: [],
-            payg: payg(now, { available: false, reason: 'ended' }) }
-        })];
+        plan = 'none';
+        subscription = { product: 'pro_monthly', status: 'ended', renews_at: null, ends_at: now - 12 * DAY };
+        credits = { allowance: null, purchased_left: 4300, spent_this_period: [],
+          payg: payg(now, { available: false, reason: 'ended' }) };
+        computers = [computers[0]];
+        break;
+      case 'lifetime':
+        plan = 'lifetime';
+        claim = false;
+        subscription = null;
+        created = now - 260 * DAY;
+        credits = { allowance: null, purchased_left: 3612, spent_this_period: [dictation(214)],
+          payg: payg(now, { setup: 'checkout', limit: null }) };
+        computers = [
+          computer('dev_b1', 'Atelier', 'windows', '3f9a1c2e', 260, 1, now),
+          computer('dev_b2', 'MacBook Air', 'macos', 'c7e2019a', 120, 30, now),
+          computer('dev_b3', 'build-box', 'linux', '51d0ab3f', 12, 200, now)
+        ];
+        break;
+      case 'trial':
+        plan = 'trial';
+        billing = false;
+        subscription = null;
+        until = now + 9 * DAY;
+        trial = { available: false, ends_at: until };
+        created = now - 5 * DAY;
+        credits = { allowance: { total: 150, left: 96, resets_at: until }, purchased_left: 0,
+          spent_this_period: [dictation(54)],
+          payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
+        computers = [computer('dev_c1', 'Atelier', 'windows', '3f9a1c2e', 5, 0.2, now)];
+        break;
+      case 'free':
+        plan = 'free';
+        billing = false;
+        subscription = null;
+        created = now - 2 * DAY;
+        credits = { allowance: { total: 30, left: 18, resets_at: startOfNextMonthUtc(now) }, purchased_left: 0,
+          spent_this_period: [dictation(12)],
+          payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
+        computers = [
+          computer('dev_d1', 'thinkpad', 'linux', '8b04d7e1', 2, 5, now),
+          computer('dev_d2', 'Atelier', 'windows', '3f9a1c2e', 1, 26, now)
+        ];
         break;
       case 'none':
+        // An account that never opened the app: nothing yet, its trial
+        // still to start, no computer.
+        plan = 'none';
         billing = false;
-        licenses = [];
+        subscription = null;
+        trial = { available: true, ends_at: null };
+        created = now - 1 * DAY;
+        credits = { allowance: null, purchased_left: 0, spent_this_period: [],
+          payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
+        computers = [];
         break;
-      case 'several':
-        licenses = [pro, {
-          id: 'lic_FR33GR4N', kind: 'free_grant', tier: 'free', status: 'active',
-          created_at: now - 2 * DAY, renews_at: null, ends_at: null, seats: 1,
-          machines: [machine('seat_d1', '51d0ab3f', 'old-laptop', 'linux', 2, 26, now)],
-          credits: { allowance: { total: 30, left: 30, resets_at: startOfNextMonthUtc(now) }, purchased_left: 0,
-            spent_this_period: [], payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) }
-        }];
+      case 'suspended':
+        plan = 'none';
+        billing = false;
+        subscription = null;
         break;
       default:
-        licenses = [pro];
+        break;
     }
-    return {
+    var out = {
       account: { id: 'acc_mock', display_name: 'Ada Lovelace', email: 'ada@example.org', providers: ['github'] },
+      plan: plan,
+      trial: trial,
       billing: { portal: billing },
-      licenses: licenses,
+      credits: credits,
+      computers: computers,
       plans: PLANS,
       packs: PACKS,
-      rates: RATES
+      rates: RATES,
+      can_claim_key: claim
     };
+    if (until) out.until = until;
+    if (subscription) out.subscription = subscription;
+    return { data: out, created: created };
   }
+
+  // The account's ledger, newest first: a period's allowance at each
+  // start, the packs, one spend per day of dictation.
+  function ledger(data, created, now) {
+    var entries = [];
+    var seq = 0;
+    function add(entry) {
+      seq += 1;
+      entry.id = 'led_' + seq;
+      entries.push(entry);
+    }
+    var sub = data.subscription;
+    var plan = data.plan;
+    var ended = plan === 'none' && sub && sub.status === 'ended';
+    var until = ended && sub.ends_at ? sub.ends_at : now;
+    var span = Math.min(70, Math.floor((until - created) / DAY));
+    var start = until - span * DAY;
+    var seed = 5;
+
+    if (plan === 'trial') add({ at: created, type: 'grant', source: 'trial', credits: 150 });
+    if (plan === 'lifetime') add({ at: created, type: 'grant', source: 'lifetime', credits: 5000 });
+    if (sub || plan === 'free') {
+      var period = 30;
+      var total = plan === 'free' ? 30 : sub && /^max_/.test(sub.product) ? 10000 : 3000;
+      for (var p = Math.max(created, start - period * DAY); p <= until; p += period * DAY) {
+        add({ at: p, type: 'grant', source: 'allowance', credits: total });
+      }
+    }
+    if (plan !== 'trial' && plan !== 'free' && plan !== 'none' || ended) {
+      if (span > 20) {
+        add({ at: start + 18 * DAY + 3600000, type: 'grant', source: 'purchase', product: 'credits_5000', credits: 5000 });
+        if (plan === 'lifetime') {
+          add({ at: start + 44 * DAY, type: 'grant', source: 'purchase', product: 'credits_1000', credits: 1000 });
+          add({ at: start + 46 * DAY, type: 'removal', source: 'refund', credits: -1000 });
+        }
+      }
+    }
+    if (plan === 'none' && !ended) return entries;
+    for (var d = 0; d <= span; d++) {
+      var at = start + d * DAY;
+      if (at < created) continue;
+      var minutes = (d * 7 + seed) % 11;
+      if (plan === 'free') minutes = d % 4 === 0 ? 3 : 0;
+      if (!minutes) continue;
+      var day = new Date(at).toISOString().slice(0, 10);
+      add({ at: at + 17 * 3600000, type: 'spend', feature: 'dictation', day: day, units: minutes * 3, credits: -milli(minutes * 3 * DICTATION) });
+      // What pay as you go carried, on the days past the credits.
+      var pg = data.credits && data.credits.payg;
+      if (pg && pg.enabled && d > span - 3) {
+        add({ at: at + 18 * 3600000, type: 'spend', feature: 'dictation', day: day, payg: true, units: 706.8, credits: -466.5 });
+      }
+    }
+    entries.sort(function (a, b) { return b.at - a.at; });
+    return entries;
+  }
+
 
   /* ── the referral program ─────────────────────────────────────
      Made up month by month as the server would count it: each
@@ -439,64 +533,18 @@
     return masked.replace(/(.{4})/g, '$1 ').trim();
   }
 
-  // A license's ledger, newest first: a period's allowance at each
-  // start, the packs, one spend per day of dictation.
-  function ledger(license, now) {
-    var entries = [];
-    var seq = 0;
-    function add(entry) {
-      seq += 1;
-      entry.id = 'led_' + license.id.slice(4) + '_' + seq;
-      entries.push(entry);
-    }
-    var created = license.created_at;
-    var until = license.status === 'ended' && license.ends_at ? license.ends_at : now;
-    var span = Math.min(70, Math.floor((until - created) / DAY));
-    var start = until - span * DAY;
-    var seed = license.id.charCodeAt(5) || 7;
-
-    if (license.kind === 'trial') add({ at: created, type: 'grant', source: 'trial', credits: 150 });
-    if (license.kind === 'lifetime') add({ at: created, type: 'grant', source: 'lifetime', credits: 5000 });
-    if (license.kind === 'subscription' || license.kind === 'free_grant') {
-      var period = 30;
-      var total = license.kind === 'free_grant' ? 30 : /^max_/.test(license.plan || '') ? 10000 : 3000;
-      for (var p = Math.max(created, start - period * DAY); p <= until; p += period * DAY) {
-        add({ at: p, type: 'grant', source: 'allowance', credits: total });
-      }
-    }
-    if (license.kind !== 'trial' && license.kind !== 'free_grant' && span > 20) {
-      add({ at: start + 18 * DAY + 3600000, type: 'grant', source: 'purchase', product: 'credits_5000', credits: 5000 });
-      if (license.kind === 'lifetime') {
-        add({ at: start + 44 * DAY, type: 'grant', source: 'purchase', product: 'credits_1000', credits: 1000 });
-        add({ at: start + 46 * DAY, type: 'removal', source: 'refund', credits: -1000 });
-      }
-    }
-    for (var d = 0; d <= span; d++) {
-      var at = start + d * DAY;
-      if (at < created) continue;
-      var minutes = (d * 7 + seed) % 11;
-      if (license.kind === 'free_grant') minutes = d % 4 === 0 ? 3 : 0;
-      if (!minutes) continue;
-      var day = new Date(at).toISOString().slice(0, 10);
-      add({ at: at + 17 * 3600000, type: 'spend', feature: 'dictation', day: day, units: minutes * 3, credits: -milli(minutes * 3 * DICTATION) });
-      // What pay as you go carried, on the days past the credits.
-      var p = license.credits && license.credits.payg;
-      if (p && p.enabled && d > span - 3) {
-        add({ at: at + 18 * 3600000, type: 'spend', feature: 'dictation', day: day, payg: true, units: 706.8, credits: -466.5 });
-      }
-    }
-    entries.sort(function (a, b) { return b.at - a.at; });
-    return entries;
-  }
-
   function create(options) {
     var as = SCENARIOS.indexOf(options.as) >= 0 ? options.as : 'pro';
     var now = Date.now();
-    var data = build(as, now);
-    var ledgers = {};
-    var claimed = 0;
+    var built = build(as, now);
+    var data = built.data;
+    if (options.keys === '1') data.can_claim_key = true;
+    if (options.keys === '0') data.can_claim_key = false;
+    var entries = null;
+    // The code of a computer already connected, and the ones refused here.
+    var connected = {};
     var refAs = REF_SCENARIOS.indexOf(options.ref) >= 0 ? options.ref
-      : ['trial', 'free', 'none'].indexOf(as) >= 0 ? 'new' : 'active';
+      : ['trial', 'free', 'none', 'suspended'].indexOf(as) >= 0 ? 'new' : 'active';
     var referral = null;
 
     function ref() {
@@ -522,23 +570,24 @@
       try { return sessionStorage.getItem(SIGNED_IN) === '1'; } catch (e) { return false; }
     }
 
-    function find(id) {
-      for (var i = 0; i < data.licenses.length; i++) if (data.licenses[i].id === id) return data.licenses[i];
+    // Every call of a signed-in session: a suspended account is refused
+    // all of them.
+    function gate() {
+      if (!signedIn()) return refuse(401, 'unauthorized');
+      if (as === 'suspended') return refuse(403, 'account_suspended');
       return null;
     }
 
-    // A key as the server makes them: HANGAR- and five groups of five.
-    function fakeKey() {
-      var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      var groups = [];
-      for (var g = 0; g < 5; g++) {
-        var part = '';
-        for (var i = 0; i < 5; i++) part += abc[Math.floor(Math.random() * abc.length)];
-        groups.push(part);
-      }
-      return 'HANGAR-' + groups.join('-');
+    function find(id) {
+      for (var i = 0; i < data.computers.length; i++) if (data.computers[i].id === id) return data.computers[i];
+      return null;
     }
-    var keyAsks = {};
+
+    // A code as the person types it: capitals and digits, with or without
+    // the hyphen.
+    function clean(code) {
+      return String(code || '').toUpperCase().replace(/[\s-]/g, '');
+    }
 
     function fakeUrl(kind, product) {
       return 'https://' + (kind === 'portal' ? 'billing' : 'checkout') + '.stripe.com/mock/' + kind + (product ? '/' + product : '');
@@ -552,11 +601,13 @@
       refScenarios: REF_SCENARIOS,
 
       // GitHub is skipped: the page comes back at once with a code, or
-      // with access_denied, and the state it left with.
+      // with access_denied, and the state it left with. The way back is
+      // the account area, whichever page started the sign-in.
       startUrl: function (state, challenge) {
         try { sessionStorage.setItem(CHALLENGE, challenge); } catch (e) { /* the exchange then fails, as it should */ }
-        var url = new URL(location.href);
-        ['code', 'state', 'error'].forEach(function (k) { url.searchParams.delete(k); });
+        var url = new URL(/\/buy\/?$/.test(location.pathname) ? '../account/' : location.href, location.href);
+        if (url.pathname !== location.pathname) url.search = location.search;
+        ['code', 'state', 'error', 'product', 'done', 'session'].forEach(function (k) { url.searchParams.delete(k); });
         if (options.signin === 'denied') url.searchParams.set('error', 'access_denied');
         else url.searchParams.set('code', 'mock_' + A.random(12));
         url.searchParams.set('state', state);
@@ -579,54 +630,89 @@
         return wait(null);
       },
 
-      summary: function () {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        return wait(data);
+      account: function () {
+        return gate() || wait(data);
       },
 
-      history: function (license, before, limit) {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        var lic = find(license);
-        if (!lic) return refuse(404, 'not_found');
-        var all = ledgers[license] || (ledgers[license] = ledger(lic, now));
+      history: function (before, limit) {
+        var refused = gate();
+        if (refused) return refused;
+        var all = entries || (entries = ledger(data, built.created, now));
         var from = before ? parseInt(before.slice(2), 10) || 0 : 0;
         var n = Math.min(Math.max(limit || 30, 1), 100);
-        var page = all.slice(from, from + n);
-        return wait({ entries: page, next: from + n < all.length ? 'c_' + (from + n) : null });
+        return wait({ entries: all.slice(from, from + n), next: from + n < all.length ? 'c_' + (from + n) : null });
       },
 
-      deactivate: function (license, seat) {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        var lic = find(license);
-        var before = lic ? lic.machines.length : 0;
-        if (lic) lic.machines = lic.machines.filter(function (m) { return m.id !== seat; });
-        if (!lic || lic.machines.length === before) return refuse(404, 'not_found');
+      // A name of 1 to 100 characters, on one line; a computer of
+      // HangarAI 3.0 takes its own when it signs in.
+      renameComputer: function (id, name) {
+        var refused = gate();
+        if (refused) return refused;
+        var c = find(id);
+        if (!c) return refuse(404, 'not_found');
+        var text = String(name || '').trim();
+        if (c.legacy || !text || text.length > 100 || /[\r\n]/.test(text)) return refuse(400, 'bad_request');
+        c.name = text;
+        return wait(c);
+      },
+
+      // A signed-in computer is kept, signed out; a computer of
+      // HangarAI 3.0 just goes from the list.
+      signOutComputer: function (id) {
+        var refused = gate();
+        if (refused) return refused;
+        var c = find(id);
+        if (!c || c.revoked_at) return refuse(404, 'not_found');
+        if (c.legacy) data.computers = data.computers.filter(function (x) { return x !== c; });
+        else c.revoked_at = Date.now();
         return wait(null);
       },
 
-      // Any well-formed key works but one ending in TAKEN, which is
-      // another account's.
-      claim: function (key) {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        var clean = String(key || '').toUpperCase().replace(/[\s-]/g, '');
-        if (!/^HANGAR[0-9A-Z]{25}$/.test(clean)) return refuse(400, 'invalid_license');
-        if (/TAKEN$/.test(clean)) return refuse(409, 'license_held');
-        claimed += 1;
-        var lic = {
-          id: 'lic_CLA1M' + claimed, kind: 'subscription', tier: 'paid', plan: 'pro_monthly', status: 'active',
-          created_at: now - 30 * DAY, renews_at: now + 20 * DAY, ends_at: null, seats: 3, machines: [],
-          credits: { allowance: { total: 3000, left: 3000, resets_at: now + 20 * DAY }, purchased_left: 0, spent_this_period: [],
-            payg: payg(now) }
-        };
-        data.licenses.push(lic);
-        return wait({ license: lic });
+      // The computer that asks with this code.
+      asking: function (code) {
+        var refused = gate();
+        if (refused) return refused;
+        var key = clean(code);
+        var who = CODES[key];
+        if (!who || connected[key]) return refuse(400, 'invalid_code');
+        return wait({ name: who.name, os: who.os });
       },
 
-      setPayg: function (license, body) {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        var lic = find(license);
-        if (!lic) return refuse(404, 'not_found');
-        var p = lic.credits.payg;
+      connect: function (code) {
+        var refused = gate();
+        if (refused) return refused;
+        var key = clean(code);
+        var who = CODES[key];
+        if (!who || connected[key]) return refuse(400, 'invalid_code');
+        connected[key] = true;
+        data.computers.unshift(computer('dev_n' + Object.keys(connected).length, who.name, who.os, 'a1b2c3d4', 0, 0, Date.now()));
+        return wait({ name: who.name, os: who.os });
+      },
+
+      // Any well-formed key works once but one ending in TAKEN, which is
+      // another account's. The plan it holds becomes the account's.
+      claimKey: function (key) {
+        var refused = gate();
+        if (refused) return refused;
+        var text = clean(key);
+        if (!/^HANGAR[0-9A-Z]{25}$/.test(text)) return refuse(400, 'invalid_key');
+        if (/TAKEN$/.test(text)) return refuse(409, 'claimed_elsewhere');
+        data.plan = 'pro';
+        data.subscription = { product: 'pro_monthly', status: 'active', renews_at: now + 20 * DAY, ends_at: null };
+        data.billing = { portal: true };
+        data.trial = { available: false, ends_at: null };
+        data.credits = { allowance: { total: 3000, left: 3000, resets_at: now + 20 * DAY }, purchased_left: data.credits.purchased_left,
+          spent_this_period: [], payg: payg(now) };
+        delete data.until;
+        data.can_claim_key = false;
+        entries = null;
+        return wait({ account: data });
+      },
+
+      setPayg: function (body) {
+        var refused = gate();
+        if (refused) return refused;
+        var p = data.credits.payg;
         if (!p || !p.available) return refuse(409, 'payg_unavailable');
         if (body.enabled && p.setup === 'checkout' && !p.enabled) return refuse(409, 'payg_checkout_needed');
         if (body.limit) {
@@ -639,48 +725,26 @@
       },
 
       checkout: function (body) {
+        var refused = gate();
+        if (refused) return refused;
         body = A.withReferral(body);
         var product = body && body.product;
         var tail = body && body.referral_code ? '?referral_code=' + body.referral_code : '';
         if (A.PRODUCTS.indexOf(product) < 0 && product !== 'payg') return refuse(400, 'invalid_product');
-        if (product === 'payg') {
-          var target = body.license ? find(body.license) : null;
-          if (!target) return refuse(400, 'license_needed');
-          return wait({ url: fakeUrl('checkout', 'payg') + tail });
-        }
-        var lic = body.license ? find(body.license) : null;
-        if (body.license && signedIn() && !lic) return refuse(404, 'not_found');
-        if (!lic && !body.license && !body.machine && signedIn()) lic = data.licenses[0] || null;
-        if (/^credits_/.test(product) && !lic && !body.license && !body.machine) return refuse(400, 'license_needed');
+        if (product === 'payg') return wait({ url: fakeUrl('checkout', 'payg') + tail });
         // A plan on a live subscription: Pro to Max is changed in the
         // customer portal, never by a second checkout.
-        if (lic && /^(pro|max)_/.test(product) &&
-          ((lic.kind === 'subscription' && (lic.status === 'active' || lic.status === 'past_due' || lic.status === 'canceling')) ||
-            (lic.kind === 'lifetime' && lic.status === 'active'))) {
+        if (/^(pro|max)_/.test(product) && (data.plan === 'pro' || data.plan === 'max' || data.plan === 'lifetime')) {
           return refuse(409, 'already_subscribed');
         }
         return wait({ url: fakeUrl('checkout', product) + tail });
       },
 
       billingPortal: function () {
-        if (!signedIn()) return refuse(401, 'unauthorized');
+        var refused = gate();
+        if (refused) return refused;
         if (!data.billing.portal) return refuse(404, 'no_customer');
         return wait({ url: fakeUrl('portal') });
-      },
-
-      billingKey: function (session) {
-        if (!/^cs_[A-Za-z0-9_]+$/.test(String(session || ''))) return refuse(400, 'bad_request');
-        if (/_existing$/.test(session)) return refuse(404, 'not_found');
-        keyAsks[session] = (keyAsks[session] || 0) + 1;
-        if (keyAsks[session] < 3) return refuse(404, 'not_found');
-        return wait({ key: fakeKey(), license: 'lic_' + session.slice(-8) });
-      },
-
-      newKey: function (license) {
-        if (!signedIn()) return refuse(401, 'unauthorized');
-        var lic = find(license);
-        if (!lic || (lic.kind !== 'subscription' && lic.kind !== 'lifetime')) return refuse(404, 'not_found');
-        return wait({ key: fakeKey() });
       },
 
       /* the referral program ------------------------------------- */

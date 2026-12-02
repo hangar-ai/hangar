@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
-# cargo on Hangar's build machine (Vast.ai), in a copy of the current git worktree: `scripts/remote/rcargo test -p hangar-app`.
-# Nothing is compiled on this PC. Exit code: cargo's, or 75 when no build machine can be had. See docs/native/remote-build.md.
-exec python3 -I "$(dirname "$(readlink -f "$0")")/hangar_rbuild.py" cargo "$@"
+# cargo on Hangar's build machine, in a copy of the current git worktree: `scripts/remote/rcargo test -p hangar-app`.
+# The Vast.ai box by default again since a cloud check tripped the egress cap (2026-12-01); HANGAR_BUILD_ON=cloud uses scripts/cloud/cargo
+# (hangar_rbuild.py). Nothing is compiled on this PC. Exit code: cargo's, 75 when no machine can be had, 77 for a
+# refusal. See docs/native/remote-build.md.
+here="$(dirname "$(readlink -f "$0")")"
+if [ "${HANGAR_BUILD_ON:-vast}" = vast ] || [ ! -x "$here/../cloud/cargo" ]; then
+  exec python3 -I "$here/hangar_rbuild.py" cargo "$@"
+fi
+exec "$here/../cloud/cargo" "$@"

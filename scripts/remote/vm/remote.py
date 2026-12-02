@@ -36,6 +36,7 @@ import sys
 import time
 
 import affected
+import flaky
 
 HB = "/root/hb"
 LANES = f"{HB}/lanes"
@@ -444,11 +445,17 @@ def run(payload):
         e.update(step.get("env", {}))
         for name in step.get("unset", []):
             e.pop(name, None)
-        proc = subprocess.Popen(step["argv"], cwd=src, env=e, stdin=subprocess.DEVNULL, start_new_session=True)
-        CHILD["proc"] = proc
-        rc = proc.wait()
-        CHILD["proc"] = None
-        steps.append({"name": step["name"], "code": rc, "s": round(time.time() - s0, 1)})
+        spawn = {"cwd": src, "env": e, "stdin": subprocess.DEVNULL, "start_new_session": True}
+        loaded = []
+        if flaky.is_test_step(step["argv"]):
+            # a target that failed under the check's load runs once more, alone, before the step says red (flaky.py)
+            rc, loaded, _ = flaky.run_test_step(step["argv"], say, lambda pr: CHILD.update(proc=pr), **spawn)
+        else:
+            proc = subprocess.Popen(step["argv"], **spawn)
+            CHILD["proc"] = proc
+            rc = proc.wait()
+            CHILD["proc"] = None
+        steps.append({"name": step["name"], "code": rc, "s": round(time.time() - s0, 1), **({"flaky": loaded} if loaded else {})})
         if rc != 0:
             code = code or rc
             if not p.get("keep_going"):

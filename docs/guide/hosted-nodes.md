@@ -9,8 +9,8 @@ terminals, agents, board and memory keep working, workers keep delivering, and y
 follows them as it follows any [node](features.md#nodes). Close the laptop. When the session
 ends, the work comes back to this computer, and the server is deleted.
 
-It comes with HangarAI 3.0, for **Pro and Max** licenses, paid with your credits by the
-started hour. The trial and the free license of installs of 2.5.1 and earlier cannot rent
+It comes with HangarAI 3.0, for **Pro and Max** plans, paid with your credits by the
+started hour. The trial and the Free plan of installs of 2.5.1 and earlier cannot rent
 servers. A hosted node is a node like the ones you add yourself: the same row in Settings ›
 Nodes, under a cloud icon and the name **HangarAI Cloud · Falkenstein**, the same marks in
 the navigator, the same way to move a workspace.
@@ -70,7 +70,7 @@ minutes are 11 hours. The shortest session is 30 minutes, which is billed one ho
 
 ## Several at once, as long as the credits last
 
-A license runs as many hosted nodes at once as its plan runs machines: **3 with Pro, 5 with
+An account runs as many hosted nodes at once as its plan runs machines: **3 with Pro, 5 with
 Max**. They are the same machines as [Cloud Builds](cloud.md#limits)': a build machine
 counts, and a build waits for a lane of one of its machines when the plan's are all taken.
 The sheet shows the count before **Start**; past it, it says what runs ("3 machines already
@@ -138,7 +138,7 @@ your own plan as they would here.
 
 - **Your code, your files and your conversations.** They go from this computer to the server
   over SSH, as for any node, and come back sealed to this computer's key. HangarAI's server
-  holds the session's record only: your license, the size, the place, the agents you chose,
+  holds the session's record only: your account, the size, the place, the agents you chose,
   its times and credits, the public halves of the session's keys, the parcel's size and
   checksum, and a hash of the token the node uses to ask for its upload. Never a file, a
   branch, a board card or a line of a conversation.
@@ -152,7 +152,7 @@ root, only the session's own SSH key let in, and a firewall that opens SSH alone
 outgoing mail and mining pools' ports. Hetzner, whose datacenter it is, can in principle
 reach the hardware while it runs. A hosted node is not for mining: a server whose processor
 Hetzner measures above 85 % for 30 minutes is flagged for a review, and for 2 hours its
-session ends, its work is parked, and the license's machines wait for that review, as they do
+session ends, its work is parked, and the account's machines wait for that review, as they do
 for Cloud Builds.
 
 The details are on the [privacy page](https://hangarai.dev/privacy.html#hosted-nodes) and in
