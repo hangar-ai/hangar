@@ -17,7 +17,13 @@ configuration): Hangar runs it as a plain terminal, without the integration desc
 ## Install
 
 When no agent is found, Hangar opens a **Set up your coding agents** sheet at start, with a card
-per agent; the sheet can also be opened from the new-workspace dialog. **Install OpenCode** runs
+per agent; the sheet can also be opened from the new-workspace dialog, from the command palette
+(**Coding agents…**) and from the link at the bottom of Settings › Accounts (**Install or check
+your coding agents**). Settings › Accounts also lists OpenCode when it is not installed, with
+« OpenCode isn't installed on this computer » and the same **Install OpenCode** button: its output
+shows in the card, and when the install ends Hangar looks at your `PATH` again and the card turns
+into OpenCode's accounts, without reopening Settings. If it fails, the card shows what the
+installer printed and **Try again**. **Install OpenCode** runs
 OpenCode's official installer for your user alone, with no administrator password, and shows what
 it prints:
 

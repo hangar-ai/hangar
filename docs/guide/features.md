@@ -18,7 +18,9 @@ updates to it by itself.
 
 HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode or several, with your
 accounts and your settings. Any one alone is enough. It is not a model provider: your
-agents run on your own subscriptions. Its hosted features, [HangarAI Cloud](#hangarai-cloud),
+agents run on your own subscriptions. An agent that is missing shows in Settings › Accounts with
+an **Install** button (the same installer as the **Set up your coding agents** sheet, which the
+command palette opens with **Coding agents…**). Its hosted features, [HangarAI Cloud](#hangarai-cloud),
 are paid with HangarAI credits and cost nothing until you use them.
 
 ## An interface built like an IDE

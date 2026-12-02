@@ -22,7 +22,10 @@ Antigravity workers under a Claude Code orchestrator, Codex workers under an Ant
 ![The « Set up your coding agents » sheet: Claude Code, Codex and Antigravity CLI, each with its state; Antigravity's card, labelled beta, offers Google's installer, signing in with Google or an API key, and « Connect HangarAI to Antigravity ».](../images/antigravity/setup-card.png)
 
 The **Set up your coding agents** sheet has a card for Antigravity CLI, labelled beta. It
-opens at start when no agent is found, and from the new-workspace dialog otherwise.
+opens at start when no agent is found, and from the new-workspace dialog otherwise; the command
+palette (**Coding agents…**) and the link at the bottom of Settings › Accounts (**Install or
+check your coding agents**) open it on purpose. Settings › Accounts also shows Antigravity CLI
+when it is not installed, with the same install buttons and the same output as the sheet.
 
 - **Install with Google's script** runs Google's own installer for your user alone, with no
   administrator password, and shows what it prints:

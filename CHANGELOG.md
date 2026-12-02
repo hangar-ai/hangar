@@ -10,6 +10,10 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+### Added
+
+- **Install any offered agent where you look for it.** Settings › Accounts lists every agent HangarAI offers; one that is not installed shows « OpenCode isn't installed on this computer » with **Install OpenCode** (and npm, Homebrew or winget when they are on the machine), running the same installer as the **Set up your coding agents** sheet with its output in the card, and turning into the agent's accounts once your `PATH` has it. The sheet opens on purpose from the command palette (**Coding agents…**) and from **Install or check your coding agents** in Settings › Accounts.
+
 ## [3.1.0] - 2026-12-02
 
 3.1 replaces the license with your HangarAI account: you sign in once, and the account holds
