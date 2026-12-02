@@ -427,60 +427,6 @@
     return [];
   }
 
-  /* ── the landing, measured: 65 s counts up, the bars grow ───────
-     Written at its end (65 s, each bar at its share of 500 s); as the
-     card comes in, the bars grow from nothing and the figure counts up
-     with the one of 3.0. */
-
-  function race(conditions, cleanups) {
-    var card = document.getElementById('race');
-    if (!card || conditions.reduce || ScrollTrigger.isInViewport(card, 0.2)) return;
-    var bars = Q('.race__bar i', card);
-    var now = card.querySelector('.race__now');
-    var text = now && now.firstChild;
-    var counts = text && text.nodeType === 3;
-    var final = counts ? text.nodeValue : '';
-    var show = { v: 0 };
-    // The number in a box of its own, held at its final width while it
-    // counts, so the unit after it never moves.
-    var num = null;
-    if (counts) {
-      num = document.createElement('span');
-      num.className = 'race__num';
-      now.insertBefore(num, text);
-      num.appendChild(text);
-      num.style.minWidth = num.getBoundingClientRect().width + 'px';
-      text.nodeValue = '0';
-    }
-    gsap.set(bars, { scaleX: 0 });
-    ScrollTrigger.create({
-      trigger: card,
-      start: 'top 78%',
-      once: true,
-      onEnter: function () {
-        var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        // One after the other is long; together is over quickly.
-        tl.to(bars[1], { scaleX: 1, duration: 1.6, ease: 'power1.inOut' }, 0.1);
-        tl.to(bars[0], { scaleX: 0.129, duration: 0.6 }, 0.1);
-        if (counts) {
-          tl.to(show, {
-            v: parseFloat(final), duration: 0.9,
-            onUpdate: function () { text.nodeValue = String(Math.round(show.v)); },
-            onComplete: function () { text.nodeValue = final; }
-          }, 0.1);
-        }
-      }
-    });
-    cleanups.push(function () {
-      if (counts) {
-        text.nodeValue = final;
-        now.insertBefore(text, num);
-        num.remove();
-      }
-      gsap.set(bars, { clearProps: 'transform' });
-    });
-  }
-
   /* ── affiliates/: the example's bars grow as it comes in ──────── */
 
   function affiliateBars(cleanups) {
@@ -561,7 +507,6 @@
     if (!c.reduce) {
       heroScroll(c);
       windows(c);
-      race(c, cleanups);
       extra = extra.concat(phones(c));
     }
     headings(c, cleanups);

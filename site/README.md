@@ -65,8 +65,12 @@ The sections before 3.0's (`#chat`, `#orchestrator`, `#mobile`, `#kits`,
 `#experiments`, `#performance`) are anchors on the sections that took their
 place (`.alias`), since the other pages' menus still name them.
 
-Hangar runs Claude Code and Codex: the page names both, Codex always marked
-beta, and no other agent.
+Hangar runs four agents since 3.1: the page names Claude Code, Codex,
+OpenCode and Antigravity, Codex and Antigravity marked beta where the page
+lists them (the title, the description, the agents fold, the download) as the
+app's Settings › Accounts marks them. The hosted node (the « Keep running in
+the cloud » answer, and the privacy page's « Where it goes ») installs Claude
+Code and Codex only: those two sentences stay at two agents.
 
 Every claim on it comes from the code, `CHANGELOG.md` or the English strings,
 true on main the day it is written: what 3.0 does not ship is not on it (hosted
@@ -493,7 +497,8 @@ release published with `--skip-macos` has no `.dmg`: the macOS link has nothing
 to give until the next one that has it.
 
 The version is still written in the page as text: replace it in the download
-heading (`3.0` now), the JSON-LD's `softwareVersion` (`3.0.0`) and the share
+heading (`3.1` now), the JSON-LD's `softwareVersion` (`3.1.0`), the announce bar (its
+`data-id` is the version, so a new one shows again to whoever dismissed the last) and the share
 titles, which name the minor version. Forgetting is not fatal: the app offers each
 new version once installed, and "Every file of the latest release" always
 points at `/releases/latest`.

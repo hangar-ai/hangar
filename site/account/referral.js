@@ -91,7 +91,7 @@
       rf_share_more: 'More…',
       rf_share_email: 'Email',
       rf_discord_toast: 'Message copied: paste it in a Discord channel.',
-      rf_message: 'I run my Claude Code and Codex agents side by side with HangarAI. Try it with my link: you get 1,000 bonus credits when you subscribe. {link}',
+      rf_message: 'I run my Claude Code, Codex, OpenCode and Antigravity agents side by side with HangarAI. Try it with my link: you get 1,000 bonus credits when you subscribe. {link}',
       rf_subject: 'Try HangarAI',
 
       rf_how: 'How it works',
@@ -301,7 +301,7 @@
       rf_share_more: 'Plus…',
       rf_share_email: 'E-mail',
       rf_discord_toast: 'Message copié : colle-le dans un salon Discord.',
-      rf_message: 'Je fais tourner mes agents Claude Code et Codex côte à côte avec HangarAI. Essaie-le avec mon lien : 1 000 crédits offerts à l’abonnement. {link}',
+      rf_message: 'Je fais tourner mes agents Claude Code, Codex, OpenCode et Antigravity côte à côte avec HangarAI. Essaie-le avec mon lien : 1 000 crédits offerts à l’abonnement. {link}',
       rf_subject: 'Essaie HangarAI',
 
       rf_how: 'Comment ça marche',
