@@ -31,7 +31,10 @@
   var Lang = window.HangarLang;
   var A = window.HangarAccount;
   var params = new URLSearchParams(location.search);
-  var MOCK = params.get('mock') === '1';
+  var MOCK_ENT = params.get('mock') === 'enterprise';
+  var MOCK = params.get('mock') === '1' || MOCK_ENT;
+  var ENTERPRISE_PRODUCTS = ['enterprise_software_monthly', 'enterprise_software_yearly', 'enterprise_cloud_monthly', 'enterprise_cloud_yearly'];
+  var ALL_PRODUCTS = (A && A.PRODUCTS ? A.PRODUCTS : []).concat(ENTERPRISE_PRODUCTS);
   var PENDING = 'hangar.signin';
   var SIGN_IN_TTL = 10 * 60 * 1000;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -522,6 +525,12 @@
     Object.assign(STR.en, RF_MOD.STR.en);
     Object.assign(STR.fr, RF_MOD.STR.fr);
   }
+  // Enterprise Admin Console brings its own strings (account/enterprise.js).
+  var ENT_MOD = window.HangarEnterprise;
+  if (ENT_MOD) {
+    Object.assign(STR.en, ENT_MOD.STR.en);
+    Object.assign(STR.fr, ENT_MOD.STR.fr);
+  }
 
   function lang() {
     return Lang ? Lang.get() : 'en';
@@ -613,13 +622,14 @@
   /* ── 3. state ──────────────────────────────────────────────── */
 
   var api = null;
-  var TABS = ['plan', 'referral', 'computers'];
+  var TABS = ['plan', 'organization', 'referral', 'computers'];
 
-  // The tab is the address's hash: #referral is "Invite & earn" (the
-  // app's Settings › Account links there), #computers the computers and
-  // the downloads (#machines, as it was called, too), anything else the
-  // plan and its credits.
+  // The tab is the address's hash: #organization / #org is the Enterprise
+  // console; #referral is "Invite & earn" (the app's Settings › Account
+  // links there); #computers the computers and downloads (#machines too);
+  // anything else the plan and its credits.
   function tabOf(hash) {
+    if (ENT_MOD && /^#(organization|org)$/.test(hash || '')) return 'organization';
     if (RF_MOD && /^#referral$/.test(hash || '')) return 'referral';
     return /^#(computers|machines)$/.test(hash || '') ? 'computers' : 'plan';
   }
@@ -639,7 +649,7 @@
   var asked = cleanCode(params.get('connect'));
 
   var state = {
-    tab: asked ? 'computers' : tabOf(location.hash),
+    tab: asked ? 'computers' : (MOCK_ENT && !location.hash ? 'organization' : tabOf(location.hash)),
     view: 'loading',      // loading | signedout | signingin | down | suspended | ready
     notice: null,         // { tone, key } over the sign-in card
     summary: null,        // GET /v1/portal/account
@@ -682,19 +692,27 @@
     history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
   }
 
+  function savePendingSignIn(p) {
+    var next = params.get('buy');
+    var seats = parseInt(params.get('seats') || params.get('quantity') || '', 10);
+    try {
+      sessionStorage.setItem(PENDING, JSON.stringify({
+        state: p.state, verifier: p.verifier, at: Date.now(),
+        buy: ALL_PRODUCTS.indexOf(next) >= 0 ? next : null,
+        buyQty: seats >= 3 ? seats : null,
+        buyOrgName: params.get('org_name') || null,
+        buyOrgId: params.get('org_id') || null,
+        connect: state.connect.lead ? cleanCode(state.connect.value) : null,
+        tab: state.tab
+      }));
+    } catch (e) { /* without storage the return is refused as expired, and says so */ }
+  }
+
   function signIn() {
     state.busy.signin = true;
     render();
-    var next = params.get('buy');
     A.pkce().then(function (p) {
-      try {
-        sessionStorage.setItem(PENDING, JSON.stringify({
-          state: p.state, verifier: p.verifier, at: Date.now(),
-          buy: A.PRODUCTS.indexOf(next) >= 0 ? next : null,
-          connect: state.connect.lead ? cleanCode(state.connect.value) : null,
-          tab: state.tab
-        }));
-      } catch (e) { /* without storage the return is refused as expired, and says so */ }
+      savePendingSignIn(p);
       location.assign(api.startUrl(p.state, p.challenge));
     }, function () {
       state.busy.signin = false;
@@ -734,6 +752,10 @@
         params.set('buy', pending.buy);
         // From buy/, the way back from Stripe is buy/'s too.
         state.buyBack = pending.back === 'buy';
+        state.buyExtra = {};
+        if (pending.buyQty) state.buyExtra.quantity = pending.buyQty;
+        if (pending.buyOrgName) state.buyExtra.org_name = pending.buyOrgName;
+        if (pending.buyOrgId) state.buyExtra.org_id = pending.buyOrgId;
       }
       load({ focus: '#acct-title' });
     }, function (err) {
@@ -778,6 +800,7 @@
         after = opts.focus || after;
         render();
         if (state.tab === 'referral' && RF) RF.load();
+        if (state.tab === 'organization' && ENT) ENT.load();
         resume();
       });
     }, function (err) {
@@ -904,8 +927,13 @@
     var product = params.get('buy');
     if (product !== null) {
       params.delete('buy');
-      cleanUrl(['buy']);
-      if (A.PRODUCTS.indexOf(product) >= 0) buy(product, state.buyBack ? { 'return': 'buy' } : null);
+      cleanUrl(['buy', 'seats', 'quantity', 'org_name', 'org_id']);
+      if (ALL_PRODUCTS.indexOf(product) >= 0) {
+        var extra = Object.assign({}, state.buyExtra || {});
+        if (state.buyBack) extra['return'] = 'buy';
+        state.buyExtra = null;
+        buy(product, Object.keys(extra).length ? extra : null);
+      }
     }
     if (params.get('connect') !== null) {
       params.delete('connect');
@@ -1104,6 +1132,7 @@
     function done() {
       seen(false);
       if (RF) RF.reset();
+      if (ENT) ENT.reset();
       state = Object.assign(state, { view: 'signedout', summary: null, history: null, busy: {}, flash: null, rename: null,
         connect: { phase: 'idle', value: '', code: null, computer: null, error: null, lead: false, auto: false },
         notice: { tone: 'info', key: 'err_signed_out' } });
@@ -1169,6 +1198,7 @@
     gift: '<rect x="2.25" y="5.75" width="11.5" height="3" rx=".75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.25 8.75v4.5c0 .41.34.75.75.75h8c.41 0 .75-.34.75-.75v-4.5M8 5.75V14M8 5.75S6.75 2.25 4.9 2.5c-1.2.16-1.25 1.9-.05 2.55C5.9 5.6 8 5.75 8 5.75Zm0 0s1.25-3.5 3.1-3.25c1.2.16 1.25 1.9.05 2.55C10.1 5.6 8 5.75 8 5.75Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     receipt: '<path d="M3.5 1.75h9v12.5l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1V1.75Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75H8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     signout: '<path d="M6.25 2.75h-2.5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h2.5M10.25 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    org: '<path d="M2.5 13.75h11M3.75 13.75V3.25a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1v10.5M9.25 6.25h2a1 1 0 0 1 1 1v6.5M6 5.25h1.5M6 7.75h1.5M6 10.25h1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     plus: '<path d="M8 3.25v9.5M3.25 8h9.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
   };
 
@@ -1211,7 +1241,9 @@
     var notice = state.notice;
     var invite = state.tab === 'referral';
     var connect = state.connect.lead;
+    var inviteBanner = ENT ? ENT.inviteCardView(false) : null;
     return h('section.signin', { 'aria-labelledby': 'signin-title' },
+      inviteBanner ? h('div', { style: 'width:min(440px,100%)' }, inviteBanner) : null,
       h('div.signin__card' + (invite ? '.signin__card--invite' : ''),
         h('div.signin__mark', brandMark(36)),
         h('h1.signin__title#signin-title', { tabindex: '-1' }, t(invite ? 'rf_signin_title' : 'signin_title')),
@@ -1220,7 +1252,10 @@
         notice ? h('div.notice.notice--' + notice.tone, { role: notice.tone === 'error' ? 'alert' : 'status' }, h('p', t(notice.key))) : null,
         state.view === 'signingin'
           ? h('p.signin__wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), t('signing_in'))
-          : button(t('signin_button'), { primary: true, block: true, icon: 'github', busy: busy, cls: 'btn--lg', onclick: signIn }),
+          : [
+            button(t('signin_button'), { primary: true, block: true, icon: 'github', busy: busy, cls: 'btn--lg', onclick: signIn }),
+            ENT ? ENT.ssoSignInView() : null
+          ],
         h('p.signin__fine', t('signin_fine'), ' ', h('a', { href: '../privacy.html' }, t('signin_privacy')), '.')
       ),
       h('ul.signin__more',
@@ -1316,27 +1351,30 @@
   }
 
   function pageTab() {
+    if (state.tab === 'organization' && !ENT) return 'plan';
     return state.tab === 'referral' && !RF ? 'plan' : state.tab;
   }
 
   function pageBody(s) {
     var tab = pageTab();
+    var inviteBanner = ENT ? ENT.inviteCardView(true) : null;
+    var titleKey = tab === 'organization' ? 'nav_org' : tab === 'referral' ? 'tab_referral' : tab === 'computers' ? 'computers' : 'nav_plan';
     var head = h('header.acct-page__head',
-      h('h1.acct-page__title#acct-title', { tabindex: '-1' },
-        t(tab === 'referral' ? 'tab_referral' : tab === 'computers' ? 'computers' : 'nav_plan')),
+      h('h1.acct-page__title#acct-title', { tabindex: '-1' }, t(titleKey)),
       h('p.acct-page__lede', t('page_' + tab)));
-    if (tab === 'referral') return [head, RF.view()];
+    if (tab === 'organization') return [head, inviteBanner, ENT.view()];
+    if (tab === 'referral') return [head, inviteBanner, RF.view()];
     if (tab === 'computers') {
       // A code that came in the address comes first: it is what the visit
       // is for.
       var lead = state.connect.lead;
-      return [head, h('div.acct-stack',
+      return [head, inviteBanner, h('div.acct-stack',
         lead ? connectPanel() : null, computersPanel(s), lead ? null : connectPanel(), downloadsPanel())];
     }
     // Wide, the plan with an old key to type, its credits and their
     // history side by side; narrower, the plan over the two others; on a
     // phone, one column.
-    return [head,
+    return [head, inviteBanner,
       h('div.lic-grid',
         h('div.lic-grid__a', planPanel(s), keyPanel(s)),
         creditsPanel(s),
@@ -1357,6 +1395,7 @@
     if (tab === state.tab) return;
     state.tab = tab;
     if (tab === 'referral' && RF && state.view === 'ready') RF.load({ quiet: true });
+    if (tab === 'organization' && ENT && state.view === 'ready') ENT.load({ quiet: true });
     render();
     // Another tab starts at its top, under the bar (and on a phone the
     // tab bar): never in the middle of a page that was not there.
@@ -1382,6 +1421,8 @@
             a.email ? h('p.acct-who__mail', { title: a.email }, a.email) : null)),
         h('nav.acct-nav', { 'aria-label': t('tabs_label') },
           navTab('plan', ICON.plan, 'nav_plan', 'nav_plan_short'),
+          ENT ? navTab('organization', ICON.org, 'nav_org', 'nav_org_short',
+            (s.organizations && s.organizations.length) ? h('span.acct-nav__count', { 'aria-hidden': 'true' }, String(s.organizations.length)) : null) : null,
           RF ? navTab('referral', ICON.gift, 'tab_referral', 'nav_referral',
             h('span.acct-nav__rate', { 'aria-hidden': 'true' }, '30 %')) : null,
           // (No count: a computer is never one of so many.)
@@ -1469,6 +1510,18 @@
       return { id: 'free', name: t('plan_free'), pill: pill(t('st_free'), 'muted'), text: t('free_text'),
         offers: 'offers_free', lede: 'offers_free_lede' };
     }
+    if (plan === 'enterprise') {
+      var ao = s.active_org || {};
+      var modeChip = ao.credits_mode === 'pooled' ? t('plan_enterprise_pooled') : t('plan_enterprise_sw');
+      return {
+        id: 'enterprise',
+        name: t('plan_enterprise'),
+        chip: modeChip,
+        pill: pill(t('st_active'), 'ok'),
+        text: t('plan_enterprise_seat', { org: ao.org_name || 'Organization', role: t('role_' + (ao.role || 'member')) }),
+        enterprise: true
+      };
+    }
     if (plan === 'lifetime') {
       return { id: 'lifetime', name: t('plan_lifetime'), pill: pill(t('st_active'), 'ok'), text: t('lifetime_text') };
     }
@@ -1507,6 +1560,11 @@
     var st = situation(s);
     var portal = s.billing && s.billing.portal;
     var actions = [];
+    if (st.enterprise && ENT) {
+      actions.push(button(t('plan_enterprise_open'), {
+        primary: true, onclick: function (ev) { goTab(ev, 'organization'); }
+      }));
+    }
     if (st.sub && portal) {
       actions.push(button(st.due ? t('update_card') : t('manage'), {
         primary: !!st.due, busy: state.busy.portal, external: true, onclick: openPortal
@@ -2153,6 +2211,7 @@
     return h('div.mock', { role: 'note' },
       h('b', t('mock_label')), h('span', t('mock_text')),
       pick(t('mock_account'), 'as', api.scenarios, api.scenario),
+      api.entRoles && state.tab === 'organization' ? pick(t('mem_col_role'), 'role', api.entRoles, api.entRole) : null,
       api.refScenarios && state.tab === 'referral' ? pick(t('tab_referral'), 'ref', api.refScenarios, api.refScenario) : null,
       state.view === 'ready' && state.tab === 'computers' ? h('span.mock__hint', t('mock_hint_connect')) : null,
       state.view === 'ready' && state.tab === 'plan' && state.summary && state.summary.can_claim_key ? h('span.mock__hint', t('mock_hint_key')) : null
@@ -2227,6 +2286,19 @@
     }
   }) : null;
 
+  var ENT = ENT_MOD ? ENT_MOD.create({
+    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button,
+    dialog: dialog, state: state, render: render, errorKey: errorKey, toast: toast, lang: lang,
+    gone: gone, go: go, cleanUrl: cleanUrl, savePendingSignIn: savePendingSignIn,
+    api: function () { return api; },
+    reload: function () { return load({ fresh: true }); },
+    focus: function (selector) { after = selector; },
+    openOrgTab: function () {
+      history.pushState(null, '', location.pathname + location.search + '#organization');
+      showTab('organization');
+    }
+  }) : null;
+
   window.addEventListener('popstate', function () { showTab(tabOf(location.hash)); });
   window.addEventListener('hashchange', function () { showTab(tabOf(location.hash)); });
 
@@ -2242,9 +2314,18 @@
 
   function start() {
     api = MOCK
-      ? window.HangarMock.create({ as: params.get('as'), ref: params.get('ref'), slow: params.get('slow') === '1', signin: params.get('signin'), keys: params.get('keys') })
+      ? window.HangarMock.create({
+        as: MOCK_ENT && !params.get('as') ? 'enterprise' : params.get('as'),
+        role: params.get('role'),
+        autoSignIn: MOCK_ENT,
+        ref: params.get('ref'),
+        slow: params.get('slow') === '1',
+        signin: params.get('signin'),
+        keys: params.get('keys')
+      })
       : A.create();
     if (Lang) Lang.on(render);
+    if (ENT) ENT.initInviteFromUrl();
     readDownloads();
 
     var code = params.get('code');

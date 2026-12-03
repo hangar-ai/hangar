@@ -18,7 +18,7 @@
 <link rel="preload" href="../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=513fdf3a69">
 <link rel="stylesheet" href="../assets/pages.css?v=5c88bbfa1c">
-<link rel="stylesheet" href="buy.css?v=7a71d3ede0">
+<link rel="stylesheet" href="buy.css?v=6b0e510913">
 <script>
 (function (r) {
   r.classList.add('js');
@@ -39,6 +39,7 @@
   try {
     var p = new URLSearchParams(location.search);
     if (p.get('done')) r.dataset.buy = 'done';
+    else if (/^enterprise_(software|cloud)_(monthly|yearly)$/.test(p.get('product') || '')) r.dataset.buy = 'enterprise';
     else if (/^(pro_monthly|pro_yearly|max_monthly|max_yearly|credits_1000|credits_5000)$/.test(p.get('product') || '')) r.dataset.buy = 'going';
   } catch (e) {}
 })(document.documentElement);
@@ -192,6 +193,16 @@
           <span class="choose__price"><span data-l="en">€10</span><span data-l="fr">10&nbsp;€</span></span>
           <span class="choose__what"><span data-l="en">They never expire</span><span data-l="fr">Ils n’expirent jamais</span></span>
         </a></li>
+        <li><a class="choose__item" data-product="enterprise_software_yearly" href="?product=enterprise_software_yearly&amp;seats=15">
+          <span class="choose__name"><span data-l="en">HangarAI Enterprise · Software only</span><span data-l="fr">HangarAI Enterprise · Logiciel seul</span> <span class="period__save"><span data-l="en">Save 20%</span><span data-l="fr">−20&nbsp;%</span></span></span>
+          <span class="choose__price"><span data-l="en">€14.40 / seat / mo</span><span data-l="fr">14,40&nbsp;€ / siège / mois</span></span>
+          <span class="choose__what"><span data-l="en">0 cloud credits, seats, RBAC, OIDC SSO, signed policies &amp; audit log (min 3 seats)</span><span data-l="fr">0 crédit cloud, sièges, RBAC, SSO OIDC, politiques signées et journal d’audit (min. 3 sièges)</span></span>
+        </a></li>
+        <li><a class="choose__item" data-product="enterprise_cloud_yearly" href="?product=enterprise_cloud_yearly&amp;seats=15">
+          <span class="choose__name"><span data-l="en">HangarAI Enterprise · Team credit pool</span><span data-l="fr">HangarAI Enterprise · Cagnotte d’équipe</span> <span class="period__save"><span data-l="en">Save 20%</span><span data-l="fr">−20&nbsp;%</span></span></span>
+          <span class="choose__price"><span data-l="en">€25.60 / seat / mo</span><span data-l="fr">25,60&nbsp;€ / siège / mois</span></span>
+          <span class="choose__what"><span data-l="en">3,000 pooled credits/seat/mo, per-member caps, SSO, policies &amp; audit log (min 3 seats)</span><span data-l="fr">3&nbsp;000 crédits partagés/siège/mois, plafonds par membre, SSO, politiques et audit (min. 3 sièges)</span></span>
+        </a></li>
       </ul>
       <p class="buy__fine">
         <span data-l="en">Prices include VAT.</span>
@@ -206,6 +217,44 @@
           <p data-l="fr">Le paiement a besoin de JavaScript.</p>
         </div>
       </noscript>
+    </section>
+
+    <!-- Enterprise checkout configuration -->
+    <section class="buy__view buy__card buy__card--ent" id="v-enterprise" aria-labelledby="ent-title" hidden>
+      <div>
+        <h1 class="buy__title" id="ent-title" tabindex="-1"><span data-l="en">Set up HangarAI Enterprise</span><span data-l="fr">Configurer HangarAI Enterprise</span></h1>
+        <p class="buy__what" data-slot="product" style="margin-top:8px"></p>
+      </div>
+      <form class="buy-ent" id="ent-form" novalidate>
+        <div class="buy-ent__field" id="ent-org-field">
+          <label for="ent-org-name"><span data-l="en">Organization name</span><span data-l="fr">Nom de l’organisation</span></label>
+          <input class="buy-ent__input" id="ent-org-name" name="org_name" type="text" maxlength="80" autocomplete="organization" placeholder="Acme Engineering">
+        </div>
+        <div class="buy-ent__field">
+          <label for="ent-seats"><span data-l="en">Developer seats</span><span data-l="fr">Sièges développeurs</span></label>
+          <div class="buy-ent__seats">
+            <div class="buy-ent__stepper">
+              <button type="button" id="ent-seats-dec" aria-label="Decrease seats" data-fr="Retirer un siège">−</button>
+              <input id="ent-seats" name="quantity" type="number" min="3" max="5000" value="15">
+              <button type="button" id="ent-seats-inc" aria-label="Increase seats" data-fr="Ajouter un siège">+</button>
+            </div>
+            <span class="buy-ent__hint"><span data-l="en">Minimum 3 seats · Seatless admins free</span><span data-l="fr">Minimum 3 sièges · Admins sans siège offerts</span></span>
+          </div>
+        </div>
+        <div class="buy-ent__summary" aria-live="polite">
+          <p class="buy-ent__total" id="ent-total"></p>
+          <p class="buy-ent__meta" id="ent-meta"></p>
+        </div>
+        <p class="buy-ent__error" id="ent-error" role="alert" hidden></p>
+        <div class="buy__actions">
+          <button type="submit" class="btn btn--primary btn--lg btn--block" id="ent-submit"><span data-l="en">Continue to checkout</span><span data-l="fr">Continuer vers le paiement</span></button>
+        </div>
+      </form>
+      <p class="buy__fine">
+        <span data-l="en">Payment, VAT and invoices by Stripe. Need annual invoice billing? <a href="mailto:enterprise@hangarai.dev?subject=HangarAI%20Enterprise%20Invoice">Contact us</a>.</span>
+        <span data-l="fr">Paiement, TVA et factures par Stripe. Besoin d’une facturation annuelle sur facture&nbsp;? <a href="mailto:enterprise@hangarai.dev?subject=HangarAI%20Enterprise%20Invoice">Contacte-nous</a>.</span>
+      </p>
+      <p style="text-align:center"><a class="btn btn--quiet btn--sm" href="../pricing/#enterprise"><span data-l="en">Back to Enterprise pricing</span><span data-l="fr">Retour aux tarifs Enterprise</span></a></p>
     </section>
 
     <!-- On the way to Stripe -->
@@ -360,7 +409,7 @@
 
 <script src="../assets/lang.js?v=a961f665bf" defer></script>
 <script src="../assets/api.js?v=8fdbef71b4" defer></script>
-<script src="buy.js?v=64482e66f0" defer></script>
+<script src="buy.js?v=12dd6d4599" defer></script>
 <script src="../assets/nav.js?v=a2538a43ce" defer></script>
 </body>
 </html>

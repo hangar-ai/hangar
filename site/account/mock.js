@@ -29,7 +29,9 @@
   var SIGNED_IN = 'hangar.mock.session';
   var CHALLENGE = 'hangar.mock.challenge';
 
-  var SCENARIOS = ['pro', 'max', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'free', 'none', 'suspended', 'down'];
+  var SCENARIOS = ['pro', 'max', 'enterprise', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'free', 'none', 'suspended', 'down'];
+  var ENT_ROLES = ['owner', 'admin', 'billing', 'member'];
+  var ENTERPRISE_PRODUCTS = ['enterprise_software_monthly', 'enterprise_software_yearly', 'enterprise_cloud_monthly', 'enterprise_cloud_yearly'];
 
   // The computers that ask to be connected, by their code.
   var CODES = {
@@ -138,6 +140,26 @@
           computer('dev_m3', 'build-01', 'linux', '51d0ab3f', 33, 20, now),
           computer('dev_m4', 'ci-runner', 'linux', '92ae6d10', 12, 160, now),
           computer('dev_m5', 'Bureau', 'windows', 'e4410b7c', 400, 24 * 40, now, { revoked_at: now - 38 * DAY })
+        ];
+        break;
+      case 'enterprise':
+        plan = 'enterprise';
+        claim = false;
+        subscription = null;
+        credits = {
+          allowance: { total: 45000, left: 34820, resets_at: now + 14 * DAY },
+          purchased_left: 10000,
+          spent_this_period: [
+            { feature: 'cloud_builds', units: 682, credits: 5046.8 },
+            { feature: 'hosted_nodes', units: 46, credits: 2824.4 },
+            dictation(1640.5),
+            { feature: 'images', units: 48, credits: 668.3 }
+          ],
+          payg: payg(now, { enabled: true, limit: euro(10000), spent: euro(0), credits: 0, limits: { presets: [2500, 5000, 10000, 25000], min: 500, max: 200000 } })
+        };
+        computers = [
+          computer('dev_e1', 'MacBook Pro M4 Max', 'macos', '3f9a1c2e', 180, 0.3, now),
+          computer('dev_e2', 'devbox-eu-01', 'linux', '8b04d7e1', 64, 5, now)
         ];
         break;
       case 'monthly':
@@ -533,11 +555,286 @@
     return masked.replace(/(.{4})/g, '$1 ').trim();
   }
 
+  function buildEnterprise(now, myRole) {
+    var role = ENT_ROLES.indexOf(myRole) >= 0 ? myRole : 'owner';
+    var nextAuditId = 1040;
+    var acmePolicy = {
+      zero_cloud: false,
+      allow_cloud_builds: true,
+      allow_hosted_nodes: true,
+      allow_dictation: true,
+      allow_images: true,
+      allow_share_links: false,
+      allow_mobile_relay: true,
+      allow_stats_sync: true,
+      allowed_agents: ['claude', 'codex', 'opencode'],
+      max_worker_permission: 'unrestricted',
+      require_worktree: true,
+      min_app_version: '3.1.0',
+      policy_version: 4
+    };
+    var acmeSso = {
+      id: 'sso_acme', kind: 'oidc', issuer: 'https://acme.okta.com/oauth2/default',
+      client_id: '0oa8k2p4x9AcmeProd7', scopes: 'openid email profile',
+      enabled: true, enforced: true, jit_provisioning: true, jit_assign_seat: false,
+      updated_at: now - 12 * DAY
+    };
+    var secPolicy = {
+      zero_cloud: true,
+      allow_cloud_builds: false,
+      allow_hosted_nodes: false,
+      allow_dictation: false,
+      allow_images: false,
+      allow_share_links: false,
+      allow_mobile_relay: false,
+      allow_stats_sync: false,
+      allowed_agents: ['claude'],
+      max_worker_permission: 'ask_only',
+      require_worktree: true,
+      min_app_version: '3.1.0',
+      policy_version: 7
+    };
+    var secSso = {
+      id: 'sso_sec', kind: 'oidc', issuer: 'https://login.microsoftonline.com/72f988bf-86f1-41af-91ab-2d7cd011db47/v2.0',
+      client_id: 'b42e109f-sec-lab-app', scopes: 'openid email profile',
+      enabled: true, enforced: true, jit_provisioning: false, jit_assign_seat: false,
+      updated_at: now - 25 * DAY
+    };
+
+    var acmeMembers = [
+      { account_id: 'acc_mock', display_name: 'Ada Lovelace', email: 'ada@acme.dev', role: role, seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 2, last_seen_at: now - 18 * 60000, joined_at: now - 210 * DAY },
+      { account_id: 'acc_m2', display_name: 'Clara Bernard', email: 'clara@acme.dev', role: role === 'owner' ? 'admin' : 'owner', seat_assigned: true, status: 'active', monthly_credit_cap: 5000, effective_credit_cap: 5000, device_count: 2, last_seen_at: now - 2 * 3600000, joined_at: now - 200 * DAY },
+      { account_id: 'acc_m3', display_name: 'Lucas Moreau', email: 'lucas@acme.dev', role: 'admin', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 3, last_seen_at: now - 4 * 3600000, joined_at: now - 185 * DAY },
+      { account_id: 'acc_m4', display_name: 'Sofia Lindqvist', email: 'sofia@acme.dev', role: 'billing', seat_assigned: false, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 1 * DAY, joined_at: now - 170 * DAY },
+      { account_id: 'acc_m5', display_name: 'Kenji Takahashi', email: 'kenji@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: 4000, effective_credit_cap: 4000, device_count: 2, last_seen_at: now - 45 * 60000, joined_at: now - 160 * DAY },
+      { account_id: 'acc_m6', display_name: 'Nadia Benali', email: 'nadia@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 6 * 3600000, joined_at: now - 145 * DAY },
+      { account_id: 'acc_m7', display_name: 'Tomás Herrera', email: 'tomas@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: 1500, effective_credit_cap: 1500, device_count: 2, last_seen_at: now - 2 * DAY, joined_at: now - 130 * DAY },
+      { account_id: 'acc_m8', display_name: 'Hannah O’Connor', email: 'hannah@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 3 * DAY, joined_at: now - 118 * DAY },
+      { account_id: 'acc_m9', display_name: 'Mateo Rossi', email: 'mateo@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 5 * DAY, joined_at: now - 95 * DAY },
+      { account_id: 'acc_m10', display_name: 'Priya Nair', email: 'priya@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: 3000, effective_credit_cap: 3000, device_count: 2, last_seen_at: now - 8 * 3600000, joined_at: now - 84 * DAY },
+      { account_id: 'acc_m11', display_name: 'Jonas Weber', email: 'jonas@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 19 * DAY, joined_at: now - 78 * DAY },
+      { account_id: 'acc_m12', display_name: 'Amélie Laurent', email: 'amelie@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 37 * DAY, joined_at: now - 72 * DAY },
+      { account_id: 'acc_m13', display_name: 'Devon Brooks', email: 'devon@acme.dev', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 2, last_seen_at: now - 12 * 3600000, joined_at: now - 40 * DAY },
+      { account_id: 'acc_m14', display_name: 'Élodie Garnier', email: 'elodie@acme.dev', role: 'admin', seat_assigned: false, status: 'active', monthly_credit_cap: null, effective_credit_cap: 2500, device_count: 1, last_seen_at: now - 4 * DAY, joined_at: now - 28 * DAY }
+    ];
+
+    var acmeDevices = {
+      acc_mock: [
+        { id: 'dev_e1', name: 'MacBook Pro M4 Max', os: 'macos', created_at: now - 180 * DAY, last_seen_at: now - 18 * 60000, revoked_at: null, auth_method: 'sso' },
+        { id: 'dev_e2', name: 'devbox-eu-01', os: 'linux', created_at: now - 64 * DAY, last_seen_at: now - 5 * 3600000, revoked_at: null, auth_method: 'sso' }
+      ],
+      acc_m2: [
+        { id: 'dev_c1', name: 'Clara MacBook Air', os: 'macos', created_at: now - 190 * DAY, last_seen_at: now - 2 * 3600000, revoked_at: null, auth_method: 'sso' },
+        { id: 'dev_c2', name: 'workstation-paris', os: 'linux', created_at: now - 90 * DAY, last_seen_at: now - 20 * 3600000, revoked_at: null, auth_method: 'sso' }
+      ],
+      acc_m3: [
+        { id: 'dev_l1', name: 'ThinkPad X1 Carbon', os: 'linux', created_at: now - 150 * DAY, last_seen_at: now - 4 * 3600000, revoked_at: null, auth_method: 'sso' },
+        { id: 'dev_l2', name: 'Windows Dev Rig', os: 'windows', created_at: now - 60 * DAY, last_seen_at: now - 3 * DAY, revoked_at: null, auth_method: 'github' },
+        { id: 'dev_l3', name: 'Old Laptop', os: 'macos', created_at: now - 320 * DAY, last_seen_at: now - 45 * DAY, revoked_at: now - 40 * DAY, auth_method: 'github' }
+      ]
+    };
+
+    var acmeOrg = {
+      id: 'org_acme',
+      slug: 'acme',
+      name: 'Acme Engineering',
+      status: 'active',
+      billing_mode: 'stripe',
+      credits_mode: 'pooled',
+      seat_limit: 15,
+      seats_used: 12,
+      member_count: acmeMembers.length,
+      billing_email: 'finance@acme.dev',
+      po_number: 'PO-2026-ACME-09',
+      default_member_credit_cap: 2500,
+      monthly_allowance_override: null,
+      my_role: role,
+      my_seat_assigned: true,
+      policy: acmePolicy,
+      sso: acmeSso,
+      payg: payg(now, { enabled: true, limit: euro(10000), spent: euro(0), credits: 0, limits: { presets: [2500, 5000, 10000, 25000], min: 500, max: 200000 } }),
+      created_at: now - 210 * DAY,
+      updated_at: now - 2 * DAY
+    };
+
+    var secOrg = {
+      id: 'org_acmesec',
+      slug: 'acme-sec',
+      name: 'Acme Security Lab',
+      status: 'active',
+      billing_mode: 'invoice',
+      credits_mode: 'software_only',
+      seat_limit: 25,
+      seats_used: 18,
+      member_count: 19,
+      billing_email: 'sec-procurement@acme.dev',
+      po_number: 'ENT-CONTRACT-2026-041',
+      valid_until: now + 280 * DAY,
+      default_member_credit_cap: null,
+      monthly_allowance_override: null,
+      my_role: role,
+      my_seat_assigned: false,
+      policy: secPolicy,
+      sso: secSso,
+      created_at: now - 120 * DAY,
+      updated_at: now - 5 * DAY
+    };
+
+    var store = {
+      org_acme: {
+        org: acmeOrg,
+        members: acmeMembers,
+        devices: acmeDevices,
+        invites: [
+          { id: 'inv_1', org_id: 'org_acme', email: 'alex.chen@acme.dev', role: 'member', seat_assigned: true, require_approval: false, max_uses: 1, uses: 0, created_by: 'acc_mock', created_at: now - 2 * DAY, expires_at: now + 5 * DAY, revoked_at: null },
+          { id: 'inv_2', org_id: 'org_acme', email: null, role: 'member', seat_assigned: true, require_approval: true, max_uses: 10, uses: 3, created_by: 'acc_m2', created_at: now - 6 * DAY, expires_at: now + 24 * DAY, revoked_at: null }
+        ],
+        requests: [
+          { id: 'req_1', org_id: 'org_acme', account_id: 'acc_req1', display_name: 'Chloé Mercier', email: 'chloe@acme.dev', invite_id: 'inv_2', requested_role: 'member', requested_seat: true, note: 'Joining Platform Infrastructure team', status: 'pending', decided_by: null, created_at: now - 5 * 3600000, decided_at: null },
+          { id: 'req_2', org_id: 'org_acme', account_id: 'acc_req2', display_name: 'Samir Patel', email: 'samir@acme.dev', invite_id: 'inv_2', requested_role: 'member', requested_seat: true, note: 'Backend checkout migration', status: 'pending', decided_by: null, created_at: now - 28 * 3600000, decided_at: null }
+        ],
+        domains: [
+          { id: 'dom_1', org_id: 'org_acme', domain: 'acme.dev', verification_token: 'hangar-verify=8f3a91c0d2e7b419', verified_at: now - 160 * DAY, auto_join: true, auto_join_role: 'member', auto_join_seat: true, auto_assign_seat: true, require_sso: true, created_at: now - 161 * DAY },
+          { id: 'dom_2', org_id: 'org_acme', domain: 'acme-labs.io', verification_token: 'hangar-verify=4c1b7e50a92d11f8', verified_at: null, auto_join: false, auto_join_role: 'member', auto_join_seat: false, auto_assign_seat: false, require_sso: false, created_at: now - 1 * DAY }
+        ],
+        audit: [
+          { id: 1038, org_id: 'org_acme', at: now - 2 * 3600000, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'policy.updated', target_type: 'policy', target_id: 'org_acme', detail: 'policy_version=4 zero_cloud=false max_worker_permission=unrestricted require_worktree=true min_app_version=3.1.0' },
+          { id: 1037, org_id: 'org_acme', at: now - 5 * 3600000, actor_account_id: 'acc_req1', actor_label: 'Chloé Mercier <chloe@acme.dev>', action: 'join_request.created', target_type: 'join_request', target_id: 'req_1', detail: 'requested_role=member requested_seat=true' },
+          { id: 1036, org_id: 'org_acme', at: now - 1 * DAY, actor_account_id: 'acc_m2', actor_label: 'Clara Bernard <clara@acme.dev>', action: 'domain.added', target_type: 'domain', target_id: 'dom_2', detail: 'domain=acme-labs.io' },
+          { id: 1035, org_id: 'org_acme', at: now - 2 * DAY, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'invite.created', target_type: 'invite', target_id: 'inv_1', detail: 'email=alex.chen@acme.dev role=member seat_assigned=true' },
+          { id: 1034, org_id: 'org_acme', at: now - 3 * DAY, actor_account_id: 'acc_m3', actor_label: 'Lucas Moreau <lucas@acme.dev>', action: 'member.device_revoked', target_type: 'device', target_id: 'dev_l3', detail: 'target_account=acc_m3 device=Old Laptop' },
+          { id: 1033, org_id: 'org_acme', at: now - 6 * DAY, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'seat.limit_changed', target_type: 'org', target_id: 'org_acme', detail: 'seat_limit 12 -> 15 (stripe prorated)' },
+          { id: 1032, org_id: 'org_acme', at: now - 9 * DAY, actor_account_id: 'acc_m2', actor_label: 'Clara Bernard <clara@acme.dev>', action: 'member.seat_assigned', target_type: 'member', target_id: 'acc_m13', detail: 'seat_assigned=true' },
+          { id: 1031, org_id: 'org_acme', at: now - 12 * DAY, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'sso.updated', target_type: 'sso', target_id: 'sso_acme', detail: 'issuer=https://acme.okta.com/oauth2/default enabled=true enforced=true' },
+          { id: 1030, org_id: 'org_acme', at: now - 18 * DAY, actor_account_id: 'acc_m2', actor_label: 'Clara Bernard <clara@acme.dev>', action: 'member.updated', target_type: 'member', target_id: 'acc_m5', detail: 'monthly_credit_cap=4000' },
+          { id: 1029, org_id: 'org_acme', at: now - 24 * DAY, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'org.updated', target_type: 'org', target_id: 'org_acme', detail: 'default_member_credit_cap=2500' }
+        ],
+        usage: {
+          org_id: 'org_acme',
+          credits_mode: 'pooled',
+          seat_limit: 15,
+          seats_assigned: 12,
+          inactive_seats_14d: 2,
+          inactive_seats_30d: 1,
+          period_start: now - 16 * DAY,
+          period_end: now + 14 * DAY,
+          pool_allowance_total: 45000,
+          pool_allowance_left: 34820,
+          pool_purchased_left: 10000,
+          total_credits_spent: 10180,
+          by_feature: [
+            { feature: 'cloud_builds', units: 682, credits: 5046.8 },
+            { feature: 'hosted_nodes', units: 46, credits: 2824.4 },
+            { feature: 'dictation', units: 2485.6, credits: 1640.5 },
+            { feature: 'images', units: 48, credits: 668.3 }
+          ],
+          members: [
+            { account_id: 'acc_m5', display_name: 'Kenji Takahashi', email: 'kenji@acme.dev', role: 'member', seat_assigned: true, last_seen_at: now - 45 * 60000, effective_credit_cap: 4000, credits_spent: 2640, by_feature: [], active_seconds: 176400, sessions: 64, input_tokens: 18400000, output_tokens: 2150000, cost_usd_micros: 142800000 },
+            { account_id: 'acc_m2', display_name: 'Clara Bernard', email: 'clara@acme.dev', role: 'admin', seat_assigned: true, last_seen_at: now - 2 * 3600000, effective_credit_cap: 5000, credits_spent: 2180, by_feature: [], active_seconds: 151200, sessions: 52, input_tokens: 14900000, output_tokens: 1820000, cost_usd_micros: 118400000 },
+            { account_id: 'acc_mock', display_name: 'Ada Lovelace', email: 'ada@acme.dev', role: role, seat_assigned: true, last_seen_at: now - 18 * 60000, effective_credit_cap: 2500, credits_spent: 1890, by_feature: [], active_seconds: 144000, sessions: 49, input_tokens: 13200000, output_tokens: 1640000, cost_usd_micros: 104200000 },
+            { account_id: 'acc_m10', display_name: 'Priya Nair', email: 'priya@acme.dev', role: 'member', seat_assigned: true, last_seen_at: now - 8 * 3600000, effective_credit_cap: 3000, credits_spent: 1420, by_feature: [], active_seconds: 118800, sessions: 38, input_tokens: 9600000, output_tokens: 1290000, cost_usd_micros: 76500000 },
+            { account_id: 'acc_m3', display_name: 'Lucas Moreau', email: 'lucas@acme.dev', role: 'admin', seat_assigned: true, last_seen_at: now - 4 * 3600000, effective_credit_cap: 2500, credits_spent: 1120, by_feature: [], active_seconds: 97200, sessions: 31, input_tokens: 8100000, output_tokens: 980000, cost_usd_micros: 61200000 },
+            { account_id: 'acc_m6', display_name: 'Nadia Benali', email: 'nadia@acme.dev', role: 'member', seat_assigned: true, last_seen_at: now - 6 * 3600000, effective_credit_cap: 2500, credits_spent: 610, by_feature: [], active_seconds: 86400, sessions: 27, input_tokens: 6800000, output_tokens: 840000, cost_usd_micros: 52100000 },
+            { account_id: 'acc_m13', display_name: 'Devon Brooks', email: 'devon@acme.dev', role: 'member', seat_assigned: true, last_seen_at: now - 12 * 3600000, effective_credit_cap: 2500, credits_spent: 320, by_feature: [], active_seconds: 64800, sessions: 19, input_tokens: 4900000, output_tokens: 610000, cost_usd_micros: 38900000 }
+          ]
+        }
+      },
+      org_acmesec: {
+        org: secOrg,
+        members: [
+          { account_id: 'acc_mock', display_name: 'Ada Lovelace', email: 'ada@acme.dev', role: role, seat_assigned: false, status: 'active', monthly_credit_cap: null, effective_credit_cap: null, device_count: 2, last_seen_at: now - 18 * 60000, joined_at: now - 120 * DAY },
+          { account_id: 'acc_s2', display_name: 'Marc Delacroix', email: 'marc@acme-sec.io', role: 'admin', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: null, device_count: 1, last_seen_at: now - 3 * 3600000, joined_at: now - 115 * DAY },
+          { account_id: 'acc_s3', display_name: 'Elena Kovacs', email: 'elena@acme-sec.io', role: 'member', seat_assigned: true, status: 'active', monthly_credit_cap: null, effective_credit_cap: null, device_count: 1, last_seen_at: now - 1 * DAY, joined_at: now - 100 * DAY }
+        ],
+        devices: {
+          acc_s2: [{ id: 'dev_s2', name: 'airgap-workstation-04', os: 'linux', created_at: now - 115 * DAY, last_seen_at: now - 3 * 3600000, revoked_at: null, auth_method: 'sso' }]
+        },
+        invites: [],
+        requests: [],
+        domains: [
+          { id: 'dom_s1', org_id: 'org_acmesec', domain: 'acme-sec.io', verification_token: 'hangar-verify=99a01b22cc774011', verified_at: now - 110 * DAY, auto_join: true, auto_join_role: 'member', auto_join_seat: true, auto_assign_seat: true, require_sso: true, created_at: now - 111 * DAY }
+        ],
+        audit: [
+          { id: 2012, org_id: 'org_acmesec', at: now - 5 * DAY, actor_account_id: 'acc_mock', actor_label: 'Ada Lovelace <ada@acme.dev>', action: 'policy.updated', target_type: 'policy', target_id: 'org_acmesec', detail: 'policy_version=7 zero_cloud=true max_worker_permission=ask_only require_worktree=true' },
+          { id: 2011, org_id: 'org_acmesec', at: now - 120 * DAY, actor_account_id: null, actor_label: 'hangar_admin', action: 'org.created', target_type: 'org', target_id: 'org_acmesec', detail: 'billing_mode=invoice credits_mode=software_only seat_limit=25' }
+        ],
+        usage: {
+          org_id: 'org_acmesec',
+          credits_mode: 'software_only',
+          seat_limit: 25,
+          seats_assigned: 18,
+          inactive_seats_14d: 1,
+          inactive_seats_30d: 0,
+          period_start: now - 16 * DAY,
+          period_end: now + 14 * DAY,
+          pool_allowance_total: 0,
+          pool_allowance_left: 0,
+          pool_purchased_left: 0,
+          total_credits_spent: 0,
+          by_feature: [],
+          members: []
+        }
+      }
+    };
+
+    var inviteTokens = {
+      hgi_demo_acme: {
+        org_id: 'org_acme', org_slug: 'acme', org_name: 'Acme Engineering',
+        role: 'member', seat_assigned: true, require_approval: false,
+        email_restricted: false, expires_at: now + 7 * DAY
+      }
+    };
+
+    function summaryOf(entry) {
+      var o = entry.org;
+      return {
+        id: o.id, slug: o.slug, name: o.name, status: o.status,
+        billing_mode: o.billing_mode, credits_mode: o.credits_mode,
+        role: o.my_role, seat_assigned: o.my_seat_assigned,
+        seat_limit: o.seat_limit, seats_used: o.seats_used
+      };
+    }
+
+    function pushAudit(entry, action, targetType, targetId, detail) {
+      nextAuditId += 1;
+      entry.audit.unshift({
+        id: nextAuditId,
+        org_id: entry.org.id,
+        at: Date.now(),
+        actor_account_id: 'acc_mock',
+        actor_label: 'Ada Lovelace <ada@acme.dev>',
+        action: action,
+        target_type: targetType || null,
+        target_id: targetId || null,
+        detail: detail || ''
+      });
+    }
+
+    return { store: store, inviteTokens: inviteTokens, summaryOf: summaryOf, pushAudit: pushAudit, role: role };
+  }
+
   function create(options) {
+    options = options || {};
     var as = SCENARIOS.indexOf(options.as) >= 0 ? options.as : 'pro';
     var now = Date.now();
     var built = build(as, now);
     var data = built.data;
+    if (options.autoSignIn) {
+      try { if (sessionStorage.getItem(SIGNED_IN) !== '0') sessionStorage.setItem(SIGNED_IN, '1'); } catch (e) {}
+    }
+    var entRole = ENT_ROLES.indexOf(options.role) >= 0 ? options.role : 'owner';
+    var ent = buildEnterprise(now, entRole);
+    if (as === 'enterprise') {
+      data.account = { id: 'acc_mock', display_name: 'Ada Lovelace', email: 'ada@acme.dev', providers: ['github'] };
+      data.organizations = Object.keys(ent.store).map(function (k) { return ent.summaryOf(ent.store[k]); });
+      data.active_org = {
+        org_id: 'org_acme', org_slug: 'acme', org_name: 'Acme Engineering',
+        role: entRole, credits_mode: 'pooled', policy: ent.store.org_acme.org.policy,
+        sso_enforced: true, sso_verified: true
+      };
+    } else if (as === 'pro' || as === 'max') {
+      data.organizations = [];
+    }
     if (options.keys === '1') data.can_claim_key = true;
     if (options.keys === '0') data.can_claim_key = false;
     var entries = null;
@@ -593,12 +890,45 @@
       return 'https://' + (kind === 'portal' ? 'billing' : 'checkout') + '.stripe.com/mock/' + kind + (product ? '/' + product : '');
     }
 
+    function entEntry(orgId) {
+      return ent.store[orgId] || null;
+    }
+
+    function renderMockCsv(rows) {
+      function esc(v) {
+        var s = String(v === null || v === undefined ? '' : v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+      var lines = ['id,at,actor_account_id,actor_label,action,target_type,target_id,detail'];
+      rows.forEach(function (e) {
+        lines.push([e.id, e.at, esc(e.actor_account_id), esc(e.actor_label), esc(e.action), esc(e.target_type), esc(e.target_id), esc(e.detail)].join(','));
+      });
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function filterAudit(entry, q) {
+      q = q || {};
+      return entry.audit.filter(function (e) {
+        if (q.before_id && e.id >= Number(q.before_id)) return false;
+        if (q.action && e.action !== q.action) return false;
+        if (q.since && e.at < Number(q.since)) return false;
+        if (q.until && e.at > Number(q.until)) return false;
+        return true;
+      });
+    }
+
     return {
       mock: true,
       scenario: as,
       scenarios: SCENARIOS,
+      entRole: entRole,
+      entRoles: as === 'enterprise' ? ENT_ROLES : null,
       refScenario: refAs,
       refScenarios: REF_SCENARIOS,
+
+      ssoMockUrl: function (state, challenge) {
+        return this.startUrl(state, challenge);
+      },
 
       // GitHub is skipped: the page comes back at once with a code, or
       // with access_denied, and the state it left with. The way back is
@@ -626,7 +956,7 @@
       },
 
       signOut: function () {
-        try { sessionStorage.removeItem(SIGNED_IN); } catch (e) { /* nothing kept */ }
+        try { sessionStorage.setItem(SIGNED_IN, '0'); } catch (e) { /* nothing kept */ }
         return wait(null);
       },
 
@@ -730,7 +1060,15 @@
         body = A.withReferral(body);
         var product = body && body.product;
         var tail = body && body.referral_code ? '?referral_code=' + body.referral_code : '';
-        if (A.PRODUCTS.indexOf(product) < 0 && product !== 'payg') return refuse(400, 'invalid_product');
+        var validProducts = A.PRODUCTS.concat(ENTERPRISE_PRODUCTS);
+        if (validProducts.indexOf(product) < 0 && product !== 'payg') return refuse(400, 'invalid_product');
+        if (ENTERPRISE_PRODUCTS.indexOf(product) >= 0) {
+          var qp = [];
+          if (body.quantity) qp.push('quantity=' + encodeURIComponent(body.quantity));
+          if (body.org_name) qp.push('org_name=' + encodeURIComponent(body.org_name));
+          if (body.org_id) qp.push('org_id=' + encodeURIComponent(body.org_id));
+          return wait({ url: fakeUrl('checkout', product) + (qp.length ? '?' + qp.join('&') : '') });
+        }
         if (product === 'payg') return wait({ url: fakeUrl('checkout', 'payg') + tail });
         // A plan on a live subscription: Pro to Max is changed in the
         // customer portal, never by a second checkout.
@@ -811,6 +1149,464 @@
         var first = clean.split('-')[0];
         var name = known[clean] || (/^[a-z]+$/.test(first) && first.length > 2 ? first[0].toUpperCase() + first.slice(1) : null);
         return wait({ code: clean, name: name, bonus_credits: 1000, attribution_days: 60 });
+      },
+
+      /* Enterprise mock API -------------------------------------- */
+      enterprise: {
+        server: 'https://account.hangarai.dev',
+        ssoDiscover: function (input) {
+          var v = String(input || '').trim().toLowerCase();
+          if (v === 'acme' || /@acme\.dev$/.test(v)) {
+            return wait({ sso_available: true, enforced: true, org_slug: 'acme', org_name: 'Acme Engineering', start_url: '/v1/auth/sso/acme/start' });
+          }
+          if (v === 'acme-sec' || /@acme-sec\.io$/.test(v)) {
+            return wait({ sso_available: true, enforced: true, org_slug: 'acme-sec', org_name: 'Acme Security Lab', start_url: '/v1/auth/sso/acme-sec/start' });
+          }
+          return wait({ sso_available: false, enforced: false, org_slug: null, org_name: null, start_url: null });
+        },
+        invitePreview: function (token) {
+          var inv = ent.inviteTokens[token];
+          if (!inv) return refuse(404, 'not_found');
+          return wait(inv);
+        },
+        inviteAccept: function (token) {
+          var refused = gate();
+          if (refused) return refused;
+          var inv = ent.inviteTokens[token];
+          if (!inv) return refuse(404, 'not_found');
+          if (inv.require_approval) {
+            return wait({
+              outcome: 'requested',
+              request: {
+                id: 'req_mock_' + Date.now(), org_id: inv.org_id, account_id: data.account.id,
+                display_name: data.account.display_name, email: data.account.email,
+                requested_role: inv.role, requested_seat: inv.seat_assigned, status: 'pending', created_at: Date.now()
+              }
+            });
+          }
+          var entry = entEntry(inv.org_id);
+          return wait({ outcome: 'joined', organization: entry ? ent.summaryOf(entry) : { id: inv.org_id, slug: inv.org_slug, name: inv.org_name, status: 'active', billing_mode: 'stripe', credits_mode: 'pooled', role: inv.role, seat_assigned: inv.seat_assigned, seat_limit: 15, seats_used: 13 } });
+        },
+        listOrgs: function () {
+          var refused = gate();
+          if (refused) return refused;
+          var keys = as === 'enterprise' ? Object.keys(ent.store) : Object.keys(ent.store).filter(function (k) { return ent.store[k].custom; });
+          return wait({ organizations: keys.map(function (k) { return ent.summaryOf(ent.store[k]); }) });
+        },
+        createOrg: function (body) {
+          var refused = gate();
+          if (refused) return refused;
+          var name = String((body && body.name) || '').trim();
+          if (!name) return refuse(400, 'bad_request');
+          var slug = String((body && body.slug) || name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'org').slice(0, 48);
+          var id = 'org_' + Date.now().toString(36);
+          var org = {
+            id: id, slug: slug, name: name, status: 'active', billing_mode: 'stripe', credits_mode: 'software_only',
+            seat_limit: 0, seats_used: 0, member_count: 1,
+            billing_email: (body && body.billing_email) || data.account.email || null,
+            po_number: (body && body.po_number) || null,
+            default_member_credit_cap: null, monthly_allowance_override: null,
+            my_role: 'owner', my_seat_assigned: false,
+            policy: {
+              zero_cloud: false, allow_cloud_builds: true, allow_hosted_nodes: true, allow_dictation: true,
+              allow_images: true, allow_share_links: true, allow_mobile_relay: true, allow_stats_sync: true,
+              allowed_agents: null, max_worker_permission: 'unrestricted', require_worktree: false,
+              min_app_version: null, policy_version: 1
+            },
+            sso: null, created_at: Date.now(), updated_at: Date.now()
+          };
+          ent.store[id] = {
+            custom: true,
+            org: org,
+            members: [{ account_id: data.account.id, display_name: data.account.display_name, email: data.account.email, role: 'owner', seat_assigned: false, status: 'active', monthly_credit_cap: null, effective_credit_cap: null, device_count: 1, last_seen_at: Date.now(), joined_at: Date.now() }],
+            devices: {}, invites: [], requests: [], domains: [],
+            audit: [{ id: 3001, org_id: id, at: Date.now(), actor_account_id: data.account.id, actor_label: data.account.display_name, action: 'org.created', target_type: 'org', target_id: id, detail: 'slug=' + slug }],
+            usage: { org_id: id, credits_mode: 'software_only', seat_limit: 0, seats_used: 0, inactive_seats_14d: 0, inactive_seats_30d: 0, period_start: now - 15 * DAY, period_end: now + 15 * DAY, pool_allowance_total: 0, pool_allowance_left: 0, pool_purchased_left: 0, total_credits_spent: 0, by_feature: [], members: [] }
+          };
+          return wait(org);
+        },
+        getOrg: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait(e.org) : refuse(404, 'not_found');
+        },
+        updateOrg: function (id, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          if (body.name !== undefined) e.org.name = body.name;
+          if (body.slug !== undefined) e.org.slug = body.slug;
+          if (body.billing_email !== undefined) e.org.billing_email = body.billing_email;
+          if (body.po_number !== undefined) e.org.po_number = body.po_number;
+          if (body.default_member_credit_cap !== undefined) e.org.default_member_credit_cap = body.default_member_credit_cap;
+          e.org.updated_at = Date.now();
+          ent.pushAudit(e, 'org.updated', 'org', id, JSON.stringify(body));
+          return wait(e.org);
+        },
+        deleteOrg: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          if (!ent.store[id]) return refuse(404, 'not_found');
+          delete ent.store[id];
+          return wait(null);
+        },
+        transferOwnership: function (id, newOwnerId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.members.forEach(function (m) {
+            if (m.account_id === data.account.id) m.role = 'admin';
+            if (m.account_id === newOwnerId) m.role = 'owner';
+          });
+          e.org.my_role = 'admin';
+          ent.pushAudit(e, 'org.ownership_transferred', 'member', newOwnerId, 'new_owner=' + newOwnerId);
+          return wait(e.org);
+        },
+        listMembers: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          return wait({ members: e.members, seat_limit: e.org.seat_limit, seats_used: e.org.seats_used });
+        },
+        updateMember: function (id, accId, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var m = e.members.filter(function (x) { return x.account_id === accId; })[0];
+          if (!m) return refuse(404, 'not_found');
+          if (body.seat_assigned === true && !m.seat_assigned && e.org.seats_used >= e.org.seat_limit) {
+            return refuse(409, 'org_seats_full');
+          }
+          if (body.role !== undefined) m.role = body.role;
+          if (body.seat_assigned !== undefined) {
+            m.seat_assigned = !!body.seat_assigned;
+            e.org.seats_used = e.members.filter(function (x) { return x.status === 'active' && x.seat_assigned; }).length;
+          }
+          if (body.status !== undefined) m.status = body.status;
+          if (body.monthly_credit_cap !== undefined) {
+            m.monthly_credit_cap = body.monthly_credit_cap;
+            m.effective_credit_cap = body.monthly_credit_cap !== null ? body.monthly_credit_cap : e.org.default_member_credit_cap;
+          }
+          ent.pushAudit(e, body.seat_assigned !== undefined ? (body.seat_assigned ? 'member.seat_assigned' : 'member.seat_revoked') : 'member.updated', 'member', accId, JSON.stringify(body));
+          return wait(m);
+        },
+        removeMember: function (id, accId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.members = e.members.filter(function (x) { return x.account_id !== accId; });
+          e.org.seats_used = e.members.filter(function (x) { return x.status === 'active' && x.seat_assigned; }).length;
+          e.org.member_count = e.members.length;
+          ent.pushAudit(e, 'member.removed', 'member', accId, 'removed');
+          return wait(null);
+        },
+        listMemberDevices: function (id, accId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var devs = e.devices[accId] || [
+            { id: 'dev_' + accId + '_1', name: 'Workstation', os: 'macos', created_at: now - 40 * DAY, last_seen_at: now - 3 * 3600000, revoked_at: null, auth_method: 'sso' }
+          ];
+          e.devices[accId] = devs;
+          return wait({ devices: devs });
+        },
+        revokeMemberDevice: function (id, accId, devId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var devs = e.devices[accId] || [];
+          devs.forEach(function (d) { if (d.id === devId) d.revoked_at = Date.now(); });
+          ent.pushAudit(e, 'member.device_revoked', 'device', devId, 'account=' + accId);
+          return wait(null);
+        },
+        listInvites: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait({ invites: e.invites }) : refuse(404, 'not_found');
+        },
+        createInvite: function (id, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var token = 'hgi_mock_' + A.random(10);
+          var inv = {
+            id: 'inv_' + Date.now().toString(36), org_id: id,
+            email: (body && body.email) || null, role: (body && body.role) || 'member',
+            seat_assigned: !!(body && body.seat_assigned), require_approval: !!(body && body.require_approval),
+            max_uses: (body && body.max_uses) || (body && body.email ? 1 : null), uses: 0,
+            created_by: data.account.id, created_at: Date.now(),
+            expires_at: Date.now() + ((body && body.expires_in_days) || 7) * DAY, revoked_at: null
+          };
+          e.invites.unshift(inv);
+          ent.inviteTokens[token] = {
+            org_id: id, org_slug: e.org.slug, org_name: e.org.name,
+            role: inv.role, seat_assigned: inv.seat_assigned, require_approval: inv.require_approval,
+            email_restricted: !!inv.email, expires_at: inv.expires_at
+          };
+          ent.pushAudit(e, 'invite.created', 'invite', inv.id, (inv.email || 'reusable_link') + ' role=' + inv.role);
+          return wait({ invite: inv, token: token });
+        },
+        revokeInvite: function (id, invId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.invites = e.invites.filter(function (x) { return x.id !== invId; });
+          ent.pushAudit(e, 'invite.revoked', 'invite', invId, 'revoked');
+          return wait(null);
+        },
+        listRequests: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait({ requests: e.requests }) : refuse(404, 'not_found');
+        },
+        approveRequest: function (id, reqId, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var req = e.requests.filter(function (r) { return r.id === reqId; })[0];
+          if (!req) return refuse(404, 'not_found');
+          var wantSeat = (body && body.seat_assigned !== undefined) ? body.seat_assigned : req.requested_seat;
+          if (wantSeat && e.org.seats_used >= e.org.seat_limit) return refuse(409, 'org_seats_full');
+          req.status = 'approved';
+          e.members.push({
+            account_id: req.account_id, display_name: req.display_name, email: req.email,
+            role: (body && body.role) || req.requested_role, seat_assigned: !!wantSeat, status: 'active',
+            monthly_credit_cap: null, effective_credit_cap: e.org.default_member_credit_cap,
+            device_count: 0, last_seen_at: Date.now(), joined_at: Date.now()
+          });
+          e.org.seats_used = e.members.filter(function (x) { return x.status === 'active' && x.seat_assigned; }).length;
+          e.org.member_count = e.members.length;
+          ent.pushAudit(e, 'join_request.approved', 'join_request', reqId, req.display_name);
+          return wait(req);
+        },
+        declineRequest: function (id, reqId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.requests.forEach(function (r) { if (r.id === reqId) r.status = 'declined'; });
+          ent.pushAudit(e, 'join_request.declined', 'join_request', reqId, 'declined');
+          return wait(null);
+        },
+        getPolicy: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait(e.org.policy) : refuse(404, 'not_found');
+        },
+        putPolicy: function (id, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          if (body.min_app_version && !/^\d+\.\d+\.\d+([+-].+)?$/.test(body.min_app_version)) {
+            return refuse(400, 'bad_request');
+          }
+          e.org.policy = Object.assign({}, body, { policy_version: (e.org.policy.policy_version || 1) + 1 });
+          ent.pushAudit(e, 'policy.updated', 'policy', id, 'policy_version=' + e.org.policy.policy_version + ' zero_cloud=' + e.org.policy.zero_cloud);
+          return wait(e.org.policy);
+        },
+        listDomains: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait({ domains: e.domains }) : refuse(404, 'not_found');
+        },
+        addDomain: function (id, domain) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          if (/^(gmail|outlook|yahoo|icloud|hotmail|protonmail|proton|live)\./.test(domain) || domain.indexOf('.') < 1) {
+            return refuse(400, 'bad_request');
+          }
+          var dom = {
+            id: 'dom_' + Date.now().toString(36), org_id: id, domain: domain,
+            verification_token: 'hangar-verify=' + A.random(12).toLowerCase(),
+            verified_at: null, auto_join: false, auto_join_role: 'member',
+            auto_join_seat: false, auto_assign_seat: false, require_sso: false, created_at: Date.now()
+          };
+          e.domains.unshift(dom);
+          ent.pushAudit(e, 'domain.added', 'domain', dom.id, 'domain=' + domain);
+          return wait(dom);
+        },
+        verifyDomain: function (id, domId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var d = e.domains.filter(function (x) { return x.id === domId; })[0];
+          if (!d) return refuse(404, 'not_found');
+          d.verified_at = Date.now();
+          ent.pushAudit(e, 'domain.verified', 'domain', domId, 'domain=' + d.domain);
+          return wait(d);
+        },
+        updateDomain: function (id, domId, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var d = e.domains.filter(function (x) { return x.id === domId; })[0];
+          if (!d) return refuse(404, 'not_found');
+          Object.assign(d, body);
+          ent.pushAudit(e, 'domain.updated', 'domain', domId, JSON.stringify(body));
+          return wait(d);
+        },
+        deleteDomain: function (id, domId) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.domains = e.domains.filter(function (x) { return x.id !== domId; });
+          ent.pushAudit(e, 'domain.deleted', 'domain', domId, 'deleted');
+          return wait(null);
+        },
+        getSso: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          return wait(e.org.sso);
+        },
+        putSso: function (id, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var issuer = body.issuer || body.issuer_url || '';
+          if (!/^https:\/\//.test(issuer)) return refuse(400, 'bad_request');
+          e.org.sso = {
+            id: (e.org.sso && e.org.sso.id) || 'sso_' + Date.now().toString(36),
+            kind: 'oidc', issuer: issuer, client_id: body.client_id, scopes: body.scopes || 'openid email profile',
+            enabled: !!body.enabled, enforced: !!body.enforced,
+            jit_provisioning: !!body.jit_provisioning, jit_assign_seat: !!body.jit_assign_seat,
+            updated_at: Date.now()
+          };
+          ent.pushAudit(e, 'sso.updated', 'sso', e.org.sso.id, 'issuer=' + issuer + ' enabled=' + e.org.sso.enabled);
+          return wait(e.org.sso);
+        },
+        deleteSso: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          e.org.sso = null;
+          ent.pushAudit(e, 'sso.deleted', 'sso', id, 'deleted');
+          return wait(null);
+        },
+        testSso: function (id, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var issuer = (body && (body.issuer || body.issuer_url)) || 'https://acme.okta.com/oauth2/default';
+          if (!/^https:\/\//.test(issuer)) return refuse(400, 'bad_request');
+          return wait({
+            ok: true,
+            issuer: issuer,
+            authorization_endpoint: issuer.replace(/\/$/, '') + '/v1/authorize',
+            token_endpoint: issuer.replace(/\/$/, '') + '/v1/token',
+            jwks_uri: issuer.replace(/\/$/, '') + '/v1/keys',
+            key_count: 2
+          });
+        },
+        updateBillingSeats: function (id, quantity) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          if (e.org.billing_mode === 'invoice') return refuse(400, 'bad_request');
+          if (quantity < e.org.seats_used || quantity < 3) return refuse(400, 'bad_request');
+          var prev = e.org.seat_limit;
+          e.org.seat_limit = quantity;
+          e.usage.seat_limit = quantity;
+          if (e.org.credits_mode === 'pooled') {
+            e.usage.pool_allowance_total = quantity * 3000;
+            e.usage.pool_allowance_left = Math.max(0, quantity * 3000 - e.usage.total_credits_spent);
+          }
+          ent.pushAudit(e, 'seat.limit_changed', 'org', id, 'seat_limit ' + prev + ' -> ' + quantity);
+          return wait(e.org);
+        },
+        updateBillingMode: function (id, mode) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          if (e.org.billing_mode === 'invoice') return refuse(400, 'bad_request');
+          e.org.credits_mode = mode;
+          e.usage.credits_mode = mode;
+          if (mode === 'pooled') {
+            e.usage.pool_allowance_total = e.org.seat_limit * 3000;
+            e.usage.pool_allowance_left = Math.max(0, e.usage.pool_allowance_total - e.usage.total_credits_spent);
+          } else {
+            e.usage.pool_allowance_total = 0;
+            e.usage.pool_allowance_left = 0;
+          }
+          ent.pushAudit(e, 'billing.mode_changed', 'org', id, 'credits_mode=' + mode);
+          return wait(e.org);
+        },
+        orgBillingPortal: function (orgId) {
+          var refused = gate();
+          if (refused) return refused;
+          return wait({ url: fakeUrl('portal', orgId) });
+        },
+        orgCheckout: function (body) {
+          var refused = gate();
+          if (refused) return refused;
+          return wait({ url: fakeUrl('checkout', (body && body.product) || 'enterprise') + '?org_id=' + encodeURIComponent((body && body.org_id) || '') });
+        },
+        setOrgPayg: function (orgId, body) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(orgId);
+          if (!e) return refuse(404, 'not_found');
+          if (!e.org.payg) e.org.payg = payg(now, { enabled: false, limit: euro(5000) });
+          e.org.payg.enabled = !!body.enabled;
+          if (body.limit) e.org.payg.limit = body.limit;
+          return wait({ payg: e.org.payg });
+        },
+        getUsage: function (id) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          return e ? wait(e.usage) : refuse(404, 'not_found');
+        },
+        listAudit: function (id, params) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var rows = filterAudit(e, params);
+          var lim = Math.min(200, Math.max(1, (params && params.limit) || 50));
+          var page = rows.slice(0, lim);
+          return wait({ entries: page, next_before_id: rows.length > lim ? page[page.length - 1].id : null });
+        },
+        exportAudit: function (id, params) {
+          var refused = gate();
+          if (refused) return refused;
+          var e = entEntry(id);
+          if (!e) return refuse(404, 'not_found');
+          var rows = filterAudit(e, params);
+          var fmt = (params && params.format) === 'csv' ? 'csv' : 'json';
+          var content = fmt === 'csv' ? renderMockCsv(rows) : JSON.stringify(rows, null, 2);
+          var mime = fmt === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+          return new Promise(function (resolve) {
+            setTimeout(function () {
+              resolve({ blob: new Blob([content], { type: mime }), filename: 'audit-' + e.org.slug + '.' + fmt });
+            }, 180);
+          });
+        }
       }
     };
   }

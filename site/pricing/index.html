@@ -27,7 +27,7 @@
 <link rel="preload" href="../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles.css?v=513fdf3a69">
 <link rel="stylesheet" href="../assets/pages.css?v=5c88bbfa1c">
-<link rel="stylesheet" href="pricing.css?v=d48bebd84a">
+<link rel="stylesheet" href="pricing.css?v=1b4accd2aa">
 <script>
 (function (r) {
   r.classList.add('js');
@@ -239,8 +239,8 @@
       </div>
 
       <p class="credits-line">
-        <span data-l="en">Prices include VAT. Payment and invoices by Stripe, our merchant of record. Claude Code, Codex, OpenCode and Antigravity stay on your own plan.</span>
-        <span data-l="fr">Prix TTC. Paiement et factures par Stripe, notre revendeur officiel. Claude Code, Codex, OpenCode et Antigravity restent sur ton propre abonnement.</span>
+        <span data-l="en">Prices include VAT. Payment and invoices by Stripe, our merchant of record. Claude Code, Codex, OpenCode and Antigravity stay on your own plan. Need seats, SSO and policies for your team? <a href="#enterprise">See HangarAI Enterprise ↓</a></span>
+        <span data-l="fr">Prix TTC. Paiement et factures par Stripe, notre revendeur officiel. Claude Code, Codex, OpenCode et Antigravity restent sur ton propre abonnement. Besoin de sièges, SSO et politiques pour ton équipe&nbsp;? <a href="#enterprise">Voir HangarAI Enterprise ↓</a></span>
       </p>
     </div>
 
@@ -264,6 +264,120 @@
         <span data-l="fr">Les mêmes offres dans l’app, à un clic du badge de l’essai. Cloud Builds lance tes vérifications et tes builds sur une machine louée pour toi seul&nbsp;; Max les fait passer en tête de file.</span>
       </figcaption>
     </figure>
+  </section>
+
+  <!-- Enterprise ─────────────────────────────────────────────────── -->
+  <section class="sec" id="enterprise" aria-labelledby="enterprise-title">
+    <div class="wrap">
+      <header class="head head--center">
+        <p class="eyebrow"><span data-l="en">HangarAI Enterprise</span><span data-l="fr">HangarAI Enterprise</span></p>
+        <h2 class="sec__title" id="enterprise-title">
+          <span data-l="en">Built for engineering teams, local-first or&nbsp;pooled.</span>
+          <span data-l="fr">Pensé pour les équipes d’ingénierie, 100&nbsp;% local ou&nbsp;mutualisé.</span>
+        </h2>
+        <p class="sec__lede">
+          <span data-l="en">Deploy HangarAI across your company with centralized seats, cryptographically signed desktop policies, OIDC SSO, verified domains, and audit logs. Choose 0-credit Software-Only mode or a shared team credit pool.</span>
+          <span data-l="fr">Déploie HangarAI dans ton entreprise avec gestion des sièges, politiques desktop signées, SSO OIDC, domaines vérifiés et journal d’audit. Choisis le mode Logiciel seul (0 crédit) ou une cagnotte de crédits d’équipe.</span>
+        </p>
+      </header>
+
+      <div class="ent-calc" id="ent-config" data-mode="software" data-period="year">
+        <div class="ent-calc__controls">
+          <div class="ent-calc__group">
+            <span class="ent-calc__label">
+              <span data-l="en">1. Choose your Enterprise mode</span>
+              <span data-l="fr">1. Choisis ton mode Enterprise</span>
+            </span>
+            <div class="ent-calc__modes" role="group" aria-label="Enterprise mode" data-fr="Mode Enterprise">
+              <button type="button" class="ent-calc__mode" data-ent-mode="software" aria-pressed="true">
+                <span class="ent-calc__mode-name"><span data-l="en">Software only (0 credits)</span><span data-l="fr">Logiciel seul (0 crédit)</span></span>
+                <span class="ent-calc__mode-price"><span data-l="en">€18/seat/mo · €14.40 yearly</span><span data-l="fr">18&nbsp;€/siège/mois · 14,40&nbsp;€ annuel</span></span>
+                <span class="ent-calc__mode-desc"><span data-l="en">Desktop app, seats, SSO, Zero-Cloud &amp; signed policies. Zero paid HangarAI Cloud usage.</span><span data-l="fr">App desktop, sièges, SSO, Zero-Cloud et politiques signées. Aucune consommation Cloud payante.</span></span>
+              </button>
+              <button type="button" class="ent-calc__mode" data-ent-mode="cloud" aria-pressed="false">
+                <span class="ent-calc__mode-name"><span data-l="en">With team credit pool</span><span data-l="fr">Avec cagnotte d’équipe</span></span>
+                <span class="ent-calc__mode-price"><span data-l="en">€32/seat/mo · €25.60 yearly</span><span data-l="fr">32&nbsp;€/siège/mois · 25,60&nbsp;€ annuel</span></span>
+                <span class="ent-calc__mode-desc"><span data-l="en">Everything in Software only plus 3,000 pooled credits/seat/mo, per-member caps &amp; org PAYG.</span><span data-l="fr">Tout Logiciel seul plus 3&nbsp;000 crédits partagés/siège/mois, plafonds par membre et paiement à l’usage.</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="ent-calc__group">
+            <label class="ent-calc__label" for="ent-seats-input">
+              <span><span data-l="en">2. How many developer seats?</span><span data-l="fr">2. Combien de sièges développeurs&nbsp;?</span></span>
+              <span class="compare__fine"><span data-l="en">Min 3 seats · Seatless admins free</span><span data-l="fr">Min. 3 sièges · Admins sans siège offerts</span></span>
+            </label>
+            <div class="ent-calc__seats-row">
+              <input class="ent-calc__range" id="ent-seats-range" type="range" min="3" max="500" value="15" aria-label="Number of seats" data-fr="Nombre de sièges">
+              <input class="ent-calc__num" id="ent-seats-input" type="number" min="3" max="5000" value="15" aria-label="Seats" data-fr="Sièges">
+            </div>
+            <div class="ent-calc__presets" role="group" aria-label="Seat presets" data-fr="Tailles d’équipe">
+              <button type="button" class="ent-calc__chip" data-ent-seats="5" aria-pressed="false">5</button>
+              <button type="button" class="ent-calc__chip" data-ent-seats="15" aria-pressed="true">15</button>
+              <button type="button" class="ent-calc__chip" data-ent-seats="50" aria-pressed="false">50</button>
+              <button type="button" class="ent-calc__chip" data-ent-seats="100" aria-pressed="false">100</button>
+              <button type="button" class="ent-calc__chip" data-ent-seats="250" aria-pressed="false">250</button>
+              <button type="button" class="ent-calc__chip" data-ent-seats="500" aria-pressed="false">500+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ent-calc__summary">
+          <div>
+            <div class="ent-calc__period-row">
+              <span class="ent-calc__per-seat" id="ent-per-seat">€14.40 / seat / mo</span>
+              <div class="ent-calc__seg js-only" role="group" aria-label="Enterprise billing period" data-fr="Période Enterprise">
+                <button type="button" data-ent-period="month" aria-pressed="false"><span data-l="en">Monthly</span><span data-l="fr">Mensuel</span></button>
+                <button type="button" data-ent-period="year" aria-pressed="true"><span data-l="en">Yearly −20%</span><span data-l="fr">Annuel −20&nbsp;%</span></button>
+              </div>
+            </div>
+            <p class="ent-calc__total" id="ent-total">€216 / mo</p>
+            <p class="ent-calc__billed" id="ent-billed-note">Billed €2,595 yearly (15 seats · save 20%)</p>
+            <p class="ent-calc__pool" id="ent-pool-note">0 cloud credits · desktop software and governance only</p>
+          </div>
+
+          <div class="ent-calc__ctas">
+            <a class="btn btn--primary btn--lg" id="ent-start-cta" href="../buy/?product=enterprise_software_yearly&amp;seats=15">
+              <span data-l="en">Start Enterprise</span><span data-l="fr">Démarrer Enterprise</span>
+            </a>
+            <a class="btn" id="ent-contact-cta" href="mailto:enterprise@hangarai.dev?subject=HangarAI%20Enterprise%20Invoice%20Inquiry">
+              <span data-l="en">Need invoice billing? Contact us</span><span data-l="fr">Besoin de facturation sur facture&nbsp;? Nous contacter</span>
+            </a>
+            <p class="ent-calc__fine">
+              <span data-l="en">Self-serve Stripe checkout with instant prorated seat changes, or annual invoice contracts with PO numbers.</span>
+              <span data-l="fr">Paiement Stripe en libre-service avec prorata immédiat, ou contrats annuels sur facture avec bon de commande (PO).</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ent-feats">
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">Seats &amp; Role-Based Access</span><span data-l="fr">Sièges &amp; contrôle d’accès (RBAC)</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Owner, Admin, Billing and Member roles. Seatless admins and billing contacts never consume a paid developer seat. Remote device sign-out included.</span><span data-l="fr">Rôles Propriétaire, Admin, Facturation et Membre. Les admins et la finance ne consomment pas de siège développeur. Déconnexion à distance incluse.</span></p>
+        </article>
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">0-Credit &amp; Zero-Cloud Mode</span><span data-l="fr">Mode 0 crédit &amp; Zero-Cloud strict</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Run 100% locally with zero HangarAI Cloud credit spend, or toggle Zero-Cloud to disable builds, hosted nodes, dictation, images, relay and stats sync at once.</span><span data-l="fr">Travaille 100&nbsp;% en local sans aucune dépense Cloud, ou active Zero-Cloud pour couper builds, nœuds, dictée, images, relais et synchro d’un seul geste.</span></p>
+        </article>
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">Signed Desktop Policies</span><span data-l="fr">Politiques desktop signées Ed25519</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Cryptographically signed policies verified offline by the desktop app: allowed AI agents, worker permission cap, mandatory git worktrees, and minimum app version.</span><span data-l="fr">Politiques signées vérifiées hors-ligne par l’app&nbsp;: agents IA autorisés, plafond d’autonomie des workers, worktrees obligatoires et version minimale.</span></p>
+        </article>
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">OIDC Single Sign-On</span><span data-l="fr">SSO OIDC (Okta, Entra ID, Google)</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Connect Okta, Microsoft Entra ID, Google Workspace or any custom OIDC provider for both web and desktop login, with optional enforced SSO and JIT provisioning.</span><span data-l="fr">Connecte Okta, Microsoft Entra ID, Google Workspace ou tout fournisseur OIDC sur le web et le desktop, avec SSO imposé et provisioning JIT en option.</span></p>
+        </article>
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">Verified Domains &amp; Auto-Join</span><span data-l="fr">Domaines vérifiés &amp; jonction auto</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Verify corporate domains via DNS TXT so new engineers join automatically, optionally receive a seat, and are routed straight through your IdP.</span><span data-l="fr">Vérifie tes domaines par DNS TXT pour intégrer automatiquement les nouveaux développeurs, leur attribuer un siège et les rediriger vers ton IdP.</span></p>
+        </article>
+        <article class="ent-feat">
+          <h3 class="ent-feat__title"><span data-l="en">Audit Log &amp; Invoice Contracts</span><span data-l="fr">Journal d’audit &amp; contrats sur facture</span></h3>
+          <p class="ent-feat__desc"><span data-l="en">Every membership, seat, policy, SSO and billing change is logged immutably with one-click CSV and JSON exports for compliance and SIEM ingestion.</span><span data-l="fr">Chaque action sur les membres, sièges, politiques, SSO et facturation est journalisée avec export CSV et JSON en un clic pour tes audits et SIEM.</span></p>
+        </article>
+      </div>
+    </div>
   </section>
 
   <!-- Pro or Max ─────────────────────────────────────────────────── -->
@@ -647,6 +761,14 @@
           </div>
         </details>
 
+        <details id="faq-enterprise">
+          <summary><span data-l="en">How does HangarAI Enterprise work (0 credits vs team pool)?</span><span data-l="fr">Comment fonctionne HangarAI Enterprise (0 crédit vs cagnotte)&nbsp;?</span></summary>
+          <div class="qa__a">
+            <p data-l="en">Enterprise lets you manage seats, roles, OIDC SSO, verified domains, signed IT policies and audit logs from <a href="../account/#organization">your organization console</a>. Choose <b>Software only (0 credits)</b> at €18/seat/month (€14.40 billed yearly) if you only want the local desktop software and governance with zero cloud spend, or <b>With team credit pool</b> at €32/seat/month (€25.60 billed yearly) for 3,000 pooled credits per seat per month plus optional per-member monthly caps. Self-serve Stripe starts at 3 seats; annual invoice contracts with PO numbers are available on request at <a href="mailto:enterprise@hangarai.dev">enterprise@hangarai.dev</a>.</p>
+            <p data-l="fr">Enterprise permet de gérer les sièges, rôles, SSO OIDC, domaines vérifiés, politiques signées et journaux d’audit depuis <a href="../account/#organization">la console Organisation</a>. Choisis <b>Logiciel seul (0 crédit)</b> à 18&nbsp;€/siège/mois (14,40&nbsp;€ facturé à l’année) pour un usage 100&nbsp;% local et gouverné sans dépense cloud, ou <b>Avec cagnotte d’équipe</b> à 32&nbsp;€/siège/mois (25,60&nbsp;€ facturé à l’année) pour 3&nbsp;000 crédits partagés par siège et par mois, avec plafonds par membre. Le libre-service Stripe démarre à 3 sièges&nbsp;; les contrats annuels sur facture avec bon de commande sont disponibles sur demande à <a href="mailto:enterprise@hangarai.dev">enterprise@hangarai.dev</a>.</p>
+          </div>
+        </details>
+
         <details id="faq-account">
           <summary><span data-l="en">Do I need an account to buy?</span><span data-l="fr">Faut-il un compte pour acheter&nbsp;?</span></summary>
           <div class="qa__a">
@@ -736,6 +858,7 @@
 <script src="../assets/lang.js?v=a961f665bf" defer></script>
 <script src="../assets/api.js?v=8fdbef71b4" defer></script>
 <script src="../assets/offers.js?v=c4d8b4590a" defer></script>
+<script src="enterprise-pricing.js?v=a2b1d4c240" defer></script>
 <script src="../vendor/gsap.min.js?v=3.15.0" defer></script>
 <script src="../vendor/ScrollTrigger.min.js?v=3.15.0" defer></script>
 <script src="../assets/motion.js?v=df630fb922" defer></script>

@@ -10,6 +10,31 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-03
+
+3.2 introduces **HangarAI Enterprise** — organizations, seats, roles, a 0-credit software-only mode or shared team credit pool, cryptographically signed desktop policies, verified domains and OIDC SSO — alongside Antigravity, OpenCode and Chat View fixes.
+
+### Added
+
+- **HangarAI Enterprise.** Create and manage an organization from `hangarai.dev/account/#organization` (or provisioned on annual invoice contracts from `/admin`), with roles (**Owner**, **Admin**, **Billing**, **Member**), seatless admins and billing managers, instant seat assignment and revocation, remote sign-out of a member's computers, email and reusable team invite links, access request approvals, team usage overview, and a filterable audit log exported as CSV or JSON.
+- **0-credit software-only mode or shared team credit pool.** Choose **Software only (0 credits)** for local, governed desktop licenses with zero cloud spend, or **Team credit pool** for shared credits across seats with optional per-member monthly caps, organization credit packs and capped PAYG. Hybrid billing supports self-serve per-seat Stripe subscriptions (with prorated seat and mode adjustments) and invoice contracts.
+- **Cryptographically signed organization policies.** Policies (`OrgPolicy`) are signed inside the `hga1` account proof and enforced both on the server and offline-safely in the desktop app: **Zero-Cloud strict local mode**, per-service cloud toggles (Cloud Builds, hosted nodes, dictation, image generation, share links, Hangar Mobile relay, statistics sync), allowed AI agents, worker permission caps (**Ask only**, blocking `bypass` / `--dangerously-skip-permissions`), mandatory worktree isolation, and minimum app version. Controlled settings show a quiet **Managed by \<Org\>** lock in the app.
+- **Verified domains and Enterprise OIDC SSO.** Verify company domains with a DNS TXT record (`_hangar-verify.<domain>`) with optional auto-join and auto-seat assignment, and configure OIDC SSO (Okta, Microsoft Entra ID, Google Workspace, or custom OIDC) for both web and desktop loopback sign-in, with JIT provisioning and optional enforced SSO.
+
+### Changed
+
+- **Faster releases.** `[profile.dist]` switches to parallel ThinLTO (`lto = "thin"`, `codegen-units = 16`) while keeping `strip = "symbols"` hardening on `hangar-app`; `hangar-node` x86_64 and aarch64 compile in one multi-target pass, Linux and Windows release phases run in parallel with `lld` and `sccache`, and macOS caches `cargo-packager`.
+
+### Fixed
+
+- **Chat View shows the active agent's real models and efforts.** Clicking the model or effort chip on an Antigravity (Gemini), Codex or Claude pane now lists that account's real models and each model's supported efforts instead of hardcoded Claude aliases, displays human-readable labels, and switches model/effort using the agent's real mechanism.
+- **Queuing a message works while Antigravity or OpenCode is working.** `mobile::ops::side_channel` now reads each agent's side-channel setting generically instead of returning none for Antigravity and OpenCode.
+- **No duplicate Cloud tile when a run starts.** Starting a Cloud Build no longer opens a legacy Cloud preview panel beside an existing native `Kind::Cloud` tile or on layouts where `tiles::arrive` manages the Cloud tile.
+- **An Antigravity worker gets its brief by itself.** The brief was held until something else was sent to the pane: it is now typed as soon as `agy`'s prompt is drawn, past its announcement, once.
+- **Antigravity's quota shows.** Panes started from the desktop lost the settings that report it, so Settings › Accounts and the Plan card had no figures.
+- **A worker's permission mode is the one it runs with.** When your own launch command in Settings › Sessions carries a permission flag (`agy --dangerously-skip-permissions`), `worker_spawn`, `worker_list` and the orchestrator's briefing say that mode and where it comes from, instead of the workspace's.
+- **An OpenCode pane started from the desktop runs attached to HangarAI.** On a HangarAI OpenCode account it started plain `opencode`, leaving its server unused and HangarAI blind to it (no chat view, no turns, no brief): it now connects to its own server, gets its role before its first turn, and picks its conversation up again after a restart.
+
 ## [3.1.1] - 2026-12-02
 
 ### Added
