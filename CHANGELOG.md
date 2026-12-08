@@ -10,6 +10,29 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-08
+
+3.3 makes parallel multi-agent orchestration faster and calmer, redesigns the sidebar **Plan** cards, and fixes four desktop issues on Windows, narrow panes, update restarts and dictation.
+
+### Added
+
+- **Active team awareness for workers and reviewers.** Workers' briefs, live workspace briefings and delivery reviewers now list active sibling workers, their tasks and claimed paths so parallel agents stay out of each other's way without extra messages from the orchestrator.
+- **Broadcast `pane_send`.** Send one message to several panes at once (`panes: [...]`, `"workers"`, or `"all"`), and get a clear hint naming the completed task when targeting a worker pane that just closed after landing.
+- **GPU backend flags (`--software`, `--gpu-backend <backend>`).** Start HangarAI in CPU software rendering (`--software`) or force a specific `wgpu` backend (`--gpu-backend dx12|vulkan|gl`) whenever a graphics driver misbehaves.
+
+### Changed
+
+- **Redesigned multi-account Plan cards.** The sidebar **Plan** block now renders each account in a subtle rounded card with a status dot, compact agent pill, top-right reset time (with full localized tooltip), thicker rounded progress pills and clean `3P 5 h` / `3P 7 d` labels that never overlap the bar.
+- **Smoother parallel worktree orchestration.** File `owns` declarations in isolated worktree mode are now soft coordination hints instead of hard claim locks, delivered tasks no longer block follow-up claims, `Fast`-mode briefs reflect auto-merge without waiting for a manual review, stacking failures report the conflicting files, and workers default to balanced effort unless asked otherwise.
+
+### Fixed
+
+- **Windows startup crash on hybrid AMD + NVIDIA laptops (`0xc0000005` in `atio6axx.dll`).** HangarAI on Windows now probes Direct3D 12 first and pins `wgpu` to DX12 when available instead of probing AMD's OpenGL driver on launch.
+- **Dictation saying « Nothing heard » on quiet microphones.** Lowered the silence-trim threshold below the voice gate, switched silence detection to a peak 100 ms window instead of whole-clip RMS, and added gentle auto-gain for quiet speech so soft microphones transcribe reliably instead of being discarded.
+- **Update banner « Restart » minimizing to tray.** Clicking **Restart** after downloading an update now exits the process directly to apply the update instead of triggering close-to-tray.
+- **Close (`×`) button clipping on narrow panes.** Pane headers now clip their left title/chip cluster inside available space and hide branch/account chips earlier on narrow panes so action buttons and **×** stay reachable.
+- **Calmer orchestration feed and Codex workers.** Codex workers launch with startup update checks disabled (`check_for_update_on_startup=false`), false `WorkerIdle` alerts during active delivery or blocked tasks are suppressed, restored idle workers are surfaced clearly after a restart, and noisy HQ `PaneWaiting` events are filtered out.
+
 ## [3.2.0] - 2026-12-03
 
 3.2 introduces **HangarAI Enterprise** — organizations, seats, roles, a 0-credit software-only mode or shared team credit pool, cryptographically signed desktop policies, verified domains and OIDC SSO — alongside Antigravity, OpenCode and Chat View fixes.
