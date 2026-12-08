@@ -175,7 +175,7 @@ left out, mainly screen reader support, which HangarAI still lacks.
    **New orchestrator** from the command palette (`Ctrl`/`Cmd`+`Shift`+`P`), or pin an
    existing Claude Code or Codex pane from its **…** menu. Then describe the goal to it.
    **Orchestration…** in the same menu opens the workspace's settings: models,
-   permissions, check command, automatic merging, the delivery speed, where checks run and
+   permissions, check command, automatic merging, where checks run and
    the night shift ([Orchestration](orchestration.md)).
 
 The command palette lists every command. Shortcuts can be changed in

@@ -10,6 +10,25 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-08
+
+3.3.1 unhobbles HangarAI's multi-agent harness (simpler briefs, live time & budget signals, bounded retries, unattended issue reporting), replaces the `Fast / Balanced / Safe` speed selector with one unified fast & safe delivery pipeline, and fixes Codex 0.174+ floor delivery.
+
+### Added
+
+- **Unattended harness issue reporting (`report_issue` & `list_issues`).** Workers and orchestrators can now log environment, credential, task or silent tool problems to `.hangar/harness-issues.jsonl` (with `/api/issues` HTTP routes) without blocking unrelated work, giving future harness audits real evidence.
+- **Live time and budget signals for Night Shift and orchestrator briefings.** Active Night Shifts now surface elapsed time, time remaining until stop, and plan/credit budget spent vs. remaining in Night Shift updates and post-compaction briefings; orchestrator briefings also report how long each active worker has been running.
+
+### Changed
+
+- **One unified delivery pipeline (removed `Fast / Balanced / Safe`).** Workers default to isolated git worktrees (with `worktree: false` still available), deliveries land immediately so downstream tasks stay unblocked, the workspace check runs in the background right after (reverting cleanly on failure), and review runs only on genuinely risky changes (auth, secrets, billing, migrations, CI/release, deletions, or large diffs). Existing `state.json` and `night.json` files continue to load seamlessly.
+- **Unhobbled orchestrator, worker and reviewer briefs.** Removed the check-command contradiction between worker role and brief, eliminated redundant post-landing full re-checks, replaced rigid task-sizing buckets and templates with context-driven delegation and clear completion criteria, dropped all-caps boosters in favour of `effort`-first tuning, and added explicit persistence guidance against premature stops.
+- **Bounded delivery retries (`3/3`).** Consecutive branch-fault failures (`CheckFailed`, `ChangesRequested`, `Conflict`) now track per-worker attempt rounds (`delivery failure n/3`) and pause cleanly at 3 with an actionable escalation to the orchestrator instead of looping indefinitely (environment and build-machine faults do not count against the budget).
+
+### Fixed
+
+- **Codex CLI 0.174+ worker brief delivery on Windows/floor panes.** Recognized Codex 0.174's horizontal rule dividers (`──────`) around the composer so floor briefs deliver reliably instead of stalling as an unrecognized screen.
+
 ## [3.3.0] - 2026-12-08
 
 3.3 makes parallel multi-agent orchestration faster and calmer, redesigns the sidebar **Plan** cards, and fixes four desktop issues on Windows, narrow panes, update restarts and dictation.

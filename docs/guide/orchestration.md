@@ -135,38 +135,24 @@ workers to carry it out. You follow everything from one window.
      lands on your go without a second review, and its check runs again only if the branch
      moved meanwhile.
 
-   Each workspace picks how much a delivery waits before it lands, its **delivery speed**:
+   **Fast by default, safe where it counts.** Every workspace uses one unified delivery pipeline — no speed mode to pick:
 
-   | Mode | Before it lands | After it lands | If the check is red |
-   |---|---|---|---|
-   | **Fast** | nothing: the worker's commits are the delivery | the check runs in the background | a fix task goes on the board; nothing is reverted |
-   | **Balanced** (the default) | merged; reviewed only if risky | the check runs | the merge is reverted (`git revert`) and the worker fixes it |
-   | **Safe** | merged, checked and reviewed | — | nothing landed; the worker fixes it |
+   - A delivery lands as soon as it merges, so its work is on the branch within seconds and
+     what depended on it can start; the orchestrator hears "landed — checking".
+   - The workspace's check runs right after in the background. A red check undoes the merge
+     with a new commit (`git revert`, never a reset or a force push) and sends the exact
+     output back to its worker (bounded to 3 consecutive branch-fault attempts before
+     escalating to the orchestrator); the next delivery puts the change back with the fix.
+   - Only genuinely risky changes are reviewed before they land: changes touching plans,
+     billing or payments, sign-in, secrets, database migrations, release scripts or CI
+     workflows, deleted files, or diffs over 400 lines. The task's card says why it was
+     reviewed, or why not ("small change, no risky path").
 
-   - **Balanced** lands a delivery as soon as it merges, so its work is on the branch
-     within seconds and what depended on it can start; the orchestrator hears "landed —
-     checking". A red check undoes it with a new commit (never a reset or a force push)
-     and sends it back to its worker with the output; the next delivery puts the change
-     back with the fix. Only a risky change is reviewed first: one that touches
-     plans, billing or payments, sign-in, secrets, database migrations, release
-     scripts or CI workflows, deletes files, or changes more than 400 lines. The task's
-     card says why it was reviewed, or why not ("small change, no risky path"). Every
-     workspace is Balanced unless you chose another mode for it.
-   - **Fast** starts workers in the workspace's folder (the orchestrator can still ask for
-     a worktree) and never makes anyone wait: a delivery is done the moment it is
-     submitted, and the check runs after it. When it fails, HangarAI adds a task to fix it,
-     with the check's output, and tells the orchestrator. Your folder is never reverted.
-   - **Safe** checks and reviews every delivery before it lands, as HangarAI did before
-     3.0.
-
-   The mode is chosen where the workspace's agents are: in the new-workspace dialog and in
-   the workspace's orchestration panel, under **Delivery speed**. Balanced's risky paths
-   (one pattern per line, empty for HangarAI's list) and its line threshold are under
-   **Advanced** (in the settings file: `deliveryMode`, `riskPaths`, `riskLines`). The
-   orchestrator is told the workspace's mode in its briefing. A delivery's chip and the chat
-   view's cards say what the mode did: "Landed · checking…", "Reverted after a red check"
-   (the check's output a click away), "Review skipped · low risk" and why, "Fix task
-   opened".
+   Risky paths (one pattern per line, empty for HangarAI's list) and the line threshold live
+   under **Advanced** in the workspace's orchestration panel (`riskPaths`, `riskLines`). A
+   delivery's chip and the chat view's cards show what happened: "Landed · checking…",
+   "Reverted after a red check" (the check's output a click away), "Review skipped · low
+   risk" and why.
 
    **Checks on HangarAI Cloud.** Under **Run delivery checks on**, a workspace can send its
    checks to [Cloud Builds](cloud.md) instead of this computer: each delivery is still
@@ -210,7 +196,7 @@ workers to carry it out. You follow everything from one window.
 You set the following per workspace: the models of the orchestrator, workers and reviewer
 (Opus, Auto and Sonnet by default for Claude Code; for Codex, a model id each, or Codex's
 own default, Auto for the workers), the workers' effort (Auto by default), the check command, the target branch, automatic merging (on by default), the
-permission mode, the delivery speed (Balanced unless you choose another), how many
+permission mode, how many
 deliveries are checked together, where checks run, and how many panes the workspace holds.
 Which agent each role runs where a workspace chose none is in **Settings →
 General → Default agents**. Orchestration needs a git repository and an agent, Claude Code or
@@ -235,9 +221,11 @@ sheet:
 
 - **Objectives**, one a line. The orchestrator gets them as its plan: it turns each into
   tasks on the board and starts workers on them, in parallel wherever their files allow.
-- **Deliveries tonight**: Fast or Balanced. Every delivery lands by itself during the night
-  (automatic merging is on for it); the workspace goes back to its own mode and merging
-  setting in the morning, unless you changed them in the meantime.
+- **Deliveries tonight**: every delivery lands by itself during the night using HangarAI's
+  standard pipeline (automatic merging is on for the night, and your workspace's merging
+  setting is restored in the morning unless you changed it in the meantime). The
+  orchestrator also receives live elapsed/remaining time and budget signals throughout the
+  shift.
 - **Budget**: a stop time (07:00 by default, the next time the clock reads it), points of
   your plan's weekly window (15 by default: what a busy day takes), and the HangarAI credits
   the night may spend (none by default). The first limit reached ends the night, and every

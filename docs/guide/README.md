@@ -6,7 +6,7 @@ The details behind the [README](../../README.md):
 
 - [Install and getting started](install.md): the files per system, SmartScreen and Gatekeeper, the trial and the plans (Pro, Max), credits and computers, coming from an earlier version, first steps.
 - [Features](features.md): the interface, terminals, workspaces, board and memory, HangarAI Cloud (dictation, images, share links), replays, kits and previews, tiles and layouts, nodes, HangarAI on Discord, pane scopes, performance.
-- [Orchestration and the project manager](orchestration.md): how workers, deliveries, checks and reviews work; the delivery speed modes, landing together, checks in the cloud, the night shift.
+- [Orchestration and the project manager](orchestration.md): how workers, deliveries, checks and risk-based reviews work; landing together, checks in the cloud, the night shift.
 - [Codex (beta)](codex.md): installing and signing in, attached or not, accounts, models, images, `delegate`, what each agent can do, known limits.
 - [OpenCode](opencode.md): installing OpenCode 2, how a pane works, accounts apart from your own OpenCode (one login per provider, « Import from my OpenCode »), picking a model and an effort, permissions, limits, kits, sessions and what follows them to another account, nodes, what Hangar never does, troubleshooting.
 - [Antigravity (beta)](antigravity.md): installing Google's Antigravity CLI and signing in, « Connect HangarAI to Antigravity », approvals answered by keys, orchestrators and workers, several Google accounts and Google's terms, what it can and cannot do, known limits.
