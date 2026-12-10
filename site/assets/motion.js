@@ -35,13 +35,12 @@
     heroScale: 0.88,       // and how small it starts
     heroLift: 60,          // px it rises by
     heroFlatAt: 'top 14%', // where its top is once it lies flat
-    glowDrift: 28,         // % of its height the glow drifts down across the hero
     tilt: 10,              // deg the other windows lean back as they come in
-    reveal: 36,            // px a card rises as it fades in (half on a phone)
+    reveal: 12,            // px a card rises as it fades in (half on a phone)
     lineStagger: 0.09,     // s between two lines of a heading
     countFor: 1.1,         // s a figure takes to count up
     headlineFor: 4.5,      // s each of the hero's headlines stays
-    headlineBlur: 8,       // px of blur a headline's words come in from and go out to
+    headlineBlur: 4,       // px of blur a headline's words come in from and go out to
     headlineRise: 10       // px they come up by (and go up by on the way out)
   };
 
@@ -331,7 +330,7 @@
   /* ── reveals: cards and short texts fade up as they come in ──── */
 
   var REVEAL = [
-    '.head .sec__lede', '.head .eyebrow', '.pains > .pain', '.steps > .step', '.film',
+    '.hero__facts', '.head .sec__lede', '.head .eyebrow', '.pains > .pain', '.steps > .step', '.film',
     '.pillar__copy > .eyebrow', '.pillar__copy > .sec__lede', '.pillar__copy .points li',
     '.pillar__copy > .fine', '.pillar__art:not(.pillar__art--phones)', '.facts .fold',
     '.phones__note', '.reach__card', '.themes', '.native', '.specs .fold',
@@ -375,21 +374,6 @@
         scrollTrigger: { trigger: win, start: 0, end: TUNE.heroFlatAt, scrub: TUNE.scrub }
       });
     }
-    var hero = document.querySelector('.hero');
-    var glow = document.querySelector('.hero__glow');
-    if (glow) {
-      gsap.to(glow, {
-        yPercent: TUNE.glowDrift, opacity: 0.55, ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true }
-      });
-    }
-    var copy = document.querySelector('.hero__copy');
-    if (copy && conditions.full) {
-      gsap.to(copy, {
-        y: -50, opacity: 0.25, ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: '+=560', scrub: TUNE.scrub }
-      });
-    }
   }
 
   /* ── the other windows lean back as they come in ─────────────── */
@@ -408,23 +392,11 @@
     });
   }
 
-  /* ── Hangar Mobile: the phones come in one after the other ────── */
+  /* ── Hangar Mobile: the phones fade up one after the other, with
+     the rest of the reveals (no depth, no fan: they are the content) */
 
-  function phones(conditions) {
-    var items = Q('.phones__item');
-    if (!items.length) return [];
-    if (!conditions.full) return items; // a fade, with the rest
-    gsap.fromTo(items, {
-      transformPerspective: 1200,
-      y: 120,
-      z: -220,
-      rotateY: function (i) { return ((items.length - 1) / 2 - i) * 9; },
-      opacity: 0
-    }, {
-      y: 0, z: 0, rotateY: 0, opacity: 1, ease: 'none', stagger: 0.14,
-      scrollTrigger: { trigger: '.phones', start: 'top 96%', end: 'top 38%', scrub: TUNE.scrub }
-    });
-    return [];
+  function phones() {
+    return Q('.phones__item');
   }
 
   /* ── affiliates/: the example's bars grow as it comes in ──────── */
@@ -507,7 +479,7 @@
     if (!c.reduce) {
       heroScroll(c);
       windows(c);
-      extra = extra.concat(phones(c));
+      extra = extra.concat(phones());
     }
     headings(c, cleanups);
     reveals(c, extra);

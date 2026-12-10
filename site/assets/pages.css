@@ -39,30 +39,8 @@
   min-height: calc(100dvh - var(--bar-h));
 }
 
-.page__glow {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: 720px;
-  background: radial-gradient(55% 60% at 50% 0%, var(--accent-soft), transparent 70%);
-  pointer-events: none;
-}
-
-/* Under the head of pricing/ and affiliates/, a hairline grid in the
-   theme's line colour spans the window and fades out from the top: the
-   page reads as wide as the screen, not as a strip down its middle. */
-.page__glow--grid::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-position: 50% -1px;
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(75% 85% at 50% 0%, #000 20%, transparent 72%);
-  mask-image: radial-gradient(75% 85% at 50% 0%, #000 20%, transparent 72%);
-}
+/* No wash of the accent and no grid behind a page's head: the theme's
+   background, as in the app's own windows. */
 
 .page-head {
   padding-top: clamp(56px, 8vw, 104px);
@@ -73,7 +51,7 @@
   max-width: 18ch;
   margin-inline: auto;
   font-size: clamp(34px, 5vw, 60px);
-  letter-spacing: -0.032em;
+  letter-spacing: -0.03em;
 }
 
 .page-head .sec__lede {

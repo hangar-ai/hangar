@@ -1072,24 +1072,36 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
 
 def report_flaky(top, steps):
     """The targets that failed under the check's load and passed alone (vm/flaky.py says so on the box): named again here,
-    last in the run's lines, and appended to flaky.jsonl so the same tests can be fixed later."""
+    last in the run's lines, and appended to flaky.jsonl when the helper is still available."""
     found = [(f["target"], f["tests"]) for s in steps for f in s.get("flaky") or []]
     if not found:
         return
     import importlib.util
-    spec = importlib.util.spec_from_file_location("hangar_rbuild_flaky", os.path.join(VM_DIR, "flaky.py"))
-    flaky, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
-    sys.dont_write_bytecode = True  # a __pycache__ in vm/ would be shipped to the box
-    try:
-        spec.loader.exec_module(flaky)
-    finally:
-        sys.dont_write_bytecode = keep
-    try:
-        flaky.log_flaky(os.path.join(STATE, "flaky.jsonl"), top, steps)
-    except OSError as e:
-        say(f"flaky.jsonl: {e}")
+    path = os.path.join(VM_DIR, "flaky.py")
+    flaky = None
+    if os.path.isfile(path):
+        spec = importlib.util.spec_from_file_location("hangar_rbuild_flaky", path)
+        helper, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
+        sys.dont_write_bytecode = True  # a __pycache__ in vm/ would be shipped to the box
+        try:
+            spec.loader.exec_module(helper)
+        except FileNotFoundError:
+            pass  # The worktree can disappear after isfile().
+        else:
+            flaky = helper
+        finally:
+            sys.dont_write_bytecode = keep
+    if flaky is not None:
+        try:
+            flaky.log_flaky(os.path.join(STATE, "flaky.jsonl"), top, steps)
+        except OSError as e:
+            say(f"flaky.jsonl: {e}")
     for target, tests in found:
-        say(flaky.flaky_line(target, tests))
+        if flaky is not None:
+            say(flaky.flaky_line(target, tests))
+        else:
+            names = ", ".join(tests) if tests else "(the tests that failed were not listed)"
+            say(f"flaky under load: {target} — {names}")
 
 
 def base_text(changed):

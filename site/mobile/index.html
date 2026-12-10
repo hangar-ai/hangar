@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HangarAI Mobile — iOS &amp; Android</title>
+  <meta name="description" content="Download HangarAI Mobile for iOS (App Store) and Android (direct signed APK). Follow and drive your AI coding agents from anywhere over end-to-end encrypted relay." />
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin />
+  <style>
+    /* The site's own type and Graphite, the app's default theme (styles.css) */
+    @font-face {
+      font-family: "Inter Variable";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url(/fonts/inter-latin-opsz.woff2) format("woff2-variations"),
+        url(/fonts/inter-latin-opsz.woff2) format("woff2");
+    }
+    :root {
+      --bg: #121316;
+      --panel: #1b1c1f;
+      --raised: #232426;
+      --border: #2c2d30;
+      --border-strong: #414245;
+      --fg-hi: #ecedf0;
+      --fg: #c8c9ce;
+      --muted: #9c9da2;
+      --accent: #3e8bff;
+      --accent-hi: #68a5ff;
+      --accent-fg: #0b192e;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Inter Variable", -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+      font-feature-settings: "cv11", "ss01";
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px 80px;
+    }
+    .wrap { width: 100%; max-width: 760px; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--fg-hi);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 40px;
+    }
+    h1 { color: var(--fg-hi); font-size: clamp(32px, 5vw, 44px); font-weight: 560; line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
+    .lead { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0 0 32px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card h2 { margin: 0; color: var(--fg-hi); font-size: 20px; font-weight: 560; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; flex: 1; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      font-weight: 560;
+      font-size: 14px;
+      text-decoration: none;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), filter 140ms var(--ease);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-secondary { background: var(--raised); color: var(--fg-hi); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .btn:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+    .note {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .note strong { color: var(--fg-hi); font-weight: 560; }
+    .note ol { margin: 12px 0 0; padding-left: 20px; }
+    .note li + li { margin-top: 4px; }
+    .footer { margin-top: 40px; font-size: 13px; color: var(--muted); display: flex; gap: 16px; }
+    .footer a { color: var(--muted); text-decoration: none; }
+    .footer a:hover { color: var(--fg-hi); }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="brand" href="/" aria-label="HangarAI">
+      <svg width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="#3e8bff"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="#ecedf0"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="#ecedf0"></rect>
+      </svg>
+      <span>HangarAI</span>
+    </a>
+    <h1>HangarAI Mobile</h1>
+    <p class="lead">
+      Approve permissions, answer agent questions, chat with your orchestrators, and inspect shared files from your phone — over your local network or end-to-end encrypted relay.
+    </p>
+
+    <section class="grid">
+      <article class="card">
+        <h2>iOS (iPhone)</h2>
+        <p>Native SwiftUI app with shared Rust core. Available via the Apple App Store.</p>
+        <a class="btn btn-primary" href="https://apps.apple.com/app/id6845030700" rel="noopener">
+          Open on App Store
+        </a>
+      </article>
+
+      <article class="card">
+        <h2>Android (Direct APK)</h2>
+        <p>Native Kotlin Jetpack Compose app with signed release APK — distributed directly here, no Google Play Store required.</p>
+        <a class="btn btn-primary" href="https://github.com/simnJS/hangar/releases/latest/download/HangarAI-android.apk" rel="noopener">
+          Download Android APK
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/simnJS/hangar/releases" rel="noopener">
+          All releases &amp; SHA-256 checksums
+        </a>
+      </article>
+    </section>
+
+    <section class="note">
+      <strong>How to install on Android &amp; pair your PC</strong>
+      <ol>
+        <li>Download <strong>HangarAI-android.apk</strong> on your Android phone and tap it to install (allow installing apps from your browser when prompted).</li>
+        <li>On your PC, open <strong>HangarAI &rsaquo; Settings &rsaquo; Integrations &rsaquo; Mobile</strong> and enable <strong>Hangar Mobile</strong> (End-to-end Relay is enabled by default with a Hangar account).</li>
+        <li>Scan the pairing QR code from the mobile app — you're connected locally and anywhere in 4G/5G.</li>
+      </ol>
+    </section>
+
+    <footer class="footer">
+      <a href="/">hangarai.dev</a>
+      <a href="/privacy.html">Privacy Policy</a>
+    </footer>
+  </main>
+</body>
+</html>

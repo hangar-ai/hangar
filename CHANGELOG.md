@@ -10,6 +10,33 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-10
+
+3.4.0 ships the opt-in **Hangar V4 Preview** alongside classic HangarAI v3 — bringing the brand-new native GPUI desktop interface (`hangar-ai-gpui`), the bundled **Hangar Harness** Rust agent runtime (`hangar-harness`), V4 multi-agent orchestration, workspace favorites, redesigned Voice & Settings, live dev-server previews, OS sandboxing, and major security & performance upgrades. **Existing installs stay on classic v3 by default**; you opt in whenever you want via the one-time startup prompt or **Settings › Experimental** (and can switch back anytime).
+
+### Added
+
+- **Opt-in Hangar V4 Preview (`Settings › Experimental` + one-time startup switcher).** HangarAI now bundles both the native GPUI app (`hangar-ai-gpui`) and the `hangar-harness` binary beside classic `hangar-ai` on Linux, macOS, and Windows. Classic v3 remains the default; opting into **Hangar V4 Preview** enables the native GPUI app, offers **Hangar Harness**, and unlocks V4 orchestration while sharing the exact same `state.json` (switch back at any time from **Settings › Experimental** or via `--classic` / `--gpui`).
+- **Native GPUI desktop interface (`hangar-ai-gpui`).** Faster cold boot and lower memory usage, orchestrator-first 1+8 pane grid, redesigned Chat mode (compact composer, horizontal-scrolling diffs, copy buttons, unread jump pill), lazy-mounted bottom dock, live SSH Nodes management, native WASM kit tabs, 33 WCAG-verified themes, and a spacious 4-category Settings layout.
+- **Bundled Hangar Harness (`hangar-harness`) — multi-provider Rust agent runtime.** Supports Anthropic, OpenAI, Google Gemini, OpenRouter, Groq, Ollama, and subscription accounts with lean child flags (~178 MB active RSS vs. ~406 MB), Wire v2 (`init`, `ControlResponse`, `RewindFiles`, `--output-schema`), prompt caching with 5m/1h TTL (`--prompt-cache-ttl`), `--max-budget-usd` per-model cost guard, deferred MCP `tool_search`, spill-to-file large tool outputs, Hook Engine v2 with zero-cost Rust per-edit security scanning, native `/code-review`, `/security-review` and `/context`, cross-provider Advisor mode (`--advisor`), auto-memory & `.claude/rules/` `@import`, read-only LSP tool, and OS sandboxing (`bwrap` on Linux / Seatbelt on macOS via `sandbox.enabled` or `HANGAR_HARNESS_SANDBOX=1|strict`).
+- **V4 orchestration & delivery upgrades.** Typed agent mail (`task_ask`, `task_reply`, `worker_send --interrupt`, `.hangar/mail.jsonl`), worker resume across restarts, attempt records with identity fencing (`.hangar/attempts.jsonl`), idempotent `request_id` control receipts, `.hangar/project.toml` worktree setup, Chat↔Terminal adoption, docked worker approvals, 2-stage Find→Verify delivery review with trust-anchored `REVIEW.md` and 3-tier severity, and lock-free per-worker Cargo build lanes with automatic `sccache` wiring.
+- **Desktop Live Dev-Server Preview Pane & Branch-Level Diff Review Notes.** Launch and supervise `.hangar/launch.json` or `localhost` dev servers inside the GPUI Preview pane with external-origin approval, console/network diagnostics, DOM element picker, PNG screenshots, and inline/branch-level diff review notes in Git › Changes.
+- **Workspace Favorites.** Pin favorite workspaces to the top of the sidebar with one-click star or context menu (completely hidden when empty and orthogonal to folders).
+- **Voice › Microphone picker, live VU meter & conflict-free shortcuts.** Pick any input microphone (PipeWire/cpal), test live input levels directly in **Settings › Voice**, and use conflict-free dictation shortcuts (`Ctrl+Alt+V` + GNOME-safe presets).
+- **Zero-secret AI Accounts Roster & Plan usage sync.** Share your linked AI accounts roster and live Plan usage across connected PCs and Hangar sessions via your Hangar Account without ever uploading credentials.
+- **Node & Cloud operational hardening.** `hangar-node` gains `/healthz`, `/metrics`, and `--retire-at`; `hangar-box` blocks cloud IMDS endpoints; Hangar Mobile adds Revoke-All sessions with 18-hour step-up.
+
+### Security
+
+- **Strict `deny → ask → allow` harness permissions & single-pass bash analysis.** Control-plane path protection, worktree confinement, sensitive environment scrubbing for bash commands, and symlink-safe shadow-repo restore (`dry_run`).
+- **Workspace bundle secret filter & persistent approvals.** Cloud workspace bundles exclude sensitive files (`.env`, keys, credentials, LFS, `>100 MiB`) without losing local data on restore, alongside additive control-plane risk analysis, disk-persisted approvals, and worker worktree locks.
+
+### Fixed
+
+- **Windows Antigravity CLI MCP workspace resolution.** Exported `HANGAR_WORKSPACE` to PTYs and added a 3-tier workspace fallback (`HANGAR_WORKSPACE` → `PWD` → pane lookup via `HANGAR_PANE_ID`) so `board_*` tools resolve the right workspace on Windows instead of an empty fallback board.
+- **Connected Computer terminal copy/paste & live peer Plan usage.** UTF-8-safe ConPTY input chunking prevents paste corruption/garbled `^V` on remote Windows PCs, and peer Plan usage refreshes its heartbeat cleanly.
+- **GPUI stability & UI polish.** Fixed a UTF-8 slicing panic on terminal links containing multi-byte separators (`· /path`), fixed close-to-tray behavior (`keep_running_on_close`), resolved real worker task titles in pane headers, and fixed blank model chips showing an orphan `· high` badge.
+
 ## [3.3.1] - 2026-12-08
 
 3.3.1 unhobbles HangarAI's multi-agent harness (simpler briefs, live time & budget signals, bounded retries, unattended issue reporting), replaces the `Fast / Balanced / Safe` speed selector with one unified fast & safe delivery pipeline, and fixes Codex 0.174+ floor delivery.

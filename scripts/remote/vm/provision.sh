@@ -19,6 +19,7 @@ t0=$(date +%s)
 
 APT=(apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3)
 PKGS=(build-essential pkg-config libwebkit2gtk-4.1-dev libasound2-dev libssl-dev
+      libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libfontconfig1-dev
       git rsync curl ca-certificates python3 xz-utils zstd procps openssh-client file
       mesa-vulkan-drivers libvulkan1 fontconfig fonts-dejavu-core fonts-liberation)
 ok=0

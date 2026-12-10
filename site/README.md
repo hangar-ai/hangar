@@ -38,13 +38,15 @@ the demo went with the React sources (it is at tag `v1.12.1`, under `demo/`).
 
 It sells what you get, then shows how, in this order:
 
-1. **Hero**: the outcome, in three headlines that take turns, each with its
+1. **Hero**: what is new in 3.1 as one quiet line of text, then the
+   outcome, in three headlines that take turns, each with its
    sentence (a week of work in a day; your AI dev team, you call the shots;
    it keeps shipping while you sleep), *Start the 14-day trial* (the
    installer for the visitor's system, marked in the row of systems under
-   it) and *Watch the 40 s film*; three figures, each true and sourced (40
-   panes per workspace, ten deliveries landed in 65 s, overnight); the
-   workspace in its « Chat + team » tiles. The first headline is the page's `<h1>`, and the one a visitor
+   it) and *Watch the 40 s film*; the workspace in its « Chat + team »
+   tiles, whose top edge closes the first screen; under it, three facts in
+   a row of specs, each true and in the changelog (four agents, in
+   parallel, Hangar Mobile). The first headline is the page's `<h1>`, and the one a visitor
    without script or with reduced motion sees; the other two are drawn over
    it in the same grid cell and are `aria-hidden` (no live region: nothing
    is read again and again). The cell is as tall as the tallest headline in
@@ -153,22 +155,22 @@ What moves, top to bottom:
   word; the pill under them fills meanwhile, and a click on a pill goes to its
   headline. They wait under the pointer, while a pill has the keyboard's
   focus, while the tab is hidden and while the hero is off screen; a change
-  of language keeps the headline on screen. As you scroll, the window leans back in perspective
-  and lies flat by the time its top nears the bar, the copy fades back, and the
-  accent glow drifts down, slower than the page.
+  of language keeps the headline on screen. As you scroll, the window, leaning
+  back from its top edge in perspective, lies flat by the time its top nears
+  the bar. Nothing else moves with the scroll.
 - **A team, not a chatbot.** The panes window leans back and lies flat as it
   comes in.
 - **Lands fast, and safe.** As the card comes in, 65 counts up and the two bars
   grow from nothing: together quickly, one after the other slowly.
-- **You stay in control.** The two phones come in one after the other, from
-  depth, fanned out.
+- **You stay in control.** The two phones fade up one after the other, with
+  the other reveals.
 - **Everywhere.** Section titles rise line by line out of a mask; cards, steps,
-  facts and short texts fade up as they enter; links within the page glide to
+  facts and short texts fade up a few pixels as they enter; links within the page glide to
   their section (any wheel, touch or key stops the glide).
 
 How: `gsap.matchMedia()` with three sets. `full` (960 px and wider) does all of
-the above; `light` (narrower) drops the tilts and the phones' depth for plain
-rises and fades; `reduce` is next.
+the above; `light` (narrower) drops the tilts for plain rises and fades;
+`reduce` is next.
 
 **Reduced motion** (`prefers-reduced-motion: reduce`): nothing travels, scales
 or counts. Titles, cards and texts only fade in, and the landing card shows
@@ -182,8 +184,8 @@ which the inline script sets before the first paint and takes back after 3 s if
 `motion.js` never set `motion-ready`.
 
 Tuning: the numbers live in `TUNE` at the top of `motion.js` (scrub lag, the
-hero's tilt, scale, lift and where it lies flat, the glow's drift, the
-windows' tilt, the reveals' rise, the line stagger, the counting time). Rules
+hero's tilt, scale, lift and where it lies flat, the windows' tilt, the
+reveals' rise, the line stagger, the counting time). Rules
 to keep: move `transform` and `opacity` only (the exception is the landing's
 figure while it counts, held at its final width so nothing shifts); give back
 the final state on the way out of a set (each returns its cleanups). Check with
@@ -207,11 +209,24 @@ under `display: none`, is never fetched.
 
 Graphite keeps colour for meaning, and so does the page: green is an agent at
 work, amber one waiting on you, cyan your turn, blue the focus and the thing
-to click. The one decoration is a soft pool of the theme's accent behind the
-hero. Radii follow the app: 4 to 6 px for controls, 8 for cards, 10 for
-floating panels and windows. Type is Inter, as in the app, with its optical
-sizes doing the display cut of the headlines; monospace is only for what a
-terminal would print.
+to click. There is no decoration: no wash of the accent, no glow, no grid
+behind a head. The accent marks what to click (the primary button, and on
+the download cards only the visitor's system), what you picked (Pro, the
+billing period, a theme) and the last step of the landing, yours to push;
+section names, icons and list marks stay in the text's greys. Depth comes
+from the surface steps and hairlines; only a window of the app over the page
+keeps a soft neutral shadow. Radii follow the app: 4 to 6 px for controls,
+8 for small cards, 10 for cards, floating panels and windows, nested ones
+smaller by the padding between them; nothing is a pill but the toggle and
+the phones' own shapes. Type is Inter, as in the app, with its optical
+sizes doing the display cut of the headlines, at 560 to 600 (no heavier),
+tracked tighter only from 32 px up; monospace is only for what a terminal
+would print. Headlines of one sentence end without a full stop; those of
+two keep both.
+
+The signature is the landing card (`.flow`): the four steps from finished
+to yours as nodes on one rail, the way branches join the line, the last
+node in the accent.
 
 Every text token clears 4.5:1 on every surface it sits on, in all eight themes.
 
