@@ -10,6 +10,16 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-11
+
+3.4.1 fixes top-bar navigation on Windows in the opt-in **Hangar V4 Preview** (`hangar-ai-gpui`), fixes a crash on voice dictation transcription, and adds push-to-talk key-release support so dictating never requires a mouse click to finish.
+
+### Fixed
+
+- **Windows V4 Preview top-bar navigation (`hangar-ai-gpui`).** Scoped `WindowControlArea::Drag` strictly to non-interactive title-bar drag regions (brand + spacer) instead of the whole `TitleBar`, preventing Windows `WM_NCHITTEST` (`HTCAPTION`) from swallowing clicks on Settings, Inspector, Navigator, Bottom dock, Command Palette, Notes, New Pane, and the Workspace Switcher. Also defaulted non-Linux windows to an opaque surface when translucency/blur is off.
+- **Voice dictation crash on transcription completion.** Avoided re-entrant `GlobalDictation` reads during `on_window_closed` by mirroring the floating pill's `WindowId` outside the entity and deferring `window.remove_window()`.
+- **Push-to-talk voice dictation on key release.** Holding the dictation shortcut (`Ctrl+Alt+V` globally or `Ctrl+Shift+D` in chat) and releasing any key in the chord now automatically stops recording and transcribes without clicking the mouse (quick tap remains hands-free toggle; `Escape` cancels).
+
 ## [3.4.0] - 2026-12-10
 
 3.4.0 ships the opt-in **Hangar V4 Preview** alongside classic HangarAI v3 — bringing the brand-new native GPUI desktop interface (`hangar-ai-gpui`), the bundled **Hangar Harness** Rust agent runtime (`hangar-harness`), V4 multi-agent orchestration, workspace favorites, redesigned Voice & Settings, live dev-server previews, OS sandboxing, and major security & performance upgrades. **Existing installs stay on classic v3 by default**; you opt in whenever you want via the one-time startup prompt or **Settings › Experimental** (and can switch back anytime).
