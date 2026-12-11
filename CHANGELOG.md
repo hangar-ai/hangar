@@ -10,6 +10,14 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-12-11
+
+3.4.2 fixes Claude Code launching in Windows PowerShell / Command Prompt panes when MCP servers are attached.
+
+### Fixed
+
+- **Windows PowerShell / Command Prompt Claude Code `--mcp-config` launch error.** Adapted placeholder `--mcp-config` environment references to the actual shell spawned by the PTY (`$env:HANGAR_MCP_CONFIG` in PowerShell / `pwsh`, `"%HANGAR_MCP_CONFIG%"` in `cmd`, `"$HANGAR_MCP_CONFIG"` in POSIX / `fish` / Git Bash, `$env.HANGAR_MCP_CONFIG` in Nushell, and omitted in WSL), fixing `error: option '--mcp-config <configs...>' argument missing` on Windows.
+
 ## [3.4.1] - 2026-12-11
 
 3.4.1 fixes top-bar navigation on Windows in the opt-in **Hangar V4 Preview** (`hangar-ai-gpui`), fixes a crash on voice dictation transcription, and adds push-to-talk key-release support so dictating never requires a mouse click to finish.
