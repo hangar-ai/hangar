@@ -10,6 +10,14 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.4] - 2026-12-14
+
+3.4.4 fixes live account quota progress bars in the V4 GPUI preview (`hangar-ai-gpui`).
+
+### Fixed
+
+- **Account quota progress bars in GPUI V4.** Persisted `BridgeEvent::Usage` rate limits atomically to `account-usage.json` inside `EngineHost`, seeded and republished live figures to account rotation (feeding Plan cards, Night Shift, Connected Computers, and Hangar Account sync), and applied incoming usage reports immediately in `PlanCards` without waiting on disk reads.
+
 ## [3.4.3] - 2026-12-14
 
 3.4.3 fixes Codex remote session resumes with permission overrides, deduplicates favorited workspaces in the V4 sidebar, makes stale « Needs you » cards dismissable and auto-cleared, and wires all custom **Settings › Shortcuts** bindings (including `Ctrl+Space` for voice dictation) live into GPUI.
