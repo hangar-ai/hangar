@@ -10,6 +10,17 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.3] - 2026-12-14
+
+3.4.3 fixes Codex remote session resumes with permission overrides, deduplicates favorited workspaces in the V4 sidebar, makes stale « Needs you » cards dismissable and auto-cleared, and wires all custom **Settings › Shortcuts** bindings (including `Ctrl+Space` for voice dictation) live into GPUI.
+
+### Fixed
+
+- **Codex `--remote` resume with permission overrides.** Omitted permission overrides (`approval_policy`, `sandbox_mode`, `approvals_reviewer`) from the `codex --remote ... resume <id>` TUI client line while keeping them on `codex app-server` (and on fresh threads / floor launches), fixing `Error: Permission overrides are not supported when resuming a remote task.` on pane and Hangar restarts.
+- **Custom Shortcuts in GPUI V4 (including `Ctrl+Space` for voice dictation).** Loaded and live-synced `settings.keybindings` via `KeyBinding::load` across `Workspace`, `Chat`, and `Terminal` contexts without restarting Hangar, and updated push-to-talk modifier tracking so releasing any custom chord ends recording cleanly.
+- **Workspace Favorites no longer duplicated in the sidebar.** Starred workspaces now appear exclusively under **★ Favorites** instead of repeating inside **Workspaces** / folders below, while retaining full context-menu and inline-rename actions and returning to their original folder when unstarred.
+- **Stale « Needs you » entries & one-click cleanup.** Forwarded GPUI terminal keystrokes to clear screen-detected prompts (like folder trust dialogs), stopped resurrecting waiting states for sleeping or removed workspaces, added a dismiss button to every « Needs you » card (including `Waiting` dialogs), and added a **Clear all** button in the section header.
+
 ## [3.4.2] - 2026-12-11
 
 3.4.2 fixes Claude Code launching in Windows PowerShell / Command Prompt panes when MCP servers are attached.
