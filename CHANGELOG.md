@@ -10,6 +10,20 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.5] - 2026-12-14
+
+3.4.5 defaults all CLIs to bypass permissions in Hangar, fixes Hangar Harness conversation history and session resume across restarts, redesigns the chat model picker with search & provider tabs + active harness badge, animates running tool spinners, fixes legacy `chat-team` layouts in GPUI Panes view, and ensures `hangar-ai-gpui` is always bundled in Linux `.deb`/AppImage and macOS packages.
+
+### Fixed
+
+- **Bypass permissions by default across all CLIs.** Every CLI launched by Hangar (`Claude Code`, `Codex`, `Antigravity`, `OpenCode`, `Hangar Harness`, both orchestrated and standalone panes) now defaults to bypass permissions (`bypassPermissions` / `full-auto`), with an explicit `ask` opt-out in Orchestration settings (plus live `switch_policy` on running Harness panes) and full respect for custom CLI command flags and Enterprise `AskOnly` policy.
+- **Hangar Harness session resume & conversation history across restarts.** Passed `--resume <session_id>` through `hangar-harness` into account CLI backends (`claude-account`, `codex-account`, `agy-account`), preserved resumed session IDs without overwriting them with `hangar-` stand-ins, loaded underlying CLI transcripts (with internal briefing stripped + live streaming tail) on restart, and persisted `harness_told` JSONL logs to disk.
+- **Hangar Harness orchestrators prefer Hangar Harness workers.** Added an orchestrator briefing fragment so a Hangar Harness orchestrator keeps multi-provider workers (`claude-account/...`, `codex-account/...`, `agy-account/...`) on `agent: "harness"` by default unless native external CLIs are explicitly requested.
+- **Chat composer harness badge & redesigned model picker.** Added a compact badge showing the active harness/agent in the composer bar and rebuilt the model selector with an auto-focused live search input, clickable provider tabs, a pinned header + dedicated scroll list, and cleaner rows.
+- **Animated `Running` and `Loading` spinners.** Replaced static `LoaderCircle` icons in GPUI chat tool cards and loading states with GPU-animated `Spinner` elements.
+- **GPUI Panes view on legacy v3 `chat-team` workspaces.** Automatically switches legacy `chat-team` layouts onto the real tiled `terminals` layout when opening Panes view so Hangar Harness chat tiles and workers render cleanly instead of *"This view is not available yet"* placeholders.
+- **Linux `.deb`/AppImage & macOS packaging.** Passed `-p hangar-app` to `cargo packager` and added build-time assertions so `hangar-ai-gpui` is always bundled alongside `hangar-ai`.
+
 ## [3.4.4] - 2026-12-14
 
 3.4.4 fixes live account quota progress bars in the V4 GPUI preview (`hangar-ai-gpui`).
