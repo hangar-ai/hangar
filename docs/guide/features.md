@@ -10,18 +10,29 @@ HangarAI is a native desktop app for Windows, macOS and Linux. It runs coding ag
 Claude Code, Codex (beta) and OpenCode, as many sessions as you need, each in a real terminal next to
 plain shells, and gives them a shared place to coordinate.
 
-**Hangar 2.0 is native.** The whole app is written in Rust and drawn with
-[iced](https://iced.rs), with no web view in it: it starts faster, and sixteen busy
-terminals take a few hundred megabytes instead of several gigabytes
-([Performance](#performance)). It reads the data of Hangar 1.x as it is, and a 1.x install
-updates to it by itself.
+**The classic desktop** uses Rust and [iced](https://iced.rs). In the 2.0
+benchmarks, sixteen busy terminals took a few hundred megabytes
+([Performance](#performance)). Hangar 2.0 reads Hangar 1.x data directly and
+1.x installations update automatically. The [V4 preview](#hangar-v4-preview) uses GPUI.
 
 HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode or several, with your
 accounts and your settings. Any one alone is enough. It is not a model provider: your
 agents run on your own subscriptions. An agent that is missing shows in Settings › Accounts with
 an **Install** button (the same installer as the **Set up your coding agents** sheet, which the
-command palette opens with **Coding agents…**). Its hosted features, [HangarAI Cloud](#hangarai-cloud),
-are paid with HangarAI credits and cost nothing until you use them.
+command palette opens with **Coding agents…**). See [HangarAI Cloud](#hangarai-cloud)
+for the services included in each plan and which ones use credits.
+
+## Hangar V4 preview
+
+In classic Hangar (V3), open **Settings › Experimental** and choose **Restart in
+Hangar V4 Preview**. This turns on the experimental GPUI desktop, Hangar Harness
+and V4 orchestration. V3 and V4 share your workspaces, tasks and settings.
+To return, open **Settings › Experimental** in V4 and choose **Switch back to
+Hangar v3 (classic)**.
+
+For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
+`hangar-ai --classic` for V3. V4 needs `hangar-ai-gpui` beside `hangar-ai`
+(`.exe` on Windows). If it is missing, `--gpui` opens V3.
 
 ## An interface built like an IDE
 
@@ -94,17 +105,19 @@ are paid with HangarAI credits and cost nothing until you use them.
 ## Workspaces
 
 - **Saved workspaces.** A workspace is a project folder and its layout, and reopening it
-  brings every agent back. Workspaces can be grouped in folders, or moved to a window of
-  their own.
+  brings every agent back. You can group workspaces in folders. Moving a workspace
+  into a separate window is available in **V3 only**, including through the
+  [`workspace_window` MCP tool](mcp.md).
 - **From a Git repository.** In the new-workspace dialog, choose *From a Git repository*,
   paste `owner/repo` or an https or ssh address, and see the folder it will be cloned into
   before anything runs. Hangar clones it (with progress, and a Cancel), opens a workspace
   and starts an orchestrator that reads the repository and gets it ready. A folder that
   already holds the repository is reused. Set the folder repositories go in under *Projects
   folder* in the settings; left empty, it is next to the current workspace's folder.
-- **40 panes.** A workspace holds 40 panes, terminals and views together, and up to 100 in
-  its orchestration settings; past 16, a new pane also needs 1.5 GB of free memory and
-  processors that are not saturated.
+- **Pane limit.** A workspace holds up to 40 panes by default, counting terminals and
+  views together. Set the limit from 16 to 100 in orchestration settings. Layout
+  presets arrange up to 16 terminals. Beyond 16 panes, Hangar checks for 1.5 GiB of
+  free memory and spare CPU capacity before opening another local pane.
 - **Sleep.** A workspace idle for 10 minutes is put to sleep to free memory. When you open
   it again, its agents resume their sessions. You can change the delay or turn this off.
 - **MCP servers per workspace.** Choose which MCP servers a workspace's agent panes start,
@@ -134,9 +147,19 @@ are paid with HangarAI credits and cost nothing until you use them.
 
 ## HangarAI Cloud
 
-Hosted features, paid with HangarAI credits: Pro includes 3,000 a month, Max 10,000 and the
-trial 150 ([the plans](install.md#the-trial-then-a-plan)). Nothing is spent until you use one,
-and each shows what it costs, in credits with its euros beside it, before it runs.
+After sign-in, every plan, including Free, provides the encrypted
+[Hangar Mobile relay](mobile.md#from-anywhere-without-tailscale),
+[Your computers](computers.md) and optional statistics sync at no credit cost.
+
+| Services that use credits | Eligible plans |
+|---|---|
+| Dictation | All, including Free |
+| Hosted image generation and share links | Trial, Pro, Max, Lifetime, Enterprise |
+| Cloud Builds and hosted nodes | Pro, Max, Lifetime, Enterprise |
+
+Enterprise access also depends on your organization's policy and credits mode.
+Pro includes 3,000 credits a month, Max 10,000 and the trial 150
+([the plans](install.md#the-trial-then-a-plan)).
 
 - **The Cloud space.** The cloud chip in the status bar, or **Show HangarAI Cloud** in the
   command palette: your balance, the machines and share links at work, and the history of
@@ -168,14 +191,12 @@ and each shows what it costs, in credits with its euros beside it, before it run
   A100 or an H100, or several), or the exact machine you describe, with a time limit from 15
   minutes to 24 hours. **Cloud: Run in the cloud…** in the command palette, `hangar-ai cloud run
   -- <command>` in a terminal, an agent's `cloud_run`, or **Run delivery checks on → HangarAI
-  Cloud** for a workspace's deliveries ([Orchestration](orchestration.md)). For Pro and Max;
+  Cloud** for a workspace's deliveries ([Orchestration](orchestration.md)).
   [Cloud Builds](cloud.md) has the details.
 - **Hosted nodes.** **Keep running in the cloud…**, in a workspace's menu: a server rented
   for you alone, in Germany or Finland, by the started hour; your workspaces move there and
   keep working while your computer is off, then come back, sealed to this computer, when the
-  session ends. For Pro and Max; [Hosted nodes](hosted-nodes.md) has the details.
-- **Hangar Mobile from anywhere**, without Tailscale, through HangarAI's relay, encrypted end
-  to end between your PC and your phone ([Hangar Mobile](mobile.md#from-anywhere-without-tailscale)).
+  session ends. [Hosted nodes](hosted-nodes.md) has the details.
 - **Agents' spending.** Each workspace gives its agents a daily budget of credits (100 by
   default). Past it, and before any share link, an agent asks you in **Needs you**: *Allow
   once*, *Allow 200 more today* or *Deny*; it is told your answer and carries on.

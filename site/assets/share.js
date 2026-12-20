@@ -298,7 +298,7 @@
     // PDF runs none of a page's script.
     if (sandboxed) el.setAttribute('sandbox', 'allow-scripts allow-popups');
     el.addEventListener('load', function () { reveal(el); });
-    el.src = url;
+    el.src = shownKind(share) === 'replay' ? url + '#lang=' + lang() : url;
     stage.appendChild(el);
   }
 
@@ -547,7 +547,12 @@
 
   /* ── start ─────────────────────────────────────────────────── */
 
-  if (window.HangarLang) window.HangarLang.on(function () { render(); });
+  if (window.HangarLang) window.HangarLang.on(function () {
+    // A replay reads its fragment at startup. Changing only the hash
+    // of the existing frame would leave its controls in the old language.
+    if (state.name === 'live' && shownKind(state.share) === 'replay') draw(state.share);
+    else render();
+  });
   render();
   load();
 })();

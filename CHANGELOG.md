@@ -10,6 +10,89 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.11] - 2026-12-20
+
+### Added
+
+- **Kit extensions in the V4 preview.** Trusted extensions can add commands, shortcuts and views, replace actions, and add, wrap or hide Hangar MCP tools for a project. Review the code before enabling an extension. It runs with your operating system permissions.
+- **CLI updates.** Hangar checks installed agent tools at startup. In Sessions you can check again, update supported installations or opt into automatic updates.
+- **Connected computers in V4.** Open a remote workspace, follow its terminals and conversations, and work with its board, notes and deliveries.
+- **Mobile attachments.** Send photos and files up to 25 MiB each from an agent's chat or console. This desktop update also enables attachments for the project manager on compatible mobile clients.
+
+### Changed
+
+- **Large teams.** V4 pages the pane grid and shows delivery progress in worker headers and the worker picker. Delivery batches reuse completed merges and release workers sooner when a review asks for changes.
+- **Hangar Harness.** Automatic provider selection prefers a signed-in subscription over an API key in the environment. Explicit provider choices still work.
+
+### Fixed
+
+- Restored interrupted Harness conversations more reliably and made provider errors and retired models easier to recover from.
+- Kept MCP responsive during long calls and refreshed the tool list when extensions change.
+- Fixed keyboard focus across pane pages, chat history and scrolling, local file links, and draft recovery after failed board edits.
+
+## [3.4.10] - 2026-12-16
+
+3.4.10 fixes Codex orchestrator conversations not appearing in the Chat view across Linux, macOS, and Windows.
+
+### Fixed
+
+- **Codex chat session discovery in GPUI V4.** Wired `SessionWatch` into `EngineHost` so floor Codex panes (and any agent without an active side channel) automatically capture their session ID from disk instead of staying on `NoSession`.
+- **Codex side-channel attach reliability.** Retried `join_fresh` briefly on `no_rollout` while a fresh thread is active so the first turn is never missed, and re-ran thread discovery on `presence.tick()` when `current` is empty so late-starting TUI threads on Windows/macOS are always picked up even without bridge-queued messages.
+- **Managed Codex shadow accounts & symlinked workspaces.** Scanned both main `CODEX_HOME` and unlinked managed Codex shadow account directories (`sessions/` and `archived_sessions/`) in rollout lookup and session listings, and canonicalized symlinked workspace paths when matching Codex `session_meta.cwd`.
+- **Chat polling grace windows.** Kept `ChatPaneView` polling across a post-send grace window (preventing early `UserMessage` echo settlement from stopping the ticker before `activity` flips to `Working`), a post-turn / bridge-event settle window (catching delayed rollout disk flushes), and while a transcript-backed pane waits on `NoSession` or `NoTranscript`.
+
+## [3.4.9] - 2026-12-15
+
+3.4.9 fixes Hangar Harness live chat streaming for autonomous background turns and hardens the GPUI V4 chat experience across edge cases, while opening zero-marginal-cost remote features (Hangar Mobile Relay, Your Computers, and Stats Sync) to the Free plan.
+
+### Changed
+
+- **Free plan now includes Hangar Mobile Relay, Your Computers, and Stats Sync.** `HostedService::Relay` and `HostedService::Sync` are open to all signed-in plans (while paid external/compute services — Images, Share Links, Cloud Builds, Hosted Nodes, and credit-metered Dictation beyond 30 free credits/mo — remain gated, and Enterprise `OrgPolicy` locks continue to be enforced).
+
+### Fixed
+
+- **Autonomous CLI background turns & chat off-by-one desync.** `hangar-harness` now continuously reads stdout from running account CLIs (`claude-account`, `codex-account`) while idle, detects autonomous turns immediately on `message_start` / `turn/started`, streams them live to the chat, drains any buffered autonomous turn before sending the next user prompt, cleanly emits `TurnComplete(Cancelled)` or fatal `Error` on mid-turn cancel/crash, and transparently respawns on the saved session.
+- **GPUI V4 chat edge cases.** Deduplicated in-flight streaming items against early CLI disk transcript flushes, surfaced fatal `harness_told` errors even on resumed sessions with pre-existing disk transcripts, prevented repeated short messages (`"continue"`, `"ok"`) within 5 s from settling against an earlier turn, and displayed an immediate `Working…` indicator beneath delivered messages while waking cold or hibernated CLIs.
+
+## [3.4.8] - 2026-12-14
+
+3.4.8 is a comprehensive stability and V3→V4 parity release covering Hangar Harness session persistence across restarts, reopening closed orchestrators, mounted Orchestration panel & dock routing, full terminal OSC/bell signal delivery into the engine, Windows ConPTY/path/link fixes, and GPUI crash/input hardening.
+
+### Fixed
+
+- **Hangar Harness restart `--resume` & chat history preservation.** Emitted `SessionStarted` mid-Turn 1 so the real CLI session ID is recorded immediately instead of `hangar-<uuid>`, checked `harness_told` and all CLI session stores before dropping `--resume`, preserved visible chat history across transient empty `NoTranscript` reads on restart, tracked `Init.provider` so switching models on the same provider uses `SetModel` without destroying the CLI session, and merged account-CLI sessions in the Session Picker.
+- **Reopen / Start Orchestrator & V4 dock/action parity.** Added `AppState::reopen_orchestrator` with a title-bar **Reopen the orchestrator** button and Orchestration panel action; mounted `board.orchestration` in the bottom dock; opened the dock automatically on all `Open*` board actions; subscribed `Shell` to `HubEvent::FocusPane` (Needs You / status bar / palette jumps) and Chat-mode `+`/`Tidy`/`panes.*` actions; fixed `WorkspaceDialog` `"Ask me"` permission mode, per-agent account storage, and orchestrator pinning on creation; wired workspace `shell`, `kits`, login panes, `auto_resume`, `voice_enabled`, `pane_scopes`, and custom commands for every agent.
+- **Orchestration & event delivery reliability.** Forwarded terminal `OSC 7501` (`ProgramStatus`), `OSC 9/777` (`Notification`), and VTE-parsed `Bell` events into `EngineHost::on_term`; retried failed `harness_attach` briefings and cleared stuck `busy` state on `Event::Error`; cleared `codex_attach` `blocked` state on `Idle`/switch; reset `OrchestratorEngine` state on unmount and released held batches on `Hello`; preserved queued images across restarts and synced `BridgeEvent::Limit` into `account-usage.json`.
+- **Windows & GPUI crash/input hardening.** Added 512B/5ms ANSI- and UTF-8-aware ConPTY chunking in `pty_write`, normalized paste newlines to `\r`, fixed Windows `file://` URI links and `\\?\` / UNC session paths, rejected extensionless POSIX npm shims (`os error 193`), added `CREATE_NO_WINDOW` to harness/codex subprocesses, and fixed UTF-8 slicing, inverted `gsettings` bounds, `NaN` sorting, mutex poison panics, terminal-search key leakage, and shortcut recording deadlocks.
+
+## [3.4.7] - 2026-12-14
+
+3.4.7 isolates every V4 pane and agent server in its own Linux systemd OOM scope, fixes Codex orchestrator event delivery after switching from Claude and importing a session, fixes Hangar Harness on Windows and multi-account setups, and restores dual-mode voice dictation with direct terminal insertion in Panes mode.
+
+### Fixed
+
+- **Per-pane systemd OOM isolation in GPUI V4 (Linux).** Wired `settings.pane_scopes` across `hangar-engine` and `hangar-gpui-term`, and moved both the pane's shell and its agent server (`hangar-harness`, `codex app-server`, `opencode serve`) into a dedicated transient user scope (`hangar-pane-<name>-<id>-<n>.scope`) so `systemd-oomd` terminates only a runaway worker instead of killing all of HangarAI.
+- **Codex orchestrator recognition & event delivery after Claude session import.** `codex_attach` now joins, briefs, and switches to late-loaded or imported threads on `TurnStarted`, `ItemStarted`, `ItemCompleted`, `on_status`, and queued `deliver()`; `pane_agent` falls back to typing queued events into Codex's composer if the user exits `--remote` and manually runs `codex resume <id>`; and GPUI V4 Panes menus now expose **Make orchestrator / Stop orchestrating**, sync `ws.orchestration.orchestrator_agent`, and automatically announce role changes on live panes.
+- **Hangar Harness on Windows & multi-account setups.** Injected managed account environment variables (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `CODEX_SQLITE_HOME`, Antigravity profile) into `HangarHarness` panes, routed streaming pane messages directly through `bridge_enqueue`, surfaced fatal pre-turn `Event::Error` messages visibly in Chat view, added Windows CLI install directories (`Codex\bin`, `%APPDATA%\npm`, `.claude\local`), and unwrapped npm `.cmd`/`.bat` shims directly to `node.exe` with `CREATE_NO_WINDOW`.
+- **Dual-mode voice dictation & direct terminal insertion in Panes mode.** Read live `window.modifiers()` on `Ctrl+Space` and ignored OS key-repeat events while holding so both hold-and-release and tap-to-toggle work without spamming, and delivered transcripts directly into the focused terminal pane via bracketed paste in Panes view.
+
+## [3.4.6] - 2026-12-14
+
+3.4.6 upgrades the GPUI V4 Chat & Workers experience with live-enriched worker rail cards, a 1-click agent/harness switcher and context gauge in the composer, a compact chat header bar, accurate active-workspace indicators, denser board cards, and a fix for multi-line queued messages.
+
+### Added
+
+- **Rich live Workers rail cards.** Worker cards now display the model's official brand logo (`Claude`, `OpenAI`, `Gemini` even on Hangar Harness), the real board task title instead of a truncated branch slug, live current tool action (`Edit · lib.rs`, `Bash · cargo test`, or `report_progress` note), a 1-second live turn elapsed timer (`2m 14s`), animated delivery pipeline stage badges (`Merging`, `Checking`, `In review`, `Landing`, `Queued`), and a 2px bottom progress bar.
+- **1-click agent / harness switcher in Chat composer.** Replaced the static harness badge with a clickable switcher (`Hangar Harness`, `Claude Code`, `Codex`, `Antigravity`, `OpenCode`) that respawns the pane directly from Chat view and keeps workspace `orchestrator_agent` settings in sync.
+- **Discreet context usage gauge in Chat composer.** Added a compact fill bar + `%` indicator next to `Effort` with a detailed token usage tooltip (`used / window tokens`) and warning/danger tones at 75%+ / 90%+.
+- **Compact Chat header bar.** Added a 34px top header bar in full-width Chat view showing live status dot, pane name, role pill (`Orchestrator` / `Worker`), agent · model summary, and docked tool-details (`⌄`) and replay (`↻`) controls.
+
+### Fixed
+
+- **Sidebar active workspace dot priority.** Prioritized `Working` over `Yours` in `Counts::dominant()` so workspaces with running workers keep their active green dot even after the orchestrator finishes its turn.
+- **Multi-line queued prompt overflow.** Collapsed newlines to a single-line preview with `overflow_hidden` and a full-text tooltip in `Composer::render_queue` so multi-line queued messages (e.g. URL + instructions) never bleed vertically over `"Waiting for … to finish"`.
+- **Denser Kanban board cards.** Reduced bottom-dock board card height from 96px to 82px (5px gap) so more cards fit per column without scrolling.
+
 ## [3.4.5] - 2026-12-14
 
 3.4.5 defaults all CLIs to bypass permissions in Hangar, fixes Hangar Harness conversation history and session resume across restarts, redesigns the chat model picker with search & provider tabs + active harness badge, animates running tool spinners, fixes legacy `chat-team` layouts in GPUI Panes view, and ensures `hangar-ai-gpui` is always bundled in Linux `.deb`/AppImage and macOS packages.

@@ -6,7 +6,8 @@ With HangarAI open on two computers of the same account, one drives the other. O
 laptop, **Your computers** (« Tes ordinateurs ») in the navigator lists your PC; you open
 its workspaces as if they were on the laptop, with their tiles, terminals, conversations,
 board and deliveries, and the work runs on the PC. Its agents never notice you changed
-seat. It comes with the paid plans (Pro, Max) and the trial.
+seat. **Your computers** is available on every signed-in plan, including Free, at
+no credit cost. On Enterprise, your organization can disable the relay.
 
 Nothing to install and nothing to open: both computers connect out to HangarAI's relay,
 which puts them through to each other, and everything they say is encrypted end to end

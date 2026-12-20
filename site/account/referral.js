@@ -846,7 +846,7 @@
     function preview(d, p) {
       var a = (state.summary && state.summary.account) || {};
       var name = (a.display_name || '').split(/\s+/)[0] || null;
-      var initial = (name || '?').slice(0, 1).toUpperCase();
+      var initial = ctx.initialsOf(name);
       return h('figure.rf-preview', { 'aria-label': t('rf_preview') },
         h('figcaption.rf-preview__cap', t('rf_preview')),
         h('div.rf-preview__card', { 'aria-hidden': 'true' },

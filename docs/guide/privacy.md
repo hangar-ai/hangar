@@ -8,9 +8,11 @@ Your workspaces, the board, the memory and the statistics stay on your machine:
 - each workspace's board is in `.hangar/board.json` in the project. Hangar keeps it out of
   `git status` through `.git/info/exclude`, unless you commit it yourself;
 - the app state and the memory are in the app's data folder;
-- the statistics are computed from the transcripts the agents already keep locally, and
-  are never sent anywhere unless you turn on the optional statistics sync of the Hangar
-  account;
+- Hangar computes agent statistics from local transcripts. Statistics sync is off by
+  default. You can turn it on in **Settings › Account** on every signed-in plan,
+  including Free. It sends totals by day, model and project name, uses no credits
+  and is separate from the usage reporting below. Enterprise policy can restrict
+  sync and relay access.
 - the MCP API listens on `127.0.0.1` only, behind a token that changes at each launch;
 - [Hangar Mobile](mobile.md), off until you turn it on, listens on `127.0.0.1` too, and
   only your own devices reach it, through Tailscale or, if you turn it on, through the
@@ -78,7 +80,8 @@ HangarAI itself only goes online in these cases:
   Settings › Account or on hangarai.dev/account); and, to give a trial or a free plan only
   once, hashes of what each was given for, which outlive the account and do not say who you are.
   **Deleting your account** deletes its plan and its credits; a subscription is cancelled first.
-- **Credits and purchases.** HangarAI's hosted features are paid with credits. Settings ›
+- **Credits and purchases.** Dictation, hosted image generation, share links, Cloud Builds
+  and hosted nodes [use credits](features.md#hangarai-cloud). Settings ›
   Account reads the balance from the account server with the device token. To buy, you sign
   in with GitHub, and the app or the site asks the server for a checkout (your account's id,
   the offer, and a referral code if you typed one), then opens it in your browser. The payment is
@@ -111,7 +114,8 @@ HangarAI itself only goes online in these cases:
   end, the work is brought back over SSH, or parked in Cloudflare R2 in the EU, sealed with a
   key only your computer holds, and deleted once restored, or after 7 days
   ([Hosted nodes](hosted-nodes.md)).
-- **Hangar Mobile from anywhere** (paid plans and the trial, off unless you turn it on).
+- **Hangar Mobile from anywhere** is off by default. Every signed-in plan, including Free,
+  can use the relay without spending credits.
   Your PC and your phones connect to a relay on HangarAI's account server, which passes their
   traffic along. That traffic is encrypted end to end between your devices, with keys the
   server never has: the relay cannot read your projects, messages or files. It sees when your
@@ -121,9 +125,9 @@ HangarAI itself only goes online in these cases:
   the relay without Tailscale runs the Hangar Mobile web app the server serves: the encryption
   protects your data from the relay, but you rely on that app being the published one. To keep
   the server out of the picture entirely, pair over Tailscale.
-- **Your computers** (paid plans and the trial, on by default; *Show to my other
-  computers* in Settings › Computers turns it off). Each computer with HangarAI open keeps a
-  connection to the same relay, so that your other computers on the account can list it: the
+- **Your computers** is on by default on every signed-in plan, including Free. Turn off
+  *Show to my other computers* in Settings › Computers to hide this computer.
+  Each visible computer connects to the same relay so your other computers can list it. The
   relay sees each computer's name and system and when it is connected, and tells them to
   your account's other computers and nobody else. What two computers say to each other is
   encrypted end to end with keys they agree on when you pair them with a six-digit code: the
@@ -131,6 +135,23 @@ HangarAI itself only goes online in these cases:
   ([Your computers](computers.md)).
 - **Updates.** It checks the GitHub release feed for a new version, and installs one only
   when the feed and the build are signed with HangarAI's release key.
+- **[Agent CLI version checks](cli-updates.md).** After the local window
+  opens, both interfaces check installed tools in the background. Hangar reuses public
+  release metadata cached locally for less than six hours. **Check again**
+  in the Sessions settings and update attempts (including an automatic retry
+  after sessions close) request fresh information. Hangar uses HTTPS to
+  ask `downloads.claude.ai` for Claude Code’s latest or stable channel,
+  `registry.npmjs.org` for the latest `@openai/codex` and `@opencode/cli`
+  releases, and `antigravity-cli-auto-updater-974169037036.us-central1.run.app`
+  for the Antigravity manifest for your operating system and processor
+  (including the musl variant when applicable). Harness is checked locally.
+  The publisher sees the public resource requested, your IP address and
+  ordinary connection information. Hangar includes no installed version,
+  account, project, path, prompt or machine identifier in those requests.
+  Installation requires a click or **Automatic updates**, a separate choice
+  saved only on this computer and off by default. An update uses the tool’s
+  updater or npm to download software. The tool may contact its provider
+  to refresh the model list afterward.
 - **Live data.** So that a wrong sentence, a Codex release that stopped working or a service in
   trouble can be dealt with without a new release, the app fetches a small signed file, the
   *pack* ([live data](../native/live-data.md)), from the public repository

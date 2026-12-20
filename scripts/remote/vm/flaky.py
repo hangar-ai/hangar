@@ -96,24 +96,29 @@ def failing_tests(out_text, err_text, targets):
 
 
 def rerun_argv(argv, target):
-    """The step's command for one target: its own `-p`/`--workspace` replaced by the target's (`-p x --lib`), the other
-    flags kept (features, --locked), and the same arguments after `--`."""
+    """Run only the failed target. Cargo can print a package-qualified target or a selector
+    such as --lib alone. Keep build flags and the original arguments after --."""
     cut = argv.index("--") if "--" in argv else len(argv)
     head, tail = list(argv[:cut]), list(argv[cut:])
+    retry = target.split()
+    qualified = any(a in PACKAGE or a.startswith("--package=") for a in retry)
+    selectors = ("--lib", "--doc", "--bins", "--tests", "--examples", "--benches", "--all-targets")
+    named = ("--bin", "--test", "--example", "--bench")
+    if qualified:
+        selectors += ("--workspace", "--all")
+        named += PACKAGE + ("--exclude",)
     out, i = [], 0
     while i < len(head):
         a = head[i]
-        if a == "--workspace":
-            i += 1
-        elif a in PACKAGE:
+        if a in named:
             i += 2
-        elif a.startswith("--package="):
+        elif a in selectors or a.partition("=")[0] in named or (qualified and a.startswith("-p")):
             i += 1
         else:
             out.append(a)
             i += 1
     at = next((k for k, a in enumerate(out) if a == "test" or a == "t"), len(out) - 1) + 1
-    return out[:at] + target.split() + out[at:] + tail
+    return out[:at] + retry + out[at:] + tail
 
 
 def tee(argv, on_proc=None, **kw):

@@ -27,7 +27,7 @@
 HangarAI is a native desktop app (Rust, no Electron) that runs the coding agents already on
 your machine — Claude Code, Codex (beta), Antigravity (beta) and OpenCode, any one or several — as many
 sessions as you need, with a shared board, a shared memory and an orchestrator. No usage telemetry; the
-optional HangarAI account and what it sends are described on the
+HangarAI account and what it sends are described on the
 [privacy page](https://hangarai.dev/privacy.html).
 
 This repository holds HangarAI's releases, its user guide, its website and its issue
@@ -35,8 +35,11 @@ tracker. The source code is not public.
 
 ## What it does
 
-- 🖥️ **Many agents, one window.** Up to 16 terminals per workspace, Claude Code, Codex,
-  Antigravity, OpenCode or any shell, each showing whether its agent is working, waiting for you, or done.
+- 🖥️ **Many agents, one window.** See which agents are working, waiting for you or done.
+  Each workspace holds up to 40 panes by default (terminals and views combined).
+  You can raise the limit to 100 in orchestration settings.
+  Layout presets arrange up to 16 terminals. Beyond 16 panes, Hangar checks free memory
+  and CPU load before opening another local pane.
 - 📋 **A shared board and memory over MCP.** Agents claim tasks atomically, leave notes,
   and record what the next session should know.
 - 🧭 **Orchestrator and workers, of any agent.** One agent plans, Claude Code, Codex,
@@ -48,8 +51,9 @@ tracker. The source code is not public.
 - 🎨 **Images from Codex.** What a Codex session draws shows in the chat, on your phone and
   on Discord; a Claude Code orchestrator can ask Codex for images and use the files.
 - 📱 **Hangar Mobile.** See what waits for you, answer your agents' questions with a tap,
-  allow or deny permissions — from your phone, over your own Tailscale network or, with a paid
-  license, from anywhere through HangarAI's end-to-end encrypted relay.
+  allow or deny permissions — over Tailscale or HangarAI's end-to-end encrypted relay.
+  Sign in on any plan, including Free, to use the relay, **Your computers** and
+  optional statistics sync without spending credits.
 - 🧩 **Kits and previews.** Kits add skills, MCP servers and tabs of their own; agents show
   you images, code, Markdown, PDFs, web pages, video and 3D models beside their terminal.
 - ☁️ **Cloud Builds.** A check or a build on a 32-thread machine rented for you alone, then
@@ -63,7 +67,8 @@ tracker. The source code is not public.
 - 🎙️ **Dictation.** Hold a key and speak. It is hosted, paid with your HangarAI credits: the
   audio goes to HangarAI's server, then to Groq to be transcribed, and is not stored.
 
-More: [features](docs/guide/features.md) · [orchestration](docs/guide/orchestration.md) ·
+More: [features](docs/guide/features.md) · [cloud features by plan](docs/guide/features.md#hangarai-cloud) ·
+[orchestration](docs/guide/orchestration.md) ·
 [Codex (beta)](docs/guide/codex.md) · [Antigravity (beta)](docs/guide/antigravity.md) ·
 [OpenCode](docs/guide/opencode.md) ·
 [MCP tools](docs/guide/mcp.md) · [privacy](docs/guide/privacy.md)

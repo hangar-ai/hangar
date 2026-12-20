@@ -179,7 +179,6 @@ def ignored(path):
 
 
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"')
-HEADER = re.compile(r"^\[\[?\s*[^\[\]=]+?\s*\]\]?$")
 KEY = re.compile(r"""\s*("[^"]+"|'[^']+'|[A-Za-z0-9_-]+)""")
 
 
@@ -235,7 +234,9 @@ def sections(text):
         code = code_of(raw, st).strip()
         if not code:
             continue
-        if top and code.startswith("[") and st["depth"] == 0 and HEADER.match(code):
+        # A balanced bracketed line at the top level is a header. Quoted target
+        # predicates can contain '=' and brackets, already handled by code_of.
+        if top and code.startswith("[") and code.endswith("]") and st["depth"] == 0:
             double = code.startswith("[[")
             head = re.sub(r"\s*\.\s*", ".", code.strip("[] "))
             head = f"[[{head}]]" if double else head
@@ -438,16 +439,25 @@ def with_packages(argv, names):
     return argv[:i] + [x for n in sorted(names) for x in ("-p", n)] + argv[i + 1:]
 
 
-def pick_steps(templates, names, fmt_only=False):
-    """The check's steps for these crates. A step with `only` runs when that crate is among them (and not in a fmt-only
-    plan), one with `--workspace` for the listed crates alone, and the others (cargo fmt) as they are."""
+def pick_steps(templates, names, files):
+    """Filter by changed paths and affected crates. Without crates, skip workspace commands."""
     out = []
     for s in templates:
-        if fmt_only and (s.get("only") or "--workspace" in s["argv"]):
+        if s.get("only_if_files") and not any(inside(f, path) for path in s["only_if_files"] for f in files):
+            continue
+        if not names and "--workspace" in s["argv"]:
             continue
         if s.get("only") and s["only"] not in names:
             continue
         out.append({**s, "argv": with_packages(s["argv"], names)})
+    # This engine integration test reads its clients' sources by name. A reverse
+    # cargo edge would pull in the engine and all its other clients as well.
+    if "hangar-engine" not in names and (
+        names & {"hangar-core", "hangar-node", "hangar-discord"} or any(n.startswith("hangar-gpui-") for n in names)
+    ):
+        out.append(
+            {"name": "agent kind rule", "argv": ["cargo", "test", "-p", "hangar-engine", "--test", "agent_kind_checks", "--locked"]}
+        )
     return out
 
 
@@ -545,7 +555,11 @@ def plan(templates, changed, meta, root):
         return full(f"{few(unmapped)}: no crate owns or reads {'it' if one else 'them'} and {'it is' if one else 'they are'} not plainly "
                     f"documentation (IGNORED_DIRS in vm/affected.py), so what {'it reaches' if one else 'they reach'} is unknown", total)
     if not direct:
-        return result("fmt", pick_steps(templates, set(), fmt_only=True), [], "only documentation, build tooling and files no crate reads",
+        steps = pick_steps(templates, set(), files)
+        if any(s.get("only_if_files") for s in steps):
+            return result("affected", steps, [], "formatting and tooling tests", total,
+                          notes + ["no crate is affected, checking formatting and tooling"])
+        return result("fmt", steps, [], "only documentation, build tooling and files no crate reads",
                       total, notes + ["no crate is affected, only the formatting is checked"])
 
     deps = {n: set(p["deps"]) for n, p in pkgs.items()}
@@ -571,4 +585,4 @@ def plan(templates, changed, meta, root):
     skipped = sorted({s["only"] for s in templates if s.get("only") and s["only"] not in affected})
     if skipped:
         out.append(f"steps for {', '.join(skipped)} skipped: not affected")
-    return result("affected", pick_steps(templates, affected), affected, f"{len(affected)} of {total} crates", total, out)
+    return result("affected", pick_steps(templates, affected, files), affected, f"{len(affected)} of {total} crates", total, out)

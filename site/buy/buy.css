@@ -57,8 +57,7 @@ html[data-buy="enterprise"] #v-enterprise {
   text-align: center;
 }
 
-.buy__card[hidden],
-.buy__view[hidden] {
+.buy [hidden] {
   display: none;
 }
 

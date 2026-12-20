@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# crates/hangar-servo-view cross-compiled for Windows (x86_64-pc-windows-msvc) on the build machine, with the toolchain
+# the release cross-compiles the app with (scripts/release/box/release.sh, phase_win: cargo-xwin, clang-cl and lld-link
+# of LLVM 22): what the Servo spike can check of Windows without a Windows machine (docs/native/servo-preview.md,
+# "Windows").
+#
+#   scripts/remote/servo-xwin                          render_fixtures.exe, release, through WGL (Servo's default)
+#   scripts/remote/servo-xwin --features angle         the same through ANGLE (Direct3D 11, WARP as its software adapter)
+#   scripts/remote/servo-xwin --out DIR [--features angle]   and bring the .exe back into DIR
+#   scripts/remote/servo-xwin --clean                  remove /root/servo-xwin (its build: the disk guard does not see it)
+#
+# Why not `rcargo xwin build`: cargo-xwin puts `-C linker-flavor=lld-link` in the target's rustflags, cargo hands them
+# to build scripts, and mozjs_properties_glue's build script runs `cargo metadata` (cbindgen), which applies them to
+# the host and fails. Here the environment is cargo-xwin's (`cargo xwin env`) without that flag (lld-link stays the
+# linker), and the build is a plain `cargo build --target`. It builds a copy of the crate (standalone: its own
+# workspace and lock) in /root/servo-xwin, outside rbuild's lanes, whose sources the next sync replaces.
+#
+# The first call on a box sets it up (a few minutes, once per box): LLVM 22 from apt.llvm.org, cargo-xwin 0.23.1 (the
+# release's) and the Rust target; clang-cl, lld-link, llvm-lib and llvm-rc are linked into /usr/local/bin, names the
+# Linux builds never call. Exit code: cargo's, or rbuild's (75: no machine could be had).
+set -euo pipefail
+here="$(dirname "$(readlink -f "$0")")"
+repo="$(cd "$here/../.." && pwd)"
+out=""
+features=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out="$2"; shift 2 ;;
+    --features) features=(--features "$2"); shift 2 ;;
+    --clean) exec "$here/rbuild" ssh 'rm -rf /root/servo-xwin && echo "[servo-xwin] /root/servo-xwin removed"' ;;
+    *) echo "servo-xwin: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+target_dir=/root/servo-xwin/target
+[ ${#features[@]} -gt 0 ] && target_dir="/root/servo-xwin/target-${features[1]}"
+exe="$target_dir/x86_64-pc-windows-msvc/release/examples/render_fixtures.exe"
+
+{
+  cat <<'SETUP'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive PATH=/root/.cargo/bin:$PATH
+LLVM=22
+XWIN=0.23.1
+if [ ! -x "/usr/lib/llvm-$LLVM/bin/clang-cl" ]; then
+  install -d -m 755 /etc/apt/keyrings
+  curl -fsSL --retry 3 https://apt.llvm.org/llvm-snapshot.gpg.key -o /etc/apt/keyrings/apt.llvm.org.asc
+  echo "deb [signed-by=/etc/apt/keyrings/apt.llvm.org.asc] http://apt.llvm.org/jammy/ llvm-toolchain-jammy-$LLVM main" \
+    >"/etc/apt/sources.list.d/llvm-$LLVM.list"
+  apt-get -o DPkg::Lock::Timeout=300 update -qq >/tmp/servo-xwin-apt.log 2>&1
+  apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends \
+    "clang-$LLVM" "lld-$LLVM" "llvm-$LLVM" >>/tmp/servo-xwin-apt.log 2>&1 || { tail -20 /tmp/servo-xwin-apt.log; exit 1; }
+fi
+for tool in clang-cl lld-link llvm-lib llvm-rc; do
+  ln -sf "/usr/lib/llvm-$LLVM/bin/$tool" "/usr/local/bin/$tool"
+done
+rustup target add x86_64-pc-windows-msvc >/dev/null 2>&1
+if [ "$(cargo xwin --version 2>/dev/null | awk '{print $2}')" != "$XWIN" ]; then
+  CARGO_TARGET_DIR=/tmp/servo-xwin-install cargo install --locked --quiet cargo-xwin --version "$XWIN"
+  rm -rf /tmp/servo-xwin-install
+fi
+echo "[servo-xwin] $(clang-cl --version | head -1), $(cargo xwin --version)"
+rm -rf /root/servo-xwin/src
+mkdir -p /root/servo-xwin/src
+base64 -d >/tmp/servo-xwin.tar <<'CRATE'
+SETUP
+  tar -C "$repo/crates" -cf - --exclude=target hangar-servo-view | base64 -w 76
+  echo CRATE
+  cat <<BUILD
+tar -C /root/servo-xwin/src -xf /tmp/servo-xwin.tar
+cd /root/servo-xwin/src/hangar-servo-view
+eval "\$(cargo xwin env --target x86_64-pc-windows-msvc)"
+export CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS="\${CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS/-C linker-flavor=lld-link /}"
+# The SDK's libraries are lowercase on Linux; Windows' file system ignores case, and a crate asks for Dbghelp.lib.
+um=/root/.cache/cargo-xwin/xwin/sdk/lib/um/x86_64
+[ -e "\$um/Dbghelp.lib" ] || ln -s dbghelp.lib "\$um/Dbghelp.lib"
+started=\$(date +%s)
+set +e
+CARGO_TARGET_DIR=$target_dir cargo build --release --target x86_64-pc-windows-msvc \
+  --example render_fixtures --locked ${features[*]} 2>&1 | grep -v '^ *Compiling\|^ *Downloaded'
+code=\${PIPESTATUS[0]}
+set -e
+echo "[servo-xwin] cargo build: exit \$code in \$(( \$(date +%s) - started )) s"
+[ "\$code" = 0 ] && ls -l "$exe"
+exit "\$code"
+BUILD
+} | "$here/rbuild" ssh 'bash -s'
+
+if [ -n "$out" ]; then
+  mkdir -p "$out"
+  "$here/rbuild" ssh "gzip -1 -c '$exe' | base64 -w0" | tr -d '\r\n' | base64 -d | gunzip >"$out/render_fixtures.exe"
+  ls -l "$out/render_fixtures.exe"
+fi

@@ -1,0 +1,261 @@
+// node --test site/tests/*.test.mjs   (Node + google-chrome or $CHROME, no server)
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import test from "node:test";
+import { browser } from "./chrome.mjs";
+
+const root = new URL("../", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+const id = "a".repeat(22);
+
+test("Public index pages have both languages (the standalone replay uses JS)", () => {
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (!path.endsWith("index.html") || path === "s/replay/index.html") continue;
+    const html = read(path);
+    const count = (lang) => html.split('data-l="' + lang + '"').length - 1;
+    assert.ok(count("en") > 0, path);
+    assert.equal(count("fr"), count("en"), path);
+  }
+});
+
+test("R33-08 both storage tables cover production keys", () => {
+  const keys = new Set();
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (
+      !/\.(html|js)$/.test(path) ||
+      path === "account/mock.js" ||
+      /^(vendor|assets\/model-viewer)\//.test(path)
+    )
+      continue;
+    const src = read(path);
+    for (const [, key] of src.matchAll(/['"](hangar\.[a-z.]+)['"]/g)) {
+      if (key !== "hangar.api") keys.add(key); // Loopback only
+    }
+  }
+  assert.ok(keys.has("hangar.invite"));
+  const section = read("privacy.html").split('id="cookies"')[1];
+  for (const lang of ["en", "fr"]) {
+    const table = section.split('<table data-l="' + lang + '"')[1].split("</table>")[0];
+    for (const key of keys) assert.ok(table.includes("<code>" + key + "</code>"), lang + " " + key);
+  }
+});
+
+// Keep the site's mock account, injecting refusals only at the API boundary.
+const mock = `
+const createMock = HangarMock.create;
+HangarMock.create = options => {
+  const api = createMock(options);
+  window.fixture = api;
+  const account = api.account;
+  api.account = async () => {
+    const summary = await account();
+    summary.account.display_name = "🚀Léa Martin";
+    return summary;
+  };
+  const refuse = (status, code) => () => Promise.reject(new HangarAccount.ApiError(status, code));
+  api.enterprise.transferOwnership = refuse(409, "wrong_state");
+  api.enterprise.deleteOrg = refuse(403, "forbidden");
+  api.enterprise.createOrg = refuse(409, "conflict");
+  api.enterprise.createInvite = refuse(0, "network");
+  api.checkout = () => Promise.reject(new HangarAccount.ApiError(409, new URLSearchParams(location.search).get("fault")));
+  api.referralVisit = async code => ({code, name: new URLSearchParams(location.search).get("name")});
+  return api;
+};
+`;
+
+test("Offline site", async (t) => {
+  let home = read("index.html");
+  let entry = "replay.html";
+  const { visit, run, until } = await browser(t, (url) => {
+    if (url.hostname !== "site.test") return;
+    if (url.pathname === "/") return home && ["text/html", home];
+    if (url.pathname === "/s/" + id) {
+      const share = {
+        id,
+        entry,
+        kind: "page",
+        title: "Demo",
+        content_base: "https://share.hangarai.dev/" + id + "/",
+        expires_at: "2030-01-01",
+      };
+      return [
+        "text/html",
+        read("s/index.html").replace(
+          "<head>",
+          `<head><script>window.fetch = async () => Response.json(${JSON.stringify(share)})</script>`,
+        ),
+      ];
+    }
+    const path = url.pathname.slice(1).replace(/\/$/, "/index.html");
+    if (path === "account/mock.js") return ["text/javascript", read(path) + mock];
+    const type = { html: "text/html", css: "text/css", js: "text/javascript", woff2: "font/woff2" }[
+      path.split(".").pop()
+    ];
+    const file = new URL(path, root);
+    if (type && file.href.startsWith(root.href) && existsSync(file)) return [type, readFileSync(file)];
+  });
+
+  await t.test("R33-01 checkout actions and organization field respect hidden", async () => {
+    for (const [fault, retry, account] of [
+      ["already_subscribed", false, true],
+      ["account_suspended", false, false],
+      ["network", true, false],
+    ]) {
+      await visit("/buy/?mock=1&product=pro_monthly&fault=" + fault);
+      await until("!document.querySelector('#v-error').hidden");
+      assert.deepEqual(
+        await run(
+          `["retry","error-account"].map(id=>getComputedStyle(document.getElementById(id)).display !== "none")`,
+        ),
+        [retry, account],
+        fault,
+      );
+    }
+    for (const org of ["", "&org_id=demo"]) {
+      await visit("/buy/?product=enterprise_cloud_monthly" + org);
+      assert.equal(
+        await run("getComputedStyle(document.querySelector('#ent-org-field')).display"),
+        org ? "none" : "grid",
+      );
+    }
+  });
+
+  await t.test("R33-02 Enterprise refusals appear once inside the open form", async () => {
+    await visit("/account/?mock=enterprise&lang=en#organization");
+    await until("document.querySelector('.ent-bar')");
+    for (const [label, selector, value, message] of [
+      ["Transfer ownership", "#tr-target", null, /current state/],
+      ["Delete organization", "#del-slug", "acme", /organization role/],
+      ["Create organization", "#cr-name", "Demo", /already taken/],
+      ["Invite member", "#inv-email", "member@example.test", /account server/],
+    ]) {
+      await run(
+        `Array.from(document.querySelectorAll('.ent button')).find(b=>b.textContent.trim() === "${label}").click()`,
+      );
+      await until(`document.querySelector("${selector}")`);
+      await run(`{
+        const field = document.querySelector("${selector}");
+        field.value = ${JSON.stringify(value)} ?? field.options[1].value;
+        field.dispatchEvent(new Event(field.tagName === "SELECT" ? "change" : "input"));
+        document.querySelector("form.ent-modal").requestSubmit();
+      }`);
+      await until("document.querySelector('.ent-modal [role=alert]')?.innerText.trim()");
+      assert.match(await run("document.querySelector('.ent-modal [role=alert]').innerText"), message);
+      assert.ok(await run("document.querySelector('.ent-modal [role=alert]').offsetHeight"));
+      assert.equal(await run("document.querySelectorAll('.ent [role=alert]').length"), 1, label);
+      await run("document.querySelector('.ent-modal__head button').click()");
+      assert.equal(await run("document.querySelector('.ent [role=alert]')"), null);
+    }
+  });
+
+  await t.test("R33-04/05 real download title, patch version and offline link", async () => {
+    const path = "/account/?mock=enterprise&lang=fr#computers";
+    const version = home.match(/id="download-title".*?(\d+\.\d+(?:\.\d+)?)/)[1];
+    for (const expected of [version, "12.34.56"]) {
+      await visit(path);
+      await until("document.querySelector('.downloads .panel__aside')");
+      assert.equal(
+        await run("document.querySelector('.downloads .panel__aside').innerText"),
+        "Version " + expected,
+      );
+      home = home.replace(/<h2 [^>]*id="download-title".*?<\/h2>/, (title) =>
+        title.replaceAll(version, "12.34.56"),
+      );
+    }
+    home = null;
+    await visit(path);
+    const link = `document.querySelector('.downloads a[href="../#download"]')`;
+    await until(link);
+    assert.equal(await run(link + ".innerText"), "Voir les téléchargements");
+    await run("HangarLang.set('en')");
+    assert.equal(await run(link + ".innerText"), "Go to downloads");
+    home = read("index.html");
+  });
+
+  await t.test("R33-03 unsuccessful sign-out is retryable, 401 and success clear the session", async () => {
+    await visit("/account/?mock=enterprise&lang=en#computers");
+    await until("document.querySelector('#nav-signout')");
+    assert.equal(await run("document.querySelector('.avatar--initials').textContent"), "🚀M");
+    for (const [status, code] of [
+      [0, "network"],
+      [503, "unavailable"],
+      [401, "unauthorized"],
+    ]) {
+      await run(`fixture.signOut = () => Promise.reject(new HangarAccount.ApiError(${status}, "${code}"));
+        document.querySelector('#nav-signout').click()`);
+      if (status === 401) break;
+      assert.equal(await run("localStorage.getItem('hangar.account.seen')"), "1");
+      assert.equal(await run("document.querySelector('#nav-signout').hasAttribute('aria-busy')"), false);
+      assert.match(
+        await run("document.querySelector('#toast:not([hidden])').innerText"),
+        status === 0 ? /account server/ : /confirm sign-out.*Try again/,
+      );
+    }
+    await until("document.querySelector('#signin-title')");
+    assert.equal(await run("document.querySelector('#toast').hidden"), true);
+    assert.equal(await run("localStorage.getItem('hangar.account.seen')"), null);
+    await visit("/account/?mock=enterprise&lang=en#computers");
+    await until("document.querySelector('#nav-signout')");
+    await run("document.querySelector('#nav-signout').click()");
+    await until("document.querySelector('#signin-title')");
+    assert.equal(await run("document.querySelector('#toast').hidden"), true);
+    assert.equal(await run("localStorage.getItem('hangar.account.seen')"), null);
+  });
+
+  await t.test("R33-06 mobile language, controls and installation steps", async () => {
+    await visit("/mobile/?lang=fr");
+    for (const [lang, action] of [
+      ["fr", "Télécharger l’APK"],
+      ["en", "Download Android APK"],
+    ]) {
+      if (lang === "en") {
+        await run("document.querySelector('.bar__menu').click()");
+        await until("document.querySelector('#sheet [data-set-lang=en]').offsetHeight");
+        await run("document.querySelector('#sheet [data-set-lang=en]').click()");
+      }
+      assert.equal(await run("document.documentElement.lang"), lang);
+      assert.ok((await run("document.querySelector('main').innerText")).includes(action));
+      assert.equal(await run("document.querySelectorAll('main article').length"), 2);
+      assert.equal(
+        await run("Array.from(document.querySelectorAll('main li')).filter(li=>li.offsetHeight).length"),
+        3,
+      );
+      assert.equal(await run("document.querySelector('main').scrollWidth <= innerWidth"), true);
+    }
+  });
+
+  await t.test("R33-07 only a replay gets a language fragment and a new frame", async () => {
+    for (entry of ["replay.html", "index.html"]) {
+      await visit("/s/" + id + "?lang=fr");
+      await until("document.querySelector('#share-stage iframe')");
+      const replay = entry === "replay.html";
+      await run("window.original = document.querySelector('#share-stage iframe')");
+      assert.equal(await run("new URL(original.src).hash"), replay ? "#lang=fr" : "");
+      await run("HangarLang.set('en')");
+      assert.equal(await run("original.isConnected"), !replay);
+      assert.equal(
+        await run("new URL(document.querySelector('#share-stage iframe').src).hash"),
+        replay ? "#lang=en" : "",
+      );
+      assert.equal(
+        await run("document.querySelector('#share-stage iframe').getAttribute('sandbox')"),
+        "allow-scripts allow-popups",
+      );
+    }
+  });
+
+  await t.test("R33-09 whole code points for the initial and the 40th character", async () => {
+    for (const name of ["🚀Léa", "a".repeat(39) + "🚀Z"]) {
+      await visit("/r/?mock=1&c=demo&name=" + encodeURIComponent(name));
+      await until("document.querySelector('#invite-initial.has-initial')");
+      assert.equal(
+        await run("document.querySelector('#invite-initial').textContent"),
+        Array.from(name)[0].toUpperCase(),
+      );
+      assert.equal(
+        await run("document.querySelector('[data-slot=name]').textContent"),
+        Array.from(name).slice(0, 40).join(""),
+      );
+    }
+  });
+});

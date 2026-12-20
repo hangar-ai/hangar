@@ -1140,10 +1140,6 @@
       }).format(new Date(ms));
     }
 
-    function initialsOf(name) {
-      return String(name || '?').trim().split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
-    }
-
     function handleErr(err, targetFlash) {
       if (ctx.gone && ctx.gone(err)) return;
       var msg = t(ctx.errorKey(err));
@@ -1653,6 +1649,7 @@
       var org = E.org;
       if (!org || !E.transferTarget || E.busy.transfer) return;
       E.busy.transfer = true;
+      E.flash = null;
       ctx.render();
       entApi().transferOwnership(org.id, E.transferTarget).then(function (updated) {
         delete E.busy.transfer;
@@ -1672,6 +1669,7 @@
       var org = E.org;
       if (!org || E.deleteConfirmSlug !== org.slug || E.busy.deleteOrg) return;
       E.busy.deleteOrg = true;
+      E.flash = null;
       ctx.render();
       entApi().deleteOrg(org.id).then(function () {
         delete E.busy.deleteOrg;
@@ -1816,6 +1814,7 @@
         expires_in_days: '7'
       };
       E.modal = 'invite';
+      E.flash = null;
       ctx.render();
     }
 
@@ -2287,7 +2286,7 @@
       var orgs = E.orgs || [];
       return h('div.ent-bar',
         h('div.ent-bar__left',
-          h('span.ent-org-mark', { 'aria-hidden': 'true' }, initialsOf(org.name)),
+          h('span.ent-org-mark', { 'aria-hidden': 'true' }, ctx.initialsOf(org.name)),
           h('div.ent-org-id',
             h('div.ent-org-id__row',
               orgs.length > 1
@@ -2518,6 +2517,7 @@
             ctx.button(t('ov_transfer_btn'), {
               small: true, onclick: function () {
                 E.modal = 'transfer';
+                E.flash = null;
                 E.transferTarget = '';
                 if (!E.members) entApi().listMembers(org.id).then(function (r) { E.members = (r && r.members) || []; ctx.render(); });
                 ctx.render();
@@ -2526,6 +2526,7 @@
             ctx.button(t('ov_delete_btn'), {
               small: true, cls: 'btn--danger', onclick: function () {
                 E.modal = 'delete';
+                E.flash = null;
                 E.deleteConfirmSlug = '';
                 ctx.render();
               }
@@ -2604,7 +2605,7 @@
                       : (m.monthly_credit_cap !== null && m.monthly_credit_cap !== undefined ? String(m.monthly_credit_cap) : '');
                     var avatar = m.avatar_url && /^https:\/\//.test(m.avatar_url)
                       ? h('img.avatar', { src: m.avatar_url, alt: '', width: 34, height: 34, referrerpolicy: 'no-referrer' })
-                      : h('span.avatar.avatar--initials', { 'aria-hidden': 'true' }, initialsOf(m.display_name || m.email));
+                      : h('span.avatar.avatar--initials', { 'aria-hidden': 'true' }, ctx.initialsOf(m.display_name || m.email));
 
                     return h('tr',
                       h('td', h('div.ent-member',
@@ -3492,6 +3493,7 @@
       var org = E.org;
       function close() { E.modal = null; E.flash = null; ctx.render(); }
 
+      var error = E.flash ? h('p.sso-box__error', { role: 'alert' }, E.flash) : null;
       var body = null;
       if (E.modal === 'create') {
         var cf = E.createForm;
@@ -3514,7 +3516,7 @@
             h('label', { 'for': 'cr-email' }, t('ov_billing_email')),
             h('input#cr-email', { type: 'email', placeholder: 'billing@acme.com', value: cf.billing_email, oninput: function (ev) { cf.billing_email = ev.target.value; } })
           ),
-          E.flash ? h('p.sso-box__error', { role: 'alert' }, E.flash) : null,
+          error,
           h('div.ent-modal__acts',
             ctx.button(t('cancel'), { quiet: true, onclick: close }),
             ctx.button(t('cr_submit'), { primary: true, submit: true, busy: E.busy.createOrg })
@@ -3581,7 +3583,7 @@
                 toggleSwitch(null, f.require_approval, false, false, t('inv_req_approval'), function () { f.require_approval = !f.require_approval; ctx.render(); })
               )
             ),
-            E.flash ? h('p.sso-box__error', { role: 'alert' }, E.flash) : null,
+            error,
             h('div.ent-modal__acts',
               ctx.button(t('cancel'), { quiet: true, onclick: close }),
               ctx.button(t('inv_create_btn'), { primary: true, submit: true, busy: E.busy.createInvite })
@@ -3609,6 +3611,7 @@
               )
             )
             : h('p.ledger-empty', t('tr_none')),
+          error,
           h('div.ent-modal__acts',
             ctx.button(t('cancel'), { quiet: true, onclick: close }),
             candidates.length ? ctx.button(t('tr_confirm'), { primary: true, submit: true, busy: E.busy.transfer, cls: !E.transferTarget ? 'btn--disabled' : '' }) : null
@@ -3629,6 +3632,7 @@
               oninput: function (ev) { E.deleteConfirmSlug = ev.target.value; ctx.render(); }
             })
           ),
+          error,
           h('div.ent-modal__acts',
             ctx.button(t('cancel'), { quiet: true, onclick: close }),
             ctx.button(t('del_confirm'), { submit: true, cls: 'btn--danger' + (match ? '' : ' btn--disabled'), busy: E.busy.deleteOrg })
@@ -3698,7 +3702,7 @@
       return h('div.ent',
         topBar(org),
         subNav(org),
-        E.flash ? h('div.notice.notice--error', { role: 'alert' }, h('p', E.flash)) : null,
+        !E.modal && E.flash ? h('div.notice.notice--error', { role: 'alert' }, h('p', E.flash)) : null,
         content,
         devicesDrawerOverlay(),
         modalOverlay()

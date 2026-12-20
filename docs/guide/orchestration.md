@@ -42,6 +42,13 @@ workers to carry it out. You follow everything from one window.
    - **Panes.** A workspace holds 40 panes by default, its terminals and views together,
      and up to 100 under **Panes per workspace** in its orchestration settings. Past 16, a
      new pane also needs 1.5 GB of free memory and processors that are not saturated.
+     In V4, the orchestrator stays on the left when its grid reaches nine workers.
+     The right side shows up to six workers per page, depending on the window size.
+     Use **Workers** to jump to a name or task, or the bell to visit workers waiting
+     for you. **Show all** brings back the full grid for rearranging panes.
+     A worker can finish its turn while Hangar checks its changes. Its header and
+     the worker picker show **Delivering** until the delivery ends. The bar counts
+     deliveries across all pages when space allows.
    - **Model and effort.** The orchestrator picks a model and an effort for each worker
      (`worker_spawn {model?, effort?}`): Haiku for mechanical, well-specified edits (i18n
      keys, renames, a one-line fix with a clear test), Sonnet for routine features, tests,
@@ -99,16 +106,20 @@ workers to carry it out. You follow everything from one window.
    If a step fails, the worker receives what failed and fixes it. HangarAI never pushes,
    and a landing that would overwrite your uncommitted changes is held back.
 
-   **Finished work lands together.** Deliveries do not wait in line. When one is ready,
-   HangarAI waits for the others arriving, until 15 seconds pass without a new one (a
-   minute at most), then takes every delivery ready, up to 16 (**Deliveries checked
-   together** in the orchestration settings): it merges them one after the other, runs the
-   check once on the result, and has each one reviewed at the same time, every reviewer in a
-   folder of its own, beside the check. A red check is narrowed down by halves to the
-   deliveries that break it; only those go back, and the others land. A worker whose
-   delivery failed its check and got requested changes receives both in one message. Ten
-   ready deliveries with a 30-second check and 20-second reviews land in about 65
-   seconds, where one after the other took 500.
+   **Finished work lands together.** HangarAI gathers compatible deliveries for up
+   to eight seconds. After two seconds without a new arrival, or as soon as the batch
+   fills, it starts. Up to 16 deliveries can share a check (**Deliveries checked
+   together** in the orchestration settings). Work already waiting through that
+   window starts as soon as the repository is free.
+
+   Each reviewer has a separate folder. In Safe mode the reviews and check run
+   together, and a worker gets review feedback and check failures in one message.
+   In Balanced mode a worker can usually start fixing a refused delivery while
+   other reviews are still running. The approved batch lands and shares one check.
+
+   If the check fails, HangarAI uses file and test names in the output to choose
+   which merges to check first. It verifies the failure on the merge itself and
+   checks the remaining changes together.
    - **The merge train.** Deliveries that touch the same files land in the order they
      came. When two of them only add lines at the same place, both additions are kept; any
      other conflict goes back to its worker.

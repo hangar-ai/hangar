@@ -2,7 +2,7 @@
 """Hangar's Rust builds on a machine rented from Vast.ai: nothing is compiled on this PC.
 
   scripts/remote/rcargo <cargo arguments…>   cargo on the build machine, in a copy of the current git worktree
-  scripts/remote/rbuild check [--keep-going] the CI rust job's Linux checks in one remote call (the workspace check)
+  scripts/remote/rbuild check [--keep-going] tooling tests and the CI rust job's Linux checks in one remote call
   scripts/remote/rbuild check --affected [--base REF]
                                              the same checks for the crates the branch changes and those that depend on
                                              them (files differing from REF's merge-base; by default local main for a branch
@@ -119,9 +119,11 @@ UNTRACKED_MAX = 16 << 20
 # The CI's rust job on ubuntu-22.04 (.github/workflows/ci.yml), in its order; formatting is checked there on
 # Windows only, which makes no difference to the result. The arm64 cross-check of hangar-node is left to the CI.
 # `check --affected` (vm/affected.py) runs the same steps for the affected crates: `--workspace` becomes `-p <crate>` for
-# each of them, a step with `only` runs when that crate is one of them, and fmt, which has neither, always runs.
+# each of them, `only` selects a crate, `only_if_files` selects changed paths, and fmt always runs.
 CHECK_STEPS = [
     {"name": "fmt", "argv": ["cargo", "fmt", "--all", "--check"]},
+    {"name": "tooling tests", "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts/remote/tests"],
+     "only_if_files": ["scripts", ".github/workflows/ci.yml", "crates/hangar-engine/tests/agent_kind_checks.rs"]},
     {"name": "clippy", "argv": ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]},
     {"name": "clippy core headless", "argv": ["cargo", "clippy", "-p", "hangar-core", "--no-default-features", "--all-targets",
                                               "--locked", "--", "-D", "warnings"], "only": "hangar-core"},
@@ -780,6 +782,34 @@ def toplevel():
     return top
 
 
+def outside_crate(args):
+    """The folder name of a crate kept out of the workspace (listed in the root Cargo.toml's `exclude`, such as
+    crates/hangar-servo-view) when `--manifest-path` names it, else None. Such a crate has its own Cargo.lock: its
+    build goes to a target of its own inside the lane's (`../target/outside/<name>` from the lane's copy of the
+    worktree, where vm/remote.py runs cargo), never in target/debug, which the seed mirror copies to the PC and to
+    every new lane, and the disk guard frees it with the lane's target."""
+    path = None
+    for i, a in enumerate(args):
+        if a == "--":
+            break
+        if a == "--manifest-path" and i + 1 < len(args):
+            path = args[i + 1]
+        elif a.startswith("--manifest-path="):
+            path = a.split("=", 1)[1]
+    if not path:
+        return None
+    # Only the PC needs tomllib. The lane runs the planner tests on Python 3.10.
+    import tomllib
+
+    try:
+        with open(os.path.join(toplevel(), "Cargo.toml"), "rb") as f:
+            excluded = tomllib.load(f).get("workspace", {}).get("exclude", [])
+    except (OSError, ValueError):
+        return None
+    crate = posixpath.normpath(posixpath.dirname(path) or ".")
+    return posixpath.basename(crate) if crate in {posixpath.normpath(e) for e in excluded} else None
+
+
 def file_list(top):
     """Tracked files, and untracked ones git does not ignore: what `git add -A` would see, minus anything that looks
     like a secret or lives in a tool's folder. Never .git, target/ or ignored files."""
@@ -1117,6 +1147,8 @@ def plan_text(plan, changed=None):
 
 def plan_line(plan):
     if plan["mode"] == "affected":
+        if not plan["packages"]:
+            return f"affected: no crate is affected ({plan['why']})"
         return f"affected: {len(plan['packages'])} of {plan['total']} crates checked ({', '.join(plan['packages'])})"
     if plan["mode"] == "fmt":
         return f"affected: no crate is affected ({plan['why']}): formatting checked alone"
@@ -1313,7 +1345,12 @@ def main(argv):
             if not rest:
                 print("usage: scripts/remote/rcargo <cargo arguments…>", file=sys.stderr)
                 return 2
-            return remote_run("cargo", [{"name": "cargo " + rest[0], "argv": ["cargo", *rest]}])
+            step = {"name": "cargo " + rest[0], "argv": ["cargo", *rest]}
+            outside = outside_crate(rest)
+            if outside:
+                step["env"] = {"CARGO_TARGET_DIR": f"../target/outside/{outside}"}
+                say(f"{outside} is outside the workspace: built in the lane's target/outside/{outside}")
+            return remote_run("cargo", [step])
         if cmd == "check":
             return cmd_check(rest)
         if cmd == "status":

@@ -80,6 +80,7 @@
       retry: 'Try again',
       loading: 'Loading your account…',
       sign_out: 'Sign out',
+      sign_out_failed: 'Couldn’t confirm sign-out.',
       with_github: 'GitHub',
 
       plan: 'Plan',
@@ -259,6 +260,7 @@
       this_computer: 'Your system',
       all_files: 'Every file of the latest release',
       downloads_fallback: 'The downloads are on the home page.',
+      downloads_link: 'Go to downloads',
 
       key_title: 'An old HANGAR- key?',
       key_lede: 'Bought HangarAI before accounts? Type its key once: its plan moves to your account.',
@@ -311,6 +313,7 @@
       retry: 'Réessayer',
       loading: 'Chargement de ton compte…',
       sign_out: 'Se déconnecter',
+      sign_out_failed: 'Déconnexion non confirmée.',
       with_github: 'GitHub',
 
       plan: 'Offre',
@@ -488,6 +491,7 @@
       this_computer: 'Ton système',
       all_files: 'Tous les fichiers de la dernière version',
       downloads_fallback: 'Les téléchargements sont sur la page d’accueil.',
+      downloads_link: 'Voir les téléchargements',
 
       key_title: 'Une ancienne clé HANGAR- ?',
       key_lede: 'Tu as acheté HangarAI avant les comptes ? Saisis sa clé une fois : son offre passe sur ton compte.',
@@ -1128,8 +1132,14 @@
   function signOut() {
     state.busy.signout = true;
     render();
-    api.signOut().then(done, done);
+    api.signOut().then(done, function (err) {
+      if (err && err.status === 401) return done();
+      delete state.busy.signout;
+      render();
+      toast(t('sign_out_failed') + ' ' + t(errorKey(err)));
+    });
     function done() {
+      toast(''); // Clear any error from a previous attempt.
       seen(false);
       if (RF) RF.reset();
       if (ENT) ENT.reset();
@@ -1466,9 +1476,15 @@
 
   var avatarCache = { key: null, el: null };
 
+  function initialsOf(name) {
+    return String(name || '?').trim().split(/\s+/).slice(0, 2).map(function (word) {
+      return Array.from(word)[0];
+    }).join('').toUpperCase();
+  }
+
   function avatarOf(a) {
     var url = a.avatar_url && /^https:\/\//.test(a.avatar_url) ? a.avatar_url : null;
-    var initials = (a.display_name || a.email || '?').split(/\s+/).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+    var initials = initialsOf(a.display_name || a.email);
     var key = url || 'initials:' + initials;
     if (avatarCache.key !== key) {
       avatarCache.key = key;
@@ -2102,7 +2118,7 @@
             p.alts.length ? h('p.dl__alts', p.alts.map(function (alt) { return h('a', { href: alt.href }, alt.label); })) : null
           );
         }))
-        : h('p.panel__fine', t('downloads_fallback'), ' ', h('a', { href: '../#download' }, '../#download')),
+        : h('p.panel__fine', t('downloads_fallback'), ' ', h('a', { href: '../#download' }, t('downloads_link'))),
       d && d.all ? h('p.panel__fine', h('a', { href: d.all }, t('all_files'))) : null
     );
   }
@@ -2123,7 +2139,7 @@
     }).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var title = doc.getElementById('download-title');
-      var version = title && (/(\d+\.\d+\.\d+)/.exec(title.textContent) || [])[1];
+      var version = title && (/(\d+\.\d+(?:\.\d+)?)/.exec(title.textContent) || [])[1];
       var plats = Array.prototype.map.call(doc.querySelectorAll('.plat[data-os]'), function (card) {
         var get = card.querySelector('.plat__get');
         var ext = get && get.querySelector('.ext');
@@ -2177,19 +2193,21 @@
   }
 
   var toastTimer = null;
+  var liveTimer = null;
   function toast(text) {
     var el = document.getElementById('toast');
     var live = document.getElementById('live');
     // The toast is for the eyes; the live region, always there, says it.
     if (live) {
       live.textContent = '';
-      setTimeout(function () { live.textContent = text; }, 60);
+      clearTimeout(liveTimer);
+      if (text) liveTimer = setTimeout(function () { live.textContent = text; }, 60);
     }
     if (!el) return;
     el.textContent = text;
-    el.hidden = false;
+    el.hidden = !text;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
+    if (text) toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
   }
 
   /* drawing -------------------------------------------------------- */
@@ -2273,7 +2291,7 @@
   // What account/referral.js draws "Invite & earn" with: this page's
   // helpers, formats and state.
   var RF = RF_MOD ? RF_MOD.create({
-    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button,
+    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button, initialsOf: initialsOf,
     state: state, render: render, errorKey: errorKey, toast: toast, lang: lang,
     api: function () { return api; },
     reload: function () { return load(); },
@@ -2287,7 +2305,7 @@
   }) : null;
 
   var ENT = ENT_MOD ? ENT_MOD.create({
-    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button,
+    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button, initialsOf: initialsOf,
     dialog: dialog, state: state, render: render, errorKey: errorKey, toast: toast, lang: lang,
     gone: gone, go: go, cleanUrl: cleanUrl, savePendingSignIn: savePendingSignIn,
     api: function () { return api; },

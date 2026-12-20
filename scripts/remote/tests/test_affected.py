@@ -10,6 +10,7 @@ __pycache__ in vm/ would be shipped to the box.
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -189,6 +190,35 @@ class Planning(Workspace):
         r = self.plan(["crates/hangar-webview/src/lib.rs"])
         self.assertEqual(self.names(r), ["fmt", "clippy", "clippy webview engine", "test"])
 
+    def test_agent_kind_checks_cover_each_client_without_widening_the_cargo_graph(self):
+        # Follow the rule's source list so adding another reader cannot silently drop coverage.
+        path = os.path.join(REMOTE, "../../crates/hangar-engine/tests/agent_kind_checks.rs")
+        with open(path, encoding="utf-8") as f:
+            clients = set(re.findall(r'"([\w-]+)"', f.read().split("const CRATES:")[1].split("];")[0]))
+        self.assertIn("hangar-gpui-chat", clients)
+        for name in clients - {"hangar-engine", "hangar-core"}:
+            with self.subTest(name):
+                crates = {**CRATES, name: (f"crates/{name}", ["hangar-engine"])}
+                r = self.plan([f"crates/{name}/src/x.rs"], metadata(self.root, crates))
+                self.assertEqual(r["packages"], [name])
+                self.assertEqual(
+                    [s["argv"] for s in r["steps"] if s["name"] == "agent kind rule"],
+                    [["cargo", "test", "-p", "hangar-engine", "--test", "agent_kind_checks", "--locked"]],
+                )
+
+    def test_agent_kind_rule_runs_for_a_transitive_change_but_never_twice(self):
+        crates = {**CRATES, "hangar-gpui-chat": ("crates/hangar-gpui-chat", ["hangar-engine", "hangar-theme"])}
+        meta = metadata(self.root, crates)
+        self.assertIn("agent kind rule", self.names(self.plan(["crates/hangar-theme/src/lib.rs"], meta)))
+        for path in ["crates/hangar-engine/src/lib.rs", "crates/hangar-core/src/lib.rs", "build.rs"]:
+            r = self.plan([path], meta)
+            self.assertNotIn("agent kind rule", self.names(r))
+            self.assertIn("test", self.names(r))
+
+    def test_editing_the_agent_rule_checks_the_planners_coverage_too(self):
+        r = self.plan(["crates/hangar-engine/tests/agent_kind_checks.rs"])
+        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "test"])
+
     def test_a_change_in_the_whole_workspace_is_the_full_check_itself(self):
         r = self.plan(["crates/hangar-core/src/lib.rs", "crates/hangar-theme/src/lib.rs", "crates/hangar-cloud/src/lib.rs",
                        "crates/hangar-kit-host/tests/probe/src/lib.rs"])
@@ -223,8 +253,7 @@ class Planning(Workspace):
         self.assertFalse([r for r in refs if r[0] in ("", ".", "Cargo.toml")])
 
     def test_documentation_alone_checks_the_formatting_only(self):
-        r = self.plan(["docs/native/remote-build.md", "site/src/index.html", "README.md", "mobile/src/a.ts", ".github/workflows/ci.yml",
-                       "scripts/node-test/up.sh"])
+        r = self.plan(["docs/native/remote-build.md", "site/src/index.html", "README.md", "mobile/src/a.ts"])
         self.assertEqual(r["mode"], "fmt")
         self.assertEqual(self.names(r), ["fmt"])
         self.assertEqual(r["packages"], [])
@@ -368,6 +397,18 @@ class Lockfile(Workspace):
 
 
 class Manifests(Workspace):
+    def test_target_predicates_with_equals_start_a_new_table(self):
+        for header in ["target.'cfg(target_os = \"linux\")'.dependencies", r'target."cfg(target_os = \"linux\")".dependencies']:
+            with self.subTest(header):
+                text = f'[workspace.dependencies]\nserde = "1"\n[{header}] # platform\nlibc = "0.2"'
+                self.assertEqual(
+                    affected.sections(text),
+                    {
+                        "workspace.dependencies": [("serde", 'serde = "1"')],
+                        header: [("libc", 'libc = "0.2"')],
+                    },
+                )
+
     def test_a_dependency_added_to_a_crate_reaches_it_and_its_dependents_only(self):
         r = self.replace("crates/hangar-ui/Cargo.toml", "[dependencies]\n", "[dependencies]\nitoa.workspace = true\n")
         self.assertEqual(r["mode"], "affected")
@@ -454,15 +495,30 @@ libc = { version = "1",
 
 
 class Tooling(Workspace):
-    def test_an_edit_of_rbuild_alone_is_reached_by_no_crate(self):
-        r = self.plan(["scripts/remote/hangar_rbuild.py"])
-        self.assertEqual(r["mode"], "fmt")
-        self.assertEqual(self.names(r), ["fmt"])
-        self.assertIn("build tooling changed (scripts/remote/hangar_rbuild.py)", "\n".join(r["lines"]))
+    def test_scripts_run_the_tooling_tests_without_rebuilding_crates(self):
+        for path in [
+            "scripts/remote/vm/affected.py",
+            "scripts/remote/vm/flaky.py",
+            "scripts/ci-check",
+            "scripts/node-test/up.sh",
+            ".github/workflows/ci.yml",
+            "scripts/remote/hangar_rbuild.py",
+        ]:
+            with self.subTest(path):
+                r = self.plan([path])
+                self.assertEqual(r["packages"], [])
+                self.assertEqual(self.names(r), ["fmt", "tooling tests"])
+                self.assertEqual(
+                    r["steps"][1]["argv"], ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts/remote/tests"]
+                )
+                self.assertNotIn("alone", rbuild.plan_line(r))
+                if path.startswith("scripts/remote/"):
+                    self.assertIn(f"build tooling changed ({path})", "\n".join(r["lines"]))
 
     def test_an_edit_of_rbuild_runs_the_check_on_what_the_other_files_reach(self):
         r = self.plan(["scripts/remote/hangar_rbuild.py", "crates/hangar-theme/src/palette.rs"])
         self.assertEqual((r["mode"], r["packages"]), ("affected", ["hangar-app", "hangar-kit-host", "hangar-theme", "hangar-ui"]))
+        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "test"])
         self.assertIn("build tooling changed", "\n".join(r["lines"]))
 
     def test_the_tooling_that_does_not_set_how_cargo_runs_is_no_reason_for_the_full_check(self):

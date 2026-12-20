@@ -97,12 +97,13 @@
 
   function invited(code, res) {
     offered = code;
-    var name = res && typeof res.name === 'string' && res.name.trim() ? res.name.trim().slice(0, 40) : null;
+    var letters = res && typeof res.name === 'string' ? Array.from(res.name.trim()) : [];
+    var name = letters.slice(0, 40).join('');
     fill('name', name || 'A friend');
     fill('name-fr', name || 'Un ami');
     if (name) {
       var initial = $('invite-initial');
-      initial.textContent = name.slice(0, 1).toUpperCase();
+      initial.textContent = letters[0].toUpperCase();
       initial.classList.add('has-initial');
     }
     if (res && res.bonus_credits) credits(res.bonus_credits);

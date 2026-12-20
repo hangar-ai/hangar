@@ -487,7 +487,7 @@ never blocked (`#license`, `#termination`, `privacy.html#automated`); an account
 
 ## Releasing a new version
 
-The download links name no version. Each one goes to
+The desktop download links name no version. Each one goes to
 `https://github.com/hangar-ai/hangar/releases/latest/download/<name>`, a file
 `scripts/release/publish` puts on every release a second time under a name
 without the version (`scripts/release/hangar_release.py downloads` lists them),
@@ -501,15 +501,20 @@ Hangar.AI_amd64.deb
 Hangar.AI_x86_64.rpm
 ```
 
-Never link a version's own file (`/releases/download/v<v>/…`): a major release
-deletes every earlier release, with its files and its tag
+Avoid links to versioned desktop files (`/releases/download/v<v>/…`). A major release
+retires earlier desktop releases, including their files and tags
 (`docs/native/PACKAGING.md`, "Retiring the earlier releases"), and the link
-would lead nowhere. `node scripts/site-shots/links.mjs` refuses one, and any
-other link to the releases than their page, `/releases/latest` or one of these
-files. Those files exist from the first release `publish` makes with them
+would lead nowhere. `node scripts/site-shots/links.mjs` checks the desktop links.
+Those files exist from the first release `publish` makes with them
 (3.0.0) on, which is one more reason the site goes out after the release. A
 release published with `--skip-macos` has no `.dmg`: the macOS link has nothing
 to give until the next one that has it.
+
+Android ships separately. Publish the signed APK and its checksum on
+`hangar-ai/hangar` under a `mobile-vX.Y.Z` tag with `--latest=false` so
+desktop downloads still point to the desktop release. Verify the download
+without signing in before updating the link in `mobile/index.html`.
+Only that page can link to `releases/download/mobile-vX.Y.Z/HangarAI-android.apk`.
 
 The version is still written in the page as text: replace it in the download
 heading (`3.1` now), the JSON-LD's `softwareVersion` (`3.1.0`), the announce bar (its

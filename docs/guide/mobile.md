@@ -21,12 +21,19 @@ images a Codex agent makes. When the agent asks you something, each question sho
 options as large buttons, and a **Terminal** button still shows any pane's raw screen. Shells
 keep the terminal view.
 
-It is a web app that Hangar itself serves, and that you add to the phone's Home Screen.
-There is no app store, and the phone has no account of its own. Your phone reaches your PC through your own
-Tailscale network, or, with a paid plan, from anywhere through HangarAI's relay,
-encrypted end to end (see [From anywhere, without Tailscale](#from-anywhere-without-tailscale)).
+Hangar serves a web app that you can add to your phone's Home Screen. The native iPhone
+and Android apps use the same pairing. Connect through your own Tailscale network or use
+[HangarAI's relay](#from-anywhere-without-tailscale).
 
-**Set it up** (once, about a minute):
+**Attach a photo or file.** In an agent's chat or console, tap the paperclip on iPhone
+or **+** on Android, then choose **Photo** or **File**. Each selection copies up to
+25 MiB to `.hangar/uploads/` in that workspace on your PC. You can add more files.
+Tap **×** to remove a file from the draft. The copy stays on your PC. Tap **Send**
+to give the agent the file paths, with or without a message. The web app puts each
+path directly in the text field. For the project manager, update Hangar on the PC
+if the attachment button is missing.
+
+**Set up Tailscale** (once, about a minute):
 
 1. **Install [Tailscale](https://tailscale.com/download)** on the PC and on the phone, and
    sign in to the same account on both. It is a free app that links your own devices
@@ -64,9 +71,9 @@ is on, and start Hangar when you log in, with your workspaces and Hangar Mobile.
 
 ## From anywhere, without Tailscale
 
-With a subscription or during the trial, your phone can reach your PC
-wherever it is without Tailscale, through HangarAI's relay. Your phone and your PC encrypt
-everything between them: the relay passes it on without being able to read it.
+Sign in to HangarAI on the PC. You can use the relay on any plan, including Free,
+without spending credits. On Enterprise, your organization can disable it. Your phone and PC
+encrypt everything between them so the relay cannot read it.
 
 1. **Turn Hangar Mobile on** in **Settings → Mobile**.
 2. **Turn on "Use Hangar Mobile from anywhere"** in the **From anywhere** section. Its
@@ -84,9 +91,6 @@ A phone already paired over Tailscale needs nothing more: once the relay is on, 
 its key by itself, still uses Tailscale whenever it can, and goes through the relay when
 your tailnet is out of reach, then back to Tailscale as soon as it answers. A small globe
 beside the PC's name says when it goes through the relay.
-
-With the Free plan the section shows *Included with a paid plan · Support HangarAI*,
-and Hangar Mobile works through Tailscale as before.
 
 > [!NOTE]
 > Pairing through the relay needs a recent browser: **iOS 17 or later** on an iPhone.

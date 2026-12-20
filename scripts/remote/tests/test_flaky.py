@@ -143,6 +143,26 @@ class Reading(unittest.TestCase):
         argv = ["cargo", "test", "-p", "a", "-p", "b", "--locked"]
         self.assertEqual(flaky.rerun_argv(argv, "-p b --bin x"), ["cargo", "test", "-p", "b", "--bin", "x", "--locked"])
 
+    def test_library_retry_replaces_the_original_selector_once(self):
+        argv = ["cargo", "test", "--locked", "-p", "a", "-p", "b", "--lib", "--", "--exact", "my_test"]
+        self.assertEqual(flaky.rerun_argv(argv, "-p b --lib"),
+                         ["cargo", "test", "-p", "b", "--lib", "--locked", "--", "--exact", "my_test"])
+
+    def test_named_target_retry_drops_other_targets_and_keeps_build_flags(self):
+        argv = ["cargo", "+stable", "test", "--package=a", "--test", "one", "--test=two", "--bins",
+                "--target", "aarch64-apple-darwin", "--features", "ui", "--no-fail-fast"]
+        self.assertEqual(flaky.rerun_argv(argv, "-p a --test two"),
+                         ["cargo", "+stable", "test", "-p", "a", "--test", "two",
+                          "--target", "aarch64-apple-darwin", "--features", "ui", "--no-fail-fast"])
+
+    def test_qualified_retry_removes_workspace_exclusions(self):
+        argv = ["cargo", "test", "--workspace", "--exclude", "a", "--exclude=b", "--all-targets"]
+        self.assertEqual(flaky.rerun_argv(argv, "-p c --lib"), ["cargo", "test", "-p", "c", "--lib"])
+
+    def test_unqualified_retry_keeps_the_package(self):
+        argv = ["cargo", "test", "-p", "a", "--lib", "--locked"]
+        self.assertEqual(flaky.rerun_argv(argv, "--lib"), ["cargo", "test", "--lib", "-p", "a", "--locked"])
+
 
 class Log(unittest.TestCase):
     def test_the_flaky_names_are_appended_with_time_worktree_and_target(self):
