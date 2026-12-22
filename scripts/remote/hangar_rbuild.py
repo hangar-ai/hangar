@@ -135,6 +135,10 @@ CHECK_STEPS = [
                                                "--locked", "--", "-D", "warnings"], "only": "hangar-webview"},
     {"name": "test", "argv": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"]},
 ]
+# With a pool of machines, a check runs in two parts at the same time, on two of them (check_in_parts): the workspace's
+# tests, which take as long as all the rest, and the rest.
+CHECK_PARTS = {"lints and core": [s for s in CHECK_STEPS if s["name"] != "test"],
+               "tests": [s for s in CHECK_STEPS if s["name"] == "test"]}
 
 
 class Unavailable(Exception):
@@ -1310,6 +1314,107 @@ def print_box_disk(m):
           + f", cargo registry {gb1(d.get('registry'))}")
 
 
+def machine_env(k):
+    """The environment of a call that uses the pool's machine `k`, whatever its worktree."""
+    suffix = f"-{k}" if k else ""
+    state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    return {**os.environ, "HANGAR_RBUILD_STATE": os.path.join(state, "hangar-rbuild" + suffix), "HANGAR_RBUILD_LABEL": "hangar-rbuild" + suffix}
+
+
+def other_machine(live):
+    """The machine of the pool that takes a check's second part: one that is up, idle rather than busy. None when this
+    worktree's own is the only one up: none is rented just for that."""
+    states = {}
+    for inst in live:
+        label = (inst.get("label") or "").strip()
+        if inst.get("actual_status") == "running" and parse_label(label):
+            states[label.split(" ")[0]] = parse_label(label)["state"]
+    others = [(POOL_INDEX + d) % POOL for d in range(1, POOL)]
+    for state in ("idle", "busy"):
+        for k in others:
+            if states.get("hangar-rbuild" + (f"-{k}" if k else "")) == state:
+                return k
+    return None
+
+
+def start_part(name, k, plan_file, keep_going, output):
+    """One part of a check on machine `k`: a call of its own, so that it can be stopped alone."""
+    argv = [sys.executable, "-B", os.path.abspath(__file__), "check-part", name, plan_file] + (["--keep-going"] if keep_going else [])
+    return subprocess.Popen(argv, env=machine_env(k), stdin=subprocess.DEVNULL, stdout=output, stderr=output and subprocess.STDOUT)
+
+
+def stop_part(proc):
+    """SIGTERM, which check-part takes as remote_run takes Ctrl-C: the run is stopped on its machine too."""
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(30)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
+
+
+def check_in_parts(second, keep_going, changed):
+    """A check's two parts at the same time: the first here, the tests on machine `second`. Their output is not mixed: the
+    tests' is kept aside and printed once the first part is over, so what failed is what is read last. The first part to
+    fail stops the other (not with --keep-going). A machine that cannot be had gives its part back to this worktree's own."""
+    top, t0 = toplevel(), time.time()
+    head = clean_head(top)
+    first_name, tests_name = CHECK_PARTS
+    say(f"the check runs in two parts at the same time: {first_name} on machine {POOL_INDEX}, {tests_name} on machine {second}")
+    cut = None  # the part this call stopped because the other had failed: its exit code and its output say nothing
+    with tempfile.TemporaryDirectory(prefix="hangar-rbuild-") as tmp:
+        plan_file = os.path.join(tmp, "changed.json")
+        with open(plan_file, "w", encoding="utf-8") as f:
+            json.dump(changed, f)
+        with open(os.path.join(tmp, "tests.log"), "w+b") as aside:
+            first = start_part(first_name, POOL_INDEX, plan_file, keep_going, None)
+            tests = start_part(tests_name, second, plan_file, keep_going, aside)
+            try:
+                while True:
+                    codes = first.poll(), tests.poll()
+                    if codes[1] == UNAVAILABLE and second != POOL_INDEX:
+                        say(f"machine {second} could not take the {tests_name}: they run on machine {POOL_INDEX}")
+                        aside.seek(0)
+                        aside.truncate()
+                        second = POOL_INDEX
+                        tests = start_part(tests_name, second, plan_file, keep_going, aside)
+                    elif None not in codes:
+                        break
+                    elif not keep_going and any(codes):
+                        cut = first if codes[0] is None else tests
+                        stop_part(cut)
+                    else:
+                        time.sleep(0.5)
+            except KeyboardInterrupt:
+                stop_part(first)
+                stop_part(tests)
+                return 130
+            if cut is not tests:
+                aside.seek(0)
+                sys.stdout.flush()
+                shutil.copyfileobj(aside, sys.stdout.buffer)
+                sys.stdout.buffer.flush()
+    code = next((p.returncode for p in (first, tests) if p is not cut and p.returncode), 0)
+    if head and code == 0 and clean_head(top) == head:
+        passed_record(top, head)
+    say(f"check {'ok' if code == 0 else f'failed (exit {code})'} in {time.time() - t0:.0f} s, in two parts")
+    return code
+
+
+def cmd_check_part(args):
+    """check-part <part> <changed.json> [--keep-going]: what check_in_parts starts; never asked for by hand."""
+    name, plan_file = args[:2]
+    with open(plan_file, encoding="utf-8") as f:
+        changed = json.load(f)
+    # Not "check": half a check vouches for no commit, and its lane has not built what a seed is taken from.
+    signal.signal(signal.SIGTERM, signal.default_int_handler)
+    try:
+        return remote_run("check part", CHECK_PARTS[name], keep_going="--keep-going" in args, changed=changed)
+    except KeyboardInterrupt:  # stopped before its run began (remote_run ends a run by itself)
+        return 130
+
+
 def cmd_check(args):
     keep_going = affected = bad = False
     base = None
@@ -1332,6 +1437,9 @@ def cmd_check(args):
     if changed and "files" in changed:
         say(f"{len(changed['files'])} file(s) differ from {changed['base']} (merge-base {changed['merge_base'][:8]}; "
             f"{changed['why']}): the box maps them to crates")
+    second = other_machine(family()) if POOL > 1 and not (os.environ.get("HANGAR_RBUILD_STATE") or os.environ.get("HANGAR_RBUILD_LABEL")) else None
+    if second is not None:
+        return check_in_parts(second, keep_going, changed)
     return remote_run("check", CHECK_STEPS, keep_going=keep_going, changed=changed)
 
 
@@ -1353,6 +1461,8 @@ def main(argv):
             return remote_run("cargo", [step])
         if cmd == "check":
             return cmd_check(rest)
+        if cmd == "check-part":
+            return cmd_check_part(rest)
         if cmd == "status":
             return cmd_status()
         if cmd == "up":

@@ -10,6 +10,40 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.12] - 2026-12-22
+
+3.4.12 stops agent accounts from asking you to sign in again, lets you sign out and remove them while agents run, and reworks V4 from the chat to the settings.
+
+### Added
+
+- **Sign in, sign out and remove agent accounts from Settings**, in V4 and the classic window, whatever is open. Each account shows whether it is signed in, expired or signed out. When agents run on the one you leave, Hangar names them, then restarts them on another account or closes them. OpenCode still signs in to its providers from a pane.
+- V4: Ctrl+Shift+J (⌘⇧J on macOS) goes to the next agent that needs you. It can be changed in Settings › Shortcuts.
+- `hangar-node` can end the panes of an account it removes: `DELETE` with `?end=true`.
+- Hangar Harness offers Opus 5.6 and Sonnet 5.6, and the current models have their own prices and context sizes.
+
+### Changed
+
+- **V4 window.** What needs you is pinned at the top of the navigator, each account's plan takes one line, the title bar has a search field, and workspaces say in words how they are doing.
+- **V4 panes.** Headers say who the agent is, what it works on or waits for, and its model by its real name. An agent that waits for you has its whole pane outlined, and one stopped by an error says so. A strip above the grid shows every worker.
+- **V4 chat.** It stays usable in the smallest pane, with Stop, Send and permissions always in reach. Finished steps name the files they changed, a queued message can be taken back, and questions are answered from the keyboard.
+- **V4 board, orchestration and Git.** The board puts first what waits for you, the Orchestration page sums up the team in one line, and Git shows files beside their changes.
+- **V4 settings.** Search takes you to the setting itself, and every page fits a small window.
+- **V4 Cloud, statistics, preview, Notetaker and 3D viewer** fit a side panel, with what is live first.
+- **Agents briefed for Opus 5.6.** Orchestrators pass on the full problem and your pictures, and workers, reviewers and delegated agents test what they changed once and list other work instead of doing it. Workers on Opus 5.6 start at medium effort unless one was chosen.
+
+### Fixed
+
+- **Accounts.** Claude Code and Codex no longer lose their sign-in when several panes start at once, when Hangar checks an account, or when a pane or Hangar closes during a renewal. A signed-in account no longer shows Claude Code's welcome screens, and one whose sign-in was emptied is shown as expired.
+- **Chat.** Drafts, attached files and unsent messages survive a change of model and closing HangarAI. Messages go in order and only once, and the model and effort shown are the ones your message runs on. Text such as `Box<T>` or `5~10` is kept.
+- **Models and limits.** Codex runs at the effort you chose, an account keeps its models when Codex is offline, and a usage limit counts only for its account and window.
+- **Terminals.** On Windows, a shell that exits says so instead of freezing, Git Bash is found when Scoop installed it, and closing a pane asks its programs to end first. Long pastes arrive whole, and paths in a diff open their file.
+- **Hangar Harness.** Conversations no longer stay "working" after the agent is done, lose a prompt, or leave a permission request unanswered. In the classic window its agents run on the accounts chosen for the workspace.
+- **Git and worktrees.** Renames, conflicts and files in subfolders are staged correctly in V4, a branch and a tag may share a name, and stopping a worker keeps work that exists nowhere else.
+- **Dictation.** The microphone no longer stays open after a quick press, the last word is kept, and with two windows each types only its own words.
+- **Orchestration.** An answer goes to the worker that asked, and an agent that reads another pane gets its lines as they show there.
+- **Hangar Mobile.** Messages sent on a weak connection arrive once, the phone reconnects by itself after sleep, and photos arrive in a format agents can read.
+- V4: the "New task" window closes, zoomed panes stay zoomed, and a click on a Windows notification opens the right pane.
+
 ## [3.4.11] - 2026-12-20
 
 ### Added

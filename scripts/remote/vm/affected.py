@@ -452,7 +452,9 @@ def pick_steps(templates, names, files):
         out.append({**s, "argv": with_packages(s["argv"], names)})
     # This engine integration test reads its clients' sources by name. A reverse
     # cargo edge would pull in the engine and all its other clients as well.
-    if "hangar-engine" not in names and (
+    # It goes with the workspace's tests: a check in two parts runs it once.
+    tests = any("--workspace" in s["argv"] and "test" in s["argv"] for s in templates)
+    if tests and "hangar-engine" not in names and (
         names & {"hangar-core", "hangar-node", "hangar-discord"} or any(n.startswith("hangar-gpui-") for n in names)
     ):
         out.append(

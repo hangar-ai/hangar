@@ -52,13 +52,16 @@ workers to carry it out. You follow everything from one window.
    - **Model and effort.** The orchestrator picks a model and an effort for each worker
      (`worker_spawn {model?, effort?}`): Haiku for mechanical, well-specified edits (i18n
      keys, renames, a one-line fix with a clear test), Sonnet for routine features, tests,
-     docs and small UI changes, Opus for design, servers, security, concurrency and changes
-     across several parts, Fable for the hardest work and for a task a previous attempt got
-     wrong. The effort is high by default, xhigh for hard or risky work, medium or low for
-     trivial edits, and a retry goes up a level. A task can carry a suggestion
-     (`board_create_task {model?, effort?}`), used when the orchestrator names none; with
-     nothing chosen, a worker runs Sonnet at high (on Codex or Antigravity, the agent's own
-     model). Codex has no xhigh or max: they run as high. An Antigravity worker takes a
+     docs and small UI changes, Opus for design, servers, security, concurrency, changes
+     across several parts, the hardest work and a task a previous attempt got wrong, Fable
+     only when you ask for it, and then at effort high at most. On Opus 5.6 the effort starts
+     at medium, low for work checked at a glance, high for security, concurrency, money, data
+     migrations or changes across packages. On other models it is high by default, xhigh for
+     hard or risky work, medium or low for trivial edits. A retry goes up a level. A task can
+     carry a suggestion (`board_create_task {model?, effort?}`), used when the orchestrator
+     names none; with nothing chosen, a worker runs Sonnet (on Codex or Antigravity, the
+     agent's own model), at medium when that model is Opus 5.6 and at high otherwise. An
+     effort its model does not take runs as the one below. An Antigravity worker takes a
      model of the Antigravity line of the orchestrator's **Models**, read from its
      account's `agy models`: a base (`gemini-4-neon`) with an effort, or a full id that
      names its effort (`gemini-4-neon-xhigh`), which is that base at that effort; HangarAI
