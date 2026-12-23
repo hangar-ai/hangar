@@ -118,8 +118,15 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   views together. Set the limit from 16 to 100 in orchestration settings. Layout
   presets arrange up to 16 terminals. Beyond 16 panes, Hangar checks for 1.5 GiB of
   free memory and spare CPU capacity before opening another local pane.
+- **A computer that stays awake.** While an agent works or a delivery is checked, the computer
+  does not fall asleep by itself. The screen still turns off, closing the lid still suspends,
+  and it may sleep again within a minute of the last turn's end. **Settings › General › Keep
+  the computer awake while agents work** turns it off.
 - **Sleep.** A workspace idle for 10 minutes is put to sleep to free memory. When you open
   it again, its agents resume their sessions. You can change the delay or turn this off.
+  An OpenCode or Antigravity agent that has worked keeps its workspace awake: Hangar cannot
+  see what it left in the background. Put a workspace to sleep yourself and Hangar tells you
+  when something may be lost, with **Put to sleep anyway**.
 - **MCP servers per workspace.** Choose which MCP servers a workspace's agent panes start,
   instead of starting every configured server in every pane.
 - **Git worktrees and diffs.** Create, lock and remove worktrees, open one in a pane or in
@@ -310,6 +317,12 @@ with nothing to open on the server. A workspace can then live on the node: its t
 agents, board and memory run there, the window shows them like a local workspace's, and it
 catches up on what happened while your computer was off. The navigator and the palette show
 which machine each workspace runs on, and a worker can be sent to a node for a heavy build.
+
+Your agents can make a workspace on a server: « clone acme/shop on my VPS », said to the
+project manager or to any agent. The server makes it itself, with its own access to Git, and
+the project manager then works with it as with the ones here
+([how it goes](computers.md#working-on-the-pc-from-the-laptop), the same for a server and for
+another computer).
 
 No server of your own? **Keep running in the cloud…**, in a workspace's menu, rents one for you
 by the started hour, and the node's card installs and signs in Claude Code and Codex on any

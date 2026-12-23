@@ -20,7 +20,7 @@ If something does not work, tell the agent what you see. The kit’s card in **S
 
 | Address | What it holds |
 | --- | --- |
-| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Everything: the rules, the types, complete kits, the guides and the reference. About 56,000 tokens. |
+| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Everything: the rules, the types, complete kits, the guides and the reference. About 57,000 tokens. |
 | [`/docs/llms.txt`](https://hangarai.dev/docs/llms.txt) | The list of the pages, a line each, for an agent that picks what it reads. |
 | [`/docs/hangar.d.ts`](https://hangarai.dev/docs/hangar.d.ts) | The types of the API. |
 | A page’s address with `.md` | That page, such as `/docs/guides/views.md`. |
@@ -141,8 +141,8 @@ export async function activate(hangar) {
 
 - The person sees the error a command throws. Write it for them.
 - Listeners do not wait for each other: a second event can come while the first is still at an `await`.
-- An error in the listener of a view or of an event is shown to nobody. Catch it, then say it with `window.notify` or in the view.
-- `window.notify` fails when the person is in another program. `view.show()` and the native commands fail when another project is on screen. Call all three from a command or a click, never in `activate`.
+- From Hangar 3.4.14, the person also sees an error of the listener of a view or of an event. Before, nobody does: catch it, then say it with `window.notify` or in the view.
+- `window.notify` fails when Hangar’s window is closed and, before Hangar 3.4.14, when the person is in another program. `view.show()` and the native commands fail when another project is on screen. Call all three from a command or a click, never in `activate`.
 - In a timer or an event, add `.catch(() => {})` to them.
 - A promise that fails with nobody to catch it stops the kit. Await it, or give it a `.catch`.
 

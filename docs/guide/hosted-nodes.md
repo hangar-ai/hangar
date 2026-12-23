@@ -2,7 +2,8 @@
 
 [← Hangar](../../README.md) · [Guide](README.md)
 
-A hosted node keeps your workspaces running while your computer is off. **Keep running in
+A hosted node, "hosted server" in the Cloud space, keeps your workspaces running while
+your computer is off. **Keep running in
 the cloud…**, in a workspace's menu, rents a server for you alone at Hetzner, in Germany or
 Finland, puts a `hangar-node` on it, and moves the workspaces you choose there: their
 terminals, agents, board and memory keep working, workers keep delivering, and your phone
@@ -18,7 +19,7 @@ the navigator, the same way to move a workspace.
 ## Start one
 
 In a workspace's menu in the navigator, choose **Keep running in the cloud…**; or **Start a
-hosted node** in the Cloud space (the cloud chip in the status bar). The sheet shows, before
+hosted server** in the Cloud space (the cloud chip in the status bar). The sheet shows, before
 anything is spent:
 
 - **Size**, with its rate:
@@ -107,10 +108,19 @@ Work you had not committed when the workspace left goes with it, and the node's 
 in its place, uncommitted, in the same folders: as long as you did not change a folder here
 meanwhile, what it held went to the node, which carried it on.
 
-Either way, what changed on both sides is kept side by side and said: a branch that moved
-here and on the node comes back as `<branch>-from-cloud`; uncommitted work that cannot be
-put back where it was (you changed that folder here since) waits on a branch
-`hangar/parked/<folder>`. Nothing you did on this computer is overwritten.
+Files that never go to a server, such as an untracked `.env`, stay where they are, as they
+are. If one of that name was made or changed on the server, it comes back too: in its place
+when there is none here or when it is the same, beside yours otherwise, as
+`.env.from-cloud`. This is for files git does not follow and whose name says they hold a
+secret (`.env`, keys, certificates), not for a folder git ignores whole, such as
+`node_modules` or `target`. One over 100 MB does not come back, and Hangar says which.
+
+Either way, what changed on both sides is kept side by side: a branch that moved here and on
+the server comes back as `<branch>-from-cloud`; uncommitted work that cannot be put back
+where it was (you changed that folder here since) waits on a branch
+`hangar/from-cloud/<folder>`. Nothing you did on this computer is overwritten. A notice at
+the bottom of the window says what to look at, and stays until you have read it: **See**
+opens the list, with a button to the changes or to the file for each.
 
 ## Sign the agents in
 

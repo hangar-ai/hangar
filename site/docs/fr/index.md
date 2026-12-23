@@ -38,7 +38,7 @@ Tu hésites ? Prends une extension. C’est elle qui fait le plus, et la plupart
 
 ## Fais-le écrire par ton agent
 
-Toute la documentation tient aussi dans [un fichier](https://hangarai.dev/docs/llms-full.txt), en anglais, d’environ 56 000 tokens, écrit pour un agent de code. Voici quoi lui donner :
+Toute la documentation tient aussi dans [un fichier](https://hangarai.dev/docs/llms-full.txt), en anglais, d’environ 57 000 tokens, écrit pour un agent de code. Voici quoi lui donner :
 
 ```text
 Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that <what you want>.

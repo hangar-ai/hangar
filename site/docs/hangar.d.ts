@@ -54,6 +54,7 @@ export interface CommandOptions {
 }
 export type Column = 'todo' | 'doing' | 'review' | 'done'
 export type TaskInput = {
+  /** What is to be done. From Hangar 3.4.14, an empty one is refused. */
   title: string
   description?: string
   /** todo when absent. */
@@ -185,6 +186,14 @@ export interface ExtensionContext {
   }
   on<E extends keyof Events>(name: E, listener: (event: Events[E]) => void | Promise<void>): Disposable
   request<T = Json>(method: string, params?: Params): Promise<T>
+  /**
+   * An operation an agent has as a Hangar tool, on this project. From
+   * Hangar 3.4.14, whatever it writes or opens is signed with the kit's name,
+   * and kit_tab_list, kit_tab_open and kit_tab_close reach the tabs of every
+   * kit enabled here.
+   * workspace_window is refused: Hangar 4 shows every workspace in one window,
+   * so there is none to detach.
+   */
   control<T = Json>(operation: string, args?: Params): Promise<T>
   workspace: {
     readonly id: string
@@ -193,6 +202,7 @@ export interface ExtensionContext {
   }
   settings: {
     get(): Promise<Params>
+    /** The names get() answers. From Hangar 3.4.14, an unknown one is refused, and nothing changes. */
     update(patch: Params): Promise<void>
   }
   commands: {
@@ -203,6 +213,7 @@ export interface ExtensionContext {
     executeNative(id: string): Promise<void>
   }
   window: {
+    /** A toast under the kit's name. Before Hangar 3.4.14, it fails when Hangar is not in front. */
     notify(message: string): Promise<void>
     listNativeViews(): Promise<{ id: string, title: string, slot: Exclude<ViewSlot, 'overlay'> | 'canvas' }[]>
     /** Replace a native view in its existing location until disposal. */

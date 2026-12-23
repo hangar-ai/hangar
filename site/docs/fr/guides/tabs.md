@@ -2,7 +2,7 @@
 
 Un onglet est une page de ton kit, à côté des terminaux. Elle est isolée de l’ordinateur, et joint Hangar par quelques méthodes, chacune avec sa permission.
 
-> **Note.** Un onglet est une page HTML. Il s’ouvre dans Hangar v3, l’app par défaut. L’aperçu V4 n’affiche pas les onglets HTML : pour dessiner dans V4, écris une [vue](https://hangarai.dev/docs/fr/guides/views.md) ou un [onglet natif](https://hangarai.dev/docs/fr/guides/native-tabs.md).
+> **Note.** Un onglet est une page HTML. Il s’ouvre dans Hangar v3, l’app par défaut. L’aperçu V4 n’affiche pas les onglets HTML. Depuis Hangar 3.4.14, son menu **Kits** le dit à côté d’eux. Pour dessiner dans V4, écris une [vue](https://hangarai.dev/docs/fr/guides/views.md) ou un [onglet natif](https://hangarai.dev/docs/fr/guides/native-tabs.md).
 
 ## Un premier onglet
 

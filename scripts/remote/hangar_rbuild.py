@@ -20,8 +20,10 @@ during the run); 2 for a usage error. It never falls back to compiling here. How
 docs/native/remote-build.md.
 """
 import base64
+import contextlib
 import datetime
 import fcntl
+import glob
 import hashlib
 import io
 import json
@@ -58,9 +60,25 @@ def _pool_size():
         return 1
 
 
+def _built_on():
+    """The machine of the run that wrote HANGAR_RBUILD_WHERE. None when no run did."""
+    try:
+        with open(os.environ.get("HANGAR_RBUILD_WHERE") or os.devnull, encoding="utf-8") as f:
+            k = json.load(f).get("machine")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return k if isinstance(k, int) else None
+
+
 def _pool_index():
     if POOL == 1 or os.environ.get("HANGAR_RBUILD_STATE") or os.environ.get("HANGAR_RBUILD_LABEL"):
         return 0
+    moved = os.environ.get("HANGAR_RBUILD_POOL_INDEX", "")  # set by move_to_room and go_elsewhere
+    if moved.isdigit():
+        return int(moved) % POOL
+    built_on = _built_on() if sys.argv[1:2] == ["ssh"] else None  # `rbuild ssh` that fetches what a run made
+    if built_on is not None:
+        return built_on % POOL
     try:
         top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                              timeout=10).stdout.strip()
@@ -92,7 +110,7 @@ def env_float(name, default):
 GUARD = env_float("HANGAR_RBUILD_GUARD", 5)               # $ a day, this tool's spend
 IDLE_MIN = env_float("HANGAR_RBUILD_IDLE_MIN", 60)        # destroyed after this long without a run
 BUSY_MAX_MIN = env_float("HANGAR_RBUILD_BUSY_MAX_MIN", 240)  # a "busy" label older than this is a lost run
-DISK_GB = int(env_float("HANGAR_RBUILD_DISK", 150))  # 4 lanes of ~20 GB each, the seed, and room to grow
+DISK_GB = int(env_float("HANGAR_RBUILD_DISK", 250))  # 3 lanes of 20 to 45 GB each, the seed, the tools, and room to grow
 # Before a run the box keeps this much free, pruning idle lanes to get it (vm/remote.py ensure_space): the larger of
 # MIN_FREE_GB and MIN_FREE_PCT % of its disk. A lane started from the seed grows by 15 to 20 GB in its first check.
 MIN_FREE_GB = env_float("HANGAR_RBUILD_MIN_FREE", 20)
@@ -101,11 +119,17 @@ MIN_FREE_PCT = env_float("HANGAR_RBUILD_MIN_FREE_PCT", 15)
 # 19 November 2026, a check after a one-line change in hangar-app took 109 s with rustc's incremental caches and 150 s
 # without (the CI's setting); they take 5 GB of a 21 GB lane, which the disk guard frees first from idle lanes.
 INCREMENTAL = os.environ.get("HANGAR_RBUILD_INCREMENTAL", "")
-MAX_DPH = env_float("HANGAR_RBUILD_MAX_DPH", 0.32)
+MAX_DPH = env_float("HANGAR_RBUILD_MAX_DPH", 0.36)
 MAX_STORAGE = env_float("HANGAR_RBUILD_MAX_STORAGE", 0.40)  # $ per GB-month
 MIN_THREADS = int(env_float("HANGAR_RBUILD_MIN_THREADS", 32))
 MIN_RAM_GB = int(env_float("HANGAR_RBUILD_MIN_RAM", 63))
-LANES = int(env_float("HANGAR_RBUILD_LANES", 4))
+LANES = int(env_float("HANGAR_RBUILD_LANES", 3))
+# In a pool, a run that finds every lane of its machine busy waits this long for one, then goes to another machine that is
+# up: colder there, but at once. On 23 December 2026 a worktree waited 40 minutes beside two idle machines.
+ELSEWHERE_S = env_float("HANGAR_RBUILD_ELSEWHERE_S", 30)
+# A machine a call found up this long ago is only asked over SSH whether it still is, without the lock nor Vast. On
+# 23 December 2026 twelve worktrees went one by one through that lock before each run: 7 to 35 s on average, 2 minutes at worst.
+SEEN_S = env_float("HANGAR_RBUILD_SEEN_S", 600)
 IMAGE = os.environ.get("HANGAR_RBUILD_IMAGE", "ubuntu:22.04")
 SKIP = {int(x) for x in re.split(r"[\s,]+", os.environ.get("HANGAR_RBUILD_SKIP_MACHINES", "")) if x.isdigit()}
 UNAVAILABLE = 75
@@ -197,10 +221,39 @@ def jlog(event, **fields):
         f.write(json.dumps(rec) + "\n")
 
 
-def jread():
+class UnderWay:
+    """This run, noted from the moment it has a lane to its end. A call killed meanwhile (Hangar stops an outdated check
+    with SIGKILL) can write nothing: the next one finds its note, whose lock went with the call, and journals it as
+    stopped, which is neither a red nor a machine lost."""
+
+    def __init__(self, **what):
+        folder = os.path.join(STATE, "under-way")
+        os.makedirs(folder, exist_ok=True)
+        self.path = os.path.join(folder, f"{os.getpid()}-{time.time_ns()}.json")
+        self.f = open(self.path, "w", encoding="utf-8")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        self.f.write(json.dumps({"t": round(time.time(), 1), **what}))
+        self.f.flush()
+
+    def over(self):
+        with contextlib.suppress(OSError):
+            os.unlink(self.path)
+        self.f.close()
+
+    @staticmethod
+    def journal_the_killed():
+        for path in glob.glob(os.path.join(STATE, "under-way", "*.json")):
+            with contextlib.suppress(OSError, ValueError), open(path, encoding="utf-8") as f:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                run = json.loads(f.read())
+                os.unlink(path)  # before the line: two calls at once write it once
+                jlog("build", **{"since" if k == "t" else k: v for k, v in run.items()}, stopped=True)
+
+
+def jread(path=None):
     out = []
     try:
-        with open(EVENTS, encoding="utf-8") as f:
+        with open(path or EVENTS, encoding="utf-8") as f:
             for line in f:
                 try:
                     out.append(json.loads(line))
@@ -337,7 +390,9 @@ def set_label(iid, state, current=None):
     if lab and lab["state"] == state and time.time() - lab["epoch"] < 300:
         return
     try:
-        vast("label", "instance", str(iid), make_label(state), parse=False)
+        text = make_label(state)
+        vast("label", "instance", str(iid), text, parse=False)
+        seen_label(iid, text)
     except Unavailable as e:
         say(f"label of {iid} not refreshed ({e}): the reapers judge it by the previous one")
 
@@ -409,12 +464,12 @@ def offer_text(o):
 
 
 # ------------------------------------------------------------------------------------------------ cost and guard
-def spend_today(live=None):
-    """This tool's spend today from its journal: each instance's hours today at its $/h (machine and disk), plus the
+def spend_today(live=None, journal=None):
+    """This machine's spend today from its journal: each instance's hours today at its $/h (machine and disk), plus the
     traffic of the seeds and the source syncs at the host's prices."""
     day0, now = midnight(), time.time()
     insts, traffic = {}, 0.0
-    for e in jread():
+    for e in jread() if journal is None else journal:
         if e["event"] == "create":
             insts[e["id"]] = {"dph": e.get("dph", 0.0), "start": e["t"], "end": None}
         elif e["event"] == "destroy" and e.get("id") in insts:
@@ -434,6 +489,32 @@ def guard(dph):
     if usd + dph > GUARD:
         raise Unavailable(f"budget guard: {usd:.2f} $ spent today ({hours:.1f} h of build machine) + {dph:.2f} $ for one more hour "
                           f"> {GUARD:.2f} $ (HANGAR_RBUILD_GUARD)")
+
+
+def pooled():
+    """Whether this call picks its machine in the pool: a call that names its state or its label has picked one."""
+    return POOL > 1 and not (os.environ.get("HANGAR_RBUILD_STATE") or os.environ.get("HANGAR_RBUILD_LABEL"))
+
+
+def has_room(k):
+    """Whether the day's budget of the pool's machine `k` holds one more hour of it, as its own guard will ask."""
+    journal = jread(os.path.join(machine_env(k)["HANGAR_RBUILD_STATE"], os.path.basename(EVENTS)))
+    dph = next((float(e.get("dph") or 0) for e in reversed(journal) if e["event"] == "create"), 0) or MAX_DPH
+    return spend_today(journal=journal)[0] + dph <= GUARD
+
+
+def move_to_room(argv):
+    """A worktree whose machine has spent its day goes to the next one of the pool that has not: a budget stops a machine,
+    never the checks of the worktrees that fell on it. With no room anywhere it stays, and its guard says why."""
+    if not pooled() or has_room(POOL_INDEX):
+        return
+    k = next((k for k in ((POOL_INDEX + d) % POOL for d in range(1, POOL)) if has_room(k)), None)
+    if k is None:
+        return
+    say(f"machine {POOL_INDEX} has spent its {GUARD:.2f} $ of the day: machine {k} takes this run")
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execve(sys.executable, [sys.executable, "-I", os.path.abspath(__file__), *argv], {**os.environ, "HANGAR_RBUILD_POOL_INDEX": str(k)})
 
 
 def reconcile(live):
@@ -467,8 +548,22 @@ def control_dir():
     return d
 
 
+def state_of(label):
+    """The state folder whose key opens the machine with this label. Each machine of the pool was rented with the key of
+    its own folder, and `status` and the reapers reach them all. This call's own for its machine, for one whose folder has
+    no key here, and for any other label (a trial machine's folder is not known from its name)."""
+    name = ((label or "").strip().split(" ") or [""])[0]
+    pooled = re.fullmatch(r"hangar-rbuild(?:-(\d+))?", name)
+    if name == LABEL or not pooled:
+        return STATE
+    state = machine_env(int(pooled.group(1) or 0))["HANGAR_RBUILD_STATE"]
+    return state if os.path.exists(os.path.join(state, "ssh", "id_ed25519")) else STATE
+
+
 def ssh_opts(m):
-    return ["-i", KEY, "-o", "IdentitiesOnly=yes", "-o", f"UserKnownHostsFile={STATE}/ssh/known_hosts-{m['id']}",
+    state = state_of(m.get("label"))
+    return ["-i", os.path.join(state, "ssh", "id_ed25519"), "-o", "IdentitiesOnly=yes",
+            "-o", f"UserKnownHostsFile={state}/ssh/known_hosts-{m['id']}",
             "-o", "StrictHostKeyChecking=accept-new", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15",
             "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8", "-o", "LogLevel=ERROR",
             "-o", "ControlMaster=auto", "-o", f"ControlPath={control_dir()}/%C", "-o", "ControlPersist=120", "-p", str(m["port"])]
@@ -513,6 +608,9 @@ def show(iid):
 def destroy(inst_or_id, reason):
     iid = inst_or_id["id"] if isinstance(inst_or_id, dict) else inst_or_id
     say(f"destroying instance {iid}: {reason}")
+    if seen_read().get("machine", {}).get("id") == iid:
+        with contextlib.suppress(OSError):
+            os.unlink(os.path.join(STATE, "seen.json"))
     try:
         out = vast("destroy", "instance", str(iid), "-y", parse=False)
     except Unavailable as e:
@@ -565,13 +663,21 @@ def provision_hash():
     return hashlib.sha256(open(os.path.join(VM_DIR, "provision.sh"), "rb").read()).hexdigest()[:16]
 
 
+TOOLS_THERE = "echo =$(cat /root/hb/state/provisioned 2>/dev/null); echo =$(cat /root/hb/bin/.hash 2>/dev/null)"
+
+
+def tools_there(out):
+    """What TOOLS_THERE printed: [the setup the box had, its scripts' version], "" for what it does not have."""
+    return ([line[1:].strip() for line in out.splitlines() if line.startswith("=")] + ["", ""])[:2]
+
+
 def ensure_tools(m):
     """Provisioning (once per instance) and the box's scripts (whenever they change here)."""
-    r = ssh(m, "cat /root/hb/state/provisioned 2>/dev/null; echo; cat /root/hb/bin/.hash 2>/dev/null; true", timeout=60)
+    r = ssh(m, TOOLS_THERE, timeout=60)
     if r.returncode != 0:
         raise Unavailable(f"SSH: {r.stderr.strip()[-300:]}")
-    lines = (r.stdout.split("\n") + ["", ""])[:2]
-    if lines[0].strip() != provision_hash():
+    provisioned, scripts = tools_there(r.stdout)
+    if provisioned != provision_hash():
         t0 = time.time()
         say("provisioning the box (apt packages, mold, rustup stable): ~2-4 min, once per instance")
         p = subprocess.run(["ssh", *ssh_opts(m), f"root@{m['host']}", "bash -s"], stdin=open(os.path.join(VM_DIR, "provision.sh"), "rb"),
@@ -584,7 +690,7 @@ def ensure_tools(m):
             raise Unavailable(f"provisioning failed (exit {p.returncode})")
         ssh(m, f"echo {provision_hash()} > /root/hb/state/provisioned", timeout=30)
         jlog("provision", id=m["id"], s=round(time.time() - t0, 1))
-    if lines[1].strip() != vm_hash():
+    if scripts != vm_hash():
         rsync(m, ["-r", "--chmod=F755", "--exclude=__pycache__", VM_DIR + "/", f"root@{m['host']}:/root/hb/bin/"], "box scripts")
         ssh(m, f"echo {vm_hash()} > /root/hb/bin/.hash", timeout=30)
     ssh(m, "(setsid nohup bash /root/hb/bin/watchdog.sh >/dev/null 2>&1 </dev/null &) ; true", timeout=30)
@@ -664,10 +770,63 @@ def create_fresh():
     raise Unavailable("no offer could be rented and reached (three tried)")
 
 
+def seen_read():
+    """The machine the last call found good and when, {} when there is none."""
+    try:
+        with open(os.path.join(STATE, "seen.json"), encoding="utf-8") as f:
+            seen = json.load(f)
+        return seen if seen["t"] and {"id", "host", "port", "dph"} <= seen["machine"].keys() else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {}
+
+
+def seen_write(m, t):
+    path = os.path.join(STATE, "seen.json")
+    try:
+        with open(f"{path}.{os.getpid()}", "w", encoding="utf-8") as f:
+            json.dump({"t": t, "machine": m}, f)
+        os.replace(f.name, path)
+    except OSError:
+        pass  # the next call looks at Vast, as without the note
+
+
+def seen_label(iid, text):
+    """The label just written on the instance, so that the next call knows whether it has to write it again."""
+    seen = seen_read()
+    if seen.get("machine", {}).get("id") == iid:
+        seen_write({**seen["machine"], "label": text}, seen["t"])
+
+
+def seen_machine(state):
+    """The machine another call found good less than SEEN_S ago, when it still answers with this checkout's box scripts
+    and its watchdog up; None: ensure_instance looks at everything. Its label is refreshed beside the run: the reaper
+    counts in hours, and what destroys a machine always looks at the label Vast has."""
+    seen = seen_read()
+    if not 0 <= time.time() - seen.get("t", 0) < SEEN_S:
+        return None
+    m = seen["machine"]
+    try:
+        r = ssh(m, f"{TOOLS_THERE}; python3 /root/hb/bin/remote.py hello {int(IDLE_MIN)}", timeout=20)
+        info = remote_tagged(r.stdout, "HELLO") if r.returncode == 0 else None
+    except ValueError:
+        return None
+    if not info or info.get("retired") or not info.get("watchdog") \
+            or tools_there(r.stdout) != [provision_hash(), vm_hash()]:
+        return None
+    threading.Thread(target=set_label, args=(m["id"], state, m.get("label"))).start()
+    return m
+
+
 def ensure_instance(state="busy"):
     """A running, reachable, provisioned box, its label set to `state` (and its last use to now) before the lock
-    that keeps the reaper out is released; Unavailable otherwise."""
+    that keeps the reaper out is released; Unavailable otherwise. A machine seen good a moment ago is taken at once."""
+    m = seen_machine(state)
+    if m:
+        return m
     with Flock("instance.lock", "another call is starting the build machine"):
+        m = seen_machine(state)  # found good by the call this one waited for
+        if m:
+            return m
         live = ours()
         reconcile(live)
         good = None
@@ -701,9 +860,11 @@ def ensure_instance(state="busy"):
             if info.get("retired"):
                 destroy(good, "its watchdog stopped the build service (no contact for an hour)")
             else:
+                seen_write(good, time.time())
                 set_label(good["id"], state, good.get("label"))
                 return good
         m = create_fresh()
+        seen_write(m, time.time())
         set_label(m["id"], state)
         return m
 
@@ -1019,9 +1180,14 @@ def changed_files(top, base=None):
     return {"base": ref, "why": why, "merge_base": sha, "files": files, "old": earlier_texts(top, sha, files)}
 
 
-def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
-    """changed: changed_files()'s answer for `check --affected` (the box then picks the steps), None for the full check."""
+def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=False):
+    """stay: waits for a lane of this machine as long as it takes, rather than going to another one of the pool. A run that
+    makes programs always does, unless its caller follows it with HANGAR_RBUILD_WHERE: the caller would else fetch them from
+    this machine, and could get an older program left in the lane of the same number.
+    changed: changed_files()'s answer for `check --affected` (the box then picks the steps), None for the full check."""
     top = toplevel()
+    note_where()  # an earlier run's place is not this one's
+    UnderWay.journal_the_killed()
     files, skipped = file_list(top)
     key = worktree_key(top)
     head = clean_head(top) if kind == "check" else None  # what a passing check vouches for, when the tree is exactly it
@@ -1029,15 +1195,17 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
     m = ensure_instance("busy")
     vm_s = time.time() - t0
     color = os.environ.get("CARGO_TERM_COLOR") or ("always" if sys.stdout.isatty() else "never")
-    payload = base64.b64encode(json.dumps({"key": key, "worktree": top, "lanes": LANES, "steps": steps, "color": color,
+    here, tried = pool_place(), tried_machines()
+    patience = None if stay else patience_for(steps, here, tried)
+    payload = base64.b64encode(json.dumps({"key": key, "worktree": top, "lanes": LANES, "patience": patience, "steps": steps, "color": color,
                                            "keep_going": keep_going, "kind": kind, "min_free_gb": MIN_FREE_GB,
                                            "min_free_pct": MIN_FREE_PCT, "incremental": INCREMENTAL,
-                                           "affected": changed is not None}).encode()).decode()
+                                           "affected": changed is not None, "watch_stdin": True}).encode()).decode()
     proc = subprocess.Popen(["ssh", *ssh_opts(m), f"root@{m['host']}", f"python3 /root/hb/bin/remote.py run {payload}"],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    lane = exit_info = plan = None
+    lane = exit_info = plan = under_way = None
     sync, space = {}, {}
-    retired = False
+    retired = full = False
     out = sys.stdout.buffer
     try:
         for raw in proc.stdout:
@@ -1051,6 +1219,8 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
             tag, _, data = raw[k + 5:].decode("utf-8", "replace").strip().partition(" ")
             if tag == "RETIRED":
                 retired = True
+            elif tag == "FULL":
+                full = True
             elif tag == "DISK":
                 space = json.loads(data)
                 if space.get("pruned"):
@@ -1076,27 +1246,42 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
                 say(f"lane {lane['lane']}: {len(files)} files compared, {gb(sent)} sent in {sync['sync_s']} s"
                     + (f" (waited {lane['wait_s']} s for a lane)" if lane["wait_s"] > 1 else "")
                     + (f"; {len(skipped)} untracked left on the PC" if skipped else ""))
+                under_way = UnderWay(id=m["id"], kind=kind, worktree=top, lane=lane["lane"], wait_s=lane["wait_s"], **sync,
+                                     argv=steps[0]["argv"] if kind == "cargo" else None)
                 proc.stdin.write(b"go\n")
                 if changed is not None:
                     proc.stdin.write(json.dumps(changed).encode("utf-8", "surrogateescape") + b"\n")
-                proc.stdin.close()
+                # Left open: its end, when this call is killed, stops the run on the box ("watch_stdin").
+                proc.stdin.flush()
             elif tag == "PLAN":
                 plan = json.loads(data)
             elif tag == "EXIT":
                 exit_info = json.loads(data)
         proc.wait()
     except KeyboardInterrupt:
+        with contextlib.suppress(OSError):
+            proc.stdin.close()
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            proc.wait(15)  # the box ends once nothing of the run is left
         proc.terminate()
+        jlog("build", id=m["id"], kind=kind, worktree=top, lane=(lane or {}).get("lane"), total_s=round(time.time() - t0, 1), stopped=True,
+             argv=steps[0]["argv"] if kind == "cargo" else None)
         say("interrupted: the run is stopped on the box")
         return 130
     except Unavailable:
         proc.terminate()
         raise
+    finally:
+        if under_way:
+            under_way.over()
     total = time.time() - t0
     if retired and retry:
         with Flock("instance.lock", "instance"):
             destroy(m, "its watchdog stopped the build service")
         return remote_run(kind, steps, keep_going, retry=False, changed=changed)
+    if full:
+        go_elsewhere(here)
+        return remote_run(kind, steps, keep_going, retry, changed, stay=True)
     if space and not space.get("ok"):
         set_label(m["id"], "busy" if space.get("busy") else "idle")
         jlog("build", id=m["id"], kind=kind, worktree=top, lane=space.get("lane"), code=UNAVAILABLE, total_s=round(total, 1), disk_short=True,
@@ -1123,12 +1308,14 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None):
          argv=steps[0]["argv"] if kind == "cargo" else None, incremental=INCREMENTAL or None, plan=plan,
          free_gb=round(space["free_after"] / 1e9, 1) if space else None,
          free_end_gb=round(exit_info["free"] / 1e9, 1) if exit_info.get("free") is not None else None,
+         free_least_gb=round(exit_info["least_free"] / 1e9, 1) if exit_info.get("least_free") is not None else None,
          **({"disk_full": True, "cargo_code": exit_info["code"]} if code != exit_info["code"] else {}))
     summary = ", ".join(f"{s['name']} {'ok' if s['code'] == 0 else 'FAILED'} {s['s']:.0f} s" for s in exit_info["steps"])
     say(f"{kind} {'ok' if exit_info['code'] == 0 else 'failed (exit ' + str(exit_info['code']) + ')'} in {total:.0f} s on instance {m['id']} "
         f"(machine {vm_s:.0f} s, sync {sync.get('sync_s', 0):.0f} s, lane prep {exit_info.get('prep_s', 0):.0f} s): {summary}")
+    note_where(machine=here, lane=exit_info["lane"], code=code)
     if code != exit_info["code"]:
-        say(f"the box's disk filled up during this run ({gb1(exit_info['free'])} left): cargo's failure says nothing about the code. "
+        say(f"the box's disk filled up during this run ({gb1(exit_info.get('least_free', exit_info['free']))} left at the lowest): cargo's failure says nothing about the code. "
             "Exit 75; run it again, the next run prunes idle lanes first")
     if plan:
         say(plan_text(plan, changed))
@@ -1322,10 +1509,16 @@ def cmd_status():
     for b in builds:
         steps = " ".join(f"{s['name']}={s['s']:.0f}s" for s in b.get("steps") or [])
         free = f", {b['free_gb']:.0f}→{b['free_end_gb']:.0f} GB free" if b.get("free_gb") is not None and b.get("free_end_gb") is not None else ""
-        print(f"  {b['time']} {b.get('kind')} exit {b.get('code')} in {b.get('total_s')} s, lane {b.get('lane')}{free}, "
+        how = "stopped" if b.get("stopped") else f"exit {b.get('code')} in {b.get('total_s')} s"
+        print(f"  {b['time']} {b.get('kind')} {how}, lane {b.get('lane')}{free}, "
               f"{os.path.basename(b.get('worktree', ''))} {steps}" + (" (disk short: refused)" if b.get("disk_short") else "")
               + (f" [affected: {b['plan']['mode']}]" if b.get("plan") else ""))
     prunes = [e for e in jread() if e["event"] == "prune"][-5:]
+    refusals = [e for e in jread() if e["event"] == "refused"][-3:]
+    if refusals:
+        print("refused, exit 75 (the last ones):")
+    for r in refusals:
+        print(f"  {r['time']} {r.get('cmd')}, {os.path.basename(r.get('worktree', ''))}: {r.get('reason')}")
     if prunes:
         print("pruned on the box (the last ones):")
     for p in prunes:
@@ -1358,18 +1551,73 @@ def machine_env(k):
     """The environment of a call that uses the pool's machine `k`, whatever its worktree."""
     suffix = f"-{k}" if k else ""
     state = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
-    return {**os.environ, "HANGAR_RBUILD_STATE": os.path.join(state, "hangar-rbuild" + suffix), "HANGAR_RBUILD_LABEL": "hangar-rbuild" + suffix}
+    return {**os.environ, "HANGAR_RBUILD_STATE": os.path.join(state, "hangar-rbuild" + suffix), "HANGAR_RBUILD_LABEL": "hangar-rbuild" + suffix,
+            "HANGAR_RBUILD_PICKED": str(k)}
 
 
-def other_machine(live):
-    """The machine of the pool that takes a check's second part: one that is up, idle rather than busy. None when this
-    worktree's own is the only one up: none is rented just for that."""
+def pool_place():
+    """The pool's machine this call runs on: its worktree's, or the one machine_env() gave it. None for one named by hand."""
+    picked = os.environ.get("HANGAR_RBUILD_PICKED", "")
+    return POOL_INDEX if pooled() else int(picked) if POOL > 1 and picked.isdigit() else None
+
+
+def tried_machines():
+    """The machines of the pool this run found full, its first one first (set by go_elsewhere alone)."""
+    return [int(k) for k in os.environ.get("HANGAR_RBUILD_TRIED", "").split(",") if k.isdigit()]
+
+
+def fetched(argv):
+    """Whether this cargo command makes programs, which its caller then fetches with `rbuild ssh`."""
+    words = argv[:argv.index("--")] if "--" in argv else argv
+    return bool({"build", "b", "rustc", "install", "xwin", "bundle", "--no-run"} & set(words))
+
+
+def patience_for(steps, here, tried):
+    """How long a run waits for a lane of machine `here` before it goes to another: a moment on its own, not at all on the
+    next ones, as long as it takes (None) back on a full one, on a machine named by hand, for programs its caller would then
+    fetch from the wrong machine, or for another tool that uses this one (scripts/release): moving starts this command again."""
+    if os.path.realpath(sys.argv[0]) != os.path.realpath(__file__):
+        return None
+    followed = os.environ.get("HANGAR_RBUILD_WHERE") or not any(fetched(s.get("argv", [])) for s in steps)
+    return None if not followed or here is None or here in tried else 0 if tried else ELSEWHERE_S
+
+
+def note_where(**what):
+    """Tells HANGAR_RBUILD_WHERE's file which machine and lane this run used, for the `rbuild ssh` that fetches from it."""
+    path = os.environ.get("HANGAR_RBUILD_WHERE")
+    if path:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(what, f)
+
+
+def go_elsewhere(here):
+    """Every lane of machine `here` is busy: this run starts again on another machine of the pool that is up and has not
+    been tried, else on its first one, where it then waits as long as it takes. Returns only when there is no other."""
+    tried = tried_machines()
+    k = other_machine(family(), here, tried)
+    if k is None and not tried:
+        return
+    tried += [here] if here not in tried else []
+    say(f"machine {here} is full: " + (f"machine {k} takes this run" if k is not None else f"so are the others, back to machine {tried[0]}"))
+    k = tried[0] if k is None else k
+    env = {**os.environ, "HANGAR_RBUILD_POOL_INDEX": str(k)} if pooled() else machine_env(k)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os.execve(sys.executable, [sys.executable, "-I", os.path.abspath(__file__), *sys.argv[1:]],
+              {**env, "HANGAR_RBUILD_TRIED": ",".join(map(str, tried))})
+
+
+def other_machine(live, here=None, tried=()):
+    """Another machine of the pool than `here` (this worktree's own when not given) that is up, idle rather than busy:
+    what takes a check's second part, or a run that found its machine full. None when there is none: none is rented for
+    that."""
+    here = POOL_INDEX if here is None else here
     states = {}
     for inst in live:
         label = (inst.get("label") or "").strip()
         if inst.get("actual_status") == "running" and parse_label(label):
             states[label.split(" ")[0]] = parse_label(label)["state"]
-    others = [(POOL_INDEX + d) % POOL for d in range(1, POOL)]
+    others = [k for k in ((here + d) % POOL for d in range(1, POOL)) if k not in tried and has_room(k)]
     for state in ("idle", "busy"):
         for k in others:
             if states.get("hangar-rbuild" + (f"-{k}" if k else "")) == state:
@@ -1397,11 +1645,13 @@ def stop_part(proc):
 def check_in_parts(second, keep_going, changed):
     """A check's two parts at the same time: the first here, the tests on machine `second`. Their output is not mixed: the
     tests' is kept aside and printed once the first part is over, so what failed is what is read last. The first part to
-    fail stops the other (not with --keep-going). A machine that cannot be had gives its part back to this worktree's own."""
+    fail stops the other (not with --keep-going). A machine that cannot be had (its budget guard, its disk, its connection)
+    gives its part to the other one, once: a check ends with 75 only when neither takes it."""
     top, t0 = toplevel(), time.time()
     head = clean_head(top)
     first_name, tests_name = CHECK_PARTS
     say(f"the check runs in two parts at the same time: {first_name} on machine {POOL_INDEX}, {tests_name} on machine {second}")
+    refused = set()  # the machines that could not be had
     cut = None  # the part this call stopped because the other had failed: its exit code and its output say nothing
     with tempfile.TemporaryDirectory(prefix="hangar-rbuild-") as tmp:
         plan_file = os.path.join(tmp, "changed.json")
@@ -1413,12 +1663,16 @@ def check_in_parts(second, keep_going, changed):
             try:
                 while True:
                     codes = first.poll(), tests.poll()
-                    if codes[1] == UNAVAILABLE and second != POOL_INDEX:
+                    if codes[0] == UNAVAILABLE and not refused:
+                        refused.add(POOL_INDEX)
+                        say(f"machine {POOL_INDEX} could not take the {first_name}: they run on machine {second}")
+                        first = start_part(first_name, second, plan_file, keep_going, None)
+                    elif codes[1] == UNAVAILABLE and not refused:
+                        refused.add(second)
                         say(f"machine {second} could not take the {tests_name}: they run on machine {POOL_INDEX}")
                         aside.seek(0)
                         aside.truncate()
-                        second = POOL_INDEX
-                        tests = start_part(tests_name, second, plan_file, keep_going, aside)
+                        tests = start_part(tests_name, POOL_INDEX, plan_file, keep_going, aside)
                     elif None not in codes:
                         break
                     elif not keep_going and any(codes):
@@ -1477,7 +1731,7 @@ def cmd_check(args):
     if changed and "files" in changed:
         say(f"{len(changed['files'])} file(s) differ from {changed['base']} (merge-base {changed['merge_base'][:8]}; "
             f"{changed['why']}): the box maps them to crates")
-    second = other_machine(family()) if POOL > 1 and not (os.environ.get("HANGAR_RBUILD_STATE") or os.environ.get("HANGAR_RBUILD_LABEL")) else None
+    second = other_machine(family()) if pooled() else None
     if second is not None:
         return check_in_parts(second, keep_going, changed)
     return remote_run("check", CHECK_STEPS, keep_going=keep_going, changed=changed)
@@ -1489,6 +1743,8 @@ def main(argv):
         return 0
     cmd, rest = argv[0], argv[1:]
     try:
+        if cmd in ("cargo", "check"):
+            move_to_room(argv)
         if cmd == "cargo":
             if not rest:
                 print("usage: scripts/remote/rcargo <cargo arguments…>", file=sys.stderr)
@@ -1550,6 +1806,8 @@ def main(argv):
             print(json.dumps(info, indent=1) if info else "no seed mirror")
             return 0
     except Unavailable as e:
+        # Kept: the output is whoever asked's, and may be gone by the time somebody wonders why nothing ran.
+        jlog("refused", cmd=" ".join(argv[:2])[:80], worktree=os.getcwd(), reason=str(e)[:400])
         say(f"no build machine: {e}")
         say("nothing was compiled locally (exit 75)")
         return UNAVAILABLE

@@ -20,7 +20,7 @@ Si quelque chose ne marche pas, dis à l’agent ce que tu vois. La carte du kit
 
 | Adresse | Ce qu’elle contient |
 | --- | --- |
-| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Tout : les règles, les types, des kits complets, les guides et la référence, en anglais. Environ 56 000 tokens. |
+| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Tout : les règles, les types, des kits complets, les guides et la référence, en anglais. Environ 57 000 tokens. |
 | [`/docs/llms.txt`](https://hangarai.dev/docs/llms.txt) | La liste des pages, une ligne chacune, pour un agent qui choisit ce qu’il lit. |
 | [`/docs/hangar.d.ts`](https://hangarai.dev/docs/hangar.d.ts) | Les types de l’API. |
 | L’adresse d’une page avec `.md` | Cette page, comme `/docs/fr/guides/views.md`. |
@@ -141,8 +141,8 @@ export async function activate(hangar) {
 
 - La personne voit l’erreur que lève une commande. Écris-la pour elle.
 - Les écouteurs ne s’attendent pas : un second événement peut arriver pendant que le premier est encore à un `await`.
-- Une erreur dans l’écouteur d’une vue ou d’un événement ne se montre à personne. Attrape-la, puis dis-la avec `window.notify` ou dans la vue.
-- `window.notify` échoue quand la personne est dans un autre programme. `view.show()` et les commandes natives échouent quand un autre projet est à l’écran. Appelle les trois depuis une commande ou un clic, jamais dans `activate`.
+- Depuis Hangar 3.4.14, la personne voit aussi l’erreur de l’écouteur d’une vue ou d’un événement. Avant, personne ne la voit : attrape-la, puis dis-la avec `window.notify` ou dans la vue.
+- `window.notify` échoue quand la fenêtre de Hangar est fermée et, avant Hangar 3.4.14, quand la personne est dans un autre programme. `view.show()` et les commandes natives échouent quand un autre projet est à l’écran. Appelle les trois depuis une commande ou un clic, jamais dans `activate`.
 - Dans un minuteur ou un événement, ajoute-leur `.catch(() => {})`.
 - Une promesse qui échoue sans personne pour l’attraper arrête le kit. Attends-la, ou donne-lui un `.catch`.
 

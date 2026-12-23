@@ -241,12 +241,12 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li><a href="#the-others"><span data-l="en">The others</span><span data-l="fr">Les autres</span></a></li>
 </ul></details>
       <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
-        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,100 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 100 tokens.</span></p>
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,200 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 300 tokens.</span></p>
         <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
         <div class="d-llm__ask">
           <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
           <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
-          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 57,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 57 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
         </div>
         <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../reference/operations.md">https://hangarai.dev/docs/reference/operations.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
       </section>
@@ -303,6 +303,9 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <tr><td><code>model_show</code></td><td><code>path</code>* <code>title</code></td><td>Shows a 3D model.</td></tr>
 <tr><td><code>model_snapshot</code></td><td><code>path</code> <code>angle</code> <code>width</code> <code>height</code></td><td>Takes a picture of an open 3D model.</td></tr>
 <tr><td><code>model_close</code></td><td><code>path</code></td><td>Closes a 3D model, or every one of them.</td></tr>
+<tr><td><code>kit_tab_list</code></td><td>–</td><td>The tabs of the kits enabled on the project.</td></tr>
+<tr><td><code>kit_tab_open</code></td><td><code>kit</code>* <code>tab</code>* <code>params</code> <code>reveal</code></td><td>Opens a <a href="../../guides/tabs/">tab</a>, with its params.</td></tr>
+<tr><td><code>kit_tab_close</code></td><td><code>kit</code>* <code>tab</code>* <code>params</code></td><td>Closes a tab.</td></tr>
 </tbody></table></div>
 <div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
 <thead><tr><th>Opération</th><th>Arguments</th><th>Ce qu’elle fait</th></tr></thead>
@@ -312,6 +315,9 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <tr><td><code>model_show</code></td><td><code>path</code>* <code>title</code></td><td>Montre un modèle 3D.</td></tr>
 <tr><td><code>model_snapshot</code></td><td><code>path</code> <code>angle</code> <code>width</code> <code>height</code></td><td>Prend une image d’un modèle 3D ouvert.</td></tr>
 <tr><td><code>model_close</code></td><td><code>path</code></td><td>Ferme un modèle 3D, ou tous.</td></tr>
+<tr><td><code>kit_tab_list</code></td><td>–</td><td>Les onglets des kits activés sur le projet.</td></tr>
+<tr><td><code>kit_tab_open</code></td><td><code>kit</code>* <code>tab</code>* <code>params</code> <code>reveal</code></td><td>Ouvre un <a href="../../guides/tabs/">onglet</a>, avec ses paramètres.</td></tr>
+<tr><td><code>kit_tab_close</code></td><td><code>kit</code>* <code>tab</code>* <code>params</code></td><td>Ferme un onglet.</td></tr>
 </tbody></table></div>
 <h3 id="hangarai-s-services"><a class="d-h" href="#hangarai-s-services"><span data-l="en">HangarAI’s services</span><span data-l="fr">Les services de HangarAI</span></a></h3>
 <div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
@@ -341,8 +347,8 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <tr><td><code>cloud_data</code></td><td><code>folder</code></td><td>Les données du projet gardées chez HangarAI.</td></tr>
 </tbody></table></div>
 <h2 id="the-others"><a class="d-h" href="#the-others"><span data-l="en">The others</span><span data-l="fr">Les autres</span></a></h2>
-<p data-l="en">The board and memory have <a href="../../reference/api/#board">methods of their own</a>, and their tools are not operations. Tabs, workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why.</p>
-<p data-l="fr">Le tableau et la mémoire ont <a href="../../reference/api/#board">leurs propres méthodes</a>, et leurs outils ne sont pas des opérations. Les onglets, les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi.</p>
+<p data-l="en">The board and memory have <a href="../../reference/api/#board">methods of their own</a>, and their tools are not operations. Workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why. <code>workspace_window</code> is refused in V4, which shows every project in one window: there is none to detach. The tabs of kits, <code>kit_tab_*</code>, can be used from Hangar 3.4.14.</p>
+<p data-l="fr">Le tableau et la mémoire ont <a href="../../reference/api/#board">leurs propres méthodes</a>, et leurs outils ne sont pas des opérations. Les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi. <code>workspace_window</code> est refusée dans V4, qui montre tous les projets dans une seule fenêtre : il n’y en a pas à détacher. Les onglets des kits, <code>kit_tab_*</code>, s’utilisent depuis Hangar 3.4.14.</p>
       </div>
     </article>
     <nav class="d-turn" aria-label="Previous and next" data-fr="Précédent et suivant">

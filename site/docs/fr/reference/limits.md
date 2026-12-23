@@ -37,7 +37,9 @@ Chaque méthode échoue avec une `Error`. Son message est une phrase en anglais,
 | Message | Quoi faire |
 | --- | --- |
 | `Workspace is not active` | Une commande native, une action ou `view.show` demande que le projet du kit soit à l’écran. Fais-le depuis une commande que la personne lance. |
-| `No active window` | `window.notify` et les commandes natives demandent une fenêtre de Hangar qui a le focus. Montre aussi la nouvelle dans une vue. |
+| `No active window` | Une commande native demande une fenêtre de Hangar qui a le focus. `window.notify` aussi avant Hangar 3.4.14 : montre aussi la nouvelle dans une vue. |
+| `Hangar has no setting named "<nom>"` | `settings.update` a reçu un nom que `settings.get()` ne donne pas. Rien n’a changé. Depuis Hangar 3.4.14. |
+| `A task needs a title` | `board.create` ou `board.update` a reçu un `title` vide. Depuis Hangar 3.4.14. |
 | `Duplicate command, replacement or shortcut` | Un autre kit du projet l’a déjà, ou tu l’as déclarée deux fois. |
 | `View <target> is already replaced` | Un autre kit remplace cette vue native. |
 | `Tool <name> is already managed by <kit>` | Un autre kit ajoute, change ou cache cet outil. |

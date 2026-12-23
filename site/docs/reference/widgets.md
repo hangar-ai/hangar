@@ -612,7 +612,7 @@ A button with words, an icon, or both. Without `onPress` it is drawn disabled. O
 | `label` | text | Its words. |
 | `icon` | [icon](#icon-names) | An icon before the words. |
 | `kind` | [ButtonKind](#button-kind), `default` when absent | Its look. |
-| `small` | true or false | Read, and not drawn smaller by V4. |
+| `small` | true or false | Drawn smaller, from Hangar 3.4.14. |
 | `tooltip` | text | Words shown on hover. Always give one to a button that is only an icon. |
 | `onPress` | handler | Called on a press. No value. |
 
@@ -654,7 +654,7 @@ A button that opens a list of actions.
 | `label` | text | Its words. Without them the button is three dots. |
 | `icon` | [icon](#icon-names) | An icon before the words. |
 | `kind` | [ButtonKind](#button-kind), `default` when absent | Its look, as a button’s. |
-| `small` | true or false | Read, and not drawn smaller by V4. |
+| `small` | true or false | Drawn smaller, from Hangar 3.4.14. |
 | `items` | list, required | The actions: `{ item: { id, label, hint?, danger?, disabled?, checked? } }`, or `'separator'`. |
 | `onSelect` | handler | Called with `value.text`, the `id` of the action. |
 | `onOpen` | handler | Called when it opens. No value. |
@@ -703,15 +703,15 @@ Several lines of text to type.
 | --- | --- | --- |
 | `id` | text, required | Its own name in the view, so that Hangar keeps its state between two updates. |
 | `value` | text | The text it shows. Give the new one back in your next update. |
-| `placeholder` | text | Read, and not shown by V4. |
+| `placeholder` | text | Shown while the field is empty, from Hangar 3.4.14. |
 | `label` | text | Words above the field. |
 | `hint` | text | A line of help under it. |
 | `error` | text | What is wrong with the value. Draws the field as invalid. |
 | `height` | number | Its height, in pixels. |
 | `fill` | true or false | Takes the height left, in a `page` with `fill`. |
 | `mono` | true or false | In the terminal’s font. |
-| `lineNumbers` | true or false | Read, and not drawn by V4. |
-| `marks` | list | Read, and not drawn by V4. |
+| `lineNumbers` | true or false | The number of each line beside it, from Hangar 3.4.14. Long lines then scroll and do not wrap. |
+| `marks` | list | Lines to point out, from Hangar 3.4.14: `{ line, kind?, label? }`, the first being 1. A bar in the colour of `kind` stands beside the number, and `label` shows when the pointer rests on the line. |
 | `onInput` | handler | Called on each change with `value.text`, the whole text. |
 
 ### `search`
@@ -755,7 +755,7 @@ One value among many, in a list that opens.
 | `selected` | text | The `value` of the chosen option. |
 | `placeholder` | text | Shown while nothing is chosen. |
 | `label` | text | Words above the field. |
-| `width` | [Length](#length) | Read, and not followed by V4. |
+| `width` | [Length](#length) | How wide it is, from Hangar 3.4.14. Wide enough to read when absent. |
 | `onSelect` | handler | Called with `value.text`, the `value` of the option. |
 
 ### `radio`
@@ -970,7 +970,7 @@ One of Hangar’s icons.
 
 ### `image`
 
-A picture. In an extension’s view, V4 does not read the file: it shows `description` in its place. A tab shows the picture.
+A picture, PNG, JPEG, GIF, WebP or SVG, 10 MB at most. In an extension’s view, it is drawn from Hangar 3.4.14: before, `description` stands in its place. It is read once while it is on screen: give a picture that changes another name.
 
 ![The image widget of the example below, drawn by Hangar](https://hangarai.dev/docs/img/widgets/image.webp)
 
@@ -983,7 +983,7 @@ A picture. In an extension’s view, V4 does not read the file: it shows `descri
 
 | Field | Value | What it does |
 | --- | --- | --- |
-| `source` | object, required | `{ kit: 'path' }`, a file of the kit. Tabs also take `data`, `file` and `held`. |
+| `source` | object, required | `{ kit: 'path' }`, a file of the kit, `{ data: 'path' }`, one of its data, or `{ file: 'path' }`, one of the project. Native tabs also take `held`. |
 | `width` | [Length](#length) | How wide it is. |
 | `height` | [Length](#length) | How tall it is. |
 | `fit` | [Fit](#fit), `contain` when absent | How the picture fills its box. `scaleDown` is drawn as `contain`. |
@@ -1058,7 +1058,7 @@ Shapes at positions you choose, in units of your own. A person can draw on it wi
 | `id` | text, required | Its own name in the view, so that Hangar keeps its state between two updates. |
 | `width` | number, required | Its width, in its own units. |
 | `height` | number, required | Its height, in its own units. |
-| `background` | object | A picture under the marks. Not read in an extension’s view. |
+| `background` | object | A picture under the marks, as the `source` of an `image`. From Hangar 3.4.14 in an extension’s view. |
 | `marks` | list | [What is drawn](#canvas-marks), in order. |
 | `zoom` | number | Pixels for one unit. Without it, the canvas fits its width. |
 | `fitHeight` | number | The greatest height it fits in without `zoom`. 480 when absent. |
@@ -1068,7 +1068,7 @@ Shapes at positions you choose, in units of your own. A person can draw on it wi
 | `description` | text | What it shows, on hover. |
 | `onDraw` | handler | Called with `value.mark`, the shape just drawn. |
 | `onPoint` | handler | Called with `value.point`, `{ x, y }`. |
-| `onFit` | handler | Read, and never called by V4. |
+| `onFit` | handler | Without `zoom`, called with `value.number`, the scale it is drawn at, each time that changes. From Hangar 3.4.14. |
 
 #### The marks of a canvas
 
@@ -1166,5 +1166,7 @@ A colour of your own. A name (`red`, `orange`, `yellow`, `green`, `teal`, `blue`
 ### Icons
 
 `alert` `check` `chevron-down` `close` `copy` `info` `lock` `more` `plus` `restart` `search` `updown` `arrow-left` `arrow-right` `arrow-up-right` `chevron-left` `chevron-right` `chevron-up` `minus` `pencil` `trash` `folder` `link` `send` `download` `play` `pause` `stop` `clock` `filter` `undo` `expand` `collapse`
+
+Before Hangar 3.4.14, V4 draws `filter` as `search`, and `arrow-up-right` as `link`.
 
 ![Every icon, drawn by Hangar with its name](https://hangarai.dev/docs/img/widgets/values-icons.webp)

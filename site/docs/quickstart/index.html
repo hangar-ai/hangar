@@ -247,7 +247,7 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
         <div class="d-llm__ask">
           <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
           <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
-          <p class="d-llm__whole"><span data-l="en"><a href="../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../with-an-agent/">Comment s’en servir</a>.</span></p>
+          <p class="d-llm__whole"><span data-l="en"><a href="../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 57,000 tokens. <a href="../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 57 000 tokens. <a href="../with-an-agent/">Comment s’en servir</a>.</span></p>
         </div>
         <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../quickstart.md">https://hangarai.dev/docs/quickstart.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
       </section>
@@ -368,12 +368,14 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <ul data-l="en">
 <li><b>The kit does not start.</b> The reason shows in red on its card.</li>
 <li><b>A command fails.</b> What it threw shows in a message in the top right corner.</li>
-<li><b>Anything else</b>, an error in a view or what you write with <code>console.log</code>, goes to the terminal Hangar was started from. Start it from one while you write a kit.</li>
+<li><b>A view or an event fails.</b> The same, from Hangar 3.4.14. The whole trace of the last error is on the kit’s card, behind <b>Details</b>.</li>
+<li><b>What you write with <code>console.log</code></b> goes to the terminal Hangar was started from. Start it from one while you write a kit.</li>
 </ul>
 <ul data-l="fr">
 <li><b>Le kit ne démarre pas.</b> La raison s’affiche en rouge sur sa carte.</li>
 <li><b>Une commande échoue.</b> Son erreur s’affiche dans un message en haut à droite.</li>
-<li><b>Tout le reste</b>, une erreur dans une vue ou ce que tu écris avec <code>console.log</code>, va dans le terminal depuis lequel Hangar a été lancé. Lance-le depuis un terminal pendant que tu écris un kit.</li>
+<li><b>Une vue ou un événement échoue.</b> Pareil, depuis Hangar 3.4.14. La trace entière de la dernière erreur est sur la carte du kit, derrière <b>Détails</b>.</li>
+<li><b>Ce que tu écris avec <code>console.log</code></b> va dans le terminal depuis lequel Hangar a été lancé. Lance-le depuis un terminal pendant que tu écris un kit.</li>
 </ul>
 <h2 id="next"><a class="d-h" href="#next"><span data-l="en">Next</span><span data-l="fr">Ensuite</span></a></h2>
 <ul data-l="en">

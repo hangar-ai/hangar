@@ -19,7 +19,7 @@ await hangar.commands.register('clean', 'Board · Delete what is done', async ()
 
 Le premier argument est le nom de la commande dans ton kit. Partout ailleurs, elle est connue par son identifiant complet, `<kit id>.clean`. Le second est ce que montre la palette : commence par ce sur quoi elle agit, comme Hangar le fait, pour qu’une recherche la trouve.
 
-Si la fonction lève une erreur, la personne la voit dans un message.
+Si la fonction lève une erreur, la personne la voit dans un message, sous le nom du kit. Depuis Hangar 3.4.14, sa trace entière est sur la carte du kit dans **Réglages › Kits**, derrière **Détails**.
 
 ## Donne-lui un raccourci
 

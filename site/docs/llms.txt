@@ -2,7 +2,7 @@
 
 > A kit adds to HangarAI, a desktop app that runs coding agents side by side in terminals: background code (an extension) with commands, views and MCP tools, tabs, and a plugin of skills, hooks and MCP servers for the agents. These pages say how to write one.
 
-- [Everything in one file](https://hangarai.dev/docs/llms-full.txt): The rules, the types, complete kits, every guide and the reference, about 56,000 tokens. Read this one to write a kit.
+- [Everything in one file](https://hangarai.dev/docs/llms-full.txt): The rules, the types, complete kits, every guide and the reference, about 57,000 tokens. Read this one to write a kit.
 - [The types](https://hangarai.dev/docs/hangar.d.ts): The extension API in TypeScript.
 
 Each page below is Markdown. The French pages are under https://hangarai.dev/docs/fr/.

@@ -239,12 +239,12 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li><a href="#errors"><span data-l="en">Errors</span><span data-l="fr">Erreurs</span></a></li>
 </ul></details>
       <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
-        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 900 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 950 tokens.</span></p>
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,000 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 000 tokens.</span></p>
         <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
         <div class="d-llm__ask">
           <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
           <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
-          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 57,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 57 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
         </div>
         <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../reference/limits.md">https://hangarai.dev/docs/reference/limits.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
       </section>
@@ -306,7 +306,9 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <thead><tr><th>Message</th><th>What to do</th></tr></thead>
 <tbody>
 <tr><td><code>Workspace is not active</code></td><td>A native command, an action or <code>view.show</code> needs the kit’s project on screen. Do it from a command the person runs.</td></tr>
-<tr><td><code>No active window</code></td><td><code>window.notify</code> and native commands need a Hangar window with the focus. Show the news in a view as well.</td></tr>
+<tr><td><code>No active window</code></td><td>A native command needs a Hangar window with the focus. So does <code>window.notify</code> before Hangar 3.4.14: show the news in a view as well.</td></tr>
+<tr><td><code>Hangar has no setting named &quot;&lt;name&gt;&quot;</code></td><td><code>settings.update</code> got a name <code>settings.get()</code> does not give. Nothing was changed. From Hangar 3.4.14.</td></tr>
+<tr><td><code>A task needs a title</code></td><td><code>board.create</code> or <code>board.update</code> got an empty <code>title</code>. From Hangar 3.4.14.</td></tr>
 <tr><td><code>Duplicate command, replacement or shortcut</code></td><td>Another kit of the project has it already, or you registered it twice.</td></tr>
 <tr><td><code>View &lt;target&gt; is already replaced</code></td><td>Another kit replaces this native view.</td></tr>
 <tr><td><code>Tool &lt;name&gt; is already managed by &lt;kit&gt;</code></td><td>Another kit adds, changes or hides this tool.</td></tr>
@@ -324,7 +326,9 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <thead><tr><th>Message</th><th>Quoi faire</th></tr></thead>
 <tbody>
 <tr><td><code>Workspace is not active</code></td><td>Une commande native, une action ou <code>view.show</code> demande que le projet du kit soit à l’écran. Fais-le depuis une commande que la personne lance.</td></tr>
-<tr><td><code>No active window</code></td><td><code>window.notify</code> et les commandes natives demandent une fenêtre de Hangar qui a le focus. Montre aussi la nouvelle dans une vue.</td></tr>
+<tr><td><code>No active window</code></td><td>Une commande native demande une fenêtre de Hangar qui a le focus. <code>window.notify</code> aussi avant Hangar 3.4.14 : montre aussi la nouvelle dans une vue.</td></tr>
+<tr><td><code>Hangar has no setting named &quot;&lt;nom&gt;&quot;</code></td><td><code>settings.update</code> a reçu un nom que <code>settings.get()</code> ne donne pas. Rien n’a changé. Depuis Hangar 3.4.14.</td></tr>
+<tr><td><code>A task needs a title</code></td><td><code>board.create</code> ou <code>board.update</code> a reçu un <code>title</code> vide. Depuis Hangar 3.4.14.</td></tr>
 <tr><td><code>Duplicate command, replacement or shortcut</code></td><td>Un autre kit du projet l’a déjà, ou tu l’as déclarée deux fois.</td></tr>
 <tr><td><code>View &lt;target&gt; is already replaced</code></td><td>Un autre kit remplace cette vue native.</td></tr>
 <tr><td><code>Tool &lt;name&gt; is already managed by &lt;kit&gt;</code></td><td>Un autre kit ajoute, change ou cache cet outil.</td></tr>

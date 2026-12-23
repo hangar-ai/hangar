@@ -37,7 +37,8 @@ Hangar’s first line is `activate`:
 | Method | `params` |  |
 | --- | --- | --- |
 | `host.ready` | none | Say it once, when all is registered. Within 30 seconds. |
-| `host.failed` | a text | You cannot start. The kit’s card shows the text, 1,000 characters at most, and the process is stopped. |
+| `host.failed` | a text or, from Hangar 3.4.14, `message` and `trace` | You cannot go on. The kit’s card shows the message, 1,000 characters at most, with the trace behind **Details**, and the process is stopped. |
+| `host.error` | `where`, `message`, `trace` | From Hangar 3.4.14. Something failed and you go on: the person reads the message, your kit’s card keeps both. `where` is `command`, `view` or `event`. |
 
 `{ "event": "deactivate" }` asks you to stop. The input closes right after, and the process is killed half a second later. Ending on your own, or closing your output, is a failure: the kit stays stopped until a reload.
 

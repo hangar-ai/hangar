@@ -2,7 +2,7 @@
 
 A tab is a page of your kit, beside the terminals. It is isolated from the computer, and reaches Hangar through a few methods, each with its permission.
 
-> **Note.** A tab is an HTML page. It opens in Hangar v3, the default app. The V4 preview does not show HTML tabs: to draw in V4, write a [view](https://hangarai.dev/docs/guides/views.md) or a [native tab](https://hangarai.dev/docs/guides/native-tabs.md).
+> **Note.** A tab is an HTML page. It opens in Hangar v3, the default app. The V4 preview does not show HTML tabs. From Hangar 3.4.14, its **Kits** menu says so beside them. To draw in V4, write a [view](https://hangarai.dev/docs/guides/views.md) or a [native tab](https://hangarai.dev/docs/guides/native-tabs.md).
 
 ## A first tab
 

@@ -130,7 +130,8 @@ Choose **Reload extension** once more and type your focus again: it lives in mem
 
 - **The kit does not start.** The reason shows in red on its card.
 - **A command fails.** What it threw shows in a message in the top right corner.
-- **Anything else**, an error in a view or what you write with `console.log`, goes to the terminal Hangar was started from. Start it from one while you write a kit.
+- **A view or an event fails.** The same, from Hangar 3.4.14. The whole trace of the last error is on the kit’s card, behind **Details**.
+- **What you write with `console.log`** goes to the terminal Hangar was started from. Start it from one while you write a kit.
 
 ## Next
 

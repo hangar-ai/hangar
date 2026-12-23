@@ -41,6 +41,9 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 | `model_show` | `path`* `title` | Montre un modèle 3D. |
 | `model_snapshot` | `path` `angle` `width` `height` | Prend une image d’un modèle 3D ouvert. |
 | `model_close` | `path` | Ferme un modèle 3D, ou tous. |
+| `kit_tab_list` | – | Les onglets des kits activés sur le projet. |
+| `kit_tab_open` | `kit`* `tab`* `params` `reveal` | Ouvre un [onglet](https://hangarai.dev/docs/fr/guides/tabs.md), avec ses paramètres. |
+| `kit_tab_close` | `kit`* `tab`* `params` | Ferme un onglet. |
 
 ### Les services de HangarAI
 
@@ -58,4 +61,4 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 
 ## Les autres
 
-Le tableau et la mémoire ont [leurs propres méthodes](https://hangarai.dev/docs/fr/reference/api.md#board), et leurs outils ne sont pas des opérations. Les onglets, les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi.
+Le tableau et la mémoire ont [leurs propres méthodes](https://hangarai.dev/docs/fr/reference/api.md#board), et leurs outils ne sont pas des opérations. Les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi. `workspace_window` est refusée dans V4, qui montre tous les projets dans une seule fenêtre : il n’y en a pas à détacher. Les onglets des kits, `kit_tab_*`, s’utilisent depuis Hangar 3.4.14.

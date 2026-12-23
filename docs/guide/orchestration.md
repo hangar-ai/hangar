@@ -290,6 +290,9 @@ as they are, and the card stays, to make a new one.
   to land, each plan's status.
 - **Ask it to pass an instruction on.** It is queued for that project's orchestrator, and a
   sleeping workspace wakes up.
+- **Ask it for a project on another machine:** « make a workspace on PC-Salon », « clone
+  acme/shop on my VPS ». It knows [your computers](computers.md) and your servers, which are
+  connected and which agents each has, and works with their projects as with the ones here.
 - **It speaks up only for what waits for you:** an agent waiting for an answer or a
   permission, a task marked needs-you, a delivery ready to land, a board whose tasks are all
   done.

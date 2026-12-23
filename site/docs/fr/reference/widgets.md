@@ -612,7 +612,7 @@ Un bouton avec des mots, une icône, ou les deux. Sans `onPress`, il est dessin�
 | `label` | texte | Ses mots. |
 | `icon` | [icône](#icon-names) | Une icône avant les mots. |
 | `kind` | [ButtonKind](#button-kind), `default` par défaut | Son aspect. |
-| `small` | vrai ou faux | Lu, mais V4 ne le dessine pas plus petit. |
+| `small` | vrai ou faux | Dessiné plus petit, depuis Hangar 3.4.14. |
 | `tooltip` | texte | Des mots affichés au survol. Donnes-en toujours à un bouton qui n’est qu’une icône. |
 | `onPress` | gestionnaire | Appelé quand on clique. Aucune valeur. |
 
@@ -654,7 +654,7 @@ Un bouton qui ouvre une liste d’actions.
 | `label` | texte | Ses mots. Sans eux, le bouton est trois points. |
 | `icon` | [icône](#icon-names) | Une icône avant les mots. |
 | `kind` | [ButtonKind](#button-kind), `default` par défaut | Son aspect, comme celui d’un bouton. |
-| `small` | vrai ou faux | Lu, mais V4 ne le dessine pas plus petit. |
+| `small` | vrai ou faux | Dessiné plus petit, depuis Hangar 3.4.14. |
 | `items` | liste, obligatoire | Les actions : `{ item: { id, label, hint?, danger?, disabled?, checked? } }`, ou `'separator'`. |
 | `onSelect` | gestionnaire | Appelé avec `value.text`, le `id` de l’action. |
 | `onOpen` | gestionnaire | Appelé quand il s’ouvre. Aucune valeur. |
@@ -703,15 +703,15 @@ Plusieurs lignes de texte à taper.
 | --- | --- | --- |
 | `id` | texte, obligatoire | Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour. |
 | `value` | texte | Le texte affiché. Redonne le nouveau à ta prochaine mise à jour. |
-| `placeholder` | texte | Lu, mais V4 ne l’affiche pas. |
+| `placeholder` | texte | Affiché tant que le champ est vide, depuis Hangar 3.4.14. |
 | `label` | texte | Les mots au-dessus du champ. |
 | `hint` | texte | Une ligne d’aide en dessous. |
 | `error` | texte | Ce qui ne va pas dans la valeur. Le champ s’affiche en erreur. |
 | `height` | nombre | Sa hauteur, en pixels. |
 | `fill` | vrai ou faux | Prend la hauteur qui reste, dans une `page` avec `fill`. |
 | `mono` | vrai ou faux | Dans la police du terminal. |
-| `lineNumbers` | vrai ou faux | Lu, mais V4 ne les dessine pas. |
-| `marks` | liste | Lu, mais V4 ne les dessine pas. |
+| `lineNumbers` | vrai ou faux | Le numéro de chaque ligne à côté d’elle, depuis Hangar 3.4.14. Les longues lignes défilent alors au lieu de passer à la ligne. |
+| `marks` | liste | Des lignes à signaler, depuis Hangar 3.4.14 : `{ line, kind?, label? }`, la première étant 1. Une barre de la couleur de `kind` se place à côté du numéro, et `label` s’affiche quand le pointeur reste sur la ligne. |
 | `onInput` | gestionnaire | Appelé à chaque changement avec `value.text`, tout le texte. |
 
 ### `search`
@@ -755,7 +755,7 @@ Une valeur parmi beaucoup, dans une liste qui s’ouvre.
 | `selected` | texte | Le `value` de l’option choisie. |
 | `placeholder` | texte | Affiché tant que rien n’est choisi. |
 | `label` | texte | Les mots au-dessus du champ. |
-| `width` | [Length](#length) | Lu, mais V4 ne le suit pas. |
+| `width` | [Length](#length) | Sa largeur, depuis Hangar 3.4.14. Assez large pour lire par défaut. |
 | `onSelect` | gestionnaire | Appelé avec `value.text`, le `value` de l’option. |
 
 ### `radio`
@@ -970,7 +970,7 @@ Une des icônes de Hangar.
 
 ### `image`
 
-Une image. Dans la vue d’une extension, V4 ne lit pas le fichier : il affiche `description` à la place. Un onglet affiche l’image.
+Une image, PNG, JPEG, GIF, WebP ou SVG, de 10 Mo au plus. Dans la vue d’une extension, elle est dessinée depuis Hangar 3.4.14 : avant, `description` prend sa place. Elle est lue une fois tant qu’elle est à l’écran : donne un autre nom à une image qui change.
 
 ![Le widget image de l’exemple ci-dessous, dessiné par Hangar](https://hangarai.dev/docs/img/widgets/image.webp)
 
@@ -983,7 +983,7 @@ Une image. Dans la vue d’une extension, V4 ne lit pas le fichier : il affiche 
 
 | Champ | Valeur | Ce qu’il fait |
 | --- | --- | --- |
-| `source` | objet, obligatoire | `{ kit: 'chemin' }`, un fichier du kit. Les onglets prennent aussi `data`, `file` et `held`. |
+| `source` | objet, obligatoire | `{ kit: 'chemin' }`, un fichier du kit, `{ data: 'chemin' }`, un de ses données, ou `{ file: 'chemin' }`, un du projet. Les onglets natifs prennent aussi `held`. |
 | `width` | [Length](#length) | Sa largeur. |
 | `height` | [Length](#length) | Sa hauteur. |
 | `fit` | [Fit](#fit), `contain` par défaut | Comment l’image remplit sa case. `scaleDown` est dessiné comme `contain`. |
@@ -1058,7 +1058,7 @@ Des formes aux positions que tu choisis, dans tes propres unités. On peut dessi
 | `id` | texte, obligatoire | Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour. |
 | `width` | nombre, obligatoire | Sa largeur, dans ses propres unités. |
 | `height` | nombre, obligatoire | Sa hauteur, dans ses propres unités. |
-| `background` | objet | Une image sous les tracés. Pas lue dans la vue d’une extension. |
+| `background` | objet | Une image sous les tracés, comme la `source` d’une `image`. Depuis Hangar 3.4.14 dans la vue d’une extension. |
 | `marks` | liste | [Ce qui est dessiné](#canvas-marks), dans l’ordre. |
 | `zoom` | nombre | Le nombre de pixels d’une unité. Sans lui, le dessin tient dans sa largeur. |
 | `fitHeight` | nombre | La plus grande hauteur qu’il prend sans `zoom`. 480 par défaut. |
@@ -1068,7 +1068,7 @@ Des formes aux positions que tu choisis, dans tes propres unités. On peut dessi
 | `description` | texte | Ce qu’il montre, au survol. |
 | `onDraw` | gestionnaire | Appelé avec `value.mark`, la forme qui vient d’être dessinée. |
 | `onPoint` | gestionnaire | Appelé avec `value.point`, `{ x, y }`. |
-| `onFit` | gestionnaire | Lu, mais V4 ne l’appelle jamais. |
+| `onFit` | gestionnaire | Sans `zoom`, appelé avec `value.number`, l’échelle à laquelle il est dessiné, chaque fois qu’elle change. Depuis Hangar 3.4.14. |
 
 #### Les tracés d’un dessin
 
@@ -1166,5 +1166,7 @@ Une couleur à toi. Un nom (`red`, `orange`, `yellow`, `green`, `teal`, `blue`, 
 ### Icônes
 
 `alert` `check` `chevron-down` `close` `copy` `info` `lock` `more` `plus` `restart` `search` `updown` `arrow-left` `arrow-right` `arrow-up-right` `chevron-left` `chevron-right` `chevron-up` `minus` `pencil` `trash` `folder` `link` `send` `download` `play` `pause` `stop` `clock` `filter` `undo` `expand` `collapse`
+
+Avant Hangar 3.4.14, V4 dessine `filter` comme `search`, et `arrow-up-right` comme `link`.
 
 ![Chaque icône, dessinée par Hangar avec son nom](https://hangarai.dev/docs/img/widgets/values-icons.webp)

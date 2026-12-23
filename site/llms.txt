@@ -4,7 +4,7 @@
 
 ## Write a kit
 
-- [The whole documentation in one file](https://hangarai.dev/docs/llms-full.txt): Everything needed to write a Hangar kit, about 56,000 tokens: the rules, the types, complete kits, the reference.
+- [The whole documentation in one file](https://hangarai.dev/docs/llms-full.txt): Everything needed to write a Hangar kit, about 57,000 tokens: the rules, the types, complete kits, the reference.
 - [The pages of the documentation](https://hangarai.dev/docs/llms.txt): Each page as Markdown, with a line on what it holds.
 - [Quickstart](https://hangarai.dev/docs/quickstart.md): From an empty folder to a Hangar kit with a command, a view and an MCP tool, in five minutes.
 - [Extension API](https://hangarai.dev/docs/reference/api.md): Every method of the object Hangar gives to a Node.js extension, with its arguments, its answer and its errors.

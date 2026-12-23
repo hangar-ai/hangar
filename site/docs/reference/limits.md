@@ -37,7 +37,9 @@ Every method rejects with an `Error`. Its message is a sentence in English, made
 | Message | What to do |
 | --- | --- |
 | `Workspace is not active` | A native command, an action or `view.show` needs the kit’s project on screen. Do it from a command the person runs. |
-| `No active window` | `window.notify` and native commands need a Hangar window with the focus. Show the news in a view as well. |
+| `No active window` | A native command needs a Hangar window with the focus. So does `window.notify` before Hangar 3.4.14: show the news in a view as well. |
+| `Hangar has no setting named "<name>"` | `settings.update` got a name `settings.get()` does not give. Nothing was changed. From Hangar 3.4.14. |
+| `A task needs a title` | `board.create` or `board.update` got an empty `title`. From Hangar 3.4.14. |
 | `Duplicate command, replacement or shortcut` | Another kit of the project has it already, or you registered it twice. |
 | `View <target> is already replaced` | Another kit replaces this native view. |
 | `Tool <name> is already managed by <kit>` | Another kit adds, changes or hides this tool. |

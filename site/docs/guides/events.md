@@ -34,7 +34,7 @@ hangar.on('agent.event', async ({ pane, event }) => {
 })
 ```
 
-`window.notify` fails when the person is in another program, hence the `catch`.
+`window.notify` fails when Hangar’s window is closed, hence the `catch`. Before Hangar 3.4.14, it also fails when the person is in another program.
 
 | To know that an agent | Look for |
 | --- | --- |

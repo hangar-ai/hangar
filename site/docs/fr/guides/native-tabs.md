@@ -155,8 +155,9 @@ cp target/wasm32-unknown-unknown/release/team_native_tab.wasm ../team.wasm
 
 Ouvre ensuite **Réglages › Kits**, ajoute le dossier et active le kit. La façon d’ouvrir l’onglet dépend de la version :
 
-- Dans v3, la personne l’ouvre depuis le menu **Kits** du projet ou depuis la palette. Après chaque compilation, recharge l’onglet depuis sa barre.
-- Dans l’aperçu V4, un agent l’ouvre avec `kit_tab_open`, ou un [hook](https://hangarai.dev/docs/fr/guides/agents.md#open-a-tab-from-a-hook) le fait. Aucun menu ne l’ouvre pour l’instant : demande « l’onglet Team » à ton agent. Après chaque compilation, ferme l’onglet et redemande-le.
+- Dans v3, la personne l’ouvre depuis le menu **Kits** du projet ou avec **Ouvrir l’onglet de kit Team** dans la palette. Après chaque compilation, recharge l’onglet depuis sa barre.
+- Dans l’aperçu V4, depuis Hangar 3.4.14, la personne l’ouvre depuis le bouton **Kits** de la barre de titre, depuis la carte du kit dans **Réglages › Kits**, ou avec **Ouvrir l’onglet de kit Team** dans la palette. Dans une version plus ancienne, demande « l’onglet Team » à ton agent. Après chaque compilation, ferme l’onglet et rouvre-le.
+- Dans les deux, un agent l’ouvre avec `kit_tab_open`, ou un [hook](https://hangarai.dev/docs/fr/guides/agents.md#open-a-tab-from-a-hook) le fait. Dans V4, une [extension](https://hangarai.dev/docs/fr/reference/operations.md) le peut aussi, depuis Hangar 3.4.14.
 
 > **Attention.** Compile pour `wasm32-unknown-unknown`, sans `wasm-bindgen`. Hangar refuse un module fait pour WASI ou pour un navigateur.
 

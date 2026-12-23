@@ -387,6 +387,11 @@ For example, on a 7.1 machine: a 4-minute check costs 28.4 credits on a machine 
 up. From nothing, add about 2 minutes of start, the cache's traffic (about 19 credits for
 1.5 GB on a host at 0.013 $ a GB) and the 2 minutes kept: about 76 credits.
 
+The receipt of a run says its own cost, then what the machine kept after it costs at most,
+when it is kept: `machine kept 2 min for your next run, at most 30.7 credits more (7.1 a
+minute, and the cache it saves)`. The day's line in the history is both together, and its
+receipt says how much was not your runs.
+
 **What a run holds.** Before it starts, a run holds the most it can cost: your limit ×
 (its time limit + 3 minutes of start + its keep time), plus 30 credits of traffic. That
 is 467.5 credits for 30 minutes on 32 threads. It is charged what it used, never more,

@@ -58,7 +58,7 @@ const view = await hangar.window.createView('find', 'Find', 'inspector', draw(),
 - Un champ affiche toujours le `value` que tu lui donnes. À chaque `onInput`, garde le texte et mets la vue à jour avec, comme ci-dessus. Sans cette mise à jour, ce que la personne tape est effacé.
 - Donne un `id` à un champ, une table, un arbre ou une zone qui défile. Hangar garde sous ce nom le curseur, le tri et la position.
 
-> **Note.** Une erreur dans ta fonction ne s’affiche nulle part à l’écran : elle va sur la sortie d’erreur, que tu vois quand tu lances Hangar depuis un terminal. Attrape ce qui peut échouer et dis-le, avec un [`banner`](https://hangarai.dev/docs/fr/reference/widgets.md#banner) ou [`window.notify`](https://hangarai.dev/docs/fr/reference/api.md#window.notify).
+> **Note.** Depuis Hangar 3.4.14, une erreur dans ta fonction s’affiche à l’écran sous le nom du kit, et sa trace entière est sur la carte du kit dans **Réglages › Kits**, derrière **Détails**. Dans une version plus ancienne, elle va dans le terminal depuis lequel Hangar a été lancé, et nulle part ailleurs. Pour ce qui peut échouer, un [`banner`](https://hangarai.dev/docs/fr/reference/widgets.md#banner) dans la vue en dit plus.
 
 ## Emplacements
 

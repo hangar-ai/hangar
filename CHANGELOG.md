@@ -10,9 +10,49 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.4.14] - 2026-12-23
+
 ### Added
 
-- **The documentation of kits is on the site**, at [hangarai.dev/docs](https://hangarai.dev/docs/): a quickstart, guides, recipes to download and a complete reference of extensions, tabs and plugins, in English and French. For your agents: every page as Markdown, and [everything in one file](https://hangarai.dev/docs/llms-full.txt) from which they can write a kit.
+- **V4 welcomes you like Hangar v3.** The first start asks to sign in (GitHub, Enterprise SSO, or a code for a computer whose browser cannot come back), and your 14 days start by themselves, with no card. The title bar says how many days are left. Already signed in, or coming from v3, you see nothing new. If you used V4 without an account, it says why it asks now, and your projects, panes and conversations are where you left them.
+- **V4: plans, credits and pay as you go**, with today's prices. When the trial or a subscription is over, V4 opens on the plans, as v3 does: your projects and conversations stay on your computer, untouched, and a purchase in the browser opens it within seconds. Settings › HangarAI account shows your plan and your credits, and leads to managing them.
+- **V4: your organization's rules apply**: the agents it allows, a worktree for every worker, workers that ask, zero cloud and the oldest version it takes, in the same words as v3.
+- **V4: your agents make images, share links and cloud runs.** What they make shows in the chat as it happens: the image beside its price, the link to copy or open, the machine at work with its cost and a button to stop it. When one is not made, the chat says why and what to do. In "Needs you", the card of an agent that asks to spend says who, for what, how much and what is left of today's budget. Nothing is spent before you answer.
+- **V4: a server over SSH is worked on like your own computer.** Add it on the Computers page: each step shows, then its projects open in V4, with their terminals, agents, chat, files and board. Make a project there, switch the server off without losing sight of its projects, or remove it, with hangar-node or without. A project that v3 drove there moves to the server in one click, and its agents keep working when this computer is off.
+- **V4: agents of another computer or a server are answered from their chat**: allow, refuse, choose or type an answer, also when they asked before you connected. Files and pictures dropped, picked or pasted go there with the message.
+- **Your agents make projects on your other computers and your servers.** Tell the project manager, or any agent, "clone acme/shop on my VPS" or "make a workspace on PC-Salon": that machine makes it itself, and it appears under it here. A repository that is not yours waits for your word in "Needs you". Both machines need this version. The project manager also reads, writes to, opens, restarts and closes the panes of your connected machines, which V4 refused.
+- **V4: install and sign in your coding agents without leaving Hangar.** One click installs Claude Code, Codex, OpenCode or Antigravity with its maker's own installer, on Windows, macOS and Linux, then opens its sign-in; you see it move, and why when it fails. With no agent at all, the first screen starts there.
+- **V4: open a project from its Git address**, https or ssh, and see the clone move. When it cannot, it says why in plain words and keeps what you typed. An agent can ask for it too, and you answer in "Needs you".
+- **The computer stays awake while your agents work.** New, and on by default: it does not fall asleep by itself while an agent works or a delivery is checked. The screen still turns off, and closing the lid or asking for sleep still works. Settings › General turns it off, in both windows. V4 also has "Keep this PC awake" (Settings › Mobile) and "Keep awake while driven" (Computers).
+- **V4: removing a project says what you would lose first**: the agents at work, the messages waiting for them, the branches that did not land and the files not committed. "Cancel" is the default answer. No folder is ever deleted.
+- **V4: you open a kit's tab yourself**, from the **Kits** button of the title bar or the command palette. An extension opens its kit's tabs too (`kit_tab_open`).
+- **The documentation of kits is on the site**, at [hangarai.dev/docs](https://hangarai.dev/docs/): a quickstart, guides, recipes to download and a complete reference, in English and French, and [everything in one file](https://hangarai.dev/docs/llms-full.txt) for your agents.
+
+### Fixed
+
+- **V4: Claude Code has Hangar's tools in every project**, the board, the memory and the rest, with nothing to connect. Nothing is written in your configuration or the project's. Settings › MCP servers turns them off for a project, or on again. A kit's MCP servers reach Codex too.
+- **V4: idle agents are put to sleep**, as Settings › General says: a workspace nobody uses frees its memory, says "asleep", and its agents pick up their conversations when you open it or write to it. A command, a monitor, a wake-up or a subagent left in the background, or words not sent yet, keep it awake. When you put a workspace to sleep yourself and something may be lost, a sentence says what.
+- **V4: a message to an agent that is not there** (not started, stopped, not installed, no account) is kept and leaves once that agent runs, and the sender is told that it waits and why. The same for an answer to a worker, for what the project manager passes on and for a note sent from Git.
+- **V4: "Send after dictating" works**, in the chat and in a terminal, and your statistics can be synced from Settings › HangarAI account.
+- **V4: an Antigravity worker can start.** The card that connects it is in "Needs you", and takes you to its sign-in or installation when that is what is missing.
+- **V4, other computers and servers:** the same state is said everywhere, an agent that failed or reached its limit is seen as soon as you connect, a worker stopped or a pane closed on a server ends there too, and why a message did not arrive is said in your language.
+- **V4: without a network, behind a hotel's sign-in page or with our server down**, Hangar opens on the last answer it had, for 72 hours, and says so.
+- **V4: Esc closes Settings every time, and closing the window asks once.** The version is at the foot of Settings' list. With the chat clicked outside its message box, what you type goes in the box. Pictures pasted together keep their order.
+- When two agents ask to spend at once, a double-click on "Allow once" answers the first one only.
+- V4: signing out or removing an account names and restarts the Hangar Harness agents that run on it too. An account you sign out goes from the model lists at once, and the model shown for a new agent is the one it really starts on.
+- Kits, in V4: an extension starts with Node.js 18, pictures and a canvas's background load, small buttons, menus, list widths and text areas are drawn, and a kit's failure says which kit and what went wrong, with the whole trace under **Details**. A setting Hangar does not have and a task without a title are refused, with what to send instead.
+- **A delivery whose check is red, or could not run, is no longer closed as done.** When the build machine went away while Hangar looked for which delivery broke the branch, the tasks ended "done" with the branch still red. Now they stay open, Hangar says what it waits for and goes on by itself, even after a restart. Only the delivery that breaks the check is undone, never one on a guess, and the worker and the orchestrator are always told.
+- **A worker's unsaved work is not closed with its delivery.** When its folder holds changes that were never committed, the pane and the folder stay, and you are told which files. A task deleted or marked done while its delivery is checked is told too when the landing is undone.
+- **What a hosted server did comes back in your project**, where you left it: the branch, the commits, the work not committed, and secret files such as `.env`. Nothing here is written over: when both sides changed, both are kept and a notice says what and where until you have read it. One over 100 MB does not come back, and Hangar says which.
+- Cloud: the history names every service, the pages say "hosted server" everywhere, and a run's receipt says what the machine kept for your next run costs.
+- **Windows: a terminal keeps every line when its window is resized.** Lines could disappear when it was made wider or taller. An agent that reads another pane sees the same lines as you.
+- Windows: the installer says that it is opening HangarAI as soon as you click Launch, and the classic window opens clear of the taskbar on a small screen.
+- **Linux without a graphics card** (Ubuntu 22.04, Debian 12): HangarAI's window shows. It stayed black, without a word. When no graphics driver is installed at all, V4 says what to install.
+- Linux: the sleep you ask for yourself is no longer refused while Hangar keeps the computer awake, and without `ps` a stopped kit command or sign-in leaves no program behind.
+- **Hangar Mobile, back sooner.** When the PC changes network, or wakes from a short sleep, the phone reaches it again in seconds instead of up to half a minute. A pairing code that expired or was used says so, **New code** gives another one, and a notification still goes away after HangarAI restarted.
+- Your computers: a pairing that fails says why, and a connection that drops says what to check.
+- The classic window: an agent that stopped on an error or a usage limit says so in its pane's header. It said “Finished — your turn”. An agent that could not start is no longer shown as done.
+- `hangar-ai account sign-out` on a computer without a keychain no longer says that something went wrong when it worked, a computer without a name is listed under its model instead of "localhost", and a server whose hangar-node is brought up to date says so, instead of “Installing”.
 
 ## [3.4.13] - 2026-12-23
 

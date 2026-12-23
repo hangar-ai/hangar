@@ -41,6 +41,9 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 | `model_show` | `path`* `title` | Shows a 3D model. |
 | `model_snapshot` | `path` `angle` `width` `height` | Takes a picture of an open 3D model. |
 | `model_close` | `path` | Closes a 3D model, or every one of them. |
+| `kit_tab_list` | – | The tabs of the kits enabled on the project. |
+| `kit_tab_open` | `kit`* `tab`* `params` `reveal` | Opens a [tab](https://hangarai.dev/docs/guides/tabs.md), with its params. |
+| `kit_tab_close` | `kit`* `tab`* `params` | Closes a tab. |
 
 ### HangarAI’s services
 
@@ -58,4 +61,4 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 
 ## The others
 
-The board and memory have [methods of their own](https://hangarai.dev/docs/reference/api.md#board), and their tools are not operations. Tabs, workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why.
+The board and memory have [methods of their own](https://hangarai.dev/docs/reference/api.md#board), and their tools are not operations. Workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why. `workspace_window` is refused in V4, which shows every project in one window: there is none to detach. The tabs of kits, `kit_tab_*`, can be used from Hangar 3.4.14.

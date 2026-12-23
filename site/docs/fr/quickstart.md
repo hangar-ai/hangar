@@ -130,7 +130,8 @@ Choisis encore **Recharger l’extension** et retape ton focus : il vit en mémo
 
 - **Le kit ne démarre pas.** La raison s’affiche en rouge sur sa carte.
 - **Une commande échoue.** Son erreur s’affiche dans un message en haut à droite.
-- **Tout le reste**, une erreur dans une vue ou ce que tu écris avec `console.log`, va dans le terminal depuis lequel Hangar a été lancé. Lance-le depuis un terminal pendant que tu écris un kit.
+- **Une vue ou un événement échoue.** Pareil, depuis Hangar 3.4.14. La trace entière de la dernière erreur est sur la carte du kit, derrière **Détails**.
+- **Ce que tu écris avec `console.log`** va dans le terminal depuis lequel Hangar a été lancé. Lance-le depuis un terminal pendant que tu écris un kit.
 
 ## Ensuite
 

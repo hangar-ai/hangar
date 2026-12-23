@@ -124,8 +124,8 @@ export async function activate(hangar) {
 
 - The person sees the error a command throws. Write it for them.
 - Listeners do not wait for each other: a second event can come while the first is still at an `await`.
-- An error in the listener of a view or of an event is shown to nobody. Catch it, then say it with `window.notify` or in the view.
-- `window.notify` fails when the person is in another program. `view.show()` and the native commands fail when another project is on screen. Call all three from a command or a click, never in `activate`.
+- From Hangar 3.4.14, the person also sees an error of the listener of a view or of an event. Before, nobody does: catch it, then say it with `window.notify` or in the view.
+- `window.notify` fails when Hangar’s window is closed and, before Hangar 3.4.14, when the person is in another program. `view.show()` and the native commands fail when another project is on screen. Call all three from a command or a click, never in `activate`.
 - In a timer or an event, add `.catch(() => {})` to them.
 - A promise that fails with nobody to catch it stops the kit. Await it, or give it a `.catch`.
 
@@ -214,6 +214,7 @@ export interface CommandOptions {
 }
 export type Column = 'todo' | 'doing' | 'review' | 'done'
 export type TaskInput = {
+  /** What is to be done. From Hangar 3.4.14, an empty one is refused. */
   title: string
   description?: string
   /** todo when absent. */
@@ -345,6 +346,14 @@ export interface ExtensionContext {
   }
   on<E extends keyof Events>(name: E, listener: (event: Events[E]) => void | Promise<void>): Disposable
   request<T = Json>(method: string, params?: Params): Promise<T>
+  /**
+   * An operation an agent has as a Hangar tool, on this project. From
+   * Hangar 3.4.14, whatever it writes or opens is signed with the kit's name,
+   * and kit_tab_list, kit_tab_open and kit_tab_close reach the tabs of every
+   * kit enabled here.
+   * workspace_window is refused: Hangar 4 shows every workspace in one window,
+   * so there is none to detach.
+   */
   control<T = Json>(operation: string, args?: Params): Promise<T>
   workspace: {
     readonly id: string
@@ -353,6 +362,7 @@ export interface ExtensionContext {
   }
   settings: {
     get(): Promise<Params>
+    /** The names get() answers. From Hangar 3.4.14, an unknown one is refused, and nothing changes. */
     update(patch: Params): Promise<void>
   }
   commands: {
@@ -363,6 +373,7 @@ export interface ExtensionContext {
     executeNative(id: string): Promise<void>
   }
   window: {
+    /** A toast under the kit's name. Before Hangar 3.4.14, it fails when Hangar is not in front. */
     notify(message: string): Promise<void>
     listNativeViews(): Promise<{ id: string, title: string, slot: Exclude<ViewSlot, 'overlay'> | 'canvas' }[]>
     /** Replace a native view in its existing location until disposal. */
@@ -1687,7 +1698,7 @@ Shared fields: `onPress`
 - `label` (text): Its words.
 - `icon` (icon): An icon before the words.
 - `kind` (ButtonKind, `default` when absent): Its look.
-- `small` (true or false): Read, and not drawn smaller by V4.
+- `small` (true or false): Drawn smaller, from Hangar 3.4.14.
 - `tooltip` (text): Words shown on hover. Always give one to a button that is only an icon.
 
 #### `link`
@@ -1721,7 +1732,7 @@ A button that opens a list of actions.
 - `label` (text): Its words. Without them the button is three dots.
 - `icon` (icon): An icon before the words.
 - `kind` (ButtonKind, `default` when absent): Its look, as a button’s.
-- `small` (true or false): Read, and not drawn smaller by V4.
+- `small` (true or false): Drawn smaller, from Hangar 3.4.14.
 - `items` (list, required): The actions: `{ item: { id, label, hint?, danger?, disabled?, checked? } }`, or `'separator'`.
 - `onSelect` (handler): Called with `value.text`, the `id` of the action.
 - `onOpen` (handler): Called when it opens. No value.
@@ -1761,14 +1772,14 @@ Several lines of text to type.
 Shared fields: `value` `mono` `onInput`
 
 - `id` (text, required): Its own name in the view, so that Hangar keeps its state between two updates.
-- `placeholder` (text): Read, and not shown by V4.
+- `placeholder` (text): Shown while the field is empty, from Hangar 3.4.14.
 - `label` (text): Words above the field.
 - `hint` (text): A line of help under it.
 - `error` (text): What is wrong with the value. Draws the field as invalid.
 - `height` (number): Its height, in pixels.
 - `fill` (true or false): Takes the height left, in a `page` with `fill`.
-- `lineNumbers` (true or false): Read, and not drawn by V4.
-- `marks` (list): Read, and not drawn by V4.
+- `lineNumbers` (true or false): The number of each line beside it, from Hangar 3.4.14. Long lines then scroll and do not wrap.
+- `marks` (list): Lines to point out, from Hangar 3.4.14: `{ line, kind?, label? }`, the first being 1. A bar in the colour of `kind` stands beside the number, and `label` shows when the pointer rests on the line.
 
 #### `search`
 
@@ -1803,7 +1814,7 @@ One value among many, in a list that opens.
 - `selected` (text): The `value` of the chosen option.
 - `placeholder` (text): Shown while nothing is chosen.
 - `label` (text): Words above the field.
-- `width` (Length): Read, and not followed by V4.
+- `width` (Length): How wide it is, from Hangar 3.4.14. Wide enough to read when absent.
 - `onSelect` (handler): Called with `value.text`, the `value` of the option.
 
 #### `radio`
@@ -1982,7 +1993,7 @@ Shared fields: `tone`
 
 #### `image`
 
-A picture. In an extension’s view, V4 does not read the file: it shows `description` in its place. A tab shows the picture.
+A picture, PNG, JPEG, GIF, WebP or SVG, 10 MB at most. In an extension’s view, it is drawn from Hangar 3.4.14: before, `description` stands in its place. It is read once while it is on screen: give a picture that changes another name.
 
 ```js
 {
@@ -1993,7 +2004,7 @@ A picture. In an extension’s view, V4 does not read the file: it shows `descri
 
 Shared fields: `width` `height`
 
-- `source` (object, required): `{ kit: 'path' }`, a file of the kit. Tabs also take `data`, `file` and `held`.
+- `source` (object, required): `{ kit: 'path' }`, a file of the kit, `{ data: 'path' }`, one of its data, or `{ file: 'path' }`, one of the project. Native tabs also take `held`.
 - `fit` (Fit, `contain` when absent): How the picture fills its box. `scaleDown` is drawn as `contain`.
 - `description` (text): What it shows, in words.
 
@@ -2055,7 +2066,7 @@ Shapes at positions you choose, in units of your own. A person can draw on it wi
 - `id` (text, required): Its own name in the view, so that Hangar keeps its state between two updates.
 - `width` (number, required): Its width, in its own units.
 - `height` (number, required): Its height, in its own units.
-- `background` (object): A picture under the marks. Not read in an extension’s view.
+- `background` (object): A picture under the marks, as the `source` of an `image`. From Hangar 3.4.14 in an extension’s view.
 - `marks` (list): What is drawn, in order.
 - `zoom` (number): Pixels for one unit. Without it, the canvas fits its width.
 - `fitHeight` (number): The greatest height it fits in without `zoom`. 480 when absent.
@@ -2065,7 +2076,7 @@ Shapes at positions you choose, in units of your own. A person can draw on it wi
 - `description` (text): What it shows, on hover.
 - `onDraw` (handler): Called with `value.mark`, the shape just drawn.
 - `onPoint` (handler): Called with `value.point`, `{ x, y }`.
-- `onFit` (handler): Read, and never called by V4.
+- `onFit` (handler): Without `zoom`, called with `value.number`, the scale it is drawn at, each time that changes. From Hangar 3.4.14.
 
 ##### The marks of a canvas
 
@@ -2154,6 +2165,8 @@ A colour of your own. A name (`red`, `orange`, `yellow`, `green`, `teal`, `blue`
 
 `alert` `check` `chevron-down` `close` `copy` `info` `lock` `more` `plus` `restart` `search` `updown` `arrow-left` `arrow-right` `arrow-up-right` `chevron-left` `chevron-right` `chevron-up` `minus` `pencil` `trash` `folder` `link` `send` `download` `play` `pause` `stop` `clock` `filter` `undo` `expand` `collapse`
 
+Before Hangar 3.4.14, V4 draws `filter` as `search`, and `arrow-up-right` as `link`.
+
 ## Extension API
 
 The object your `activate` receives. We call it `hangar`. Every method is asynchronous and rejects with an `Error` whose message says what went wrong.
@@ -2229,7 +2242,7 @@ The views that can be replaced: `[{ id, title, slot }]`.
 
 #### `window.notify(message)`
 
-Shows a message for a moment, with the kit’s ID before it. Refused when no Hangar window has the focus.
+Shows a message for a moment, with the kit’s name before it, whether Hangar is in front or not. Refused when its window is closed. Before Hangar 3.4.14, the kit’s ID comes before it, and it is refused when no Hangar window has the focus.
 
 ### MCP tools
 
@@ -2303,7 +2316,7 @@ A task holds `id`, `title`, `description`, `column`, `priority`, `assignee`, `la
 
 #### `board.create(task)`
 
-Adds a task and returns it. `title` is required. `description`, `column`, `priority`, `labels`, `depends_on` and `owns` are optional.
+Adds a task and returns it. `title` is required. From Hangar 3.4.14, an empty one is refused. `description`, `column`, `priority`, `labels`, `depends_on` and `owns` are optional.
 
 #### `board.update(id, patch)`
 
@@ -2357,13 +2370,13 @@ Hangar’s settings, one object: `themeId`, `locale`, `fontSize`, `agentPaneCont
 
 #### `settings.update(patch)`
 
-Changes the settings you give, for the whole of Hangar and not only this project. A value of the wrong type is refused. An unknown name is ignored without a word. `kitsEverywhere` is refused: only a person grants a kit.
+Changes the settings you give, for the whole of Hangar and not only this project. A value of the wrong type is refused. An unknown name is refused too, and nothing is changed: use the names `settings.get()` gives. Before Hangar 3.4.14, it is ignored without a word. `kitsEverywhere` is refused: only a person grants a kit.
 
 ### Everything else
 
 #### `control(operation, args?)`
 
-Runs any operation of Hangar’s engine, on this project. `panes.*` are shortcuts for five of them.
+Runs any operation of Hangar’s engine, on this project. `panes.*` are shortcuts for five of them. From Hangar 3.4.14, what you send to an agent is signed with your kit’s name, and what you open is announced under it.
 
 #### `actions.list()`
 
@@ -2656,6 +2669,9 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 - `model_show` (`path`* `title`): Shows a 3D model.
 - `model_snapshot` (`path` `angle` `width` `height`): Takes a picture of an open 3D model.
 - `model_close` (`path`): Closes a 3D model, or every one of them.
+- `kit_tab_list` (–): The tabs of the kits enabled on the project.
+- `kit_tab_open` (`kit`* `tab`* `params` `reveal`): Opens a tab, with its params.
+- `kit_tab_close` (`kit`* `tab`* `params`): Closes a tab.
 
 #### HangarAI’s services
 
@@ -2671,7 +2687,7 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 
 ### The others
 
-The board and memory have methods of their own, and their tools are not operations. Tabs, workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why.
+The board and memory have methods of their own, and their tools are not operations. Workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why. `workspace_window` is refused in V4, which shows every project in one window: there is none to detach. The tabs of kits, `kit_tab_*`, can be used from Hangar 3.4.14.
 
 ## The manifest
 
@@ -2784,7 +2800,8 @@ Hangar’s first line is `activate`:
 | Method | `params` |  |
 | --- | --- | --- |
 | `host.ready` | none | Say it once, when all is registered. Within 30 seconds. |
-| `host.failed` | a text | You cannot start. The kit’s card shows the text, 1,000 characters at most, and the process is stopped. |
+| `host.failed` | a text or, from Hangar 3.4.14, `message` and `trace` | You cannot go on. The kit’s card shows the message, 1,000 characters at most, with the trace behind **Details**, and the process is stopped. |
+| `host.error` | `where`, `message`, `trace` | From Hangar 3.4.14. Something failed and you go on: the person reads the message, your kit’s card keeps both. `where` is `command`, `view` or `event`. |
 
 `{ "event": "deactivate" }` asks you to stop. The input closes right after, and the process is killed half a second later. Ending on your own, or closing your output, is a failure: the kit stays stopped until a reload.
 
@@ -2887,7 +2904,9 @@ What Hangar allows, and the words it uses when you go past it.
 Every method rejects with an `Error`. Its message is a sentence in English, made to be read by a person or an agent.
 
 - `Workspace is not active`: A native command, an action or `view.show` needs the kit’s project on screen. Do it from a command the person runs.
-- `No active window`: `window.notify` and native commands need a Hangar window with the focus. Show the news in a view as well.
+- `No active window`: A native command needs a Hangar window with the focus. So does `window.notify` before Hangar 3.4.14: show the news in a view as well.
+- `Hangar has no setting named "<name>"`: `settings.update` got a name `settings.get()` does not give. Nothing was changed. From Hangar 3.4.14.
+- `A task needs a title`: `board.create` or `board.update` got an empty `title`. From Hangar 3.4.14.
 - `Duplicate command, replacement or shortcut`: Another kit of the project has it already, or you registered it twice.
 - `View <target> is already replaced`: Another kit replaces this native view.
 - `Tool <name> is already managed by <kit>`: Another kit adds, changes or hides this tool.
@@ -2922,7 +2941,7 @@ await hangar.commands.register('clean', 'Board · Delete what is done', async ()
 
 The first argument is the command’s name in your kit. Everywhere else it is known by its full ID, `<kit id>.clean`. The second is what the palette shows: start it with what it acts on, as Hangar does, so that a search finds it.
 
-If the function throws, the person sees the error in a message.
+If the function throws, the person sees the error in a message, under the kit’s name. From Hangar 3.4.14, its whole trace is on the kit’s card in **Settings › Kits**, behind **Details**.
 
 ### Give it a shortcut
 
@@ -3043,7 +3062,7 @@ const view = await hangar.window.createView('find', 'Find', 'inspector', draw(),
 - A field always shows the `value` you give it. At each `onInput`, keep the text and update the view with it, as above. Without that update, what the person types is erased.
 - Give an `id` to a field, a table, a tree or a scroll. Hangar keeps the caret, the sort and the position under it.
 
-> **Note.** An error in your listener shows nowhere on screen: it goes to standard error, which you see when you start Hangar from a terminal. Catch what can fail and say it, with a `banner` or `window.notify`.
+> **Note.** From Hangar 3.4.14, an error in your listener shows on screen under the kit’s name, and its whole trace is on the kit’s card in **Settings › Kits**, behind **Details**. In an earlier version it goes to the terminal Hangar was started from, and nowhere else. For what you expect to fail, a `banner` in the view says more.
 
 ### Slots
 
@@ -3335,7 +3354,7 @@ hangar.on('agent.event', async ({ pane, event }) => {
 })
 ```
 
-`window.notify` fails when the person is in another program, hence the `catch`.
+`window.notify` fails when Hangar’s window is closed, hence the `catch`. Before Hangar 3.4.14, it also fails when the person is in another program.
 
 | To know that an agent | Look for |
 | --- | --- |
@@ -3552,7 +3571,7 @@ Only for a kit that shows an HTML page, brings skills, hooks or MCP servers, or 
 
 A tab is a page of your kit, beside the terminals. It is isolated from the computer, and reaches Hangar through a few methods, each with its permission.
 
-> **Note.** A tab is an HTML page. It opens in Hangar v3, the default app. The V4 preview does not show HTML tabs: to draw in V4, write a view or a native tab.
+> **Note.** A tab is an HTML page. It opens in Hangar v3, the default app. The V4 preview does not show HTML tabs. From Hangar 3.4.14, its **Kits** menu says so beside them. To draw in V4, write a view or a native tab.
 
 ### A first tab
 
@@ -4810,7 +4829,8 @@ cp target/wasm32-unknown-unknown/release/team_native_tab.wasm ../team.wasm
 Then open **Settings › Kits**, add the folder and enable the kit. How the tab opens depends on the version:
 
 - In v3, the person opens it from the **Kits** menu of the project or with **Open the kit tab Team** in the palette. After each build, reload the tab from its bar.
-- In the V4 preview, an agent opens it with `kit_tab_open`, or a hook does. There is no menu for it yet: ask your agent for “the Team tab”. After each build, close the tab and ask again.
+- In the V4 preview, from Hangar 3.4.14, the person opens it from the **Kits** button of the title bar, from the kit’s card in **Settings › Kits**, or with **Open the kit tab Team** in the palette. In an earlier version, ask your agent for “the Team tab”. After each build, close the tab and open it again.
+- In both, an agent opens it with `kit_tab_open`, or a hook does. In V4, an extension can too, from Hangar 3.4.14.
 
 > **Warning.** Build for `wasm32-unknown-unknown`, without `wasm-bindgen`. Hangar refuses a module made for WASI or for a browser.
 

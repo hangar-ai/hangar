@@ -29,10 +29,12 @@ import glob
 import hashlib
 import json
 import os
+import select
 import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 import affected
@@ -59,6 +61,8 @@ LIGHT = ["debug/incremental", "debug/build/*/*/incremental", "debug/examples"]
 SEED_OUT_STALE_S = 1800
 # A step that fails with less than this free is put down to the disk, not to the code.
 DISK_FULL = 2 * GB
+# What a lane holds once it has built the workspace: a busy one that holds less is still growing.
+BUILT_LANE = 22 * GB
 
 
 def emit(tag, data):
@@ -145,7 +149,16 @@ def try_lock(i):
         return None
 
 
-def acquire(count, key):
+def pc_gone():
+    """Whether the other end of stdin is closed, without reading what it wrote."""
+    stdin = select.poll()
+    stdin.register(0, select.POLLHUP)
+    return any(event & select.POLLHUP for _, event in stdin.poll(0))
+
+
+def acquire(count, key, patience=None, gone=lambda: False):
+    """A lane, its lock held. All busy: waits for one, `patience` seconds at most when given -> None then, as when the
+    call that waits is `gone`."""
     os.makedirs(LANES, exist_ok=True)
     metas = [(i, lane_meta(i)) for i in range(count)]
     # its own lane first, then lanes already built (longest unused first), then empty ones
@@ -161,6 +174,10 @@ def acquire(count, key):
         if waited is None:
             waited = time.time()
             say(f"all {count} lanes are busy: waiting for one")
+        elif patience is not None and time.time() - waited >= patience:
+            return None
+        if gone():
+            return None
         contact()
         time.sleep(2)
 
@@ -289,6 +306,9 @@ def ensure_space(own, min_gb, pct, own_whole=True):
         free, total = disk()
         need = max(min_gb * GB, total * pct / 100)
         rep = {"free": free, "total": total, "need": round(need), "pruned": [], "busy": []}
+        # Runs that started together from the seed each found room, then filled the disk between them (23 December 2026:
+        # a check read as red). So their growth is made room for too, from idle lanes; the run is not refused for it.
+        wanted = need + growing(own)
         if free < need and seed_out_abandoned():
             with SeedLock(exclusive=True, blocking=False) as lk:
                 if lk.held:
@@ -298,8 +318,8 @@ def ensure_space(own, min_gb, pct, own_whole=True):
         others = sorted((i for i in lane_dirs() if i != own), key=lambda i: (lane_meta(i).get("used") or 0, i))
         ladder = [(i, False) for i in others] + [(i, True) for i in others] + [(own, False)] + ([(own, True)] if own_whole else [])
         for i, whole in ladder:
-            if disk()[0] >= need:
-                break
+            if disk()[0] >= (need if i == own else wanted):
+                continue
             if i == own:
                 freed = prune_lane(i, whole)
             else:
@@ -317,6 +337,42 @@ def ensure_space(own, min_gb, pct, own_whole=True):
         rep["free_after"] = disk()[0]
         rep["ok"] = rep["free_after"] >= need
     return rep
+
+
+def growing(own):
+    """The bytes the runs going on in the other lanes may still write: each lane up to a built one's size."""
+    more = 0
+    for i in lane_dirs():
+        if i == own:
+            continue
+        f = try_lock(i)
+        if f:
+            f.close()
+        else:
+            more += max(0, BUILT_LANE - size(f"{LANES}/{i}/target"))
+    return more
+
+
+class LeastFree:
+    """The least free disk seen while the steps run. At the end is too late: what a full disk stopped has given its room
+    back by then, and the linker it killed only says "signal 7 [Bus error]"."""
+
+    def __init__(self, every=1.0):
+        self.free, self._over = disk()[0], threading.Event()
+        self._thread = threading.Thread(target=self._watch, args=(every,), daemon=True)
+
+    def _watch(self, every):
+        while not self._over.wait(every):
+            self.free = min(self.free, disk()[0])
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *_):
+        self._over.set()
+        self._thread.join()
+        self.free = min(self.free, disk()[0])
 
 
 def lane_target(i, rustc):
@@ -354,22 +410,51 @@ def lane_target(i, rustc):
 
 
 CHILD = {"proc": None}
+# How long a stopped step has to end by itself, then what it started, before they are killed.
+STEP_ENDS_S, REST_ENDS_S = 10, 2
 
 
 def stop_child(signum, _frame):
+    """Ends the step that runs with everything it started: TERM to its whole group, then KILL to what is left of it."""
     p = CHILD["proc"]
-    if p and p.poll() is None:
+    if p:
+        until = time.time() + STEP_ENDS_S
         try:
             os.killpg(p.pid, signal.SIGTERM)
-            for _ in range(50):
-                if p.poll() is not None:
-                    break
-                time.sleep(0.2)
-            else:
-                os.killpg(p.pid, signal.SIGKILL)
+            while time.time() < until:
+                if ended(p.pid):
+                    until = min(until, time.time() + REST_ENDS_S)
+                os.killpg(p.pid, 0)
+                time.sleep(0.1)
+            os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
     os._exit(128 + signum)
+
+
+def ended(pid):
+    """Whether the child `pid` is over. Not Popen.poll(): the wait() this signal interrupts holds its lock, and poll() then
+    always says that it runs."""
+    try:
+        return os.waitpid(pid, os.WNOHANG)[0] == pid
+    except ChildProcessError:
+        return False  # said once already
+
+
+def stop_with_the_pc():
+    """Stops this run when its stdin ends: the call that asked for it is gone (killed, or its connection closed). Only for
+    a call that keeps it open to the end ("watch_stdin"): the others close it right after "go"."""
+    def watch():
+        while True:
+            try:
+                if not os.read(0, 4096):
+                    break
+            except OSError:
+                break
+        say("the call that asked for this run is gone: stopped")
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=watch, daemon=True).start()
 
 
 def run(payload):
@@ -381,7 +466,11 @@ def run(payload):
     for s in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
         signal.signal(s, stop_child)
     t0 = time.time()
-    i, _lock = acquire(int(p["lanes"]), p["key"])
+    got = acquire(int(p["lanes"]), p["key"], p.get("patience"), pc_gone if p.get("watch_stdin") else lambda: False)
+    if got is None:
+        emit("FULL", {"wait_s": round(time.time() - t0, 1)})
+        return 75
+    i, _lock = got
     wait_s = round(time.time() - t0, 1)
     if "min_free_gb" in p:
         space = ensure_space(i, float(p["min_free_gb"]), float(p.get("min_free_pct") or 0))
@@ -436,30 +525,33 @@ def run(payload):
             say(line)
         emit("PLAN", {k: planned[k] for k in ("mode", "packages", "total", "why")})
         to_run = planned["steps"]
+    if p.get("watch_stdin"):
+        stop_with_the_pc()
     steps, code = [], 0
-    for step in to_run:
-        say(f"{step['name']}: {' '.join(step['argv'])}")
-        contact()
-        s0 = time.time()
-        e = dict(env)
-        e.update(step.get("env", {}))
-        for name in step.get("unset", []):
-            e.pop(name, None)
-        spawn = {"cwd": src, "env": e, "stdin": subprocess.DEVNULL, "start_new_session": True}
-        loaded = []
-        if flaky.is_test_step(step["argv"]):
-            # a target that failed under the check's load runs once more, alone, before the step says red (flaky.py)
-            rc, loaded, _ = flaky.run_test_step(step["argv"], say, lambda pr: CHILD.update(proc=pr), **spawn)
-        else:
-            proc = subprocess.Popen(step["argv"], **spawn)
-            CHILD["proc"] = proc
-            rc = proc.wait()
-            CHILD["proc"] = None
-        steps.append({"name": step["name"], "code": rc, "s": round(time.time() - s0, 1), **({"flaky": loaded} if loaded else {})})
-        if rc != 0:
-            code = code or rc
-            if not p.get("keep_going"):
-                break
+    with LeastFree() as least:
+        for step in to_run:
+            say(f"{step['name']}: {' '.join(step['argv'])}")
+            contact()
+            s0 = time.time()
+            e = dict(env)
+            e.update(step.get("env", {}))
+            for name in step.get("unset", []):
+                e.pop(name, None)
+            spawn = {"cwd": src, "env": e, "stdin": subprocess.DEVNULL, "start_new_session": True}
+            loaded = []
+            if flaky.is_test_step(step["argv"]):
+                # a target that failed under the check's load runs once more, alone, before the step says red (flaky.py)
+                rc, loaded, _ = flaky.run_test_step(step["argv"], say, lambda pr: CHILD.update(proc=pr), **spawn)
+            else:
+                proc = subprocess.Popen(step["argv"], **spawn)
+                CHILD["proc"] = proc
+                rc = proc.wait()
+                CHILD["proc"] = None
+            steps.append({"name": step["name"], "code": rc, "s": round(time.time() - s0, 1), **({"flaky": loaded} if loaded else {})})
+            if rc != 0:
+                code = code or rc
+                if not p.get("keep_going"):
+                    break
     contact()
     meta = {"key": p["key"], "worktree": p.get("worktree", ""), "used": time.time(), "kind": p.get("kind", ""),
             # only a whole-workspace test run leaves every dependency built: what a new lane's seed is taken from
@@ -473,7 +565,7 @@ def run(payload):
         pass  # a full disk: the lane is still the least recently used one, which is what its next pruning wants
     emit("EXIT", {"code": code, "lane": i, "removed": removed, "prep_s": prep_s, "steps": steps, "tested": meta["tested"],
                   "busy": busy_lanes(int(p["lanes"]), i), "seed_key": meta["seed_key"], "rustc": meta["rustc"],
-                  "free": free, "disk_full": code != 0 and free < DISK_FULL})
+                  "free": free, "disk_full": code != 0 and least.free < DISK_FULL, "least_free": least.free})
     return code
 
 

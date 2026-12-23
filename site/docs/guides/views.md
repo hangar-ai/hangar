@@ -58,7 +58,7 @@ const view = await hangar.window.createView('find', 'Find', 'inspector', draw(),
 - A field always shows the `value` you give it. At each `onInput`, keep the text and update the view with it, as above. Without that update, what the person types is erased.
 - Give an `id` to a field, a table, a tree or a scroll. Hangar keeps the caret, the sort and the position under it.
 
-> **Note.** An error in your listener shows nowhere on screen: it goes to standard error, which you see when you start Hangar from a terminal. Catch what can fail and say it, with a [`banner`](https://hangarai.dev/docs/reference/widgets.md#banner) or [`window.notify`](https://hangarai.dev/docs/reference/api.md#window.notify).
+> **Note.** From Hangar 3.4.14, an error in your listener shows on screen under the kit’s name, and its whole trace is on the kit’s card in **Settings › Kits**, behind **Details**. In an earlier version it goes to the terminal Hangar was started from, and nowhere else. For what you expect to fail, a [`banner`](https://hangarai.dev/docs/reference/widgets.md#banner) in the view says more.
 
 ## Slots
 

@@ -83,7 +83,7 @@ The views that can be replaced: `[{ id, title, slot }]`. [The list](https://hang
 
 ### `window.notify(message)`
 
-Shows a message for a moment, with the kit’s ID before it. Refused when no Hangar window has the focus.
+Shows a message for a moment, with the kit’s name before it, whether Hangar is in front or not. Refused when its window is closed. Before Hangar 3.4.14, the kit’s ID comes before it, and it is refused when no Hangar window has the focus.
 
 ## MCP tools
 
@@ -163,7 +163,7 @@ A task holds `id`, `title`, `description`, `column`, `priority`, `assignee`, `la
 
 ### `board.create(task)`
 
-Adds a task and returns it. `title` is required. `description`, `column`, `priority`, `labels`, `depends_on` and `owns` are optional.
+Adds a task and returns it. `title` is required. From Hangar 3.4.14, an empty one is refused. `description`, `column`, `priority`, `labels`, `depends_on` and `owns` are optional.
 
 ### `board.update(id, patch)`
 
@@ -219,13 +219,13 @@ Hangar’s settings, one object: `themeId`, `locale`, `fontSize`, `agentPaneCont
 
 ### `settings.update(patch)`
 
-Changes the settings you give, for the whole of Hangar and not only this project. A value of the wrong type is refused. An unknown name is ignored without a word. `kitsEverywhere` is refused: only a person grants a kit.
+Changes the settings you give, for the whole of Hangar and not only this project. A value of the wrong type is refused. An unknown name is refused too, and nothing is changed: use the names `settings.get()` gives. Before Hangar 3.4.14, it is ignored without a word. `kitsEverywhere` is refused: only a person grants a kit.
 
 ## Everything else
 
 ### `control(operation, args?)`
 
-Runs any [operation](https://hangarai.dev/docs/reference/operations.md) of Hangar’s engine, on this project. `panes.*` are shortcuts for five of them.
+Runs any [operation](https://hangarai.dev/docs/reference/operations.md) of Hangar’s engine, on this project. `panes.*` are shortcuts for five of them. From Hangar 3.4.14, what you send to an agent is signed with your kit’s name, and what you open is announced under it.
 
 ### `actions.list()`
 

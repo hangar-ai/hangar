@@ -44,6 +44,21 @@ terminals, follow and answer its conversations, its board and memory, merge or s
 its deliveries, make a workspace there, rename or delete one. The PC stays their owner:
 its agents, its orchestration and its deliveries run there.
 
+**Your agents can make a project there too.** Tell the
+[project manager](orchestration.md#project-manager), or any agent on the laptop: « make a
+workspace called shop on PC-Salon », or « clone acme/shop on PC-Salon ». The PC makes it
+itself: in its own folders, with its own access to Git, its agents and its settings, and
+the workspace appears under it on the laptop. A repository that is not yours is cloned
+only after you click **Clone** on the card in **Needs you**, on the laptop, which says that
+it goes to PC-Salon. From then on the project manager reads, writes to, opens and closes
+the panes of the PC's workspaces and passes your instructions to their orchestrators, as
+it does here; their workers and deliveries stay their own orchestrator's. What it types
+there is signed « Boss on MacBook Air ». The PC needs a HangarAI as recent as the
+laptop's: an older one is said to be, and nothing is done.
+
+If the link drops while a workspace is being made, the PC goes on. The agent is told so,
+and asking again finds the workspace instead of making a second one.
+
 **On the PC**, for as long as it is driven, the status bar says **Driven from MacBook Air**
 with **Disconnect**. Its own window stays yours: typing in the same terminal from both is
 two keyboards on one shell. A terminal has one size, the size of the screen where it was
@@ -101,6 +116,8 @@ On each computer:
   Of what two computers say to each other (workspaces, terminals, conversations, files) it
   sees only the size and timing. It keeps none of it. See the
   [privacy page](https://hangarai.dev/privacy.html#your-computers).
+- The agents of a computer you allowed go no further on the PC than the PC's own: with
+  **Let agents manage the panes** off there, they are refused.
 - A computer you allowed can do everything you can on the PC: that is why it is allowed
   there, once, with a code; why the PC says who drives it for as long as it is driven; and
   why **Remove** takes effect at once.

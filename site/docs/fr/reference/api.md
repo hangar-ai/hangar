@@ -83,7 +83,7 @@ Les vues qu’on peut remplacer : `[{ id, title, slot }]`. [La liste](https://ha
 
 ### `window.notify(message)`
 
-Affiche un message un instant, précédé de l’identifiant du kit. Refusé quand aucune fenêtre de Hangar n’a le focus.
+Affiche un message un instant, précédé du nom du kit, que Hangar soit devant ou non. Refusé quand sa fenêtre est fermée. Avant Hangar 3.4.14, c’est l’identifiant du kit qui le précède, et il est refusé quand aucune fenêtre de Hangar n’a le focus.
 
 ## Outils MCP
 
@@ -163,7 +163,7 @@ Une tâche contient `id`, `title`, `description`, `column`, `priority`, `assigne
 
 ### `board.create(task)`
 
-Ajoute une tâche et la renvoie. `title` est obligatoire. `description`, `column`, `priority`, `labels`, `depends_on` et `owns` sont facultatifs.
+Ajoute une tâche et la renvoie. `title` est obligatoire. Depuis Hangar 3.4.14, un titre vide est refusé. `description`, `column`, `priority`, `labels`, `depends_on` et `owns` sont facultatifs.
 
 ### `board.update(id, patch)`
 
@@ -219,13 +219,13 @@ Les réglages de Hangar, en un objet : `themeId`, `locale`, `fontSize`, `agentPa
 
 ### `settings.update(patch)`
 
-Change les réglages que tu donnes, pour tout Hangar et pas seulement ce projet. Une valeur du mauvais type est refusée. Un nom inconnu est ignoré sans rien dire. `kitsEverywhere` est refusé : seule une personne donne accès à un kit.
+Change les réglages que tu donnes, pour tout Hangar et pas seulement ce projet. Une valeur du mauvais type est refusée. Un nom inconnu est refusé aussi, et rien ne change : prends les noms que donne `settings.get()`. Avant Hangar 3.4.14, il est ignoré sans rien dire. `kitsEverywhere` est refusé : seule une personne donne accès à un kit.
 
 ## Tout le reste
 
 ### `control(operation, args?)`
 
-Lance n’importe quelle [opération](https://hangarai.dev/docs/fr/reference/operations.md) du moteur de Hangar, sur ce projet. `panes.*` sont des raccourcis vers cinq d’entre elles.
+Lance n’importe quelle [opération](https://hangarai.dev/docs/fr/reference/operations.md) du moteur de Hangar, sur ce projet. `panes.*` sont des raccourcis vers cinq d’entre elles. Depuis Hangar 3.4.14, ce que tu envoies à un agent est signé du nom de ton kit, et ce que tu ouvres est annoncé sous ce nom.
 
 ### `actions.list()`
 

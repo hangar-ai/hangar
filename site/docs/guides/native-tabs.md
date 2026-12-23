@@ -156,7 +156,8 @@ cp target/wasm32-unknown-unknown/release/team_native_tab.wasm ../team.wasm
 Then open **Settings › Kits**, add the folder and enable the kit. How the tab opens depends on the version:
 
 - In v3, the person opens it from the **Kits** menu of the project or with **Open the kit tab Team** in the palette. After each build, reload the tab from its bar.
-- In the V4 preview, an agent opens it with `kit_tab_open`, or a [hook](https://hangarai.dev/docs/guides/agents.md#open-a-tab-from-a-hook) does. There is no menu for it yet: ask your agent for “the Team tab”. After each build, close the tab and ask again.
+- In the V4 preview, from Hangar 3.4.14, the person opens it from the **Kits** button of the title bar, from the kit’s card in **Settings › Kits**, or with **Open the kit tab Team** in the palette. In an earlier version, ask your agent for “the Team tab”. After each build, close the tab and open it again.
+- In both, an agent opens it with `kit_tab_open`, or a [hook](https://hangarai.dev/docs/guides/agents.md#open-a-tab-from-a-hook) does. In V4, an [extension](https://hangarai.dev/docs/reference/operations.md) can too, from Hangar 3.4.14.
 
 > **Warning.** Build for `wasm32-unknown-unknown`, without `wasm-bindgen`. Hangar refuses a module made for WASI or for a browser.
 

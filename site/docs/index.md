@@ -38,7 +38,7 @@ Not sure? Take an extension. It does the most, and it is what most of these page
 
 ## Have your agent write it
 
-The whole documentation is also [one file](https://hangarai.dev/docs/llms-full.txt), about 56,000 tokens, written for a coding agent. Give it this:
+The whole documentation is also [one file](https://hangarai.dev/docs/llms-full.txt), about 57,000 tokens, written for a coding agent. Give it this:
 
 ```text
 Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that <what you want>.
