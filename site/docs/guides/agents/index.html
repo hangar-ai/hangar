@@ -1,0 +1,509 @@
+<!doctype html>
+<!-- Made by scripts/site-docs/build.mjs. Change its source, not this file. -->
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Skills, hooks et serveurs MCP : docs HangarAI">Skills, hooks and MCP servers: HangarAI docs</title>
+<meta name="description" content="Bring skills, slash commands, hooks and MCP servers to Claude Code, Codex, OpenCode and Antigravity with one plugin in your kit." data-fr="Apporte des skills, des commandes, des hooks et des serveurs MCP à Claude Code, Codex, OpenCode et Antigravity avec un seul plugin dans ton kit.">
+<link rel="canonical" href="https://hangarai.dev/docs/guides/agents/">
+<link rel="alternate" type="text/markdown" hreflang="en" href="../../guides/agents.md">
+<link rel="alternate" type="text/markdown" hreflang="fr" href="../../fr/guides/agents.md">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HangarAI">
+<meta property="og:url" content="https://hangarai.dev/docs/guides/agents/">
+<meta property="og:title" content="Skills, hooks and MCP servers: HangarAI docs">
+<meta property="og:description" content="Bring skills, slash commands, hooks and MCP servers to Claude Code, Codex, OpenCode and Antigravity with one plugin in your kit.">
+<meta property="og:image" content="https://hangarai.dev/og.png?v=0e19edd1ad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?v=69e314f7b6">
+<link rel="stylesheet" href="../../../assets/pages.css?v=0d57a0eef6">
+<link rel="stylesheet" href="../../../docs/docs.css?v=b8df0c56f6">
+<script>
+(function (r) {
+  r.classList.add('js');
+  // The header before the first paint: the announcement already dismissed, and
+  // "Account" rather than "Sign in" where the account was opened before.
+  try {
+    r.setAttribute('data-announce-seen', localStorage.getItem('hangar.announce') || '');
+    if (localStorage.getItem('hangar.account.seen') === '1') r.classList.add('signed');
+  } catch (e) {}
+  // The language before the first paint (assets/lang.js wires the switch).
+  var l = null;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (l !== 'en' && l !== 'fr') { try { l = localStorage.getItem('hangar.lang'); } catch (e) {} }
+  if (l !== 'en' && l !== 'fr') l = /^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'fr' : 'en';
+  r.lang = l;
+  r.dataset.lang = l;
+})(document.documentElement);
+</script>
+<script>
+/* Reading, or what an agent gets: the choice before the first paint. */
+try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElement.dataset.as = 'llm'; } catch (e) {}
+</script>
+</head>
+<body class="docs" data-docs="../../" data-md="guides/agents.md">
+
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
+
+<!-- site header: the same on every page (assets/nav.js wires it) -->
+<div class="announce" id="announce" data-id="3.4.0">
+  <div class="announce__in">
+    <a class="announce__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md#340---2026-12-10">
+      <span class="announce__tag"><span data-l="en">New</span><span data-l="fr">Nouveau</span></span>
+      <span class="announce__text"><b>HangarAI 3.4</b><span class="announce__rest"> — <span data-l="en">Opt-in Hangar V4 Preview: native GPUI app, bundled Hangar Harness &amp; V4 orchestration</span><span data-l="fr">Aperçu Hangar V4 en opt-in&nbsp;: app native GPUI, Hangar Harness inclus et orchestration V4</span></span></span>
+      <span class="announce__more"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+    </a>
+    <button type="button" class="announce__x" aria-label="Dismiss" data-fr="Masquer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+  </div>
+</div>
+<header class="bar" id="bar">
+  <div class="bar__in">
+    <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+      <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+      <span class="brand__name">HangarAI</span>
+    </a>
+
+    <nav class="nav" aria-label="Main" data-fr="Principal">
+      <ul class="nav__list">
+        <li class="nav__item nav__item--menu">
+          <a class="nav__link nav__trigger" href="../../../#how" aria-expanded="false" aria-controls="menu-product"><span data-l="en">Product</span><span data-l="fr">Produit</span><svg class="nav__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></a>
+          <div class="menu" id="menu-product">
+            <ul class="menu__grid">
+              <li><a class="menu__item" href="../../../#how" data-spy="how">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></span><span class="menu__desc"><span data-l="en">Say the objective. The team does the rest.</span><span data-l="fr">Donne l’objectif. L’équipe fait le reste.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#team" data-spy="team">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">A team, not a chatbot</span><span data-l="fr">Une équipe, pas un chatbot</span></span><span class="menu__desc"><span data-l="en">Claude Code, Codex, OpenCode and Antigravity, up to 40 at once.</span><span data-l="fr">Claude Code, Codex, OpenCode et Antigravity, jusqu’à 40 à la fois.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#land" data-spy="land">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Lands fast, and safe</span><span data-l="fr">Fusionné vite, sans casse</span></span><span class="menu__desc"><span data-l="en">Checked before it lands, kept on your computer.</span><span data-l="fr">Vérifié avant d’arriver, gardé sur ton ordinateur.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#night" data-spy="night">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Works while you sleep</span><span data-l="fr">Avance pendant que tu dors</span></span><span class="menu__desc"><span data-l="en">A report in the morning, computer on or off.</span><span data-l="fr">Un rapport au réveil, ordinateur allumé ou éteint.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#cloud" data-spy="cloud">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Cloud power</span><span data-l="fr">La puissance du cloud</span></span><span class="menu__desc"><span data-l="en">CPU or GPU machines, by the second.</span><span data-l="fr">Des machines CPU ou GPU, à la seconde.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#control" data-spy="control">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">You stay in control</span><span data-l="fr">Tu gardes la main</span></span><span class="menu__desc"><span data-l="en">Needs you, budgets, Hangar Mobile.</span><span data-l="fr">Besoin de toi, budgets, Hangar Mobile.</span></span></span>
+              </a></li>
+            </ul>
+            <p class="menu__foot">
+              <a href="../../../#features"><span data-l="en">Also in the box</span><span data-l="fr">Et aussi</span></a>
+              <a href="../../../#faq">Questions</a>
+              <a class="menu__get" href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+            </p>
+          </div>
+        </li>
+        <li><a class="nav__link" href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+        <li><a class="nav__link" href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+        <li><a class="nav__link" href="../../../docs/" aria-current="true">Docs</a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+      </ul>
+    </nav>
+
+    <div class="bar__end">
+      <div class="lang">
+        <button type="button" class="nav__link lang__btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-fr="Langue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z"></path></svg><span data-l="en">EN</span><span data-l="fr">FR</span></button>
+        <div class="lang__menu" id="lang-menu" role="group" aria-label="Language" data-fr="Langue">
+          <button type="button" class="lang__opt" data-set-lang="en" lang="en" aria-pressed="true">English<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+          <button type="button" class="lang__opt" data-set-lang="fr" lang="fr" aria-pressed="false">Français<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+        </div>
+      </div>
+      <a class="nav__link bar__signin" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+      <a class="btn btn--primary btn--sm bar__cta" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+      <a class="bar__menu" href="#site-map" role="button" aria-controls="sheet" aria-expanded="false" aria-label="Menu"><i></i><i></i></a>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden>
+  <nav class="sheet__nav" aria-label="Main" data-fr="Principal">
+    <p class="sheet__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></p>
+    <ul class="sheet__grid">
+        <li><a href="../../../#how" data-spy="how"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></a></li>
+        <li><a href="../../../#team" data-spy="team"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span><span data-l="en">The team</span><span data-l="fr">L’équipe</span></a></li>
+        <li><a href="../../../#land" data-spy="land"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span><span data-l="en">Landing</span><span data-l="fr">La fusion</span></a></li>
+        <li><a href="../../../#night" data-spy="night"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span><span data-l="en">Night shift</span><span data-l="fr">Mode nuit</span></a></li>
+        <li><a href="../../../#cloud" data-spy="cloud"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>Cloud Builds</a></li>
+        <li><a href="../../../#control" data-spy="control"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span><span data-l="en">In control</span><span data-l="fr">Tu gardes la main</span></a></li>
+    </ul>
+  </nav>
+  <ul class="sheet__list">
+    <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../docs/" aria-current="true">Docs<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+  </ul>
+  <div class="sheet__end">
+    <div class="sheet__lang"><span data-l="en">Language</span><span data-l="fr">Langue</span><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    <a class="btn" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+    <a class="btn btn--primary" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+  </div>
+</div>
+<!-- /site header -->
+
+<div class="d-sub">
+  <a class="d-sub__menu" href="#docs-nav" id="docs-menu" role="button" aria-controls="docs-nav" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.75 4.5h10.5M2.75 8h10.5M2.75 11.5h6.5"/></svg><span>Guides <i>/</i> <span data-l="en">Skills, hooks, servers</span><span data-l="fr">Skills, hooks, serveurs</span></span></a>
+  <button type="button" class="d-sub__search js-only" data-search aria-label="Search the docs" data-fr="Chercher dans la doc"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg></button>
+</div>
+
+<div class="d-wrap">
+  <nav class="d-nav" id="docs-nav" aria-label="Documentation" data-fr="Documentation">
+    <button type="button" class="d-find js-only" data-search><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><span><span data-l="en">Search</span><span data-l="fr">Chercher</span></span><kbd>/</kbd></button>
+<p class="d-nav__h"><span data-l="en">Start</span><span data-l="fr">Démarrer</span></p>
+<ul>
+<li><a href="../../"><span data-l="en">Overview</span><span data-l="fr">Vue d’ensemble</span></a></li>
+<li><a href="../../quickstart/"><span data-l="en">Quickstart</span><span data-l="fr">Démarrage rapide</span></a></li>
+<li><a href="../../with-an-agent/"><span data-l="en">With an agent</span><span data-l="fr">Avec un agent</span></a></li>
+</ul>
+<p class="d-nav__h">Guides</p>
+<ul>
+<li><a href="../../guides/commands/"><span data-l="en">Commands</span><span data-l="fr">Commandes</span></a></li>
+<li><a href="../../guides/views/"><span data-l="en">Views</span><span data-l="fr">Vues</span></a></li>
+<li><a href="../../guides/mcp-tools/"><span data-l="en">MCP tools</span><span data-l="fr">Outils MCP</span></a></li>
+<li><a href="../../guides/panes-board-memory/"><span data-l="en">Panes, board, memory</span><span data-l="fr">Panneaux, tableau, mémoire</span></a></li>
+<li><a href="../../guides/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../guides/trust/"><span data-l="en">Trust and lifecycle</span><span data-l="fr">Confiance et cycle de vie</span></a></li>
+<li><a href="../../guides/any-language/"><span data-l="en">Another language</span><span data-l="fr">Un autre langage</span></a></li>
+<li><a href="../../guides/tabs/"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
+<li><a href="../../guides/native-tabs/"><span data-l="en">Native tabs</span><span data-l="fr">Onglets natifs</span></a></li>
+<li><a href="../../guides/agents/" aria-current="page"><span data-l="en">Skills, hooks, servers</span><span data-l="fr">Skills, hooks, serveurs</span></a></li>
+<li><a href="../../guides/permissions/">Permissions</a></li>
+<li><a href="../../guides/publish/"><span data-l="en">Publish</span><span data-l="fr">Publier</span></a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Recipes</span><span data-l="fr">Recettes</span></p>
+<ul>
+<li><a href="../../recipes/"><span data-l="en">All recipes</span><span data-l="fr">Toutes les recettes</span></a></li>
+<li><a href="../../recipes/standup/">Standup</a></li>
+<li><a href="../../recipes/dev-panes/">Dev panes</a></li>
+<li><a href="../../recipes/careful-agents/">Careful agents</a></li>
+<li><a href="../../recipes/branch-chip/">Branch chip</a></li>
+<li><a href="../../recipes/activity/">Activity</a></li>
+<li><a href="../../recipes/focus-timer/">Focus timer</a></li>
+<li><a href="../../recipes/project-tests/">Project tests</a></li>
+<li><a href="../../recipes/todo-finder/">Todo finder</a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Reference</span><span data-l="fr">Référence</span></p>
+<ul>
+<li><a href="../../reference/api/"><span data-l="en">Extension API</span><span data-l="fr">API d’extension</span></a></li>
+<li><a href="../../reference/widgets/">Widgets</a></li>
+<li><a href="../../reference/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../reference/native/"><span data-l="en">Native IDs</span><span data-l="fr">Identifiants natifs</span></a></li>
+<li><a href="../../reference/operations/"><span data-l="en">Operations</span><span data-l="fr">Opérations</span></a></li>
+<li><a href="../../reference/manifest/"><span data-l="en">Manifest</span><span data-l="fr">Manifeste</span></a></li>
+<li><a href="../../reference/protocol/"><span data-l="en">Protocol</span><span data-l="fr">Protocole</span></a></li>
+<li><a href="../../reference/limits/"><span data-l="en">Limits</span><span data-l="fr">Limites</span></a></li>
+<li><a href="../../reference/tab-api/"><span data-l="en">Tab API</span><span data-l="fr">API des onglets</span></a></li>
+<li><a href="../../reference/hangar-ui/">Hangar UI</a></li>
+<li><a href="../../reference/rust-sdk/"><span data-l="en">Rust SDK</span><span data-l="fr">SDK Rust</span></a></li>
+</ul>
+  </nav>
+
+  <main class="d-main" id="main" tabindex="-1">
+    <article>
+      <header class="d-head">
+        <div class="d-top">
+          <h1><span data-l="en">Skills, hooks and MCP servers</span><span data-l="fr">Skills, hooks et serveurs MCP</span></h1>
+          <div class="d-mode js-only" role="group" aria-label="Show this page" data-fr="Afficher cette page"><button type="button" data-mode="read" aria-pressed="true"><span data-l="en">Read</span><span data-l="fr">Lecture</span></button><button type="button" data-mode="llm" aria-pressed="false" aria-controls="docs-llm">LLM</button></div>
+        </div>
+        <p class="d-lede"><span data-l="en">You write one plugin, in Claude Code’s own format. Hangar gives each agent the parts it can take.</span><span data-l="fr">Tu écris un seul plugin, au format de Claude Code. Hangar donne à chaque agent les parties qu’il sait prendre.</span></p>
+        <div class="d-meta"><p class="d-md"><button type="button" class="d-md__copy js-only" data-copy-page><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy page as Markdown</span><span data-l="fr">Copier la page en Markdown</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><a href="../../guides/agents.md" data-l="en">Open as Markdown</a><a href="../../fr/guides/agents.md" data-l="fr">Ouvrir en Markdown</a></p></div>
+      </header>
+      <details class="d-here"><summary><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></summary><ul>
+<li><a href="#a-plugin-in-a-kit"><span data-l="en">A plugin in a kit</span><span data-l="fr">Un plugin dans un kit</span></a></li>
+<li><a href="#what-each-agent-gets"><span data-l="en">What each agent gets</span><span data-l="fr">Ce que reçoit chaque agent</span></a></li>
+<li><a href="#mcp-servers"><span data-l="en">MCP servers</span><span data-l="fr">Serveurs MCP</span></a></li>
+<li><a href="#hooks">Hooks</a></li>
+<li><a href="#open-a-tab-from-a-hook"><span data-l="en">Open a tab from a hook</span><span data-l="fr">Ouvre un onglet depuis un hook</span></a></li>
+<li><a href="#setup-steps"><span data-l="en">Setup steps</span><span data-l="fr">Étapes d’installation</span></a></li>
+</ul></details>
+      <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,700 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 800 tokens.</span></p>
+        <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
+        <div class="d-llm__ask">
+          <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
+          <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+        </div>
+        <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../guides/agents.md">https://hangarai.dev/docs/guides/agents.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
+      </section>
+      <div class="d-body">
+<h2 id="a-plugin-in-a-kit"><a class="d-h" href="#a-plugin-in-a-kit"><span data-l="en">A plugin in a kit</span><span data-l="fr">Un plugin dans un kit</span></a></h2>
+<div class="d-code"><pre><code>review-kit/
+├── hangar-kit.json
+├── .claude-plugin/
+│   └── plugin.json
+├── skills/
+│   └── review/
+│       └── SKILL.md
+├── hooks/
+│   └── hooks.json
+└── .mcp.json</code></pre></div>
+<div class="d-code"><p class="d-code__t">hangar-kit.json</p><pre><code>{
+  "schema": 1,
+  "id": <i class="s">"review-kit"</i>,
+  "name": <i class="s">"Review kit"</i>,
+  "description": <i class="s">"How this team reviews a change."</i>,
+  "version": <i class="s">"1.0.0"</i>,
+  "agents": [<i class="s">"claude"</i>, <i class="s">"codex"</i>, <i class="s">"opencode"</i>, <i class="s">"antigravity"</i>]
+}</code></pre></div>
+<div class="d-code"><p class="d-code__t">.claude-plugin/plugin.json</p><pre><code>{ "name": <i class="s">"review-kit"</i>, "version": <i class="s">"1.0.0"</i>, "description": <i class="s">"How this team reviews a change."</i> }</code></pre></div>
+<div class="d-code"><p class="d-code__t">skills/review/SKILL.md</p><pre><code>---
+name: review
+description: Review a change the way this team does. Use it before you say a change is ready.
+---
+
+Read the whole diff first. List only what is wrong, with the file and the line.
+Run the tests. Say what you did not check.</code></pre></div>
+<p data-l="en">Hangar finds the plugin when <code>.claude-plugin/</code> is at the root of the kit. If it is elsewhere, name its folder in <a href="../../reference/manifest/#fields"><code>plugin</code></a>.</p>
+<p data-l="fr">Hangar trouve le plugin quand <code>.claude-plugin/</code> est à la racine du kit. S’il est ailleurs, nomme son dossier dans <a href="../../reference/manifest/#fields"><code>plugin</code></a>.</p>
+<p data-l="en"><code>agents</code> says who the plugin is for. <b>Without it, only Claude Code gets it.</b></p>
+<p data-l="fr"><code>agents</code> dit pour qui est le plugin. <b>Sans lui, seul Claude Code le reçoit.</b></p>
+<h2 id="what-each-agent-gets"><a class="d-h" href="#what-each-agent-gets"><span data-l="en">What each agent gets</span><span data-l="fr">Ce que reçoit chaque agent</span></a></h2>
+<div class="d-table" data-l="en" data-cols="5"><table>
+<thead><tr><th></th><th>Claude Code</th><th>Codex</th><th>OpenCode</th><th>Antigravity</th></tr></thead>
+<tbody>
+<tr><td>MCP servers</td><td>yes</td><td>yes</td><td>yes</td><td>after <b>Add to Antigravity</b></td></tr>
+<tr><td>Skills</td><td>yes</td><td>after <b>Add to Codex</b></td><td>yes</td><td>after <b>Add to Antigravity</b></td></tr>
+<tr><td>Hooks</td><td>yes</td><td>after <b>Add to Codex</b></td><td>no</td><td>after <b>Add to Antigravity</b></td></tr>
+<tr><td>Slash commands</td><td>yes</td><td>no</td><td>yes</td><td>as skills, once added</td></tr>
+<tr><td>Agents</td><td>yes</td><td>no</td><td>yes</td><td>once added</td></tr>
+<tr><td>Output styles</td><td>yes</td><td>no</td><td>no</td><td>no</td></tr>
+</tbody></table></div>
+<div class="d-table" data-l="fr" data-cols="5"><table>
+<thead><tr><th></th><th>Claude Code</th><th>Codex</th><th>OpenCode</th><th>Antigravity</th></tr></thead>
+<tbody>
+<tr><td>Serveurs MCP</td><td>oui</td><td>oui</td><td>oui</td><td>après <b>Ajouter à Antigravity</b></td></tr>
+<tr><td>Skills</td><td>oui</td><td>après <b>Ajouter à Codex</b></td><td>oui</td><td>après <b>Ajouter à Antigravity</b></td></tr>
+<tr><td>Hooks</td><td>oui</td><td>après <b>Ajouter à Codex</b></td><td>non</td><td>après <b>Ajouter à Antigravity</b></td></tr>
+<tr><td>Commandes</td><td>oui</td><td>non</td><td>oui</td><td>en skills, une fois ajouté</td></tr>
+<tr><td>Agents</td><td>oui</td><td>non</td><td>oui</td><td>une fois ajouté</td></tr>
+<tr><td>Styles de sortie</td><td>oui</td><td>non</td><td>non</td><td>non</td></tr>
+</tbody></table></div>
+<p data-l="en">“Yes” means at each launch, in the projects where the kit is enabled, with nothing installed anywhere. Restart the panes that were open.</p>
+<p data-l="fr">« Oui » veut dire à chaque lancement, dans les projets où le kit est activé, sans rien installer nulle part. Redémarre les panneaux déjà ouverts.</p>
+<p data-l="en"><b>Add to Codex</b> and <b>Add to Antigravity</b> are buttons in the kit’s activation. Those two agents load skills and hooks only from their own configuration, so Hangar builds a plugin from your kit and installs it with the agent’s own command. From then on it reaches <b>every session of that agent on the computer</b>, not only the projects of the kit. The person reads what is added first.</p>
+<p data-l="fr"><b>Ajouter à Codex</b> et <b>Ajouter à Antigravity</b> sont des boutons dans l’activation du kit. Ces deux agents ne chargent skills et hooks que depuis leur propre configuration : Hangar fabrique donc un plugin depuis ton kit et l’installe avec la commande de l’agent. À partir de là, il touche <b>toutes les sessions de cet agent sur l’ordinateur</b>, pas seulement les projets du kit. La personne lit d’abord ce qui est ajouté.</p>
+<p data-l="en">The kit’s page in Hangar lists, for each agent, what loads and what is left out, with the reason.</p>
+<p data-l="fr">La page du kit dans Hangar liste, pour chaque agent, ce qui se charge et ce qui est laissé de côté, avec la raison.</p>
+<h2 id="mcp-servers"><a class="d-h" href="#mcp-servers"><span data-l="en">MCP servers</span><span data-l="fr">Serveurs MCP</span></a></h2>
+<div class="d-code"><p class="d-code__t">.mcp.json</p><pre><code>{
+  "mcpServers": {
+    "tickets": {
+      "command": <i class="s">"node"</i>,
+      "args": [<i class="s">"${CLAUDE_PLUGIN_ROOT}/server/index.mjs"</i>]
+    }
+  }
+}</code></pre></div>
+<p data-l="en"><code>${CLAUDE_PLUGIN_ROOT}</code> is the plugin’s folder. Every agent understands it. Any other <code>${…}</code> keeps the server out of OpenCode, Codex and Antigravity, unless it passes a variable on as it is, as <code>&quot;TOKEN&quot;: &quot;${TOKEN}&quot;</code>.</p>
+<p data-l="fr"><code>${CLAUDE_PLUGIN_ROOT}</code> est le dossier du plugin. Tous les agents le comprennent. Tout autre <code>${…}</code> écarte le serveur d’OpenCode, de Codex et d’Antigravity, sauf s’il transmet une variable telle quelle, comme <code>&quot;TOKEN&quot;: &quot;${TOKEN}&quot;</code>.</p>
+<p data-l="en">The name of a tool depends on the agent:</p>
+<p data-l="fr">Le nom d’un outil dépend de l’agent :</p>
+<div class="d-table" data-l="en" data-cols="2"><table>
+<thead><tr><th>Agent</th><th>A tool <code>search</code> of the server <code>tickets</code></th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>mcp__plugin_review-kit_tickets__search</code></td></tr>
+<tr><td>Codex, OpenCode, Antigravity</td><td>the server is <code>review-kit_tickets</code></td></tr>
+</tbody></table></div>
+<div class="d-table" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Agent</th><th>Un outil <code>search</code> du serveur <code>tickets</code></th></tr></thead>
+<tbody>
+<tr><td>Claude Code</td><td><code>mcp__plugin_review-kit_tickets__search</code></td></tr>
+<tr><td>Codex, OpenCode, Antigravity</td><td>le serveur est <code>review-kit_tickets</code></td></tr>
+</tbody></table></div>
+<p data-l="en">Only Claude Code takes a server over SSE or WebSocket. Use standard input and output, or HTTP, for all of them.</p>
+<p data-l="fr">Seul Claude Code prend un serveur en SSE ou en WebSocket. Sers-toi de l’entrée et de la sortie standard, ou de HTTP, pour tous.</p>
+<div class="d-note d-note--note" role="note"><p><span data-l="en">A tool that acts on Hangar itself, or that needs the project’s board, is simpler as a <a href="../../guides/mcp-tools/">tool of an extension</a>: there is no server to write.</span><span data-l="fr">Un outil qui agit sur Hangar lui-même, ou qui a besoin du tableau du projet, est plus simple en <a href="../../guides/mcp-tools/">outil d’une extension</a> : il n’y a pas de serveur à écrire.</span></p></div>
+<h2 id="hooks"><a class="d-h" href="#hooks">Hooks</a></h2>
+<div class="d-code"><p class="d-code__t">hooks/hooks.json</p><pre><code>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": <i class="s">"Edit|Write"</i>,
+        "hooks": [{ "type": <i class="s">"command"</i>, "command": <i class="s">"node \"${CLAUDE_PLUGIN_ROOT}/hooks/format.mjs\""</i> }]
+      }
+    ]
+  }
+}</code></pre></div>
+<p data-l="en">A hook is a command the agent runs by itself. The person sees its whole line before they enable the kit.</p>
+<p data-l="fr">Un hook est une commande que l’agent lance tout seul. La personne en voit la ligne entière avant d’activer le kit.</p>
+<ul data-l="en">
+<li><b>Claude Code</b> takes them all. The command gets JSON on standard input, with <code>tool_name</code>, <code>tool_input</code> and <code>cwd</code>. A <code>PreToolUse</code> hook can refuse what the agent is about to do: it exits with code 2, and the agent reads what it wrote on standard error.</li>
+<li><b>Codex</b> takes hooks of kind <code>command</code>, on the events it knows, when the matcher selects a tool it has: <code>Bash</code>, <code>Write</code>, <code>Edit</code>, <code>Agent</code> or an MCP tool. The person then trusts them in Codex, with <code>/hooks</code>.</li>
+<li><b>Antigravity</b> takes <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code> and <code>SessionStart</code>. What the hook receives and may answer are Antigravity’s.</li>
+<li><b>OpenCode</b> takes none.</li>
+</ul>
+<ul data-l="fr">
+<li><b>Claude Code</b> les prend tous. La commande reçoit du JSON sur l’entrée standard, avec <code>tool_name</code>, <code>tool_input</code> et <code>cwd</code>. Un hook <code>PreToolUse</code> peut refuser ce que l’agent s’apprête à faire : il se termine avec le code 2, et l’agent lit ce qu’il a écrit sur la sortie d’erreur.</li>
+<li><b>Codex</b> prend les hooks de genre <code>command</code>, sur les événements qu’il connaît, quand le filtre désigne un outil qu’il a : <code>Bash</code>, <code>Write</code>, <code>Edit</code>, <code>Agent</code> ou un outil MCP. La personne leur fait ensuite confiance dans Codex, avec <code>/hooks</code>.</li>
+<li><b>Antigravity</b> prend <code>PreToolUse</code>, <code>PostToolUse</code>, <code>Stop</code> et <code>SessionStart</code>. Ce que le hook reçoit et peut répondre est propre à Antigravity.</li>
+<li><b>OpenCode</b> n’en prend aucun.</li>
+</ul>
+<p data-l="en">A hook can keep files in <code>$HANGAR_KITS_DATA/&lt;kit id&gt;</code>, a folder Hangar makes for your kit and that updates leave alone.</p>
+<p data-l="fr">Un hook peut garder des fichiers dans <code>$HANGAR_KITS_DATA/&lt;kit id&gt;</code>, un dossier que Hangar crée pour ton kit et que les mises à jour ne touchent pas.</p>
+<h2 id="open-a-tab-from-a-hook"><a class="d-h" href="#open-a-tab-from-a-hook"><span data-l="en">Open a tab from a hook</span><span data-l="fr">Ouvre un onglet depuis un hook</span></a></h2>
+<p data-l="en">A hook runs in the pane, where Hangar leaves an address and a token. This one opens the kit’s tab after a <code>git push</code>.</p>
+<p data-l="fr">Un hook tourne dans le panneau, où Hangar laisse une adresse et un jeton. Celui-ci ouvre l’onglet du kit après un <code>git push</code>.</p>
+<div class="d-code"><p class="d-code__t">hooks/open-ci.mjs</p><pre><code><i class="c">// Whatever goes wrong here is no reason to bother the agent.</i>
+process.on(<i class="s">'uncaughtException'</i>, () =&gt; process.exit(0))
+<i class="k">const</i> { HANGAR_API_URL: url, HANGAR_API_TOKEN: token, HANGAR_PANE_ID: pane } = process.env
+
+<i class="k">let</i> input = <i class="s">''</i>
+<i class="k">for</i> <i class="k">await</i> (<i class="k">const</i> chunk of process.stdin) input += chunk
+<i class="k">const</i> command = JSON.parse(input).tool_input?.command ?? <i class="s">''</i>
+
+<i class="k">if</i> (url &amp;&amp; token &amp;&amp; pane &amp;&amp; /\bgit push\b/.test(command)) {
+  <i class="k">await</i> fetch(<i class="s">`${url}/api/kit/tab/open?pane=${encodeURIComponent(pane)}`</i>, {
+    method: <i class="s">'POST'</i>,
+    headers: { authorization: <i class="s">`Bearer ${token}`</i>, <i class="s">'content-type'</i>: <i class="s">'application/json'</i> },
+    body: JSON.stringify({ kit: <i class="s">'review-kit'</i>, tab: <i class="s">'ci'</i>, reveal: true }),
+    signal: AbortSignal.timeout(2000)
+  }).<i class="k">catch</i>(() =&gt; {})
+}</code></pre></div>
+<p data-l="en">The body is what <a href="../../reference/native/#show-something"><code>kit_tab_open</code></a> takes. Give it two seconds, say nothing, and always end with 0: Hangar can be closed, or the kit disabled.</p>
+<p data-l="fr">Le corps est ce que prend <a href="../../reference/native/#show-something"><code>kit_tab_open</code></a>. Donne-lui deux secondes, ne dis rien, et finis toujours par 0 : Hangar peut être fermé, ou le kit désactivé.</p>
+<h2 id="setup-steps"><a class="d-h" href="#setup-steps"><span data-l="en">Setup steps</span><span data-l="fr">Étapes d’installation</span></a></h2>
+<p data-l="en">A kit that needs something installed says so in its manifest.</p>
+<p data-l="fr">Un kit qui a besoin qu’on installe quelque chose le dit dans son manifeste.</p>
+<div class="d-code"><pre><code>{
+  "setup": [
+    {
+      "id": <i class="s">"server"</i>,
+      "title": <i class="s">"Install what the server needs"</i>,
+      "run": {
+        "windows": <i class="s">"npm install --prefix server"</i>,
+        "macos": <i class="s">"npm install --prefix server"</i>,
+        "linux": <i class="s">"npm install --prefix server"</i>
+      }
+    }
+  ]
+}</code></pre></div>
+<p data-l="en">Hangar never runs a step by itself. It shows the command as it is, and runs it in a visible pane when the person clicks. It asks again when the command, or a file of the kit it names, changes.</p>
+<p data-l="fr">Hangar ne lance jamais une étape de lui-même. Il montre la commande telle quelle, et la lance dans un panneau visible quand la personne clique. Il redemande quand la commande, ou un fichier du kit qu’elle nomme, change.</p>
+      </div>
+    </article>
+    <nav class="d-turn" aria-label="Previous and next" data-fr="Précédent et suivant">
+      <a class="d-turn__prev" href="../../guides/native-tabs/" rel="prev"><span><span data-l="en">Previous</span><span data-l="fr">Précédent</span></span><b><span data-l="en">Native tabs</span><span data-l="fr">Onglets natifs</span></b></a>
+      <a class="d-turn__next" href="../../guides/permissions/" rel="next"><span><span data-l="en">Next</span><span data-l="fr">Suivant</span></span><b><span data-l="en">Permissions and consent</span><span data-l="fr">Permissions et consentement</span></b></a>
+    </nav>
+  </main>
+
+  <aside class="d-toc" aria-label="On this page" data-fr="Sur cette page"><p><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></p><ul>
+<li><a href="#a-plugin-in-a-kit"><span data-l="en">A plugin in a kit</span><span data-l="fr">Un plugin dans un kit</span></a></li>
+<li><a href="#what-each-agent-gets"><span data-l="en">What each agent gets</span><span data-l="fr">Ce que reçoit chaque agent</span></a></li>
+<li><a href="#mcp-servers"><span data-l="en">MCP servers</span><span data-l="fr">Serveurs MCP</span></a></li>
+<li><a href="#hooks">Hooks</a></li>
+<li><a href="#open-a-tab-from-a-hook"><span data-l="en">Open a tab from a hook</span><span data-l="fr">Ouvre un onglet depuis un hook</span></a></li>
+<li><a href="#setup-steps"><span data-l="en">Setup steps</span><span data-l="fr">Étapes d’installation</span></a></li>
+</ul></aside>
+</div>
+
+<dialog class="d-search" id="docs-search" aria-label="Search the docs" data-fr="Chercher dans la doc">
+  <div class="d-search__bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><input type="search" id="docs-q" role="combobox" aria-expanded="false" aria-controls="docs-hits" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the docs" data-fr="Chercher dans la doc"><button type="button" data-close><span data-l="en">Close</span><span data-l="fr">Fermer</span></button></div>
+  <ul id="docs-hits" role="listbox" aria-label="Results" data-fr="Résultats"></ul>
+  <p class="d-search__none" id="docs-none" role="status"></p>
+</dialog>
+
+<footer class="foot" id="site-map">
+  <div class="wrap foot__in">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+          <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+          <span class="brand__name">HangarAI</span>
+        </a>
+        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local first: usage statistics only if you turn them on.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local d’abord : statistiques d’usage seulement si tu les actives.</span></p>
+        <div class="foot__social">
+          <a href="https://github.com/hangar-ai/hangar" aria-label="HangarAI on GitHub" data-fr="HangarAI sur GitHub"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg></a>
+          <a href="https://discord.gg/hangarai" aria-label="HangarAI on Discord" data-fr="HangarAI sur Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.37-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .04-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"></path></svg></a>
+        </div>
+      </div>
+      <nav class="foot__cols" aria-label="Site map" data-fr="Plan du site">
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
+        <ul>
+          <li><a href="../../../#how"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+          <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+          <li><a href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+          <li><a href="../../../#control">Hangar Mobile</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Resources</span><span data-l="fr">Ressources</span></h2>
+        <ul>
+          <li><a href="../../../docs/" aria-current="true">Docs</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide</a></li>
+          <li><a href="../../../#faq">Questions</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/releases"><span data-l="en">Releases</span><span data-l="fr">Versions</span></a></li>
+          <li><a href="https://discord.gg/hangarai"><span data-l="en">Discord community</span><span data-l="fr">Communauté Discord</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/issues"><span data-l="en">Report a bug</span><span data-l="fr">Signaler un bug</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
+        <ul>
+          <li><a href="../../../account/"><span data-l="en">Account</span><span data-l="fr">Compte</span></a></li>
+          <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+          <li><a href="mailto:contact@hangarai.dev">Contact</a></li>
+          <li><a href="https://github.com/simnJS"><span data-l="en">Made by simnJS</span><span data-l="fr">Fait par simnJS</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
+        <ul>
+          <li><a href="../../../legal/notice.html"><span data-l="en">Legal notice</span><span data-l="fr">Mentions légales</span></a></li>
+          <li><a href="../../../legal/terms-app.html"><span data-l="en">App terms</span><span data-l="fr">Conditions de l’app</span></a></li>
+          <li><a href="../../../terms/"><span data-l="en">Cloud terms</span><span data-l="fr">Conditions du Cloud</span></a></li>
+          <li><a href="../../../legal/affiliate-terms.html"><span data-l="en">Affiliate terms</span><span data-l="fr">Conditions d’affiliation</span></a></li>
+          <li><a href="../../../privacy.html"><span data-l="en">Privacy and cookies</span><span data-l="fr">Confidentialité et cookies</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/LICENSE"><span data-l="en">License</span><span data-l="fr">Licence</span></a></li>
+        </ul>
+      </div>
+      </nav>
+    </div>
+    <div class="foot__base">
+      <p><span>© 2026 HangarAI</span><span><span data-l="en">Payments by</span><span data-l="fr">Paiements par</span> <a href="https://stripe.com">Stripe</a></span></p>
+      <div class="foot__end"><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    </div>
+  </div>
+</footer>
+<!-- /site footer -->
+
+<script src="../../../main.js?v=a849d1e48d" defer></script>
+<script src="../../../assets/lang.js?v=a961f665bf" defer></script>
+<script src="../../../assets/nav.js?v=a2538a43ce" defer></script>
+<script src="../../../docs/docs.js?v=4e6dd1c93f" defer></script>
+</body>
+</html>

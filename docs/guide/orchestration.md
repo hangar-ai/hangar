@@ -278,7 +278,13 @@ like any other question. [Codex (beta)](codex.md#delegate) has the details.
 One agent to talk to instead of every project's agents (new in 1.0.3). Open it from the top
 of the sidebar or the command palette: HangarAI creates an HQ workspace with its own folder and
 one agent, the one new orchestrators run (Claude Code on Opus by default), that follows every
-workspace, with or without an orchestrator.
+workspace, with or without an orchestrator. In V4, the HQ card is always at the top of the
+sidebar, and the title bar's workspace menu and the welcome screen open it too. No agent starts
+before you ask for it.
+
+There is one HQ and one manager. If you close the manager's pane, a click on the card puts a new
+one in the same HQ. To let the HQ go, right-click its card: your projects and their agents go on
+as they are, and the card stays, to make a new one.
 
 - **Ask it where your projects stand:** agents, boards, what waits for you, deliveries ready
   to land, each plan's status.

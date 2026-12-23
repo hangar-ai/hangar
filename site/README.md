@@ -14,6 +14,9 @@ styles.css            every colour is a token; Graphite unless main.js swaps the
 main.js               themes, section bar, download per OS, the film, folds
 assets/motion.js      the scroll-driven motion (see Motion below)
 assets/mobile.css     the Hangar Mobile section: the phones drawn around their screens
+docs/                 the documentation of kits, written by scripts/site-docs (see The documentation below)
+llms.txt, sitemap.xml written by it too
+robots.txt            names the sitemap
 vendor/               GSAP 3.15.0 and its ScrollTrigger, unchanged, and their licence
 img/                  crops of captures of the app, AVIF + WebP, cut as img/crops.json says
 video/                the 3.0 film (EN, FR; 1080p and 720p), its covers and the night shift's still
@@ -484,6 +487,24 @@ of the account like Pro and Max (`#license`, `#plans`, `pricing/`'s
 questions, `privacy.html#plan`); sharing an account flagged for a person and
 never blocked (`#license`, `#termination`, `privacy.html#automated`); an account from 16, buying from 18 or with a parent's permission
 (`#age`, and `privacy.html#rights`).
+
+## The documentation
+
+`docs/` is written by a script from Markdown: change `scripts/site-docs/pages`, never the HTML.
+[scripts/site-docs/README.md](../scripts/site-docs/README.md) says how to write a page, take a picture and run the
+samples. Only `docs/docs.css`, `docs/docs.js` and `docs/img/` are made by hand.
+
+Its header and footer are those of `pricing/`: after a change to them, to `styles.css` or to a shared script, run
+
+```bash
+node scripts/site-docs/build.mjs
+```
+
+`node scripts/site-docs/build.mjs --check` fails when what is committed is not what the Markdown gives.
+
+Agents get the same text: each page as Markdown beside it (`docs/guides/views.md`, `docs/fr/guides/views.md`), the lists
+`llms.txt` and `docs/llms.txt`, and everything in one file, `docs/llms-full.txt`. **LLM**, at the top of each page, shows
+it as Markdown; the choice is kept in the browser (`hangar.docs`, named in `privacy.html`).
 
 ## Releasing a new version
 

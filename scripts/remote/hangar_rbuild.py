@@ -23,10 +23,12 @@ import base64
 import datetime
 import fcntl
 import hashlib
+import io
 import json
 import os
 import posixpath
 import re
+import select
 import shlex
 import shutil
 import signal
@@ -146,6 +148,44 @@ class Unavailable(Exception):
 
 
 # ------------------------------------------------------------------------------------------------ small things
+class Steady(io.RawIOBase):
+    """A file descriptor written whole, however slowly it is read. ssh makes the stderr it is given non-blocking, and
+    where stdout is the same pipe (as when Hangar runs a check) a full one then refuses a write instead of waiting: Python
+    raises BlockingIOError, and a check whose tests all pass ends red."""
+
+    def __init__(self, fd):
+        self.fd = fd
+
+    def fileno(self):
+        return self.fd
+
+    def isatty(self):
+        return os.isatty(self.fd)
+
+    def writable(self):
+        return True
+
+    def write(self, data):
+        rest = memoryview(data).cast("B")
+        size = len(rest)
+        while rest:
+            try:
+                rest = rest[os.write(self.fd, rest):]
+            except BlockingIOError:
+                select.select([], [self.fd], [])
+        return size
+
+
+def steady_output():
+    """Everything this program prints, through Steady."""
+    for name in ("stdout", "stderr"):
+        was = getattr(sys, name)
+        was.flush()
+        raw = Steady(was.fileno())
+        setattr(sys, name, io.TextIOWrapper(io.BufferedWriter(raw), encoding=was.encoding, errors=was.errors,
+                                            line_buffering=name == "stderr" or raw.isatty()))
+
+
 def say(msg):
     print(f"[rbuild {time.strftime('%H:%M:%S')}] {msg}", file=sys.stderr, flush=True)
 
@@ -1519,4 +1559,5 @@ def main(argv):
 
 if __name__ == "__main__":
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    steady_output()
     sys.exit(main(sys.argv[1:]))

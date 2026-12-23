@@ -3314,7 +3314,7 @@
                   var pct = Math.max(3, Math.round(f.credits / maxFeat * 100));
                   return h('div.ent-bar-item',
                     h('div.ent-bar-item__head',
-                      h('span.ent-bar-item__name', f.feature),
+                      h('span.ent-bar-item__name', ctx.featureName(f.feature)),
                       h('span.ent-bar-item__val', ctx.num(f.credits) + ' ' + t('credits').toLowerCase())
                     ),
                     h('div.ent-meter', h('i', { style: 'width:' + pct + '%' }))

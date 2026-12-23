@@ -10,6 +10,56 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+### Added
+
+- **The documentation of kits is on the site**, at [hangarai.dev/docs](https://hangarai.dev/docs/): a quickstart, guides, recipes to download and a complete reference of extensions, tabs and plugins, in English and French. For your agents: every page as Markdown, and [everything in one file](https://hangarai.dev/docs/llms-full.txt) from which they can write a kit.
+
+## [3.4.13] - 2026-12-23
+
+### Added
+
+- **V4: the project manager is there for everyone.** Its HQ card is always at the top of the sidebar, and one click makes the HQ and its manager. You choose its agent, model, effort and permissions there, and when it cannot start the window says why and what to do.
+- V4's window has a title, the workspace's name then Hangar, for Alt+Tab, the task manager and screen readers.
+- Servers: `user@host:port`, `ssh://user@host:port` and IPv6 addresses, git LFS files both ways, and shallow clones.
+
+### Changed
+
+- Hangar Mobile: a notification you answered on the PC or from another phone goes away from your phone with the next one, or when you open Hangar Mobile.
+
+### Fixed
+
+- **Security, Windows: Hangar Harness asks before every command it should.** Windows reads some command lines differently from the way the rules did, so a few could run without being asked, in a read-only session too.
+- **Windows: you stay signed in to your accounts**, also when an antivirus or a backup holds a login file for a few seconds. Hangar took the file for a missing one, and Claude Code or Codex then asked you to sign in again.
+- **Switching a pane to Hangar Harness, or to any agent, keeps your message.** Written right after, it leaves by itself once the agent runs. It was refused with "has not started", or typed into the terminal and lost.
+- **Hangar Harness shows the real models of all your accounts**, with their versions, from the first start and on every system. Before, it could stay on "Opus, Sonnet, Fable, Haiku", mostly on Windows. A list that is missing says why, with Try again, Sign in or Install.
+- **A project that lives on another computer or a server never touches this computer's files any more.** When the same path existed on both, "Discard", a commit, a new worktree, Night mode or a clean-up could act on this computer's copy. "Open in VS Code", file previews and pasted pictures follow the same rule in the classic window.
+- **When an agent does not start, the chat says why at once**: its folder is gone, it is not installed, it has no account or model to run on, or the terminal's own words, with the button that solves it. It then starts by itself as soon as it can. An agent that you quit says that it stopped.
+- **Your first project in V4 works as you chose.** Its orchestrator has Hangar's tools and your permissions. Most of the time it had no tools, and "Ask me" was ignored: it was allowed everything.
+- **Windows: updating works with everything open**, V4, agents and Hangar Harness included, and uninstalling takes everything away.
+- **Windows: Hangar Harness runs its commands in your project's folder**, with Git Bash or cmd, and ends what it started when it is closed. They ran in Windows' own folder, and lost their quotes.
+- **Windows: your agents are found and start**, installed with winget, scoop, Volta, fnm, nvm, Bun, pnpm, npm or in your own folder, also while Hangar is open.
+- **A restart no longer loses work under way**: a worker's brief, messages waiting for a busy agent, deliveries being checked and news for the orchestrator are picked up where they were.
+- **An agent that dies is no longer waited for.** When its process is killed, crashes or never starts, the orchestrator is told within seconds, with the reason when there is one.
+- **A command typed while the connection drops is never run in part**, on a server or another computer.
+- The window's own buttons answer the first click with Settings or a dialog open, in V4 and in the classic window. On a first start the cross did nothing.
+- V4: the chat open beside the project stays open, with your message, when its agent is changed. A pane whose agent or model changes keeps its size and the keyboard.
+- V4: in Git, the cross that discards a file, "Stage" and "Stage all" work with the mouse. Cloud, Computers, Kits, Statistics and Preview fill their window again. An agent's error or limit goes away everywhere once it is over.
+- Hangar Harness with no account signed in starts on a model Ollama has on this computer.
+- Accounts: a proxy, a firewall or a hotel's Wi-Fi page no longer signs you out or closes a paid plan. HangarAI opens after eight seconds at most when the account server is silent. Signing out holds, whatever answer arrives late.
+- **Hangar Mobile, notifications**: they work again with the V4 window, as do the statistics, what happened since your last visit and your workers' dev servers.
+- **Hangar Mobile, messages**: what you send while an agent starts waits for it, arrives once, and in the order you wrote it. You can answer an agent that asks at its start whether to trust its folder. "Try again" stays until you use it.
+- Hangar Mobile, networks: files go on over a slow connection, the PC is found again seconds after it wakes or its network returns, and a stall no longer cuts every phone. An expired code, a removed phone and a closed Hangar are said for what they are.
+- **Your computers**: panes opened from another computer work again after its Hangar restarts, a change of network is over in a few seconds, and signing a computer out ends its session at once. Its agents already stopped on an error or a limit are shown, a request to drive this computer shows whole, and a terminal takes back your window's size.
+- **Cloud Builds: a small command on a machine that is already there takes about a second**, instead of 8 to 11.
+- Cloud Builds: scripts of your project start on the machine, submodules are sent, a lost machine no longer ends the run, and a run whose terminal is closed, or whose Hangar is killed, stops being charged. Its state and its cost are true as soon as they are known.
+- A cloud machine lost in the middle of a session is followed to its replacement, with your workspaces. Before, it stayed "ready" with dead panes.
+- Servers: a server that cannot be used says why and what to do: a changed host key, a password wanted, a refused key, a Linux too old, a disk full. A server whose hangar-node stopped is started again within seconds.
+- Servers: several workers sent at once all start, workers that deliver together no longer stop each other, two computers can share a server, and an older Hangar no longer puts an older hangar-node back.
+- Servers: V4 says which server a pane runs on and opens it in Hangar v3, since V4 cannot open it yet. It no longer starts such a project's agents on this computer.
+- Kits: a text field keeps what you type, however fast you type and however late the kit answers, and a grid draws the columns it asks for.
+- The Discord bot posts each answer once and comes back after a cut.
+- Teams: an invitation stops working when whoever made it leaves the team or is no longer an admin.
+
 ## [3.4.12] - 2026-12-22
 
 3.4.12 stops agent accounts from asking you to sign in again, lets you sign out and remove them while agents run, and reworks V4 from the chat to the settings.

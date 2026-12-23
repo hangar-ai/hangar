@@ -798,6 +798,10 @@ tokens were destroyed on the machines, so nobody is signed in to them again by
 it, but the data is back: delete those accounts again, from the list of what
 was deleted since if one is kept, or do not restore further back than needed.
 
+It also brings back the tokens of the computers signed out since the snapshot:
+one that was lost or stolen meanwhile is signed in again. Sign those out again,
+from the owner's dashboard.
+
 ### Updating
 
 ```sh
@@ -806,6 +810,10 @@ cd /opt/hangar-cloud && docker compose pull && docker compose up -d
 ```
 
 (From a clone: `git pull && docker compose up -d --build`.)
+
+The old server finishes what it is answering, for eight seconds at most, then
+stops. Meanwhile the apps keep the plan they have, whatever page the proxy
+answers in its place.
 
 The schema's migrations run at start. A database that a newer server has
 migrated is refused by an older one, which says so and stops: going back a

@@ -1,0 +1,1083 @@
+/* ═══════════════════════════════════════════════════════════════
+   HangarAI site: the documentation
+
+   On top of styles.css (the tokens, the header, the footer) and
+   assets/pages.css (one page, two languages). Three columns when
+   there is room: the pages, the page, what is on it. Written by
+   hand; the pages themselves are made by scripts/site-docs.
+   ═══════════════════════════════════════════════════════════════ */
+
+.docs {
+  --d-code: 13px;
+  --d-gap: 56px;
+}
+
+html:has(.docs) {
+  scroll-padding-top: calc(var(--bar-h) + 24px);
+}
+
+.d-wrap {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr) 184px;
+  gap: 0 var(--d-gap);
+  max-width: calc(var(--wrap-wide) + 2 * var(--gutter));
+  min-height: calc(100vh - var(--bar-h));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.d-wrap--home {
+  grid-template-columns: 208px minmax(0, 1fr);
+}
+
+/* ── the pages ───────────────────────────────────────────────── */
+
+.d-nav {
+  position: sticky;
+  top: var(--bar-h);
+  align-self: start;
+  max-height: calc(100vh - var(--bar-h));
+  margin-inline: -10px;
+  padding: 40px 10px 48px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.d-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.d-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  margin-bottom: 28px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.d-find:hover {
+  border-color: var(--border-strong);
+  color: var(--fg-hi);
+}
+
+.d-find kbd {
+  min-width: 20px;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xs);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.d-nav__h {
+  margin-bottom: 6px;
+  color: var(--fg-hi);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.d-nav ul {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.d-nav a {
+  display: block;
+  margin-inline: -10px;
+  padding: 5px 10px;
+  border-radius: var(--r);
+  color: var(--fg-secondary);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.d-nav a:hover {
+  color: var(--fg-hi);
+}
+
+.d-nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--fg-hi) 7%, transparent);
+  color: var(--fg-hi);
+  font-weight: 500;
+}
+
+/* ── what is on the page ─────────────────────────────────────── */
+
+.d-toc {
+  position: sticky;
+  top: var(--bar-h);
+  align-self: start;
+  max-height: calc(100vh - var(--bar-h));
+  padding: 48px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.d-toc::-webkit-scrollbar {
+  display: none;
+}
+
+.d-toc p {
+  margin-bottom: 8px;
+  color: var(--fg-hi);
+  font-weight: 560;
+}
+
+.d-toc ul,
+.d-here ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.d-toc a {
+  display: block;
+  padding-block: 4px;
+  color: var(--fg-muted);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.d-toc__sub a {
+  padding-left: 12px;
+}
+
+.d-toc a:hover,
+.d-toc a[aria-current="true"] {
+  color: var(--fg-hi);
+}
+
+.d-here {
+  display: none;
+}
+
+/* ── the page ────────────────────────────────────────────────── */
+
+.d-main {
+  min-width: 0;
+  padding-block: 44px 96px;
+  outline: none;
+}
+
+.d-head {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.d-head h1 {
+  font-size: clamp(30px, 3.4vw, 40px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+/* The page, or what an agent gets of it. */
+.d-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.d-top h1 {
+  flex: 1 1 0;
+  min-width: min(100%, 9em);
+}
+
+.d-mode {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  margin-top: 5px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+
+.d-mode button {
+  min-width: 56px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.d-mode button:hover {
+  color: var(--fg-hi);
+}
+
+.d-mode [aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--fg-hi);
+}
+
+.d-llm,
+[data-as="llm"] :is(.d-body, .d-lede, .d-md, .d-meta:not(:has(.d-needs))) {
+  display: none;
+}
+
+[data-as="llm"] .d-llm {
+  display: block;
+}
+
+.d-llm {
+  padding-top: 24px;
+}
+
+.d-llm__say {
+  color: var(--fg-secondary);
+}
+
+.d-llm__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.d-llm__ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px 24px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+}
+
+.d-llm__ask > #docs-prompt {
+  color: var(--fg-hi);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.d-llm__whole {
+  grid-column: 1 / -1;
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.d-llm__md {
+  margin-top: 24px;
+}
+
+.d-llm__md a {
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.d-llm__md a:hover {
+  color: var(--fg-hi);
+}
+
+/* The room of a page before its text is there: the footer does not jump. */
+.d-llm__md pre {
+  min-height: 70vh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.d-llm__md code {
+  color: var(--fg);
+}
+
+.d-llm__md .h {
+  color: var(--fg-hi);
+  font-weight: 650;
+  scroll-margin-top: 12px;
+}
+
+.d-llm__md .m {
+  color: var(--fg-muted);
+}
+
+.d-llm__md .p {
+  color: color-mix(in srgb, var(--accent-hi) 45%, var(--fg));
+}
+
+.d-lede {
+  max-width: 40em;
+  margin-top: 14px;
+  color: var(--fg-secondary);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.d-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 20px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.d-needs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.d-tag {
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--state-waiting) 45%, var(--border));
+  border-radius: var(--r-xs);
+  color: var(--state-waiting);
+  font-weight: 500;
+}
+
+.d-md {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+
+.d-md a,
+.d-md__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.d-md a:hover,
+.d-md__copy:hover {
+  color: var(--fg-hi);
+}
+
+.d-body {
+  padding-top: 8px;
+}
+
+.d-body > * {
+  margin-block: 18px 0;
+}
+
+.d-body > :first-child {
+  margin-top: 24px;
+}
+
+.d-body p,
+.d-body li {
+  max-width: 44em;
+}
+
+.d-body :is(h2, h3, h4) {
+  scroll-margin-top: 0;
+}
+
+.d-body h2:not(:first-child) {
+  margin-top: 56px;
+}
+
+.d-body h2 {
+  font-size: 24px;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
+}
+
+.d-body h3 {
+  margin-top: 40px;
+  font-size: 18px;
+  letter-spacing: -0.008em;
+  line-height: 1.35;
+}
+
+.d-body h4 {
+  margin-top: 28px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.d-body :is(h2, h3, h4) + * {
+  margin-top: 10px;
+}
+
+.d-body h2 + h3 {
+  margin-top: 20px;
+}
+
+.d-h {
+  color: inherit;
+  text-decoration: none;
+}
+
+.d-h:hover {
+  color: inherit;
+}
+
+.d-h::after {
+  content: "#";
+  margin-left: 0.4em;
+  color: var(--fg-muted);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 120ms var(--ease);
+}
+
+.d-h:hover::after,
+.d-h:focus-visible::after {
+  opacity: 1;
+}
+
+.d-body :is(h2, h3, h4) code {
+  color: inherit;
+  font-size: 0.92em;
+  font-weight: 560;
+}
+
+.d-body :is(ul, ol) {
+  padding-left: 1.3em;
+}
+
+.d-body li {
+  padding-left: 0.2em;
+}
+
+.d-body li + li {
+  margin-top: 6px;
+}
+
+.d-body li::marker {
+  color: var(--fg-muted);
+}
+
+/* What to check before sharing: a box, not a control. */
+.d-body .d-todo {
+  position: relative;
+  list-style: none;
+}
+
+.d-body .d-todo::before {
+  content: "";
+  position: absolute;
+  top: 0.42em;
+  left: -1.25em;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1px solid var(--fg-muted);
+  border-radius: 3px;
+}
+
+.d-body :is(p, li, td) code {
+  padding: 0.1em 0.32em;
+  border-radius: var(--r-xs);
+  background: color-mix(in srgb, var(--fg-hi) 7%, transparent);
+  color: var(--fg-hi);
+  font-size: 0.86em;
+  /* A name stays whole; a long one may still break. */
+  overflow-wrap: break-word;
+}
+
+.d-body a code {
+  color: inherit;
+}
+
+/* ── code ────────────────────────────────────────────────────── */
+
+.d-code {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--chrome);
+}
+
+.d-code .d-code__t {
+  max-width: none;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.d-code pre {
+  margin: 0;
+  padding: 13px 16px;
+  overflow-x: auto;
+  font-size: var(--d-code);
+  line-height: 1.62;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  tab-size: 2;
+}
+
+/* A sentence to copy, not code: it wraps, clear of its button. */
+.d-code.d-code--words pre {
+  padding-right: 72px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.d-code code {
+  color: var(--fg-hi);
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.d-code pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.d-code i {
+  font-style: normal;
+}
+
+.d-code .c {
+  color: var(--fg-muted);
+}
+
+.d-code .s {
+  color: color-mix(in srgb, var(--accent-hi) 72%, var(--fg-hi));
+}
+
+.d-code .k {
+  color: var(--fg-secondary);
+}
+
+.d-copy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r);
+  background: var(--chrome);
+  /* What scrolls under it fades before it. */
+  box-shadow: -6px 0 8px 2px var(--chrome);
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.d-copy:hover {
+  background: var(--raised);
+  color: var(--fg-hi);
+}
+
+.d-copy.is-done {
+  color: var(--state-working);
+}
+
+/* ── tables: hairlines, no boxes ─────────────────────────────── */
+
+.d-table {
+  overflow-x: auto;
+}
+
+.d-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.d-table th {
+  padding: 0 16px 8px 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--fg-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.d-table td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.d-table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.d-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.d-table--ref[data-cols="3"] td:first-child {
+  width: 24%;
+}
+
+.d-table--ref[data-cols="3"] td:nth-child(2) {
+  width: 28%;
+}
+
+.d-table--ref[data-cols="2"] td:first-child {
+  width: 38%;
+}
+
+/* ── notes ───────────────────────────────────────────────────── */
+
+.d-note {
+  padding-left: 16px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--fg-secondary);
+}
+
+.d-note--warning {
+  border-left-color: var(--state-waiting);
+  color: var(--fg);
+}
+
+/* ── pictures ────────────────────────────────────────────────── */
+
+.d-shot img {
+  border-radius: var(--r-lg);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.d-shot a {
+  display: block;
+  border-radius: var(--r-lg);
+}
+
+.d-shot figcaption {
+  margin-top: 10px;
+  color: var(--fg-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ── previous and next ───────────────────────────────────────── */
+
+.d-turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.d-turn a {
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.d-turn b {
+  display: block;
+  color: var(--fg-hi);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.d-turn a:hover b {
+  color: var(--accent-hi);
+}
+
+.d-turn__next {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ── the search ──────────────────────────────────────────────── */
+
+.d-search {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 96px));
+  margin: 12vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  background: var(--chrome);
+  color: var(--fg);
+  box-shadow: 0 30px 80px -20px var(--shadow), 0 12px 30px -16px var(--shadow);
+}
+
+.d-search[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.d-search::backdrop {
+  background: color-mix(in srgb, var(--bg-sunken) 62%, transparent);
+}
+
+.d-search__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 0 16px;
+  color: var(--fg-muted);
+}
+
+.d-search__bar input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--fg-hi);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+}
+
+.d-search__bar input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.d-search__bar button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r);
+  background: none;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.d-search__bar button:hover {
+  color: var(--fg-hi);
+}
+
+.d-search ul {
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.d-search ul:empty {
+  display: none;
+}
+
+.d-search li a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: var(--r);
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.d-search li b {
+  display: block;
+  font-size: 14.5px;
+}
+
+.d-search li b i {
+  color: var(--fg-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.d-search li span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.d-search li mark {
+  background: none;
+  color: var(--accent-hi);
+}
+
+.d-search li[aria-selected="true"] a {
+  background: color-mix(in srgb, var(--fg-hi) 8%, transparent);
+}
+
+.d-search__none {
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.d-search__none:empty {
+  display: none;
+}
+
+/* ── narrower ────────────────────────────────────────────────── */
+
+.d-sub {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .docs {
+    --d-gap: 48px;
+  }
+
+  .d-wrap {
+    grid-template-columns: 208px minmax(0, 1fr);
+  }
+
+  .d-toc {
+    display: none;
+  }
+
+  .d-here {
+    display: block;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  .d-here summary {
+    color: var(--fg-secondary);
+    cursor: pointer;
+  }
+
+  .d-here ul {
+    margin-top: 8px;
+    padding-left: 16px;
+    columns: 2;
+    column-gap: 32px;
+  }
+
+  .d-here a {
+    display: block;
+    padding-block: 4px;
+    color: var(--fg-muted);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+}
+
+@media (max-width: 899px) {
+  html:has(.docs) {
+    scroll-padding-top: calc(var(--bar-h) + 60px);
+  }
+
+  .d-sub {
+    position: sticky;
+    top: var(--bar-h);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid var(--line-strong);
+    background: var(--bg);
+    font-size: 14px;
+  }
+
+  .d-sub__menu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 44px;
+    color: var(--fg-hi);
+    text-decoration: none;
+  }
+
+  .d-sub__menu svg,
+  .d-sub__search {
+    flex: none;
+    color: var(--fg-secondary);
+  }
+
+  .d-sub__menu > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .d-sub i {
+    color: var(--fg-muted);
+    font-style: normal;
+  }
+
+  .d-sub__search {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -14px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .d-wrap,
+  .d-wrap--home {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .d-main {
+    padding-block: 28px 64px;
+  }
+
+  /* Without script the pages are listed after the page, and the button
+     leads there. */
+  .d-nav {
+    position: static;
+    order: 2;
+    align-self: stretch;
+    max-height: none;
+    margin-inline: 0;
+    padding: 32px 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .js .d-nav {
+    position: fixed;
+    inset: calc(var(--sub-top, var(--bar-h)) + 44px) 0 0;
+    z-index: 39;
+    display: none;
+    padding: 20px var(--gutter) max(32px, env(safe-area-inset-bottom));
+    border: 0;
+    background: var(--bg);
+  }
+
+  .js .d-nav.is-open {
+    display: block;
+  }
+
+  html.d-nav-open {
+    overflow: hidden;
+  }
+
+  .d-nav .d-find {
+    display: none;
+  }
+
+  .d-nav a {
+    padding-block: 9px;
+    font-size: 15px;
+  }
+
+  .d-lede {
+    font-size: 17px;
+  }
+
+  .d-body h2:not(:first-child) {
+    margin-top: 44px;
+  }
+
+  .d-body h2 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 599px) {
+  .d-here ul {
+    columns: 1;
+  }
+
+  .d-turn {
+    gap: 16px;
+  }
+
+  .d-llm__ask {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .d-code pre {
+    padding-inline: 14px;
+  }
+
+  /* Three columns do not fit a phone: the name and its value share a
+     line, the sentence goes under them. */
+  .d-table[data-cols="3"] :is(table, tbody) {
+    display: block;
+  }
+
+  .d-table[data-cols="3"] thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .d-table[data-cols="3"] tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .d-table[data-cols="3"] tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .d-table[data-cols="3"] :is(td, td:first-child, td:nth-child(2)) {
+    width: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .d-table[data-cols="3"] td:nth-child(2) {
+    color: var(--fg-muted);
+    font-size: 13.5px;
+  }
+
+  .d-table[data-cols="3"] td:last-child {
+    flex-basis: 100%;
+  }
+
+  .d-table--ref[data-cols="2"] td:first-child {
+    width: 42%;
+  }
+
+  .d-table td:first-child {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .d-h::after,
+  .d-find {
+    transition: none;
+  }
+}

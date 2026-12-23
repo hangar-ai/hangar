@@ -110,5 +110,5 @@ export async function browser(t, respond) {
     await send("Page.navigate", { url });
     await until(`location.href === ${JSON.stringify(url)} && document.readyState === "complete"`);
   }
-  return { visit, run, until };
+  return { visit, run, until, send };
 }

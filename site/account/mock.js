@@ -66,7 +66,19 @@
   // docs/native/credits-economics.md: a credit carries the same provider
   // cost everywhere, so dictation is 0.66 credit a minute.
   var DICTATION = 0.66;
-  var RATES = [{ feature: 'dictation', credits_per_unit: DICTATION, unit: 'minute' }];
+  // The server's built-in rates, in its order (by feature id): Cloud
+  // Builds, whose unit is the credit, is the first.
+  var RATES = [
+    { feature: 'cloud_build', credits_per_unit: 1, unit: 'credit' },
+    { feature: 'data.gb_month', credits_per_unit: 14.841, unit: 'GB-month' },
+    { feature: 'dictation', credits_per_unit: DICTATION, unit: 'minute' },
+    { feature: 'hosted_node', credits_per_unit: 1, unit: 'credit' },
+    { feature: 'image_best', credits_per_unit: 39.377, unit: 'image' },
+    { feature: 'image_draft', credits_per_unit: 2.969, unit: 'megapixel' },
+    { feature: 'image_edit', credits_per_unit: 39.377, unit: 'image' },
+    { feature: 'image_standard', credits_per_unit: 11.873, unit: 'megapixel' },
+    { feature: 'share_month', credits_per_unit: 0.788, unit: '50 MB for 30 days' }
+  ];
 
   function milli(n) {
     return Math.round(n * 1000) / 1000;
@@ -150,10 +162,10 @@
           allowance: { total: 45000, left: 34820, resets_at: now + 14 * DAY },
           purchased_left: 10000,
           spent_this_period: [
-            { feature: 'cloud_builds', units: 682, credits: 5046.8 },
-            { feature: 'hosted_nodes', units: 46, credits: 2824.4 },
+            { feature: 'cloud_build', units: 5046.8, credits: 5046.8 },
+            { feature: 'hosted_node', units: 2824.4, credits: 2824.4 },
             dictation(1640.5),
-            { feature: 'images', units: 48, credits: 668.3 }
+            { feature: 'image_standard', units: milli(668.3 / 11.873), credits: 668.3 }
           ],
           payg: payg(now, { enabled: true, limit: euro(10000), spent: euro(0), credits: 0, limits: { presets: [2500, 5000, 10000, 25000], min: 500, max: 200000 } })
         };
@@ -723,10 +735,10 @@
           pool_purchased_left: 10000,
           total_credits_spent: 10180,
           by_feature: [
-            { feature: 'cloud_builds', units: 682, credits: 5046.8 },
-            { feature: 'hosted_nodes', units: 46, credits: 2824.4 },
+            { feature: 'cloud_build', units: 5046.8, credits: 5046.8 },
+            { feature: 'hosted_node', units: 2824.4, credits: 2824.4 },
             { feature: 'dictation', units: 2485.6, credits: 1640.5 },
-            { feature: 'images', units: 48, credits: 668.3 }
+            { feature: 'image_standard', units: milli(668.3 / 11.873), credits: 668.3 }
           ],
           members: [
             { account_id: 'acc_m5', display_name: 'Kenji Takahashi', email: 'kenji@acme.dev', role: 'member', seat_assigned: true, last_seen_at: now - 45 * 60000, effective_credit_cap: 4000, credits_spent: 2640, by_feature: [], active_seconds: 176400, sessions: 64, input_tokens: 18400000, output_tokens: 2150000, cost_usd_micros: 142800000 },

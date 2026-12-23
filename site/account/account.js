@@ -271,7 +271,18 @@
       err_claimed_elsewhere: 'That key is already on another HangarAI account.',
 
       feature_dictation: 'Dictation',
+      feature_cloud_build: 'Cloud Builds',
+      feature_hosted_node: 'Hosted nodes',
+      feature_image_draft: 'Images, draft',
+      feature_image_standard: 'Images, standard',
+      feature_image_best: 'Images, best',
+      feature_image_edit: 'Image edits',
+      feature_share_month: 'Share links',
+      'feature_data.gb_month': 'Project data',
       unit_minute: 'min',
+      unit_megapixel: 'MP',
+      'unit_GB-month': 'GB-month',
+      'unit_50 MB for 30 days': '× 50 MB for 30 days',
 
       thanks: 'Thank you! Your purchase shows here within a minute.',
       err_already_subscribed: 'Your plan already has that. Manage it from Manage subscription.',
@@ -502,7 +513,18 @@
       err_claimed_elsewhere: 'Cette clé est déjà sur un autre compte HangarAI',
 
       feature_dictation: 'Dictée',
+      feature_cloud_build: 'Cloud Builds',
+      feature_hosted_node: 'Nœuds hébergés',
+      feature_image_draft: 'Images, brouillon',
+      feature_image_standard: 'Images, standard',
+      feature_image_best: 'Images, meilleure qualité',
+      feature_image_edit: 'Retouches d’images',
+      feature_share_month: 'Liens de partage',
+      'feature_data.gb_month': 'Données de projet',
       unit_minute: 'min',
+      unit_megapixel: 'Mpx',
+      'unit_GB-month': 'Go-mois',
+      'unit_50 MB for 30 days': '× 50 Mo pendant 30 jours',
 
       thanks: 'Merci ! Ton achat s’affiche ici d’ici une minute.',
       err_already_subscribed: 'Ton offre l’a déjà. Gère-la depuis Gérer l’abonnement.',
@@ -617,6 +639,21 @@
   function unitName(unit) {
     var key = 'unit_' + unit;
     return STR.en[key] ? t(key) : unit;
+  }
+
+  // How much of a feature was used, before what it cost: nothing for one
+  // whose unit is the credit itself (Cloud Builds, hosted nodes: each
+  // machine has its own rate), whose cost says it all.
+  function unitsOf(rate, units) {
+    return rate && units && rate.unit !== 'credit' ? num(units) + ' ' + unitName(rate.unit) : '';
+  }
+
+  // The rate that says what a credit buys: dictation's, else the first of
+  // a unit people count in. The server lists them by feature id, Cloud
+  // Builds first, whose unit is the credit: that one says nothing.
+  function rateShown(rates) {
+    var told = (rates || []).filter(function (r) { return r.credits_per_unit > 0 && r.unit !== 'credit'; });
+    return told.filter(function (r) { return r.feature === 'dictation'; })[0] || told[0] || null;
   }
 
   function osName(os) {
@@ -1686,12 +1723,12 @@
     var a = c.allowance;
     var total = (a ? a.left : 0) + (c.purchased_left || 0);
     var none = s.plan === 'none';
-    // What a credit buys, from the first hosted feature's rate as the
-    // server has it: never a figure of this page's own.
-    var rate = (s.rates || [])[0];
+    // What a credit buys, from a hosted feature's rate as the server has
+    // it: never a figure of this page's own.
+    var rate = rateShown(s.rates);
     var rateLine = null;
     var equiv = null;
-    if (rate && rate.credits_per_unit > 0) {
+    if (rate) {
       var feature = featureName(rate.feature).toLowerCase();
       rateLine = rate.credits_per_unit < 1
         ? t('per_credit', { n: num(1 / rate.credits_per_unit), unit: unitName(rate.unit), feature: feature })
@@ -1734,8 +1771,9 @@
         spent.length
           ? h('ul.spent__list', spent.map(function (x) {
             var r = (s.rates || []).filter(function (rr) { return rr.feature === x.feature; })[0];
+            var used = unitsOf(r, x.units);
             return h('li', h('span', featureName(x.feature)),
-              h('span.spent__n', r ? num(x.units) + ' ' + unitName(r.unit) + ' · ' : '', num(x.credits) + ' ' + t('credits').toLowerCase()));
+              h('span.spent__n', used ? used + ' · ' : '', num(x.credits) + ' ' + t('credits').toLowerCase()));
           }))
           : h('p.spent__none', t('spent_none'))
       ),
@@ -2079,10 +2117,11 @@
           var head = i === 0 || monthKey(hist.entries[i - 1]) !== month
             ? h('tr.ledger__month', h('th', { scope: 'colgroup', colspan: '3' }, monthLabel(e))) : null;
           var r = e.type === 'spend' ? rates.filter(function (rr) { return rr.feature === e.feature; })[0] : null;
+          var used = unitsOf(r, e.units);
           var sign = e.credits > 0 ? '+' : e.credits < 0 ? '−' : '';
           var line = h('tr' + (e.credits > 0 ? '.is-grant' : ''), { id: 'ledger-row-' + i, tabindex: '-1' },
             h('td.ledger__date', h('time', { datetime: new Date(e.at).toISOString() }, shortDate(e.day ? Date.parse(e.day + 'T12:00:00Z') : e.at))),
-            h('td.ledger__what', historyLabel(e), r && e.units ? h('span.ledger__units', num(e.units) + ' ' + unitName(r.unit)) : null),
+            h('td.ledger__what', historyLabel(e), used ? h('span.ledger__units', used) : null),
             h('td.num.ledger__credits', sign + num(Math.abs(e.credits)))
           );
           return head ? [head, line] : line;
@@ -2305,7 +2344,7 @@
   }) : null;
 
   var ENT = ENT_MOD ? ENT_MOD.create({
-    h: h, t: t, num: num, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button, initialsOf: initialsOf,
+    h: h, t: t, num: num, featureName: featureName, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button, initialsOf: initialsOf,
     dialog: dialog, state: state, render: render, errorKey: errorKey, toast: toast, lang: lang,
     gone: gone, go: go, cleanUrl: cleanUrl, savePendingSignIn: savePendingSignIn,
     api: function () { return api; },

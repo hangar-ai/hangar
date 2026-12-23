@@ -120,4 +120,7 @@ in 1.1, with a real chat since 1.2):
   Deny.
 - **Files and notifications.** Agents share images and files with you through
   `phone_share`, and notifications reach the phone even with the app closed.
+- **A notification answered elsewhere**, on the PC or from another phone, goes away with
+  the next notification, or when you open Hangar Mobile. Phones do not let an app take one
+  back on its own.
 - **Since your last visit** shows what happened while you were away.

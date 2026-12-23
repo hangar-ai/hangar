@@ -1,0 +1,55 @@
+# Hangar kits
+
+> A kit adds to HangarAI, a desktop app that runs coding agents side by side in terminals: background code (an extension) with commands, views and MCP tools, tabs, and a plugin of skills, hooks and MCP servers for the agents. These pages say how to write one.
+
+- [Everything in one file](https://hangarai.dev/docs/llms-full.txt): The rules, the types, complete kits, every guide and the reference, about 56,000 tokens. Read this one to write a kit.
+- [The types](https://hangarai.dev/docs/hangar.d.ts): The extension API in TypeScript.
+
+Each page below is Markdown. The French pages are under https://hangarai.dev/docs/fr/.
+
+## Start
+
+- [Build a kit for Hangar](https://hangarai.dev/docs/index.md): Write a kit for HangarAI. Commands, views, MCP tools, tabs, skills and hooks, from a first kit in five minutes to the exact reference.
+- [Quickstart](https://hangarai.dev/docs/quickstart.md): From an empty folder to a Hangar kit with a command, a view and an MCP tool, in five minutes.
+- [Have an agent write it](https://hangarai.dev/docs/with-an-agent.md): The documentation of Hangar kits for a coding agent, all of it in one file, with the rules that make a kit work the first time.
+
+## Guides
+
+- [Commands and shortcuts](https://hangarai.dev/docs/guides/commands.md): Add a command to Hangar’s palette, give it a shortcut, call it from another kit, and take the place of a native command.
+- [Views and slots](https://hangarai.dev/docs/guides/views.md): Draw a panel, a status item or a card with Hangar’s own widgets, answer its buttons, and take the place of a native view.
+- [Tools for your agents](https://hangarai.dev/docs/guides/mcp-tools.md): Add a tool to Hangar’s MCP server, change what one of Hangar’s own does, or hide it from the agents of a project.
+- [Panes, board and memory](https://hangarai.dev/docs/guides/panes-board-memory.md): Open terminals and agents, send them text, read them, create and move tasks, and keep facts between sessions.
+- [Events](https://hangarai.dev/docs/guides/events.md): React when a task moves, an agent finishes or asks something, the theme changes, or another kit speaks.
+- [Trust, life and limits of an extension](https://hangarai.dev/docs/guides/trust.md): What an extension can do on a computer, what Trust and enable grants, and when Hangar starts, reloads and stops it.
+- [An extension in another language](https://hangarai.dev/docs/guides/any-language.md): Write a Hangar extension in Python, Go, Rust or anything that reads and writes lines of JSON.
+- [Tabs](https://hangarai.dev/docs/guides/tabs.md): Show a page of your own as a pane of Hangar, isolated, with only the rights the person accepted.
+- [Native tabs](https://hangarai.dev/docs/guides/native-tabs.md): Write a tab in Rust. Hangar runs it as WebAssembly and draws it with its own widgets.
+- [Skills, hooks and MCP servers](https://hangarai.dev/docs/guides/agents.md): Bring skills, slash commands, hooks and MCP servers to Claude Code, Codex, OpenCode and Antigravity with one plugin in your kit.
+- [Permissions and consent](https://hangarai.dev/docs/guides/permissions.md): What a kit may do, what the person sees before they accept it, and when Hangar asks again.
+- [Share a kit](https://hangarai.dev/docs/guides/publish.md): Give a kit to your team from a folder or a GitHub link, and list it in Hangar’s Library.
+
+## Recipes
+
+- [Recipes](https://hangarai.dev/docs/recipes.md): Eight complete Hangar kits, small and useful, to install as they are or to start from.
+- [Standup](https://hangarai.dev/docs/recipes/standup.md): A Hangar kit that shows what is on hold, in progress, to review and done since yesterday.
+- [Dev panes](https://hangarai.dev/docs/recipes/dev-panes.md): A Hangar kit that opens the server, the tests and the logs of a project with one shortcut.
+- [Careful agents](https://hangarai.dev/docs/recipes/careful-agents.md): A Hangar kit that keeps agents from closing a pane at work or deleting a task.
+- [Branch chip](https://hangarai.dev/docs/recipes/branch-chip.md): A Hangar kit that shows the Git branch and its changes in the title bar.
+- [Activity](https://hangarai.dev/docs/recipes/activity.md): A Hangar kit that lists what every agent of a project just did, in one table.
+- [Focus timer](https://hangarai.dev/docs/recipes/focus-timer.md): A Hangar kit with a 25-minute timer in the status bar, and a card when it is time for a break.
+- [Project tests](https://hangarai.dev/docs/recipes/project-tests.md): A Hangar kit that gives agents a tool to run the tests and read only what failed.
+- [Todo finder](https://hangarai.dev/docs/recipes/todo-finder.md): A Hangar kit written in Python: every TODO and FIXME of the code, in a panel and as a tool for agents.
+
+## Reference
+
+- [Extension API](https://hangarai.dev/docs/reference/api.md): Every method of the object Hangar gives to a Node.js extension, with its arguments, its answer and its errors.
+- [Widgets](https://hangarai.dev/docs/reference/widgets.md): Every widget of a Hangar extension's view, with its fields, its code and a picture of it.
+- [Events](https://hangarai.dev/docs/reference/events.md): Every event an extension can listen to, with what it carries.
+- [Native commands, views and tools](https://hangarai.dev/docs/reference/native.md): The IDs of Hangar’s own commands, views and MCP tools, to run, replace, wrap or hide them.
+- [Operations](https://hangarai.dev/docs/reference/operations.md): What an extension can run with hangar.control, with the arguments of each operation.
+- [The manifest](https://hangarai.dev/docs/reference/manifest.md): Every field of hangar-kit.json, with its rules.
+- [Extension protocol](https://hangarai.dev/docs/reference/protocol.md): The lines of JSON between Hangar and an extension, with every method and event, to write one in any language.
+- [Limits and errors](https://hangarai.dev/docs/reference/limits.md): The time and size limits of an extension, and what each error message means.
+- [Tab API](https://hangarai.dev/docs/reference/tab-api.md): Every method, event, limit and error of a Hangar kit's tab, and the commands it can run.
+- [Hangar UI](https://hangarai.dev/docs/reference/hangar-ui.md): The stylesheet and the behaviours that make a kit's HTML tab look like Hangar, with a picture of each component.
+- [Rust SDK](https://hangarai.dev/docs/reference/rust-sdk.md): Every function, call, event, limit and test helper of a Hangar native tab written in Rust.

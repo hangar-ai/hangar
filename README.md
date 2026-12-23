@@ -56,6 +56,7 @@ tracker. The source code is not public.
   optional statistics sync without spending credits.
 - 🧩 **Kits and previews.** Kits add skills, MCP servers and tabs of their own; agents show
   you images, code, Markdown, PDFs, web pages, video and 3D models beside their terminal.
+  Write your own, or have an agent write it: [the documentation of kits](https://hangarai.dev/docs/).
 - ☁️ **Cloud Builds.** A check or a build on a 32-thread machine rented for you alone, then
   destroyed: from the palette, from a terminal (`hangar-ai cloud run`), or every delivery's
   check. Paid with your credits at the machine's rate, shown before it starts; Pro runs 3 at

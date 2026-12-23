@@ -1,0 +1,815 @@
+<!doctype html>
+<!-- Made by scripts/site-docs/build.mjs. Change its source, not this file. -->
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Hangar UI : docs HangarAI">Hangar UI: HangarAI docs</title>
+<meta name="description" content="The stylesheet and the behaviours that make a kit's HTML tab look like Hangar, with a picture of each component." data-fr="La feuille de style et les comportements qui donnent à l’onglet HTML d’un kit l’allure de Hangar, avec une image de chaque composant.">
+<link rel="canonical" href="https://hangarai.dev/docs/reference/hangar-ui/">
+<link rel="alternate" type="text/markdown" hreflang="en" href="../../reference/hangar-ui.md">
+<link rel="alternate" type="text/markdown" hreflang="fr" href="../../fr/reference/hangar-ui.md">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HangarAI">
+<meta property="og:url" content="https://hangarai.dev/docs/reference/hangar-ui/">
+<meta property="og:title" content="Hangar UI: HangarAI docs">
+<meta property="og:description" content="The stylesheet and the behaviours that make a kit's HTML tab look like Hangar, with a picture of each component.">
+<meta property="og:image" content="https://hangarai.dev/og.png?v=0e19edd1ad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?v=69e314f7b6">
+<link rel="stylesheet" href="../../../assets/pages.css?v=0d57a0eef6">
+<link rel="stylesheet" href="../../../docs/docs.css?v=b8df0c56f6">
+<script>
+(function (r) {
+  r.classList.add('js');
+  // The header before the first paint: the announcement already dismissed, and
+  // "Account" rather than "Sign in" where the account was opened before.
+  try {
+    r.setAttribute('data-announce-seen', localStorage.getItem('hangar.announce') || '');
+    if (localStorage.getItem('hangar.account.seen') === '1') r.classList.add('signed');
+  } catch (e) {}
+  // The language before the first paint (assets/lang.js wires the switch).
+  var l = null;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (l !== 'en' && l !== 'fr') { try { l = localStorage.getItem('hangar.lang'); } catch (e) {} }
+  if (l !== 'en' && l !== 'fr') l = /^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'fr' : 'en';
+  r.lang = l;
+  r.dataset.lang = l;
+})(document.documentElement);
+</script>
+<script>
+/* Reading, or what an agent gets: the choice before the first paint. */
+try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElement.dataset.as = 'llm'; } catch (e) {}
+</script>
+</head>
+<body class="docs" data-docs="../../" data-md="reference/hangar-ui.md">
+
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
+
+<!-- site header: the same on every page (assets/nav.js wires it) -->
+<div class="announce" id="announce" data-id="3.4.0">
+  <div class="announce__in">
+    <a class="announce__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md#340---2026-12-10">
+      <span class="announce__tag"><span data-l="en">New</span><span data-l="fr">Nouveau</span></span>
+      <span class="announce__text"><b>HangarAI 3.4</b><span class="announce__rest"> — <span data-l="en">Opt-in Hangar V4 Preview: native GPUI app, bundled Hangar Harness &amp; V4 orchestration</span><span data-l="fr">Aperçu Hangar V4 en opt-in&nbsp;: app native GPUI, Hangar Harness inclus et orchestration V4</span></span></span>
+      <span class="announce__more"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+    </a>
+    <button type="button" class="announce__x" aria-label="Dismiss" data-fr="Masquer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+  </div>
+</div>
+<header class="bar" id="bar">
+  <div class="bar__in">
+    <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+      <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+      <span class="brand__name">HangarAI</span>
+    </a>
+
+    <nav class="nav" aria-label="Main" data-fr="Principal">
+      <ul class="nav__list">
+        <li class="nav__item nav__item--menu">
+          <a class="nav__link nav__trigger" href="../../../#how" aria-expanded="false" aria-controls="menu-product"><span data-l="en">Product</span><span data-l="fr">Produit</span><svg class="nav__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></a>
+          <div class="menu" id="menu-product">
+            <ul class="menu__grid">
+              <li><a class="menu__item" href="../../../#how" data-spy="how">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></span><span class="menu__desc"><span data-l="en">Say the objective. The team does the rest.</span><span data-l="fr">Donne l’objectif. L’équipe fait le reste.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#team" data-spy="team">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">A team, not a chatbot</span><span data-l="fr">Une équipe, pas un chatbot</span></span><span class="menu__desc"><span data-l="en">Claude Code, Codex, OpenCode and Antigravity, up to 40 at once.</span><span data-l="fr">Claude Code, Codex, OpenCode et Antigravity, jusqu’à 40 à la fois.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#land" data-spy="land">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Lands fast, and safe</span><span data-l="fr">Fusionné vite, sans casse</span></span><span class="menu__desc"><span data-l="en">Checked before it lands, kept on your computer.</span><span data-l="fr">Vérifié avant d’arriver, gardé sur ton ordinateur.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#night" data-spy="night">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Works while you sleep</span><span data-l="fr">Avance pendant que tu dors</span></span><span class="menu__desc"><span data-l="en">A report in the morning, computer on or off.</span><span data-l="fr">Un rapport au réveil, ordinateur allumé ou éteint.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#cloud" data-spy="cloud">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Cloud power</span><span data-l="fr">La puissance du cloud</span></span><span class="menu__desc"><span data-l="en">CPU or GPU machines, by the second.</span><span data-l="fr">Des machines CPU ou GPU, à la seconde.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#control" data-spy="control">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">You stay in control</span><span data-l="fr">Tu gardes la main</span></span><span class="menu__desc"><span data-l="en">Needs you, budgets, Hangar Mobile.</span><span data-l="fr">Besoin de toi, budgets, Hangar Mobile.</span></span></span>
+              </a></li>
+            </ul>
+            <p class="menu__foot">
+              <a href="../../../#features"><span data-l="en">Also in the box</span><span data-l="fr">Et aussi</span></a>
+              <a href="../../../#faq">Questions</a>
+              <a class="menu__get" href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+            </p>
+          </div>
+        </li>
+        <li><a class="nav__link" href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+        <li><a class="nav__link" href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+        <li><a class="nav__link" href="../../../docs/" aria-current="true">Docs</a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+      </ul>
+    </nav>
+
+    <div class="bar__end">
+      <div class="lang">
+        <button type="button" class="nav__link lang__btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-fr="Langue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z"></path></svg><span data-l="en">EN</span><span data-l="fr">FR</span></button>
+        <div class="lang__menu" id="lang-menu" role="group" aria-label="Language" data-fr="Langue">
+          <button type="button" class="lang__opt" data-set-lang="en" lang="en" aria-pressed="true">English<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+          <button type="button" class="lang__opt" data-set-lang="fr" lang="fr" aria-pressed="false">Français<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+        </div>
+      </div>
+      <a class="nav__link bar__signin" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+      <a class="btn btn--primary btn--sm bar__cta" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+      <a class="bar__menu" href="#site-map" role="button" aria-controls="sheet" aria-expanded="false" aria-label="Menu"><i></i><i></i></a>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden>
+  <nav class="sheet__nav" aria-label="Main" data-fr="Principal">
+    <p class="sheet__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></p>
+    <ul class="sheet__grid">
+        <li><a href="../../../#how" data-spy="how"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></a></li>
+        <li><a href="../../../#team" data-spy="team"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span><span data-l="en">The team</span><span data-l="fr">L’équipe</span></a></li>
+        <li><a href="../../../#land" data-spy="land"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span><span data-l="en">Landing</span><span data-l="fr">La fusion</span></a></li>
+        <li><a href="../../../#night" data-spy="night"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span><span data-l="en">Night shift</span><span data-l="fr">Mode nuit</span></a></li>
+        <li><a href="../../../#cloud" data-spy="cloud"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>Cloud Builds</a></li>
+        <li><a href="../../../#control" data-spy="control"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span><span data-l="en">In control</span><span data-l="fr">Tu gardes la main</span></a></li>
+    </ul>
+  </nav>
+  <ul class="sheet__list">
+    <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../docs/" aria-current="true">Docs<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+  </ul>
+  <div class="sheet__end">
+    <div class="sheet__lang"><span data-l="en">Language</span><span data-l="fr">Langue</span><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    <a class="btn" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+    <a class="btn btn--primary" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+  </div>
+</div>
+<!-- /site header -->
+
+<div class="d-sub">
+  <a class="d-sub__menu" href="#docs-nav" id="docs-menu" role="button" aria-controls="docs-nav" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.75 4.5h10.5M2.75 8h10.5M2.75 11.5h6.5"/></svg><span><span data-l="en">Reference</span><span data-l="fr">Référence</span> <i>/</i> Hangar UI</span></a>
+  <button type="button" class="d-sub__search js-only" data-search aria-label="Search the docs" data-fr="Chercher dans la doc"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg></button>
+</div>
+
+<div class="d-wrap">
+  <nav class="d-nav" id="docs-nav" aria-label="Documentation" data-fr="Documentation">
+    <button type="button" class="d-find js-only" data-search><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><span><span data-l="en">Search</span><span data-l="fr">Chercher</span></span><kbd>/</kbd></button>
+<p class="d-nav__h"><span data-l="en">Start</span><span data-l="fr">Démarrer</span></p>
+<ul>
+<li><a href="../../"><span data-l="en">Overview</span><span data-l="fr">Vue d’ensemble</span></a></li>
+<li><a href="../../quickstart/"><span data-l="en">Quickstart</span><span data-l="fr">Démarrage rapide</span></a></li>
+<li><a href="../../with-an-agent/"><span data-l="en">With an agent</span><span data-l="fr">Avec un agent</span></a></li>
+</ul>
+<p class="d-nav__h">Guides</p>
+<ul>
+<li><a href="../../guides/commands/"><span data-l="en">Commands</span><span data-l="fr">Commandes</span></a></li>
+<li><a href="../../guides/views/"><span data-l="en">Views</span><span data-l="fr">Vues</span></a></li>
+<li><a href="../../guides/mcp-tools/"><span data-l="en">MCP tools</span><span data-l="fr">Outils MCP</span></a></li>
+<li><a href="../../guides/panes-board-memory/"><span data-l="en">Panes, board, memory</span><span data-l="fr">Panneaux, tableau, mémoire</span></a></li>
+<li><a href="../../guides/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../guides/trust/"><span data-l="en">Trust and lifecycle</span><span data-l="fr">Confiance et cycle de vie</span></a></li>
+<li><a href="../../guides/any-language/"><span data-l="en">Another language</span><span data-l="fr">Un autre langage</span></a></li>
+<li><a href="../../guides/tabs/"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
+<li><a href="../../guides/native-tabs/"><span data-l="en">Native tabs</span><span data-l="fr">Onglets natifs</span></a></li>
+<li><a href="../../guides/agents/"><span data-l="en">Skills, hooks, servers</span><span data-l="fr">Skills, hooks, serveurs</span></a></li>
+<li><a href="../../guides/permissions/">Permissions</a></li>
+<li><a href="../../guides/publish/"><span data-l="en">Publish</span><span data-l="fr">Publier</span></a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Recipes</span><span data-l="fr">Recettes</span></p>
+<ul>
+<li><a href="../../recipes/"><span data-l="en">All recipes</span><span data-l="fr">Toutes les recettes</span></a></li>
+<li><a href="../../recipes/standup/">Standup</a></li>
+<li><a href="../../recipes/dev-panes/">Dev panes</a></li>
+<li><a href="../../recipes/careful-agents/">Careful agents</a></li>
+<li><a href="../../recipes/branch-chip/">Branch chip</a></li>
+<li><a href="../../recipes/activity/">Activity</a></li>
+<li><a href="../../recipes/focus-timer/">Focus timer</a></li>
+<li><a href="../../recipes/project-tests/">Project tests</a></li>
+<li><a href="../../recipes/todo-finder/">Todo finder</a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Reference</span><span data-l="fr">Référence</span></p>
+<ul>
+<li><a href="../../reference/api/"><span data-l="en">Extension API</span><span data-l="fr">API d’extension</span></a></li>
+<li><a href="../../reference/widgets/">Widgets</a></li>
+<li><a href="../../reference/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../reference/native/"><span data-l="en">Native IDs</span><span data-l="fr">Identifiants natifs</span></a></li>
+<li><a href="../../reference/operations/"><span data-l="en">Operations</span><span data-l="fr">Opérations</span></a></li>
+<li><a href="../../reference/manifest/"><span data-l="en">Manifest</span><span data-l="fr">Manifeste</span></a></li>
+<li><a href="../../reference/protocol/"><span data-l="en">Protocol</span><span data-l="fr">Protocole</span></a></li>
+<li><a href="../../reference/limits/"><span data-l="en">Limits</span><span data-l="fr">Limites</span></a></li>
+<li><a href="../../reference/tab-api/"><span data-l="en">Tab API</span><span data-l="fr">API des onglets</span></a></li>
+<li><a href="../../reference/hangar-ui/" aria-current="page">Hangar UI</a></li>
+<li><a href="../../reference/rust-sdk/"><span data-l="en">Rust SDK</span><span data-l="fr">SDK Rust</span></a></li>
+</ul>
+  </nav>
+
+  <main class="d-main" id="main" tabindex="-1">
+    <article>
+      <header class="d-head">
+        <div class="d-top">
+          <h1>Hangar UI</h1>
+          <div class="d-mode js-only" role="group" aria-label="Show this page" data-fr="Afficher cette page"><button type="button" data-mode="read" aria-pressed="true"><span data-l="en">Read</span><span data-l="fr">Lecture</span></button><button type="button" data-mode="llm" aria-pressed="false" aria-controls="docs-llm">LLM</button></div>
+        </div>
+        <p class="d-lede"><span data-l="en">A stylesheet and a small script for the page of a <a href="../../guides/tabs/">tab</a>, so that it looks like a part of Hangar, in the person’s theme and language.</span><span data-l="fr">Une feuille de style et un petit script pour la page d’un <a href="../../guides/tabs/">onglet</a>, pour qu’elle ressemble à une partie de Hangar, dans le thème et la langue de la personne.</span></p>
+        <div class="d-meta"><p class="d-md"><button type="button" class="d-md__copy js-only" data-copy-page><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy page as Markdown</span><span data-l="fr">Copier la page en Markdown</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><a href="../../reference/hangar-ui.md" data-l="en">Open as Markdown</a><a href="../../fr/reference/hangar-ui.md" data-l="fr">Ouvrir en Markdown</a></p></div>
+      </header>
+      <details class="d-here"><summary><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></summary><ul>
+<li><a href="#rules-worth-following"><span data-l="en">Rules worth following</span><span data-l="fr">Des règles qui valent le coup</span></a></li>
+<li><a href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></li>
+<li class="d-toc__sub"><a href="#page">Page</a></li>
+<li class="d-toc__sub"><a href="#header"><span data-l="en">Header</span><span data-l="fr">En-tête</span></a></li>
+<li class="d-toc__sub"><a href="#section">Section</a></li>
+<li><a href="#text-and-signs"><span data-l="en">Text and signs</span><span data-l="fr">Texte et signes</span></a></li>
+<li class="d-toc__sub"><a href="#text"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></li>
+<li class="d-toc__sub"><a href="#state"><span data-l="en">State</span><span data-l="fr">État</span></a></li>
+<li class="d-toc__sub"><a href="#icon"><span data-l="en">Icon</span><span data-l="fr">Icône</span></a></li>
+<li class="d-toc__sub"><a href="#chip"><span data-l="en">Chip</span><span data-l="fr">Pastille</span></a></li>
+<li class="d-toc__sub"><a href="#progress"><span data-l="en">Progress</span><span data-l="fr">Progression</span></a></li>
+<li><a href="#lists"><span data-l="en">Lists</span><span data-l="fr">Listes</span></a></li>
+<li class="d-toc__sub"><a href="#rows"><span data-l="en">Rows</span><span data-l="fr">Lignes</span></a></li>
+<li class="d-toc__sub"><a href="#pairs"><span data-l="en">Pairs</span><span data-l="fr">Paires</span></a></li>
+<li class="d-toc__sub"><a href="#code-and-log"><span data-l="en">Code and log</span><span data-l="fr">Code et journal</span></a></li>
+<li><a href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></li>
+<li class="d-toc__sub"><a href="#button"><span data-l="en">Button</span><span data-l="fr">Bouton</span></a></li>
+<li class="d-toc__sub"><a href="#field"><span data-l="en">Field</span><span data-l="fr">Champ</span></a></li>
+<li class="d-toc__sub"><a href="#select-and-switch"><span data-l="en">Select and switch</span><span data-l="fr">Liste et interrupteur</span></a></li>
+<li class="d-toc__sub"><a href="#tabs"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
+<li><a href="#messages">Messages</a></li>
+<li class="d-toc__sub"><a href="#banner"><span data-l="en">Banner</span><span data-l="fr">Bandeau</span></a></li>
+<li class="d-toc__sub"><a href="#empty-state"><span data-l="en">Empty state</span><span data-l="fr">État vide</span></a></li>
+<li><a href="#behaviours"><span data-l="en">Behaviours</span><span data-l="fr">Comportements</span></a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.confirm">hangar.ui.confirm</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.toast">hangar.ui.toast</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.menu">hangar.ui.menu</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.tabs">hangar.ui.tabs</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.copybutton">hangar.ui.copyButton</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.list">hangar.ui.list</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.log">hangar.ui.log</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.i18n">hangar.ui.i18n</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.format">hangar.ui.format</a></li>
+<li><a href="#tokens"><span data-l="en">Tokens</span><span data-l="fr">Jetons</span></a></li>
+</ul></details>
+      <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 5,100 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 5 300 tokens.</span></p>
+        <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
+        <div class="d-llm__ask">
+          <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
+          <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+        </div>
+        <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../reference/hangar-ui.md">https://hangarai.dev/docs/reference/hangar-ui.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
+      </section>
+      <div class="d-body">
+<div class="d-note d-note--note" role="note"><p><span data-l="en">This is for HTML tabs. An extension’s view does not need it: it is made of <a href="../../reference/widgets/">widgets</a>, and Hangar draws them.</span><span data-l="fr">C’est pour les onglets HTML. La vue d’une extension n’en a pas besoin : elle est faite de <a href="../../reference/widgets/">widgets</a>, et Hangar les dessine.</span></p></div>
+<div class="d-code"><pre><code>&lt;link rel=<i class="s">"stylesheet"</i> href=<i class="s">"/_hangar/kit.css"</i> /&gt;
+&lt;script src=<i class="s">"/_hangar/kit.js"</i>&gt;&lt;/script&gt;
+&lt;script src=<i class="s">"/_hangar/kit-ui.js"</i>&gt;&lt;/script&gt;</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="2"><table>
+<thead><tr><th>Address</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>/_hangar/kit.css</code></td><td>The colours, the sizes and the components. Enough for a page without behaviours.</td></tr>
+<tr><td><code>/_hangar/kit.js</code></td><td><a href="../../reference/tab-api/"><code>window.hangar</code></a>. It keeps the page in Hangar’s theme.</td></tr>
+<tr><td><code>/_hangar/kit-ui.js</code></td><td>The <a href="#behaviours">behaviours</a>, <code>hangar.ui</code>. Load it after <code>kit.js</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Adresse</th><th>Ce que c’est</th></tr></thead>
+<tbody>
+<tr><td><code>/_hangar/kit.css</code></td><td>Les couleurs, les tailles et les composants. Suffit pour une page sans comportement.</td></tr>
+<tr><td><code>/_hangar/kit.js</code></td><td><a href="../../reference/tab-api/"><code>window.hangar</code></a>. Il garde la page dans le thème de Hangar.</td></tr>
+<tr><td><code>/_hangar/kit-ui.js</code></td><td>Les <a href="#behaviours">comportements</a>, <code>hangar.ui</code>. Charge-le après <code>kit.js</code>.</td></tr>
+</tbody></table></div>
+<p data-l="en">Hangar serves them itself. There is nothing to install.</p>
+<p data-l="fr">Hangar les sert lui-même. Il n’y a rien à installer.</p>
+<h2 id="rules-worth-following"><a class="d-h" href="#rules-worth-following"><span data-l="en">Rules worth following</span><span data-l="fr">Des règles qui valent le coup</span></a></h2>
+<ul data-l="en">
+<li><b>A state is a small sign and a word</b>, never a coloured page.</li>
+<li><b>One primary button</b> on a screen.</li>
+<li><b>Nothing is ever blank.</b> Empty, loading, failed and refused each say what to do next.</li>
+<li><b>Never write a colour.</b> Use a <a href="#tokens">token</a>: your page is then right in every theme.</li>
+<li>The page can be 288 pixels wide. Nothing scrolls sideways.</li>
+<li>Everything works with the keyboard. An icon alone has an <code>aria-label</code>.</li>
+</ul>
+<ul data-l="fr">
+<li><b>Un état est un petit signe et un mot</b>, jamais une page colorée.</li>
+<li><b>Un seul bouton principal</b> par écran.</li>
+<li><b>Rien n’est jamais vide.</b> Vide, en chargement, raté ou refusé : chacun dit quoi faire ensuite.</li>
+<li><b>N’écris jamais une couleur.</b> Prends un <a href="#tokens">jeton</a> : ta page est alors juste dans tous les thèmes.</li>
+<li>La page peut faire 288 pixels de large. Rien ne défile sur le côté.</li>
+<li>Tout marche au clavier. Une icône seule a un <code>aria-label</code>.</li>
+</ul>
+<h2 id="layout"><a class="d-h" href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></h2>
+<h3 id="page"><a class="d-h" href="#page">Page</a></h3>
+<p data-l="en"><code>kit-page</code> is the padded column most pages are. <code>kit-fill</code> is a page of full height, where only <code>kit-grow</code> scrolls, between two <code>kit-bar</code>.</p>
+<p data-l="fr"><code>kit-page</code> est la colonne avec marges que sont la plupart des pages. <code>kit-fill</code> est une page de toute la hauteur, où seul <code>kit-grow</code> défile, entre deux <code>kit-bar</code>.</p>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-bar"</i>&gt;
+  &lt;div class=<i class="s">"kit-search"</i>&gt;&lt;input type=<i class="s">"search"</i> placeholder=<i class="s">"Search…"</i> aria-label=<i class="s">"Search"</i> /&gt;&lt;/div&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--small"</i> type=<i class="s">"button"</i>&gt;Pause&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class=<i class="s">"kit-grow"</i>&gt;&lt;p class=<i class="s">"kit-page"</i>&gt;The one part that scrolls.&lt;/p&gt;&lt;/div&gt;
+&lt;div class=<i class="s">"kit-bar kit-bar--foot"</i>&gt;&lt;span class=<i class="s">"kit-mono"</i>&gt;editor.log&lt;/span&gt;&lt;span class=<i class="s">"kit-num"</i>&gt;122 lines&lt;/span&gt;&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/page.avif?v=f826682d12"><img src="../../../docs/img/ui/page.webp?v=83d86238a4" width="460" height="164" alt="A search field and a button in a bar, a text, and a foot with a file name and a number of lines" aria-label="A search field and a button in a bar, a text, and a foot with a file name and a number of lines" data-fr="Un champ de recherche et un bouton dans une barre, un texte, et un pied avec un nom de fichier et un nombre de lignes" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><code>kit-stack</code> puts things one under the other, <code>kit-actions</code> puts buttons side by side.</p>
+<p data-l="fr"><code>kit-stack</code> met les choses l’une sous l’autre, <code>kit-actions</code> met les boutons côte à côte.</p>
+<h3 id="header"><a class="d-h" href="#header"><span data-l="en">Header</span><span data-l="fr">En-tête</span></a></h3>
+<div class="d-code"><pre><code>&lt;header class=<i class="s">"kit-header"</i>&gt;
+  &lt;div class=<i class="s">"kit-header__main"</i>&gt;
+    &lt;h1 class=<i class="s">"kit-header__title"</i>&gt;Release 1.7.0&lt;/h1&gt;
+    &lt;p class=<i class="s">"kit-header__state"</i>&gt;&lt;span class=<i class="s">"kit-state kit-state--failure"</i>&gt;Failed&lt;/span&gt; in 4 min 16 s&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class=<i class="s">"kit-header__actions"</i>&gt;
+    &lt;button class=<i class="s">"kit-btn kit-btn--small kit-btn--primary"</i> type=<i class="s">"button"</i>&gt;Run again&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/header&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/header.avif?v=e6222380b3"><img src="../../../docs/img/ui/header.webp?v=4537f0a8b8" width="460" height="81" alt="A title, the state Failed with its sign, and a blue button Run again" aria-label="A title, the state Failed with its sign, and a blue button Run again" data-fr="Un titre, l’état Failed avec son signe, et un bouton bleu Run again" decoding="async" loading="lazy"></picture></figure>
+<h3 id="section"><a class="d-h" href="#section">Section</a></h3>
+<div class="d-code"><pre><code>&lt;section class=<i class="s">"kit-section"</i>&gt;
+  &lt;div class=<i class="s">"kit-section__head"</i>&gt;
+    &lt;h2 class=<i class="s">"kit-section__title"</i>&gt;Jobs&lt;/h2&gt;
+    &lt;span class=<i class="s">"kit-section__count"</i>&gt;4&lt;/span&gt;
+    &lt;div class=<i class="s">"kit-section__actions"</i>&gt;&lt;button class=<i class="s">"kit-btn kit-btn--small kit-btn--ghost"</i> type=<i class="s">"button"</i>&gt;Expand&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;p class=<i class="s">"kit-dim"</i>&gt;Two passed, two are waiting.&lt;/p&gt;
+&lt;/section&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/section.avif?v=22091fb1fd"><img src="../../../docs/img/ui/section.webp?v=8e4a950d9d" width="441" height="90" alt="A small title in capitals, a count and a button Expand" aria-label="A small title in capitals, a count and a button Expand" data-fr="Un petit titre en capitales, un nombre et un bouton Expand" decoding="async" loading="lazy"></picture></figure>
+<h2 id="text-and-signs"><a class="d-h" href="#text-and-signs"><span data-l="en">Text and signs</span><span data-l="fr">Texte et signes</span></a></h2>
+<h3 id="text"><a class="d-h" href="#text"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></h3>
+<div class="d-code"><pre><code>&lt;p&gt;Normal, &lt;span class=<i class="s">"kit-dim"</i>&gt;second&lt;/span&gt;, &lt;span class=<i class="s">"kit-muted"</i>&gt;detail&lt;/span&gt;, &lt;span class=<i class="s">"kit-small"</i>&gt;small&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;span class=<i class="s">"kit-mono"</i>&gt;a4f90c1&lt;/span&gt; &lt;span class=<i class="s">"kit-num"</i>&gt;1,204&lt;/span&gt; &lt;span class=<i class="s">"kit-code"</i>&gt;gh auth login&lt;/span&gt;&lt;/p&gt;
+&lt;p class=<i class="s">"kit-truncate"</i> title=<i class="s">"The whole of a value too long for its place"</i>&gt;The whole of a value too long for its place, cut with three dots at the end&lt;/p&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/text.avif?v=60e7930cab"><img src="../../../docs/img/ui/text.webp?v=3200a1dff4" width="453" height="116" alt="Texts of several weights, a commit, a number, a command, and a line cut with three dots" aria-label="Texts of several weights, a commit, a number, a command, and a line cut with three dots" data-fr="Des textes plus ou moins discrets, un commit, un nombre, une commande, et une ligne coupée par trois points" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><code>kit-wrap</code> lets a long address break. <code>kit-sr</code> is read aloud and not shown.</p>
+<p data-l="fr"><code>kit-wrap</code> laisse une longue adresse se couper. <code>kit-sr</code> est lu à voix haute et pas affiché.</p>
+<h3 id="state"><a class="d-h" href="#state"><span data-l="en">State</span><span data-l="fr">État</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-actions"</i>&gt;
+  &lt;span class=<i class="s">"kit-state kit-state--running"</i>&gt;Running&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-state kit-state--success"</i>&gt;Passed&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-state kit-state--failure"</i>&gt;Failed&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-state kit-state--waiting"</i>&gt;Queued&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-state kit-state--neutral"</i>&gt;Cancelled&lt;/span&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/state.avif?v=7d1826c933"><img src="../../../docs/img/ui/state.webp?v=700693f87c" width="387" height="53" alt="Five states, each a sign of its own shape and colour, with its word" aria-label="Five states, each a sign of its own shape and colour, with its word" data-fr="Cinq états, chacun avec un signe de sa forme et de sa couleur, et son mot" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><code>kit-glyph</code> is the sign alone, <code>kit-dot</code> a smaller one, with the same endings. Give them <code>role=&quot;img&quot;</code> and an <code>aria-label</code>.</p>
+<p data-l="fr"><code>kit-glyph</code> est le signe seul, <code>kit-dot</code> un plus petit, avec les mêmes fins. Donne-leur <code>role=&quot;img&quot;</code> et un <code>aria-label</code>.</p>
+<h3 id="icon"><a class="d-h" href="#icon"><span data-l="en">Icon</span><span data-l="fr">Icône</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-actions"</i>&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--alert"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--check"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--chevron-down"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--close"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--copy"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--info"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--lock"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--more"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--plus"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--restart"</i>&gt;&lt;/span&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--search"</i>&gt;&lt;/span&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/icon.avif?v=237cabd7d7"><img src="../../../docs/img/ui/icon.webp?v=250fc739d2" width="252" height="52" alt="The eleven icons in a row" aria-label="The eleven icons in a row" data-fr="Les onze icônes en ligne" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en">They take the colour of the text around them.</p>
+<p data-l="fr">Elles prennent la couleur du texte autour.</p>
+<h3 id="chip"><a class="d-h" href="#chip"><span data-l="en">Chip</span><span data-l="fr">Pastille</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-chips"</i>&gt;
+  &lt;span class=<i class="s">"kit-chip"</i>&gt;rust&lt;/span&gt;
+  &lt;button class=<i class="s">"kit-filter"</i> type=<i class="s">"button"</i> aria-pressed=<i class="s">"true"</i>&gt;Prints &lt;span class=<i class="s">"kit-filter__count"</i>&gt;61&lt;/span&gt;&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-filter"</i> type=<i class="s">"button"</i> aria-pressed=<i class="s">"false"</i>&gt;Errors &lt;span class=<i class="s">"kit-filter__count kit-filter__count--danger"</i>&gt;10&lt;/span&gt;&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/chip.avif?v=d5467a1f65"><img src="../../../docs/img/ui/chip.webp?v=93af23ac8a" width="221" height="64" alt="A grey chip, a filter that is on and a filter that is off, each with its count" aria-label="A grey chip, a filter that is on and a filter that is off, each with its count" data-fr="Une pastille grise, un filtre actif et un filtre inactif, chacun avec son nombre" decoding="async" loading="lazy"></picture></figure>
+<h3 id="progress"><a class="d-h" href="#progress"><span data-l="en">Progress</span><span data-l="fr">Progression</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-stack"</i>&gt;
+  &lt;div class=<i class="s">"kit-progress"</i> role=<i class="s">"progressbar"</i> aria-label=<i class="s">"Steps"</i> aria-valuenow=<i class="s">"40"</i> aria-valuemin=<i class="s">"0"</i> aria-valuemax=<i class="s">"100"</i>&gt;
+    &lt;div class=<i class="s">"kit-progress__fill"</i> style=<i class="s">"width: 40%"</i>&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=<i class="s">"kit-progress kit-progress--success"</i> role=<i class="s">"progressbar"</i> aria-label=<i class="s">"Steps"</i>&gt;&lt;div class=<i class="s">"kit-progress__fill"</i> style=<i class="s">"width: 100%"</i>&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=<i class="s">"kit-progress kit-progress--failure"</i> role=<i class="s">"progressbar"</i> aria-label=<i class="s">"Steps"</i>&gt;&lt;div class=<i class="s">"kit-progress__fill"</i> style=<i class="s">"width: 62%"</i>&gt;&lt;/div&gt;&lt;/div&gt;
+  &lt;div class=<i class="s">"kit-progress kit-progress--stale"</i> role=<i class="s">"progressbar"</i> aria-label=<i class="s">"Last known"</i>&gt;&lt;div class=<i class="s">"kit-progress__fill"</i> style=<i class="s">"width: 70%"</i>&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/progress.avif?v=7b5c02bdbe"><img src="../../../docs/img/ui/progress.webp?v=453fa2b948" width="460" height="76" alt="Four bars: blue at 40 %, green and full, red at 62 %, dashed at 70 %" aria-label="Four bars: blue at 40 %, green and full, red at 62 %, dashed at 70 %" data-fr="Quatre barres : bleue à 40 %, verte et pleine, rouge à 62 %, en tirets à 70 %" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><code>kit-progress--indeterminate</code> moves when there is nothing to measure. <code>--stale</code> is the last thing known, that may no longer be true.</p>
+<p data-l="fr"><code>kit-progress--indeterminate</code> bouge quand il n’y a rien à mesurer. <code>--stale</code> est la dernière valeur connue, qui n’est peut-être plus vraie.</p>
+<h2 id="lists"><a class="d-h" href="#lists"><span data-l="en">Lists</span><span data-l="fr">Listes</span></a></h2>
+<h3 id="rows"><a class="d-h" href="#rows"><span data-l="en">Rows</span><span data-l="fr">Lignes</span></a></h3>
+<div class="d-code"><pre><code>&lt;ul class=<i class="s">"kit-rows"</i>&gt;
+  &lt;li&gt;
+    &lt;button class=<i class="s">"kit-row is-selected"</i> type=<i class="s">"button"</i>&gt;
+      &lt;span class=<i class="s">"kit-row__lead"</i>&gt;&lt;span class=<i class="s">"kit-glyph kit-glyph--failure"</i> role=<i class="s">"img"</i> aria-label=<i class="s">"Failed"</i>&gt;&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=<i class="s">"kit-row__main"</i>&gt;
+        &lt;span class=<i class="s">"kit-row__title"</i>&gt;Tests on macOS&lt;/span&gt;
+        &lt;span class=<i class="s">"kit-row__sub"</i>&gt;Failed at the step Build&lt;/span&gt;
+      &lt;/span&gt;
+      &lt;span class=<i class="s">"kit-row__end"</i>&gt;4 min 16 s&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/li&gt;
+  &lt;li&gt;
+    &lt;button class=<i class="s">"kit-row"</i> type=<i class="s">"button"</i>&gt;
+      &lt;span class=<i class="s">"kit-row__lead"</i>&gt;&lt;span class=<i class="s">"kit-glyph kit-glyph--success"</i> role=<i class="s">"img"</i> aria-label=<i class="s">"Passed"</i>&gt;&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=<i class="s">"kit-row__main"</i>&gt;&lt;span class=<i class="s">"kit-row__title"</i>&gt;Tests on Linux&lt;/span&gt;&lt;/span&gt;
+      &lt;span class=<i class="s">"kit-row__end"</i>&gt;2 min 3 s&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/rows.avif?v=fa1be45457"><img src="../../../docs/img/ui/rows.webp?v=b933f309ee" width="460" height="103" alt="Two rows, the first one chosen, with a sign, a title, a second line and a duration" aria-label="Two rows, the first one chosen, with a sign, a title, a second line and a duration" data-fr="Deux lignes, la première choisie, avec un signe, un titre, une deuxième ligne et une durée" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en">A row that is a <code>button</code> or an <code>a</code> can be pressed. <code>kit-rows--group</code> draws the list as a box. <code>kit-row--wrap</code> lets the text take several lines.</p>
+<p data-l="fr">Une ligne qui est un <code>button</code> ou un <code>a</code> se clique. <code>kit-rows--group</code> dessine la liste comme une boîte. <code>kit-row--wrap</code> laisse le texte prendre plusieurs lignes.</p>
+<h3 id="pairs"><a class="d-h" href="#pairs"><span data-l="en">Pairs</span><span data-l="fr">Paires</span></a></h3>
+<div class="d-code"><pre><code>&lt;dl class=<i class="s">"kit-kv"</i>&gt;
+  &lt;dt&gt;Branch&lt;/dt&gt;
+  &lt;dd&gt;main&lt;/dd&gt;
+  &lt;dt&gt;Duration&lt;/dt&gt;
+  &lt;dd&gt;4 min 16 s&lt;/dd&gt;
+&lt;/dl&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/pairs.avif?v=3de10ea6b1"><img src="../../../docs/img/ui/pairs.webp?v=fb28a2aa5a" width="150" height="69" alt="Branch: main. Duration: 4 min 16 s" aria-label="Branch: main. Duration: 4 min 16 s" data-fr="Branch : main. Duration : 4 min 16 s" decoding="async" loading="lazy"></picture></figure>
+<h3 id="code-and-log"><a class="d-h" href="#code-and-log"><span data-l="en">Code and log</span><span data-l="fr">Code et journal</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-log"</i> tabindex=<i class="s">"0"</i> style=<i class="s">"--kit-log-height: 200px"</i>&gt;
+  &lt;div class=<i class="s">"kit-log__line kit-log__line--head"</i>&gt;&lt;span class=<i class="s">"kit-log__text"</i>&gt;Tests&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=<i class="s">"kit-log__line"</i>&gt;&lt;span class=<i class="s">"kit-log__num"</i>&gt;1&lt;/span&gt;&lt;span class=<i class="s">"kit-log__text"</i>&gt;cart keeps its lines ... ok&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=<i class="s">"kit-log__line kit-log__line--warning"</i>&gt;&lt;span class=<i class="s">"kit-log__num"</i>&gt;2&lt;/span&gt;&lt;span class=<i class="s">"kit-log__text"</i>&gt;warning: unused variable&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=<i class="s">"kit-log__line kit-log__line--error"</i>&gt;&lt;span class=<i class="s">"kit-log__num"</i>&gt;3&lt;/span&gt;&lt;span class=<i class="s">"kit-log__text"</i>&gt;error: login refuses a used code&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/log.avif?v=64b4a8ae5c"><img src="../../../docs/img/ui/log.webp?v=c32e846f3d" width="460" height="121" alt="A log with a title, a normal line, a warning in orange and an error in red" aria-label="A log with a title, a normal line, a warning in orange and an error in red" data-fr="Un journal avec un titre, une ligne normale, un avertissement en orange et une erreur en rouge" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en">For a few lines, <code>&lt;pre class=&quot;kit-pre&quot;&gt;</code>. For a real log, <a href="#hangar.ui.log"><code>hangar.ui.log</code></a> builds it.</p>
+<p data-l="fr">Pour quelques lignes, <code>&lt;pre class=&quot;kit-pre&quot;&gt;</code>. Pour un vrai journal, <a href="#hangar.ui.log"><code>hangar.ui.log</code></a> le construit.</p>
+<h2 id="controls"><a class="d-h" href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></h2>
+<h3 id="button"><a class="d-h" href="#button"><span data-l="en">Button</span><span data-l="fr">Bouton</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-actions"</i>&gt;
+  &lt;button class=<i class="s">"kit-btn"</i> type=<i class="s">"button"</i>&gt;Default&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--primary"</i> type=<i class="s">"button"</i>&gt;Primary&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--danger"</i> type=<i class="s">"button"</i>&gt;Delete&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--ghost"</i> type=<i class="s">"button"</i>&gt;Ghost&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--small"</i> type=<i class="s">"button"</i>&gt;Small&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn kit-btn--icon"</i> type=<i class="s">"button"</i> aria-label=<i class="s">"Run again"</i>&gt;&lt;span class=<i class="s">"kit-icon kit-icon--restart"</i>&gt;&lt;/span&gt;&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-btn"</i> type=<i class="s">"button"</i> disabled&gt;Not now&lt;/button&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/button.avif?v=184b406a82"><img src="../../../docs/img/ui/button.webp?v=e1fcfb0716" width="400" height="99" alt="The seven buttons: default, primary in blue, delete in red, ghost, small, an icon, and one that is off" aria-label="The seven buttons: default, primary in blue, delete in red, ghost, small, an icon, and one that is off" data-fr="Les sept boutons : normal, principal en bleu, supprimer en rouge, discret, petit, une icône, et un désactivé" decoding="async" loading="lazy"></picture></figure>
+<h3 id="field"><a class="d-h" href="#field"><span data-l="en">Field</span><span data-l="fr">Champ</span></a></h3>
+<div class="d-code"><pre><code>&lt;label class=<i class="s">"kit-field"</i>&gt;
+  &lt;span class=<i class="s">"kit-field__label"</i>&gt;Repository&lt;/span&gt;
+  &lt;input class=<i class="s">"kit-input"</i> type=<i class="s">"text"</i> value=<i class="s">"hangar"</i> aria-invalid=<i class="s">"true"</i> /&gt;
+  &lt;span class=<i class="s">"kit-field__error"</i>&gt;Write it as owner/name.&lt;/span&gt;
+&lt;/label&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/field.avif?v=523a4ba573"><img src="../../../docs/img/ui/field.webp?v=82d2860116" width="460" height="98" alt="A field with its label, a red edge and what is wrong under it" aria-label="A field with its label, a red edge and what is wrong under it" data-fr="Un champ avec son nom, un bord rouge et ce qui ne va pas en dessous" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><code>kit-field__hint</code> is a line of help. <code>kit-input</code> also works on a <code>textarea</code>.</p>
+<p data-l="fr"><code>kit-field__hint</code> est une ligne d’aide. <code>kit-input</code> marche aussi sur un <code>textarea</code>.</p>
+<h3 id="select-and-switch"><a class="d-h" href="#select-and-switch"><span data-l="en">Select and switch</span><span data-l="fr">Liste et interrupteur</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-stack"</i>&gt;
+  &lt;span class=<i class="s">"kit-select"</i>&gt;
+    &lt;select aria-label=<i class="s">"Branch"</i>&gt;&lt;option&gt;main&lt;/option&gt;&lt;/select&gt;
+  &lt;/span&gt;
+  &lt;label class=<i class="s">"kit-switch"</i>&gt;
+    &lt;input type=<i class="s">"checkbox"</i> role=<i class="s">"switch"</i> checked /&gt;
+    &lt;span class=<i class="s">"kit-switch__track"</i>&gt;&lt;/span&gt;
+    Follow the end of the log
+  &lt;/label&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/select.avif?v=ab0a2709f4"><img src="../../../docs/img/ui/select.webp?v=5aa1e8aee2" width="460" height="93" alt="A dropdown with main chosen, and a switch that is on" aria-label="A dropdown with main chosen, and a switch that is on" data-fr="Une liste déroulante avec main choisi, et un interrupteur allumé" decoding="async" loading="lazy"></picture></figure>
+<h3 id="tabs"><a class="d-h" href="#tabs"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-tabs"</i> id=<i class="s">"views"</i> role=<i class="s">"tablist"</i> aria-label=<i class="s">"View"</i>&gt;
+  &lt;button class=<i class="s">"kit-tab"</i> id=<i class="s">"tab-jobs"</i> role=<i class="s">"tab"</i> type=<i class="s">"button"</i> aria-selected=<i class="s">"true"</i> aria-controls=<i class="s">"panel-jobs"</i>&gt;Jobs&lt;/button&gt;
+  &lt;button class=<i class="s">"kit-tab"</i> id=<i class="s">"tab-log"</i> role=<i class="s">"tab"</i> type=<i class="s">"button"</i> aria-selected=<i class="s">"false"</i> aria-controls=<i class="s">"panel-log"</i>&gt;Log&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class=<i class="s">"kit-tabpanel"</i> id=<i class="s">"panel-jobs"</i> role=<i class="s">"tabpanel"</i> aria-labelledby=<i class="s">"tab-jobs"</i>&gt;Four jobs.&lt;/div&gt;
+&lt;div class=<i class="s">"kit-tabpanel"</i> id=<i class="s">"panel-log"</i> role=<i class="s">"tabpanel"</i> aria-labelledby=<i class="s">"tab-log"</i> hidden&gt;Nothing yet.&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/tabs.avif?v=24bc4f159c"><img src="../../../docs/img/ui/tabs.webp?v=d5cb9ecd1c" width="136" height="83" alt="Two tabs, Jobs chosen, and its panel under them" aria-label="Two tabs, Jobs chosen, and its panel under them" data-fr="Deux onglets, Jobs choisi, et son contenu en dessous" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en"><a href="#hangar.ui.tabs"><code>hangar.ui.tabs</code></a> makes them work.</p>
+<p data-l="fr"><a href="#hangar.ui.tabs"><code>hangar.ui.tabs</code></a> les fait marcher.</p>
+<h2 id="messages"><a class="d-h" href="#messages">Messages</a></h2>
+<h3 id="banner"><a class="d-h" href="#banner"><span data-l="en">Banner</span><span data-l="fr">Bandeau</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-stack"</i>&gt;
+  &lt;p class=<i class="s">"kit-banner"</i>&gt;&lt;span class=<i class="s">"kit-banner__text"</i>&gt;Refreshed every 30 seconds.&lt;/span&gt;&lt;/p&gt;
+  &lt;p class=<i class="s">"kit-banner kit-banner--warning"</i>&gt;&lt;span class=<i class="s">"kit-banner__text"</i>&gt;Showing 2,000 lines of 8,412.&lt;/span&gt;&lt;/p&gt;
+  &lt;p class=<i class="s">"kit-banner kit-banner--error"</i> role=<i class="s">"alert"</i>&gt;
+    &lt;span class=<i class="s">"kit-banner__text"</i>&gt;gh did not answer. Check your connection.&lt;/span&gt;
+    &lt;span class=<i class="s">"kit-banner__action"</i>&gt;&lt;button class=<i class="s">"kit-btn kit-btn--small"</i> type=<i class="s">"button"</i>&gt;Try again&lt;/button&gt;&lt;/span&gt;
+  &lt;/p&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/banner.avif?v=8f234606d5"><img src="../../../docs/img/ui/banner.webp?v=3720bf2dcd" width="460" height="148" alt="Three banners: plain, a warning, and an error with a button Try again" aria-label="Three banners: plain, a warning, and an error with a button Try again" data-fr="Trois bandeaux : simple, un avertissement, et une erreur avec un bouton Try again" decoding="async" loading="lazy"></picture></figure>
+<h3 id="empty-state"><a class="d-h" href="#empty-state"><span data-l="en">Empty state</span><span data-l="fr">État vide</span></a></h3>
+<div class="d-code"><pre><code>&lt;div class=<i class="s">"kit-empty"</i>&gt;
+  &lt;span class=<i class="s">"kit-icon kit-icon--alert kit-empty__icon"</i>&gt;&lt;/span&gt;
+  &lt;p class=<i class="s">"kit-empty__title"</i>&gt;gh is not installed&lt;/p&gt;
+  &lt;p class=<i class="s">"kit-empty__text"</i>&gt;This tab reads the CI with GitHub CLI. Install it, sign in, then try again.&lt;/p&gt;
+  &lt;div class=<i class="s">"kit-empty__actions"</i>&gt;&lt;button class=<i class="s">"kit-btn kit-btn--small kit-btn--primary"</i> type=<i class="s">"button"</i>&gt;Try again&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/ui/empty.avif?v=7bdc610d3c"><img src="../../../docs/img/ui/empty.webp?v=726ce49943" width="346" height="156" alt="An icon, what is missing, what to do, and a button Try again" aria-label="An icon, what is missing, what to do, and a button Try again" data-fr="Une icône, ce qui manque, quoi faire, et un bouton Try again" decoding="async" loading="lazy"></picture></figure>
+<p data-l="en">The same block says that nothing is there yet, that something is loading, or that a permission is missing.</p>
+<p data-l="fr">Le même bloc dit qu’il n’y a encore rien, que quelque chose charge, ou qu’une permission manque.</p>
+<h2 id="behaviours"><a class="d-h" href="#behaviours"><span data-l="en">Behaviours</span><span data-l="fr">Comportements</span></a></h2>
+<p data-l="en"><code>hangar.ui</code>, from <code>kit-ui.js</code>, uses the classes above.</p>
+<p data-l="fr"><code>hangar.ui</code>, de <code>kit-ui.js</code>, se sert des classes ci-dessus.</p>
+<h3 id="hangar.ui.confirm"><a class="d-h" href="#hangar.ui.confirm"><code>hangar.ui.confirm(button, options)</code></a></h3>
+<p data-l="en">Asks where the button is, in place of it. A promise of <code>true</code> or <code>false</code>. Cancel comes first and has the focus, so a double click never confirms.</p>
+<p data-l="fr">Pose la question à la place du bouton. Une promesse de <code>true</code> ou <code>false</code>. Annuler vient d’abord et a le focus, donc un double clic ne confirme jamais.</p>
+<div class="d-code"><pre><code><i class="k">const</i> remove = document.getElementById(<i class="s">"remove"</i>);
+remove.onclick = <i class="k">async</i> () =&gt; {
+  <i class="k">const</i> sure = <i class="k">await</i> hangar.ui.confirm(remove, { message: <i class="s">"Delete this run?"</i>, confirm: <i class="s">"Delete"</i> });
+  <i class="k">if</i> (sure) console.log(<i class="s">"deleted"</i>);
+};</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="2"><table>
+<thead><tr><th>Option</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>message</code></td><td>The question.</td></tr>
+<tr><td><code>confirm</code> <code>cancel</code></td><td>The words of the two buttons.</td></tr>
+<tr><td><code>danger</code></td><td><code>false</code> for a blue button instead of a red one.</td></tr>
+<tr><td><code>signal</code></td><td>An <code>AbortSignal</code> that takes the question back. The promise also has <code>cancel()</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Option</th><th>Ce que c’est</th></tr></thead>
+<tbody>
+<tr><td><code>message</code></td><td>La question.</td></tr>
+<tr><td><code>confirm</code> <code>cancel</code></td><td>Les mots des deux boutons.</td></tr>
+<tr><td><code>danger</code></td><td><code>false</code> pour un bouton bleu au lieu d’un rouge.</td></tr>
+<tr><td><code>signal</code></td><td>Un <code>AbortSignal</code> qui retire la question. La promesse a aussi <code>cancel()</code>.</td></tr>
+</tbody></table></div>
+<h3 id="hangar.ui.toast"><a class="d-h" href="#hangar.ui.toast"><code>hangar.ui.toast(message, options?)</code></a></h3>
+<p data-l="en">Says what just happened, at the foot of the page, for 4 seconds. An error stays until it is closed. Gives <code>{ close() }</code>.</p>
+<p data-l="fr">Dit ce qui vient de se passer, au pied de la page, pendant 4 secondes. Une erreur reste jusqu’à ce qu’on la ferme. Rend <code>{ close() }</code>.</p>
+<div class="d-code"><pre><code>hangar.ui.toast(<i class="s">"Run deleted."</i>, {
+  kind: <i class="s">"success"</i>,
+  action: { label: <i class="s">"Undo"</i>, onClick: () =&gt; console.log(<i class="s">"undone"</i>) },
+});</code></pre></div>
+<p data-l="en"><code>kind</code> is <code>info</code>, <code>success</code>, <code>warning</code> or <code>error</code>. <code>duration</code> is in milliseconds. Three show at once.</p>
+<p data-l="fr"><code>kind</code> vaut <code>info</code>, <code>success</code>, <code>warning</code> ou <code>error</code>. <code>duration</code> est en millisecondes. Trois s’affichent à la fois.</p>
+<h3 id="hangar.ui.menu"><a class="d-h" href="#hangar.ui.menu"><code>hangar.ui.menu(anchor, items, options?)</code></a></h3>
+<p data-l="en">Opens a menu under a button. The arrows, Enter and Escape work. Called again on the same button, it closes it.</p>
+<p data-l="fr">Ouvre un menu sous un bouton. Les flèches, Entrée et Échap marchent. Rappelé sur le même bouton, il le ferme.</p>
+<div class="d-code"><pre><code><i class="k">const</i> more = document.getElementById(<i class="s">"more"</i>);
+more.onclick = () =&gt;
+  hangar.ui.menu(more, [
+    { label: <i class="s">"Run again"</i>, onSelect: () =&gt; console.log(<i class="s">"again"</i>) },
+    { label: <i class="s">"Copy the link"</i>, hint: <i class="s">"Ctrl+C"</i>, onSelect: () =&gt; console.log(<i class="s">"copied"</i>) },
+    <i class="s">"-"</i>,
+    { label: <i class="s">"Delete"</i>, danger: true, onSelect: () =&gt; console.log(<i class="s">"deleted"</i>) },
+  ]);</code></pre></div>
+<p data-l="en">An item can also have <code>disabled</code> and <code>checked</code>. <code>{ align: &quot;end&quot; }</code> lines up the right edges.</p>
+<p data-l="fr">Un élément peut aussi avoir <code>disabled</code> et <code>checked</code>. <code>{ align: &quot;end&quot; }</code> aligne les bords droits.</p>
+<h3 id="hangar.ui.tabs"><a class="d-h" href="#hangar.ui.tabs"><code>hangar.ui.tabs(list, options?)</code></a></h3>
+<p data-l="en">Makes <a href="#tabs">tabs</a> work, with the mouse and the arrows. <code>onChange</code> gets the ID of the chosen tab. Gives <code>{ select(id) }</code>.</p>
+<p data-l="fr">Fait marcher les <a href="#tabs">onglets</a>, à la souris et aux flèches. <code>onChange</code> reçoit l’identifiant de l’onglet choisi. Rend <code>{ select(id) }</code>.</p>
+<div class="d-code"><pre><code>hangar.ui.tabs(document.getElementById(<i class="s">"views"</i>), { onChange: (id) =&gt; console.log(id) });</code></pre></div>
+<h3 id="hangar.ui.copybutton"><a class="d-h" href="#hangar.ui.copybutton"><code>hangar.ui.copyButton(button, source)</code></a></h3>
+<p data-l="en">Makes a button copy a text, or what a function gives, and say so for a moment. <code>hangar.ui.copy(text)</code> only copies: a promise of whether it worked. It has to come from a click.</p>
+<p data-l="fr">Fait copier un texte par un bouton, ou ce que rend une fonction, et le dit un instant. <code>hangar.ui.copy(text)</code> copie seulement : une promesse qui dit si ça a marché. Il faut que ça vienne d’un clic.</p>
+<div class="d-code"><pre><code>hangar.ui.copyButton(document.getElementById(<i class="s">"copy"</i>), () =&gt; location.href);</code></pre></div>
+<h3 id="hangar.ui.list"><a class="d-h" href="#hangar.ui.list"><code>hangar.ui.list(scroller, options)</code></a></h3>
+<p data-l="en">Shows a very long list: only what is near the view is in the page. <code>scroller</code> needs a height and <code>overflow: auto</code>.</p>
+<p data-l="fr">Montre une très longue liste : seul ce qui est près de la vue est dans la page. <code>scroller</code> a besoin d’une hauteur et de <code>overflow: auto</code>.</p>
+<div class="d-code"><pre><code><i class="k">const</i> lines = Array.from({ length: 100_000 }, (_, index) =&gt; <i class="s">`Line ${index + 1}`</i>);
+<i class="k">const</i> list = hangar.ui.list(document.getElementById(<i class="s">"scroller"</i>), {
+  count: lines.length,
+  render: (index) =&gt; {
+    <i class="k">const</i> row = document.createElement(<i class="s">"div"</i>);
+    row.textContent = lines[index];
+    <i class="k">return</i> row;
+  },
+});
+list.scrollTo(4500, { context: 3 });</code></pre></div>
+<p data-l="en">After you add lines, <code>list.setCount(lines.length, { stick: true })</code> keeps a view that was at the end there. There are also <code>refresh()</code>, <code>toEnd()</code>, <code>element(index)</code> and <code>destroy()</code>.</p>
+<p data-l="fr">Après avoir ajouté des lignes, <code>list.setCount(lines.length, { stick: true })</code> garde à la fin une vue qui y était. Il y a aussi <code>refresh()</code>, <code>toEnd()</code>, <code>element(index)</code> et <code>destroy()</code>.</p>
+<h3 id="hangar.ui.log"><a class="d-h" href="#hangar.ui.log"><code>hangar.ui.log(root, options)</code></a></h3>
+<p data-l="en">Builds a log that opens on its first error, or at its end when there is none, and counts the errors.</p>
+<p data-l="fr">Construit un journal qui s’ouvre sur sa première erreur, ou à la fin s’il n’y en a pas, et compte les erreurs.</p>
+<div class="d-code"><pre><code><i class="k">const</i> log = hangar.ui.log(document.getElementById(<i class="s">"log"</i>), {
+  label: <i class="s">"Tests"</i>,
+  lines: [<i class="s">"cart keeps its lines ... ok"</i>, { text: <i class="s">"login refuses a used code ... FAILED"</i>, kind: <i class="s">"error"</i> }],
+});
+log.append([<i class="s">"1 failed, 1 passed"</i>]);</code></pre></div>
+<p data-l="en">A line is a text, or <code>{ text, kind, time }</code>, with <code>kind</code> among <code>error</code>, <code>warning</code> and <code>head</code>. Without a <code>kind</code>, Hangar guesses the errors from the words: give <code>isError</code> when you know better. <code>open: &quot;start&quot;</code> opens at the top. There are also <code>setLines</code>, <code>next</code>, <code>previous</code> and <code>errors</code>.</p>
+<p data-l="fr">Une ligne est un texte, ou <code>{ text, kind, time }</code>, avec <code>kind</code> parmi <code>error</code>, <code>warning</code> et <code>head</code>. Sans <code>kind</code>, Hangar devine les erreurs d’après les mots : donne <code>isError</code> quand tu sais mieux que lui. <code>open: &quot;start&quot;</code> ouvre en haut. Il y a aussi <code>setLines</code>, <code>next</code>, <code>previous</code> et <code>errors</code>.</p>
+<h3 id="hangar.ui.i18n"><a class="d-h" href="#hangar.ui.i18n"><code>hangar.ui.i18n(words)</code></a></h3>
+<p data-l="en">Gives a function for the language Hangar is in. <code>_one</code> and <code>_other</code> follow the number <code>n</code>.</p>
+<p data-l="fr">Rend une fonction pour la langue de Hangar. <code>_one</code> et <code>_other</code> suivent le nombre <code>n</code>.</p>
+<div class="d-code"><pre><code><i class="k">const</i> t = hangar.ui.i18n({
+  en: { jobs_one: <i class="s">"{n} job"</i>, jobs_other: <i class="s">"{n} jobs"</i> },
+  fr: { jobs_one: <i class="s">"{n} job"</i>, jobs_other: <i class="s">"{n} jobs"</i> },
+});
+console.log(t(<i class="s">"jobs"</i>, { n: 2 }));</code></pre></div>
+<p data-l="en"><code>hangar.ui.locale()</code> is <code>en</code> or <code>fr</code>.</p>
+<p data-l="fr"><code>hangar.ui.locale()</code> vaut <code>en</code> ou <code>fr</code>.</p>
+<h3 id="hangar.ui.format"><a class="d-h" href="#hangar.ui.format"><code>hangar.ui.format</code></a></h3>
+<p data-l="en">Writes values the way Hangar does, in the person’s language.</p>
+<p data-l="fr">Écrit les valeurs comme Hangar, dans la langue de la personne.</p>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Call</th><th>English</th><th>French</th></tr></thead>
+<tbody>
+<tr><td><code>format.duration(88_000)</code></td><td><code>1 min 28 s</code></td><td><code>1 min 28 s</code></td></tr>
+<tr><td><code>format.since(at)</code></td><td><code>5 min ago</code></td><td><code>il y a 5 min</code></td></tr>
+<tr><td><code>format.bytes(15_000)</code></td><td><code>15 KB</code></td><td><code>15 Ko</code></td></tr>
+<tr><td><code>format.number(1204.5)</code></td><td><code>1,204.5</code></td><td><code>1 204,5</code></td></tr>
+<tr><td><code>format.date(at)</code></td><td><code>Oct 31, 09:38 PM</code></td><td><code>31 oct., 21:38</code></td></tr>
+<tr><td><code>format.clock(at, { seconds: true })</code></td><td><code>21:38:12</code></td><td><code>21:38:12</code></td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Appel</th><th>Anglais</th><th>Français</th></tr></thead>
+<tbody>
+<tr><td><code>format.duration(88_000)</code></td><td><code>1 min 28 s</code></td><td><code>1 min 28 s</code></td></tr>
+<tr><td><code>format.since(at)</code></td><td><code>5 min ago</code></td><td><code>il y a 5 min</code></td></tr>
+<tr><td><code>format.bytes(15_000)</code></td><td><code>15 KB</code></td><td><code>15 Ko</code></td></tr>
+<tr><td><code>format.number(1204.5)</code></td><td><code>1,204.5</code></td><td><code>1 204,5</code></td></tr>
+<tr><td><code>format.date(at)</code></td><td><code>Oct 31, 09:38 PM</code></td><td><code>31 oct., 21:38</code></td></tr>
+<tr><td><code>format.clock(at, { seconds: true })</code></td><td><code>21:38:12</code></td><td><code>21:38:12</code></td></tr>
+</tbody></table></div>
+<p data-l="en"><code>at</code> is a <code>Date</code> or milliseconds.</p>
+<p data-l="fr"><code>at</code> est une <code>Date</code> ou des millisecondes.</p>
+<h2 id="tokens"><a class="d-h" href="#tokens"><span data-l="en">Tokens</span><span data-l="fr">Jetons</span></a></h2>
+<p data-l="en">Every colour and size is a CSS variable. Hangar gives them the values of the person’s theme.</p>
+<p data-l="fr">Chaque couleur et chaque taille est une variable CSS. Hangar leur donne les valeurs du thème de la personne.</p>
+<div class="d-table d-table--ref" data-l="en" data-cols="2"><table>
+<thead><tr><th>Colour</th><th>For</th></tr></thead>
+<tbody>
+<tr><td><code>--kit-bg</code></td><td>The page</td></tr>
+<tr><td><code>--kit-surface</code> <code>--kit-raised</code> <code>--kit-float</code></td><td>A group, a button, what floats</td></tr>
+<tr><td><code>--kit-field</code> <code>--kit-well</code></td><td>Inside a field, behind code</td></tr>
+<tr><td><code>--kit-hover</code> <code>--kit-selected</code></td><td>A row under the pointer, a chosen row</td></tr>
+<tr><td><code>--kit-text</code> <code>--kit-text-dim</code></td><td>Text, and second lines</td></tr>
+<tr><td><code>--kit-text-muted</code> <code>--kit-text-faint</code></td><td>Details, on plain surfaces only</td></tr>
+<tr><td><code>--kit-line</code> <code>--kit-border</code></td><td>Between two rows, around a control</td></tr>
+<tr><td><code>--kit-accent</code> <code>--kit-on-accent</code></td><td>A primary button, and its text</td></tr>
+<tr><td><code>--kit-accent-text</code> <code>--kit-accent-soft</code></td><td>A link, a light tint</td></tr>
+<tr><td><code>--kit-ok</code> <code>--kit-warn</code> <code>--kit-danger</code> <code>--kit-neutral</code></td><td>A state, as text</td></tr>
+<tr><td><code>--kit-ok-fill</code> <code>--kit-warn-fill</code> <code>--kit-neutral-fill</code></td><td>A state, as a shape</td></tr>
+<tr><td><code>--kit-focus</code></td><td>The ring of the focus</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Couleur</th><th>Pour</th></tr></thead>
+<tbody>
+<tr><td><code>--kit-bg</code></td><td>La page</td></tr>
+<tr><td><code>--kit-surface</code> <code>--kit-raised</code> <code>--kit-float</code></td><td>Un groupe, un bouton, ce qui flotte</td></tr>
+<tr><td><code>--kit-field</code> <code>--kit-well</code></td><td>L’intérieur d’un champ, derrière du code</td></tr>
+<tr><td><code>--kit-hover</code> <code>--kit-selected</code></td><td>Une ligne sous le pointeur, une ligne choisie</td></tr>
+<tr><td><code>--kit-text</code> <code>--kit-text-dim</code></td><td>Le texte, et les deuxièmes lignes</td></tr>
+<tr><td><code>--kit-text-muted</code> <code>--kit-text-faint</code></td><td>Les détails, sur les surfaces unies seulement</td></tr>
+<tr><td><code>--kit-line</code> <code>--kit-border</code></td><td>Entre deux lignes, autour d’un contrôle</td></tr>
+<tr><td><code>--kit-accent</code> <code>--kit-on-accent</code></td><td>Un bouton principal, et son texte</td></tr>
+<tr><td><code>--kit-accent-text</code> <code>--kit-accent-soft</code></td><td>Un lien, une teinte légère</td></tr>
+<tr><td><code>--kit-ok</code> <code>--kit-warn</code> <code>--kit-danger</code> <code>--kit-neutral</code></td><td>Un état, en texte</td></tr>
+<tr><td><code>--kit-ok-fill</code> <code>--kit-warn-fill</code> <code>--kit-neutral-fill</code></td><td>Un état, en forme</td></tr>
+<tr><td><code>--kit-focus</code></td><td>L’anneau du focus</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="2"><table>
+<thead><tr><th>Size</th><th>For</th></tr></thead>
+<tbody>
+<tr><td><code>--kit-font</code> <code>--kit-mono</code></td><td>Hangar’s font, and the terminals’</td></tr>
+<tr><td><code>--kit-fs-title</code> <code>--kit-fs-body</code> <code>--kit-fs-small</code> <code>--kit-fs-code</code></td><td>15, 13, 11.5 and 11.5 px</td></tr>
+<tr><td><code>--kit-radius-sm</code> <code>--kit-radius</code> <code>--kit-radius-lg</code></td><td>5, 6 and 8 px</td></tr>
+<tr><td><code>--kit-space-4</code> <code>--kit-space-8</code> <code>--kit-space-16</code></td><td>Named after their size, from 2 to 24 px</td></tr>
+<tr><td><code>--kit-scale</code></td><td>The size the person chose for Hangar. The sizes above follow it</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Taille</th><th>Pour</th></tr></thead>
+<tbody>
+<tr><td><code>--kit-font</code> <code>--kit-mono</code></td><td>La police de Hangar, et celle des terminaux</td></tr>
+<tr><td><code>--kit-fs-title</code> <code>--kit-fs-body</code> <code>--kit-fs-small</code> <code>--kit-fs-code</code></td><td>15, 13, 11,5 et 11,5 px</td></tr>
+<tr><td><code>--kit-radius-sm</code> <code>--kit-radius</code> <code>--kit-radius-lg</code></td><td>5, 6 et 8 px</td></tr>
+<tr><td><code>--kit-space-4</code> <code>--kit-space-8</code> <code>--kit-space-16</code></td><td>Nommés d’après leur taille, de 2 à 24 px</td></tr>
+<tr><td><code>--kit-scale</code></td><td>La taille choisie par la personne pour Hangar. Les tailles ci-dessus la suivent</td></tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="d-turn" aria-label="Previous and next" data-fr="Précédent et suivant">
+      <a class="d-turn__prev" href="../../reference/tab-api/" rel="prev"><span><span data-l="en">Previous</span><span data-l="fr">Précédent</span></span><b><span data-l="en">Tab API</span><span data-l="fr">API des onglets</span></b></a>
+      <a class="d-turn__next" href="../../reference/rust-sdk/" rel="next"><span><span data-l="en">Next</span><span data-l="fr">Suivant</span></span><b><span data-l="en">Rust SDK</span><span data-l="fr">SDK Rust</span></b></a>
+    </nav>
+  </main>
+
+  <aside class="d-toc" aria-label="On this page" data-fr="Sur cette page"><p><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></p><ul>
+<li><a href="#rules-worth-following"><span data-l="en">Rules worth following</span><span data-l="fr">Des règles qui valent le coup</span></a></li>
+<li><a href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></li>
+<li class="d-toc__sub"><a href="#page">Page</a></li>
+<li class="d-toc__sub"><a href="#header"><span data-l="en">Header</span><span data-l="fr">En-tête</span></a></li>
+<li class="d-toc__sub"><a href="#section">Section</a></li>
+<li><a href="#text-and-signs"><span data-l="en">Text and signs</span><span data-l="fr">Texte et signes</span></a></li>
+<li class="d-toc__sub"><a href="#text"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></li>
+<li class="d-toc__sub"><a href="#state"><span data-l="en">State</span><span data-l="fr">État</span></a></li>
+<li class="d-toc__sub"><a href="#icon"><span data-l="en">Icon</span><span data-l="fr">Icône</span></a></li>
+<li class="d-toc__sub"><a href="#chip"><span data-l="en">Chip</span><span data-l="fr">Pastille</span></a></li>
+<li class="d-toc__sub"><a href="#progress"><span data-l="en">Progress</span><span data-l="fr">Progression</span></a></li>
+<li><a href="#lists"><span data-l="en">Lists</span><span data-l="fr">Listes</span></a></li>
+<li class="d-toc__sub"><a href="#rows"><span data-l="en">Rows</span><span data-l="fr">Lignes</span></a></li>
+<li class="d-toc__sub"><a href="#pairs"><span data-l="en">Pairs</span><span data-l="fr">Paires</span></a></li>
+<li class="d-toc__sub"><a href="#code-and-log"><span data-l="en">Code and log</span><span data-l="fr">Code et journal</span></a></li>
+<li><a href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></li>
+<li class="d-toc__sub"><a href="#button"><span data-l="en">Button</span><span data-l="fr">Bouton</span></a></li>
+<li class="d-toc__sub"><a href="#field"><span data-l="en">Field</span><span data-l="fr">Champ</span></a></li>
+<li class="d-toc__sub"><a href="#select-and-switch"><span data-l="en">Select and switch</span><span data-l="fr">Liste et interrupteur</span></a></li>
+<li class="d-toc__sub"><a href="#tabs"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
+<li><a href="#messages">Messages</a></li>
+<li class="d-toc__sub"><a href="#banner"><span data-l="en">Banner</span><span data-l="fr">Bandeau</span></a></li>
+<li class="d-toc__sub"><a href="#empty-state"><span data-l="en">Empty state</span><span data-l="fr">État vide</span></a></li>
+<li><a href="#behaviours"><span data-l="en">Behaviours</span><span data-l="fr">Comportements</span></a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.confirm">hangar.ui.confirm</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.toast">hangar.ui.toast</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.menu">hangar.ui.menu</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.tabs">hangar.ui.tabs</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.copybutton">hangar.ui.copyButton</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.list">hangar.ui.list</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.log">hangar.ui.log</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.i18n">hangar.ui.i18n</a></li>
+<li class="d-toc__sub"><a href="#hangar.ui.format">hangar.ui.format</a></li>
+<li><a href="#tokens"><span data-l="en">Tokens</span><span data-l="fr">Jetons</span></a></li>
+</ul></aside>
+</div>
+
+<dialog class="d-search" id="docs-search" aria-label="Search the docs" data-fr="Chercher dans la doc">
+  <div class="d-search__bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><input type="search" id="docs-q" role="combobox" aria-expanded="false" aria-controls="docs-hits" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the docs" data-fr="Chercher dans la doc"><button type="button" data-close><span data-l="en">Close</span><span data-l="fr">Fermer</span></button></div>
+  <ul id="docs-hits" role="listbox" aria-label="Results" data-fr="Résultats"></ul>
+  <p class="d-search__none" id="docs-none" role="status"></p>
+</dialog>
+
+<footer class="foot" id="site-map">
+  <div class="wrap foot__in">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+          <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+          <span class="brand__name">HangarAI</span>
+        </a>
+        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local first: usage statistics only if you turn them on.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local d’abord : statistiques d’usage seulement si tu les actives.</span></p>
+        <div class="foot__social">
+          <a href="https://github.com/hangar-ai/hangar" aria-label="HangarAI on GitHub" data-fr="HangarAI sur GitHub"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg></a>
+          <a href="https://discord.gg/hangarai" aria-label="HangarAI on Discord" data-fr="HangarAI sur Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.37-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .04-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"></path></svg></a>
+        </div>
+      </div>
+      <nav class="foot__cols" aria-label="Site map" data-fr="Plan du site">
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
+        <ul>
+          <li><a href="../../../#how"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+          <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+          <li><a href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+          <li><a href="../../../#control">Hangar Mobile</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Resources</span><span data-l="fr">Ressources</span></h2>
+        <ul>
+          <li><a href="../../../docs/" aria-current="true">Docs</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide</a></li>
+          <li><a href="../../../#faq">Questions</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/releases"><span data-l="en">Releases</span><span data-l="fr">Versions</span></a></li>
+          <li><a href="https://discord.gg/hangarai"><span data-l="en">Discord community</span><span data-l="fr">Communauté Discord</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/issues"><span data-l="en">Report a bug</span><span data-l="fr">Signaler un bug</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
+        <ul>
+          <li><a href="../../../account/"><span data-l="en">Account</span><span data-l="fr">Compte</span></a></li>
+          <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+          <li><a href="mailto:contact@hangarai.dev">Contact</a></li>
+          <li><a href="https://github.com/simnJS"><span data-l="en">Made by simnJS</span><span data-l="fr">Fait par simnJS</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
+        <ul>
+          <li><a href="../../../legal/notice.html"><span data-l="en">Legal notice</span><span data-l="fr">Mentions légales</span></a></li>
+          <li><a href="../../../legal/terms-app.html"><span data-l="en">App terms</span><span data-l="fr">Conditions de l’app</span></a></li>
+          <li><a href="../../../terms/"><span data-l="en">Cloud terms</span><span data-l="fr">Conditions du Cloud</span></a></li>
+          <li><a href="../../../legal/affiliate-terms.html"><span data-l="en">Affiliate terms</span><span data-l="fr">Conditions d’affiliation</span></a></li>
+          <li><a href="../../../privacy.html"><span data-l="en">Privacy and cookies</span><span data-l="fr">Confidentialité et cookies</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/LICENSE"><span data-l="en">License</span><span data-l="fr">Licence</span></a></li>
+        </ul>
+      </div>
+      </nav>
+    </div>
+    <div class="foot__base">
+      <p><span>© 2026 HangarAI</span><span><span data-l="en">Payments by</span><span data-l="fr">Paiements par</span> <a href="https://stripe.com">Stripe</a></span></p>
+      <div class="foot__end"><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    </div>
+  </div>
+</footer>
+<!-- /site footer -->
+
+<script src="../../../main.js?v=a849d1e48d" defer></script>
+<script src="../../../assets/lang.js?v=a961f665bf" defer></script>
+<script src="../../../assets/nav.js?v=a2538a43ce" defer></script>
+<script src="../../../docs/docs.js?v=4e6dd1c93f" defer></script>
+</body>
+</html>

@@ -26,6 +26,12 @@ source = "/logo.svg"
 [advanced.headers.headers]
 Cache-Control = "public, max-age=604800"
 
+# The types of the kit API: by its extension alone, a .ts is a video.
+[[advanced.headers]]
+source = "/docs/hangar.d.ts"
+[advanced.headers.headers]
+Content-Type = "text/plain; charset=utf-8"
+
 # Referral links: hangarai.dev/r/<code> is one static page that reads the code
 # from its own path (site/r/index.html).
 [[advanced.rewrites]]

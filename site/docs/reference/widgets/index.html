@@ -1,0 +1,1737 @@
+<!doctype html>
+<!-- Made by scripts/site-docs/build.mjs. Change its source, not this file. -->
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-fr="Widgets : docs HangarAI">Widgets: HangarAI docs</title>
+<meta name="description" content="Every widget of a Hangar extension's view, with its fields, its code and a picture of it." data-fr="Chaque widget de la vue d’une extension Hangar, avec ses champs, son code et son image.">
+<link rel="canonical" href="https://hangarai.dev/docs/reference/widgets/">
+<link rel="alternate" type="text/markdown" hreflang="en" href="../../reference/widgets.md">
+<link rel="alternate" type="text/markdown" hreflang="fr" href="../../fr/reference/widgets.md">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HangarAI">
+<meta property="og:url" content="https://hangarai.dev/docs/reference/widgets/">
+<meta property="og:title" content="Widgets: HangarAI docs">
+<meta property="og:description" content="Every widget of a Hangar extension's view, with its fields, its code and a picture of it.">
+<meta property="og:image" content="https://hangarai.dev/og.png?v=0e19edd1ad">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../styles.css?v=69e314f7b6">
+<link rel="stylesheet" href="../../../assets/pages.css?v=0d57a0eef6">
+<link rel="stylesheet" href="../../../docs/docs.css?v=b8df0c56f6">
+<script>
+(function (r) {
+  r.classList.add('js');
+  // The header before the first paint: the announcement already dismissed, and
+  // "Account" rather than "Sign in" where the account was opened before.
+  try {
+    r.setAttribute('data-announce-seen', localStorage.getItem('hangar.announce') || '');
+    if (localStorage.getItem('hangar.account.seen') === '1') r.classList.add('signed');
+  } catch (e) {}
+  // The language before the first paint (assets/lang.js wires the switch).
+  var l = null;
+  try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+  if (l !== 'en' && l !== 'fr') { try { l = localStorage.getItem('hangar.lang'); } catch (e) {} }
+  if (l !== 'en' && l !== 'fr') l = /^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'fr' : 'en';
+  r.lang = l;
+  r.dataset.lang = l;
+})(document.documentElement);
+</script>
+<script>
+/* Reading, or what an agent gets: the choice before the first paint. */
+try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElement.dataset.as = 'llm'; } catch (e) {}
+</script>
+</head>
+<body class="docs" data-docs="../../" data-md="reference/widgets.md">
+
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
+
+<!-- site header: the same on every page (assets/nav.js wires it) -->
+<div class="announce" id="announce" data-id="3.4.0">
+  <div class="announce__in">
+    <a class="announce__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md#340---2026-12-10">
+      <span class="announce__tag"><span data-l="en">New</span><span data-l="fr">Nouveau</span></span>
+      <span class="announce__text"><b>HangarAI 3.4</b><span class="announce__rest"> — <span data-l="en">Opt-in Hangar V4 Preview: native GPUI app, bundled Hangar Harness &amp; V4 orchestration</span><span data-l="fr">Aperçu Hangar V4 en opt-in&nbsp;: app native GPUI, Hangar Harness inclus et orchestration V4</span></span></span>
+      <span class="announce__more"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
+    </a>
+    <button type="button" class="announce__x" aria-label="Dismiss" data-fr="Masquer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+  </div>
+</div>
+<header class="bar" id="bar">
+  <div class="bar__in">
+    <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+      <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+      <span class="brand__name">HangarAI</span>
+    </a>
+
+    <nav class="nav" aria-label="Main" data-fr="Principal">
+      <ul class="nav__list">
+        <li class="nav__item nav__item--menu">
+          <a class="nav__link nav__trigger" href="../../../#how" aria-expanded="false" aria-controls="menu-product"><span data-l="en">Product</span><span data-l="fr">Produit</span><svg class="nav__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></a>
+          <div class="menu" id="menu-product">
+            <ul class="menu__grid">
+              <li><a class="menu__item" href="../../../#how" data-spy="how">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></span><span class="menu__desc"><span data-l="en">Say the objective. The team does the rest.</span><span data-l="fr">Donne l’objectif. L’équipe fait le reste.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#team" data-spy="team">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">A team, not a chatbot</span><span data-l="fr">Une équipe, pas un chatbot</span></span><span class="menu__desc"><span data-l="en">Claude Code, Codex, OpenCode and Antigravity, up to 40 at once.</span><span data-l="fr">Claude Code, Codex, OpenCode et Antigravity, jusqu’à 40 à la fois.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#land" data-spy="land">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Lands fast, and safe</span><span data-l="fr">Fusionné vite, sans casse</span></span><span class="menu__desc"><span data-l="en">Checked before it lands, kept on your computer.</span><span data-l="fr">Vérifié avant d’arriver, gardé sur ton ordinateur.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#night" data-spy="night">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Works while you sleep</span><span data-l="fr">Avance pendant que tu dors</span></span><span class="menu__desc"><span data-l="en">A report in the morning, computer on or off.</span><span data-l="fr">Un rapport au réveil, ordinateur allumé ou éteint.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#cloud" data-spy="cloud">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">Cloud power</span><span data-l="fr">La puissance du cloud</span></span><span class="menu__desc"><span data-l="en">CPU or GPU machines, by the second.</span><span data-l="fr">Des machines CPU ou GPU, à la seconde.</span></span></span>
+              </a></li>
+              <li><a class="menu__item" href="../../../#control" data-spy="control">
+                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span>
+                <span><span class="menu__title"><span data-l="en">You stay in control</span><span data-l="fr">Tu gardes la main</span></span><span class="menu__desc"><span data-l="en">Needs you, budgets, Hangar Mobile.</span><span data-l="fr">Besoin de toi, budgets, Hangar Mobile.</span></span></span>
+              </a></li>
+            </ul>
+            <p class="menu__foot">
+              <a href="../../../#features"><span data-l="en">Also in the box</span><span data-l="fr">Et aussi</span></a>
+              <a href="../../../#faq">Questions</a>
+              <a class="menu__get" href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
+            </p>
+          </div>
+        </li>
+        <li><a class="nav__link" href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+        <li><a class="nav__link" href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+        <li><a class="nav__link" href="../../../docs/" aria-current="true">Docs</a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
+      </ul>
+    </nav>
+
+    <div class="bar__end">
+      <div class="lang">
+        <button type="button" class="nav__link lang__btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-fr="Langue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z"></path></svg><span data-l="en">EN</span><span data-l="fr">FR</span></button>
+        <div class="lang__menu" id="lang-menu" role="group" aria-label="Language" data-fr="Langue">
+          <button type="button" class="lang__opt" data-set-lang="en" lang="en" aria-pressed="true">English<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+          <button type="button" class="lang__opt" data-set-lang="fr" lang="fr" aria-pressed="false">Français<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
+        </div>
+      </div>
+      <a class="nav__link bar__signin" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+      <a class="btn btn--primary btn--sm bar__cta" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+      <a class="bar__menu" href="#site-map" role="button" aria-controls="sheet" aria-expanded="false" aria-label="Menu"><i></i><i></i></a>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden>
+  <nav class="sheet__nav" aria-label="Main" data-fr="Principal">
+    <p class="sheet__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></p>
+    <ul class="sheet__grid">
+        <li><a href="../../../#how" data-spy="how"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></a></li>
+        <li><a href="../../../#team" data-spy="team"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span><span data-l="en">The team</span><span data-l="fr">L’équipe</span></a></li>
+        <li><a href="../../../#land" data-spy="land"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span><span data-l="en">Landing</span><span data-l="fr">La fusion</span></a></li>
+        <li><a href="../../../#night" data-spy="night"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span><span data-l="en">Night shift</span><span data-l="fr">Mode nuit</span></a></li>
+        <li><a href="../../../#cloud" data-spy="cloud"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>Cloud Builds</a></li>
+        <li><a href="../../../#control" data-spy="control"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span><span data-l="en">In control</span><span data-l="fr">Tu gardes la main</span></a></li>
+    </ul>
+  </nav>
+  <ul class="sheet__list">
+    <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="../../../docs/" aria-current="true">Docs<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+    <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
+  </ul>
+  <div class="sheet__end">
+    <div class="sheet__lang"><span data-l="en">Language</span><span data-l="fr">Langue</span><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    <a class="btn" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+    <a class="btn btn--primary" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+  </div>
+</div>
+<!-- /site header -->
+
+<div class="d-sub">
+  <a class="d-sub__menu" href="#docs-nav" id="docs-menu" role="button" aria-controls="docs-nav" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.75 4.5h10.5M2.75 8h10.5M2.75 11.5h6.5"/></svg><span><span data-l="en">Reference</span><span data-l="fr">Référence</span> <i>/</i> Widgets</span></a>
+  <button type="button" class="d-sub__search js-only" data-search aria-label="Search the docs" data-fr="Chercher dans la doc"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg></button>
+</div>
+
+<div class="d-wrap">
+  <nav class="d-nav" id="docs-nav" aria-label="Documentation" data-fr="Documentation">
+    <button type="button" class="d-find js-only" data-search><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><span><span data-l="en">Search</span><span data-l="fr">Chercher</span></span><kbd>/</kbd></button>
+<p class="d-nav__h"><span data-l="en">Start</span><span data-l="fr">Démarrer</span></p>
+<ul>
+<li><a href="../../"><span data-l="en">Overview</span><span data-l="fr">Vue d’ensemble</span></a></li>
+<li><a href="../../quickstart/"><span data-l="en">Quickstart</span><span data-l="fr">Démarrage rapide</span></a></li>
+<li><a href="../../with-an-agent/"><span data-l="en">With an agent</span><span data-l="fr">Avec un agent</span></a></li>
+</ul>
+<p class="d-nav__h">Guides</p>
+<ul>
+<li><a href="../../guides/commands/"><span data-l="en">Commands</span><span data-l="fr">Commandes</span></a></li>
+<li><a href="../../guides/views/"><span data-l="en">Views</span><span data-l="fr">Vues</span></a></li>
+<li><a href="../../guides/mcp-tools/"><span data-l="en">MCP tools</span><span data-l="fr">Outils MCP</span></a></li>
+<li><a href="../../guides/panes-board-memory/"><span data-l="en">Panes, board, memory</span><span data-l="fr">Panneaux, tableau, mémoire</span></a></li>
+<li><a href="../../guides/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../guides/trust/"><span data-l="en">Trust and lifecycle</span><span data-l="fr">Confiance et cycle de vie</span></a></li>
+<li><a href="../../guides/any-language/"><span data-l="en">Another language</span><span data-l="fr">Un autre langage</span></a></li>
+<li><a href="../../guides/tabs/"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
+<li><a href="../../guides/native-tabs/"><span data-l="en">Native tabs</span><span data-l="fr">Onglets natifs</span></a></li>
+<li><a href="../../guides/agents/"><span data-l="en">Skills, hooks, servers</span><span data-l="fr">Skills, hooks, serveurs</span></a></li>
+<li><a href="../../guides/permissions/">Permissions</a></li>
+<li><a href="../../guides/publish/"><span data-l="en">Publish</span><span data-l="fr">Publier</span></a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Recipes</span><span data-l="fr">Recettes</span></p>
+<ul>
+<li><a href="../../recipes/"><span data-l="en">All recipes</span><span data-l="fr">Toutes les recettes</span></a></li>
+<li><a href="../../recipes/standup/">Standup</a></li>
+<li><a href="../../recipes/dev-panes/">Dev panes</a></li>
+<li><a href="../../recipes/careful-agents/">Careful agents</a></li>
+<li><a href="../../recipes/branch-chip/">Branch chip</a></li>
+<li><a href="../../recipes/activity/">Activity</a></li>
+<li><a href="../../recipes/focus-timer/">Focus timer</a></li>
+<li><a href="../../recipes/project-tests/">Project tests</a></li>
+<li><a href="../../recipes/todo-finder/">Todo finder</a></li>
+</ul>
+<p class="d-nav__h"><span data-l="en">Reference</span><span data-l="fr">Référence</span></p>
+<ul>
+<li><a href="../../reference/api/"><span data-l="en">Extension API</span><span data-l="fr">API d’extension</span></a></li>
+<li><a href="../../reference/widgets/" aria-current="page">Widgets</a></li>
+<li><a href="../../reference/events/"><span data-l="en">Events</span><span data-l="fr">Événements</span></a></li>
+<li><a href="../../reference/native/"><span data-l="en">Native IDs</span><span data-l="fr">Identifiants natifs</span></a></li>
+<li><a href="../../reference/operations/"><span data-l="en">Operations</span><span data-l="fr">Opérations</span></a></li>
+<li><a href="../../reference/manifest/"><span data-l="en">Manifest</span><span data-l="fr">Manifeste</span></a></li>
+<li><a href="../../reference/protocol/"><span data-l="en">Protocol</span><span data-l="fr">Protocole</span></a></li>
+<li><a href="../../reference/limits/"><span data-l="en">Limits</span><span data-l="fr">Limites</span></a></li>
+<li><a href="../../reference/tab-api/"><span data-l="en">Tab API</span><span data-l="fr">API des onglets</span></a></li>
+<li><a href="../../reference/hangar-ui/">Hangar UI</a></li>
+<li><a href="../../reference/rust-sdk/"><span data-l="en">Rust SDK</span><span data-l="fr">SDK Rust</span></a></li>
+</ul>
+  </nav>
+
+  <main class="d-main" id="main" tabindex="-1">
+    <article>
+      <header class="d-head">
+        <div class="d-top">
+          <h1>Widgets</h1>
+          <div class="d-mode js-only" role="group" aria-label="Show this page" data-fr="Afficher cette page"><button type="button" data-mode="read" aria-pressed="true"><span data-l="en">Read</span><span data-l="fr">Lecture</span></button><button type="button" data-mode="llm" aria-pressed="false" aria-controls="docs-llm">LLM</button></div>
+        </div>
+        <p class="d-lede"><span data-l="en">What a <a href="../../guides/views/">view</a> is made of. You give a tree of plain objects, and Hangar draws it with its own controls, in the person’s theme.</span><span data-l="fr">De quoi est faite une <a href="../../guides/views/">vue</a>. Tu donnes un arbre d’objets simples, et Hangar le dessine avec ses propres contrôles, dans le thème de la personne.</span></p>
+        <div class="d-meta"><p class="d-needs"><span class="d-tag"><span data-l="en">V4 preview</span><span data-l="fr">Aperçu V4</span></span><span data-l="en">Hangar 3.4.11 or later</span><span data-l="fr">Hangar 3.4.11 ou plus récent</span></p><p class="d-md"><button type="button" class="d-md__copy js-only" data-copy-page><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy page as Markdown</span><span data-l="fr">Copier la page en Markdown</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><a href="../../reference/widgets.md" data-l="en">Open as Markdown</a><a href="../../fr/reference/widgets.md" data-l="fr">Ouvrir en Markdown</a></p></div>
+      </header>
+      <details class="d-here"><summary><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></summary><ul>
+<li><a href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></li>
+<li><a href="#text-widgets"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></li>
+<li><a href="#parts"><span data-l="en">Parts of a page</span><span data-l="fr">Parties d’une page</span></a></li>
+<li><a href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></li>
+<li><a href="#states"><span data-l="en">States</span><span data-l="fr">États</span></a></li>
+<li><a href="#pictures"><span data-l="en">Pictures and charts</span><span data-l="fr">Images et graphiques</span></a></li>
+<li><a href="#values"><span data-l="en">Values</span><span data-l="fr">Valeurs</span></a></li>
+</ul></details>
+      <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 11,000 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 12 000 tokens.</span></p>
+        <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
+        <div class="d-llm__ask">
+          <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
+          <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 56,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 56 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+        </div>
+        <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../reference/widgets.md">https://hangarai.dev/docs/reference/widgets.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
+      </section>
+      <div class="d-body">
+<p data-l="en">Each picture below is the example under it, drawn by Hangar.</p>
+<p data-l="fr">Chaque image ci-dessous est l’exemple qui la suit, dessiné par Hangar.</p>
+<ul data-l="en">
+<li>A field marked “required” has to be there. The others say what they are when you leave them out.</li>
+<li>A field that starts with <code>on</code> takes a number of your choice. When the person acts, your listener gets <code>{ handler, value }</code> with that number: see <a href="../../guides/views/#answer-the-person">Views</a>.</li>
+<li>A <code>type</code> Hangar does not know draws nothing, so a kit written for a later Hangar still opens. A field with a wrong value refuses the whole view, and says which one.</li>
+</ul>
+<ul data-l="fr">
+<li>Un champ marqué « obligatoire » doit être là. Les autres disent ce qu’ils valent quand tu les laisses de côté.</li>
+<li>Un champ qui commence par <code>on</code> prend un nombre de ton choix. Quand la personne agit, ton listener reçoit <code>{ handler, value }</code> avec ce nombre : voir <a href="../../guides/views/#answer-the-person">Vues</a>.</li>
+<li>Un <code>type</code> que Hangar ne connaît pas ne dessine rien, donc un kit écrit pour un Hangar plus récent s’ouvre quand même. Un champ avec une mauvaise valeur fait refuser toute la vue, et dit lequel.</li>
+</ul>
+<h2 id="layout"><a class="d-h" href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></h2>
+<h3 id="column"><a class="d-h" href="#column"><code>column</code></a></h3>
+<p data-l="en">Widgets from top to bottom. Most views start with one.</p>
+<p data-l="fr">Des widgets de haut en bas. La plupart des vues commencent par là.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/column.avif?v=b649d32670"><img src="../../../docs/img/widgets/column.webp?v=14c45121d5" width="219" height="81" alt="The column widget of the example below, drawn by Hangar" aria-label="The column widget of the example below, drawn by Hangar" data-fr="Le widget column de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'column'</i>, spacing: 8, children: [
+    { type: <i class="s">'text'</i>, text: <i class="s">'Release 2.4'</i>, weight: <i class="s">'semibold'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'3 tasks left before the build'</i>, tone: <i class="s">'muted'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+<tr><td><code>spacing</code></td><td>number</td><td>The gap between two children, in pixels.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>Room inside the edges.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> when absent</td><td>Where the children sit from left to right.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+<tr><td><code>spacing</code></td><td>nombre</td><td>L’écart entre deux enfants, en pixels.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>L’espace à l’intérieur des bords.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> par défaut</td><td>Où se placent les enfants de gauche à droite.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur.</td></tr>
+</tbody></table></div>
+<h3 id="row"><a class="d-h" href="#row"><code>row</code></a></h3>
+<p data-l="en">Widgets from left to right.</p>
+<p data-l="fr">Des widgets de gauche à droite.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/row.avif?v=6ff068c757"><img src="../../../docs/img/widgets/row.webp?v=af190c4f56" width="459" height="64" alt="The row widget of the example below, drawn by Hangar" aria-label="The row widget of the example below, drawn by Hangar" data-fr="Le widget row de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 8, align: <i class="s">'center'</i>, children: [
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'running'</i>, label: <i class="s">'Running'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Build the installer'</i> },
+    { type: <i class="s">'space'</i>, width: <i class="s">'fill'</i> },
+    { type: <i class="s">'button'</i>, label: <i class="s">'Stop'</i>, onPress: 1 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+<tr><td><code>spacing</code></td><td>number</td><td>The gap between two children, in pixels.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>Room inside the edges.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> when absent</td><td>Where the children sit from top to bottom. <code>center</code> suits a line of controls.</td></tr>
+<tr><td><code>wrap</code></td><td>true or false</td><td>Children that do not fit go to the next line.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+<tr><td><code>spacing</code></td><td>nombre</td><td>L’écart entre deux enfants, en pixels.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>L’espace à l’intérieur des bords.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> par défaut</td><td>Où se placent les enfants de haut en bas. <code>center</code> convient à une ligne de contrôles.</td></tr>
+<tr><td><code>wrap</code></td><td>vrai ou faux</td><td>Les enfants qui ne tiennent pas passent à la ligne.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur.</td></tr>
+</tbody></table></div>
+<h3 id="grid"><a class="d-h" href="#grid"><code>grid</code></a></h3>
+<p data-l="en">Widgets in rows of equal columns. Give a number of columns, or the least width of one and as many as fit are drawn.</p>
+<p data-l="fr">Des widgets en colonnes égales. Donne un nombre de colonnes, ou la largeur minimale d’une colonne, et Hangar en met autant que possible.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/grid.avif?v=650086ef8a"><img src="../../../docs/img/widgets/grid.webp?v=79548c91da" width="460" height="88" alt="The grid widget of the example below, drawn by Hangar" aria-label="The grid widget of the example below, drawn by Hangar" data-fr="Le widget grid de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'grid'</i>, minWidth: 120, spacing: 8, children: [
+    { type: <i class="s">'container'</i>, surface: <i class="s">'card'</i>, border: true, radius: 8, padding: 12, child: { type: <i class="s">'text'</i>, text: <i class="s">'Todo · 7'</i> } },
+    { type: <i class="s">'container'</i>, surface: <i class="s">'card'</i>, border: true, radius: 8, padding: 12, child: { type: <i class="s">'text'</i>, text: <i class="s">'Doing · 3'</i> } },
+    { type: <i class="s">'container'</i>, surface: <i class="s">'card'</i>, border: true, radius: 8, padding: 12, child: { type: <i class="s">'text'</i>, text: <i class="s">'Done · 24'</i> } }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+<tr><td><code>columns</code></td><td>number</td><td>How many columns.</td></tr>
+<tr><td><code>minWidth</code></td><td>number</td><td>The least width of a column, in pixels. Used when <code>columns</code> is absent.</td></tr>
+<tr><td><code>spacing</code></td><td>number</td><td>The gap between two children, in pixels.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+<tr><td><code>columns</code></td><td>nombre</td><td>Le nombre de colonnes.</td></tr>
+<tr><td><code>minWidth</code></td><td>nombre</td><td>La largeur minimale d’une colonne, en pixels. Sert quand <code>columns</code> est absent.</td></tr>
+<tr><td><code>spacing</code></td><td>nombre</td><td>L’écart entre deux enfants, en pixels.</td></tr>
+</tbody></table></div>
+<h3 id="scroll"><a class="d-h" href="#scroll"><code>scroll</code></a></h3>
+<p data-l="en">A part that scrolls. The dock and the inspector do not scroll a view for you: put what can grow inside one.</p>
+<p data-l="fr">Une partie qui défile. Le dock et l’inspecteur ne font pas défiler ta vue : mets dedans ce qui peut grandir.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/scroll.avif?v=c10a8b7366"><img src="../../../docs/img/widgets/scroll.webp?v=6bddad621a" width="131" height="130" alt="The scroll widget of the example below, drawn by Hangar" aria-label="The scroll widget of the example below, drawn by Hangar" data-fr="Le widget scroll de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'scroll'</i>, id: <i class="s">'names'</i>, height: { px: 96 }, child: {
+    type: <i class="s">'column'</i>, spacing: 6, children: [
+      <i class="s">'auth.rs'</i>, <i class="s">'billing.rs'</i>, <i class="s">'cache.rs'</i>, <i class="s">'delivery.rs'</i>, <i class="s">'events.rs'</i>, <i class="s">'files.rs'</i>, <i class="s">'graph.rs'</i>
+    ].map(text =&gt; ({ type: <i class="s">'text'</i>, text, mono: true }))
+  }
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>child</code></td><td>widget, required</td><td>The widget inside.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a>, <code>vertical</code> when absent</td><td>The direction it scrolls in.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is. <code>fill</code> when absent.</td></tr>
+<tr><td><code>stickToEnd</code></td><td>true or false</td><td>Stays at the end as content is added, like a log.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>child</code></td><td>widget, obligatoire</td><td>Le widget à l’intérieur.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a>, <code>vertical</code> par défaut</td><td>Le sens du défilement.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur. <code>fill</code> par défaut.</td></tr>
+<tr><td><code>stickToEnd</code></td><td>vrai ou faux</td><td>Reste à la fin quand du contenu s’ajoute, comme un journal.</td></tr>
+</tbody></table></div>
+<h3 id="split"><a class="d-h" href="#split"><code>split</code></a></h3>
+<p data-l="en">Two parts that share the room.</p>
+<p data-l="fr">Deux parties qui se partagent la place.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/split.avif?v=e16ac70511"><img src="../../../docs/img/widgets/split.webp?v=40b1c0412c" width="376" height="130" alt="The split widget of the example below, drawn by Hangar" aria-label="The split widget of the example below, drawn by Hangar" data-fr="Le widget split de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'split'</i>, axis: <i class="s">'horizontal'</i>, ratio: 0.35,
+  first: { type: <i class="s">'text'</i>, text: <i class="s">'Files'</i> },
+  second: { type: <i class="s">'text'</i>, text: <i class="s">'What the chosen file holds'</i>, tone: <i class="s">'muted'</i> }
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>first</code></td><td>widget, required</td><td>The first part.</td></tr>
+<tr><td><code>second</code></td><td>widget, required</td><td>The other part.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a>, <code>vertical</code> when absent</td><td><code>horizontal</code> puts them side by side, <code>vertical</code> one above the other.</td></tr>
+<tr><td><code>ratio</code></td><td>number</td><td>The first part’s share, from 0.1 to 0.9. 0.5 when absent.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>first</code></td><td>widget, obligatoire</td><td>La première partie.</td></tr>
+<tr><td><code>second</code></td><td>widget, obligatoire</td><td>L’autre partie.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a>, <code>vertical</code> par défaut</td><td><code>horizontal</code> les met côte à côte, <code>vertical</code> l’une au-dessus de l’autre.</td></tr>
+<tr><td><code>ratio</code></td><td>nombre</td><td>La part de la première, de 0,1 à 0,9. 0,5 par défaut.</td></tr>
+</tbody></table></div>
+<h3 id="container"><a class="d-h" href="#container"><code>container</code></a></h3>
+<p data-l="en">One widget on a surface, with padding, a border and round corners.</p>
+<p data-l="fr">Un widget sur une surface, avec une marge intérieure, un bord et des coins arrondis.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/container.avif?v=e9679a498b"><img src="../../../docs/img/widgets/container.webp?v=dd6898293d" width="311" height="92" alt="The container widget of the example below, drawn by Hangar" aria-label="The container widget of the example below, drawn by Hangar" data-fr="Le widget container de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'container'</i>, surface: <i class="s">'card'</i>, border: true, radius: 8, padding: 14,
+  child: { type: <i class="s">'text'</i>, text: <i class="s">'The night build passed in 4 min 12 s.'</i> }
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>child</code></td><td>widget, required</td><td>The widget inside.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>Room inside the edges.</td></tr>
+<tr><td><code>surface</code></td><td><a href="#surface">Surface</a>, <code>none</code> when absent</td><td>What it is drawn on.</td></tr>
+<tr><td><code>border</code></td><td>true or false</td><td>A hairline around it.</td></tr>
+<tr><td><code>radius</code></td><td>number</td><td>Its corners, in pixels.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is.</td></tr>
+<tr><td><code>alignX</code></td><td><a href="#align">Align</a>, <code>start</code> when absent</td><td>Where the widget sits from left to right.</td></tr>
+<tr><td><code>alignY</code></td><td><a href="#align">Align</a>, <code>start</code> when absent</td><td>Where the widget sits from top to bottom.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>child</code></td><td>widget, obligatoire</td><td>Le widget à l’intérieur.</td></tr>
+<tr><td><code>padding</code></td><td><a href="#padding">Padding</a></td><td>L’espace à l’intérieur des bords.</td></tr>
+<tr><td><code>surface</code></td><td><a href="#surface">Surface</a>, <code>none</code> par défaut</td><td>Sur quoi il est dessiné.</td></tr>
+<tr><td><code>border</code></td><td>vrai ou faux</td><td>Un filet autour.</td></tr>
+<tr><td><code>radius</code></td><td>nombre</td><td>Ses coins, en pixels.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur.</td></tr>
+<tr><td><code>alignX</code></td><td><a href="#align">Align</a>, <code>start</code> par défaut</td><td>Où se place le widget de gauche à droite.</td></tr>
+<tr><td><code>alignY</code></td><td><a href="#align">Align</a>, <code>start</code> par défaut</td><td>Où se place le widget de haut en bas.</td></tr>
+</tbody></table></div>
+<h3 id="page"><a class="d-h" href="#page"><code>page</code></a></h3>
+<p data-l="en">The padded column of a whole panel, which scrolls as one. The shortest way to a tidy dock view.</p>
+<p data-l="fr">La colonne d’un panneau entier, avec ses marges, qui défile d’un bloc. Le plus court chemin vers une vue de dock propre.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/page.avif?v=8687285c51"><img src="../../../docs/img/widgets/page.webp?v=60ce56bf92" width="436" height="100" alt="The page widget of the example below, drawn by Hangar" aria-label="The page widget of the example below, drawn by Hangar" data-fr="Le widget page de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'page'</i>, children: [
+    { type: <i class="s">'header'</i>, title: <i class="s">'Release 2.4'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Three tasks left before the build.'</i>, tone: <i class="s">'muted'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+<tr><td><code>fill</code></td><td>true or false</td><td>The page keeps the height of its panel and does not scroll: put a <code>scroll</code> in it.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+<tr><td><code>fill</code></td><td>vrai ou faux</td><td>La page garde la hauteur de son panneau et ne défile pas : mets un <code>scroll</code> dedans.</td></tr>
+</tbody></table></div>
+<h3 id="bar"><a class="d-h" href="#bar"><code>bar</code></a></h3>
+<p data-l="en">A line of controls at the top of a page, or at its foot.</p>
+<p data-l="fr">Une ligne de contrôles en haut d’une page, ou en bas.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/bar.avif?v=1f49bd3dfc"><img src="../../../docs/img/widgets/bar.webp?v=a62d024054" width="500" height="69" alt="The bar widget of the example below, drawn by Hangar" aria-label="The bar widget of the example below, drawn by Hangar" data-fr="Le widget bar de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'bar'</i>, children: [
+    { type: <i class="s">'filter'</i>, label: <i class="s">'Open'</i>, count: <i class="s">'7'</i>, pressed: true, onPress: 1 },
+    { type: <i class="s">'filter'</i>, label: <i class="s">'Mine'</i>, count: <i class="s">'2'</i>, onPress: 2 },
+    { type: <i class="s">'space'</i>, width: <i class="s">'fill'</i> },
+    { type: <i class="s">'button'</i>, label: <i class="s">'New task'</i>, kind: <i class="s">'primary'</i>, onPress: 3 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+<tr><td><code>foot</code></td><td>true or false</td><td>Drawn as the foot of the page, its line above.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+<tr><td><code>foot</code></td><td>vrai ou faux</td><td>Dessinée comme le pied de la page, son filet au-dessus.</td></tr>
+</tbody></table></div>
+<h3 id="space"><a class="d-h" href="#space"><code>space</code></a></h3>
+<p data-l="en">Empty room. With <code>fill</code> it pushes what follows to the end.</p>
+<p data-l="fr">Un espace vide. Avec <code>fill</code>, il pousse la suite jusqu’au bord.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/space.avif?v=8279b56df4"><img src="../../../docs/img/widgets/space.webp?v=8ec0b44833" width="338" height="54" alt="The space widget of the example below, drawn by Hangar" aria-label="The space widget of the example below, drawn by Hangar" data-fr="Le widget space de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, children: [
+    { type: <i class="s">'text'</i>, text: <i class="s">'Left'</i> },
+    { type: <i class="s">'space'</i>, width: <i class="s">'fill'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Right'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur.</td></tr>
+</tbody></table></div>
+<h3 id="divider"><a class="d-h" href="#divider"><code>divider</code></a></h3>
+<p data-l="en">A hairline between two parts.</p>
+<p data-l="fr">Un filet entre deux parties.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/divider.avif?v=e042786b2f"><img src="../../../docs/img/widgets/divider.webp?v=fd86f6ffc6" width="340" height="90" alt="The divider widget of the example below, drawn by Hangar" aria-label="The divider widget of the example below, drawn by Hangar" data-fr="Le widget divider de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'column'</i>, spacing: 8, children: [
+    { type: <i class="s">'text'</i>, text: <i class="s">'Above'</i> },
+    { type: <i class="s">'divider'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Below'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>vertical</code></td><td>true or false</td><td>From top to bottom, between the parts of a row.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>vertical</code></td><td>vrai ou faux</td><td>De haut en bas, entre les parties d’une ligne.</td></tr>
+</tbody></table></div>
+<h3 id="tooltip"><a class="d-h" href="#tooltip"><code>tooltip</code></a></h3>
+<p data-l="en">A widget with words that show when the pointer rests on it.</p>
+<p data-l="fr">Un widget avec des mots qui s’affichent quand le pointeur s’arrête dessus.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/tooltip.avif?v=b3b3601b0d"><img src="../../../docs/img/widgets/tooltip.webp?v=fa208e1385" width="104" height="60" alt="The tooltip widget of the example below, drawn by Hangar" aria-label="The tooltip widget of the example below, drawn by Hangar" data-fr="Le widget tooltip de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'tooltip'</i>, text: <i class="s">'Last green build on main'</i>,
+  child: { type: <i class="s">'chip'</i>, label: <i class="s">'a41f9c2'</i>, tone: <i class="s">'ok'</i> }
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>child</code></td><td>widget, required</td><td>The widget inside.</td></tr>
+<tr><td><code>text</code></td><td>text, required</td><td>The words shown.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>child</code></td><td>widget, obligatoire</td><td>Le widget à l’intérieur.</td></tr>
+<tr><td><code>text</code></td><td>texte, obligatoire</td><td>Les mots affichés.</td></tr>
+</tbody></table></div>
+<h2 id="text-widgets"><a class="d-h" href="#text-widgets"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></h2>
+<h3 id="text"><a class="d-h" href="#text"><code>text</code></a></h3>
+<p data-l="en">Words in one style.</p>
+<p data-l="fr">Des mots dans un seul style.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/text.avif?v=f7a855c64d"><img src="../../../docs/img/widgets/text.webp?v=54eaefaf11" width="301" height="110" alt="The text widget of the example below, drawn by Hangar" aria-label="The text widget of the example below, drawn by Hangar" data-fr="Le widget text de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'column'</i>, spacing: 6, children: [
+    { type: <i class="s">'text'</i>, text: <i class="s">'Ready to ship'</i>, size: <i class="s">'title'</i>, weight: <i class="s">'semibold'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Every check passed on the last commit.'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'npm run release'</i>, code: true }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>text</code></td><td>text, required</td><td>The text.</td></tr>
+<tr><td><code>size</code></td><td><a href="#text-size">TextSize</a>, <code>body</code> when absent</td><td>Its step in the type scale.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> when absent</td><td>What its colour means.</td></tr>
+<tr><td><code>weight</code></td><td><a href="#weight">Weight</a>, <code>normal</code> when absent</td><td>How bold it is.</td></tr>
+<tr><td><code>mono</code></td><td>true or false</td><td>In the terminal’s font.</td></tr>
+<tr><td><code>numeric</code></td><td>true or false</td><td>A number: digits of one width, at the end of its box.</td></tr>
+<tr><td><code>code</code></td><td>true or false</td><td>A command to type, on a well.</td></tr>
+<tr><td><code>wrap</code></td><td><a href="#wrap">Wrap</a>, <code>word</code> when absent</td><td>What a text too long for its width does.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> when absent</td><td>Where the text sits in its box.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>text</code></td><td>texte, obligatoire</td><td>Le texte.</td></tr>
+<tr><td><code>size</code></td><td><a href="#text-size">TextSize</a>, <code>body</code> par défaut</td><td>Sa taille dans l’échelle du texte.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> par défaut</td><td>Ce que sa couleur veut dire.</td></tr>
+<tr><td><code>weight</code></td><td><a href="#weight">Weight</a>, <code>normal</code> par défaut</td><td>Sa graisse.</td></tr>
+<tr><td><code>mono</code></td><td>vrai ou faux</td><td>Dans la police du terminal.</td></tr>
+<tr><td><code>numeric</code></td><td>vrai ou faux</td><td>Un nombre : des chiffres de même largeur, à la fin de sa case.</td></tr>
+<tr><td><code>code</code></td><td>vrai ou faux</td><td>Une commande à taper, sur un fond en creux.</td></tr>
+<tr><td><code>wrap</code></td><td><a href="#wrap">Wrap</a>, <code>word</code> par défaut</td><td>Ce que fait un texte trop long pour sa largeur.</td></tr>
+<tr><td><code>align</code></td><td><a href="#align">Align</a>, <code>start</code> par défaut</td><td>Où se place le texte dans sa case.</td></tr>
+</tbody></table></div>
+<h3 id="spans"><a class="d-h" href="#spans"><code>spans</code></a></h3>
+<p data-l="en">Several styles on the same line. A span with <code>onPress</code> is a link.</p>
+<p data-l="fr">Plusieurs styles sur la même ligne. Un morceau avec <code>onPress</code> est un lien.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/spans.avif?v=01525440d8"><img src="../../../docs/img/widgets/spans.webp?v=56f1464c0e" width="289" height="54" alt="The spans widget of the example below, drawn by Hangar" aria-label="The spans widget of the example below, drawn by Hangar" data-fr="Le widget spans de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'spans'</i>, spans: [
+    { text: <i class="s">'Ada'</i>, weight: <i class="s">'semibold'</i> },
+    { text: <i class="s">' moved '</i> },
+    { text: <i class="s">'Fix the login form'</i>, tone: <i class="s">'accent'</i>, onPress: 1 },
+    { text: <i class="s">' to Done'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>spans</code></td><td>list</td><td>The pieces: <code>{ text, tone?, weight?, mono?, onPress? }</code>.</td></tr>
+<tr><td><code>size</code></td><td><a href="#text-size">TextSize</a>, <code>body</code> when absent</td><td>Its step in the type scale.</td></tr>
+<tr><td><code>wrap</code></td><td><a href="#wrap">Wrap</a>, <code>word</code> when absent</td><td>What a line too long for its width does.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>spans</code></td><td>liste</td><td>Les morceaux : <code>{ text, tone?, weight?, mono?, onPress? }</code>.</td></tr>
+<tr><td><code>size</code></td><td><a href="#text-size">TextSize</a>, <code>body</code> par défaut</td><td>Sa taille dans l’échelle du texte.</td></tr>
+<tr><td><code>wrap</code></td><td><a href="#wrap">Wrap</a>, <code>word</code> par défaut</td><td>Ce que fait une ligne trop longue pour sa largeur.</td></tr>
+</tbody></table></div>
+<h3 id="pre"><a class="d-h" href="#pre"><code>pre</code></a></h3>
+<p data-l="en">Preformatted text that scrolls inside itself.</p>
+<p data-l="fr">Du texte préformaté, qui défile à l’intérieur.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/pre.avif?v=3486cda481"><img src="../../../docs/img/widgets/pre.webp?v=f466161c55" width="500" height="154" alt="The pre widget of the example below, drawn by Hangar" aria-label="The pre widget of the example below, drawn by Hangar" data-fr="Le widget pre de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'pre'</i>, height: 116,
+  text: <i class="s">'error[E0308]: mismatched types\n  --&gt; src/api.rs:42:9\n   |\n42 |     Ok(count)\n   |        ^^^^^ expected u64, found usize'</i>
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>text</code></td><td>text, required</td><td>The text.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td>How tall it grows before it scrolls, in pixels. 240 when absent.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>text</code></td><td>texte, obligatoire</td><td>Le texte.</td></tr>
+<tr><td><code>height</code></td><td>nombre</td><td>Jusqu’où il grandit avant de défiler, en pixels. 240 par défaut.</td></tr>
+</tbody></table></div>
+<h3 id="log"><a class="d-h" href="#log"><code>log</code></a></h3>
+<p data-l="en">Lines with their number and kind, drawn as they come into view: tens of thousands scroll like ten.</p>
+<p data-l="fr">Des lignes avec leur numéro et leur genre, dessinées quand elles arrivent à l’écran : des dizaines de milliers défilent comme dix.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/log.avif?v=2eba6fe145"><img src="../../../docs/img/widgets/log.webp?v=b6b381ac0a" width="500" height="146" alt="The log widget of the example below, drawn by Hangar" aria-label="The log widget of the example below, drawn by Hangar" data-fr="Le widget log de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'log'</i>, id: <i class="s">'build'</i>, height: 104, atEnd: true, lines: [
+    { number: 1, kind: <i class="s">'head'</i>, text: <i class="s">'cargo test -p api'</i> },
+    { number: 2, text: <i class="s">'running 48 tests'</i> },
+    { number: 3, kind: <i class="s">'warning'</i>, text: <i class="s">'warning: unused variable: retries'</i> },
+    { number: 4, kind: <i class="s">'error'</i>, text: <i class="s">'test pages_are_cut_at_the_limit ... FAILED'</i> },
+    { number: 5, text: <i class="s">'test result: 47 passed; 1 failed'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>lines</code></td><td>list</td><td>The lines: <code>{ text, kind?, number?, current? }</code>. <code>current</code> draws one as chosen.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td>How tall it grows before it scrolls, in pixels. 240 when absent.</td></tr>
+<tr><td><code>atEnd</code></td><td>true or false</td><td>Opens at its end and stays there.</td></tr>
+<tr><td><code>total</code></td><td>number</td><td>How many lines the whole log has, when you give only some.</td></tr>
+<tr><td><code>first</code></td><td>number</td><td>The place in the whole log of the first line you give, from 0.</td></tr>
+<tr><td><code>onRange</code></td><td>handler</td><td>Called when lines you did not give come into view, with <code>value.range</code>, <code>{ start, end }</code>: the lines to give next.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>lines</code></td><td>liste</td><td>Les lignes : <code>{ text, kind?, number?, current? }</code>. <code>current</code> en montre une comme choisie.</td></tr>
+<tr><td><code>height</code></td><td>nombre</td><td>Jusqu’où il grandit avant de défiler, en pixels. 240 par défaut.</td></tr>
+<tr><td><code>atEnd</code></td><td>vrai ou faux</td><td>S’ouvre à la fin et y reste.</td></tr>
+<tr><td><code>total</code></td><td>nombre</td><td>Le nombre de lignes du journal entier, quand tu n’en donnes qu’une partie.</td></tr>
+<tr><td><code>first</code></td><td>nombre</td><td>La place, dans le journal entier, de la première ligne donnée, à partir de 0.</td></tr>
+<tr><td><code>onRange</code></td><td>gestionnaire</td><td>Appelé quand des lignes que tu n’as pas données arrivent à l’écran, avec <code>value.range</code>, <code>{ start, end }</code> : les lignes à donner.</td></tr>
+</tbody></table></div>
+<h3 id="keyvalue"><a class="d-h" href="#keyvalue"><code>keyValue</code></a></h3>
+<p data-l="en">Names and values in two columns.</p>
+<p data-l="fr">Des noms et des valeurs, sur deux colonnes.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/keyvalue.avif?v=391ef213a3"><img src="../../../docs/img/widgets/keyvalue.webp?v=ec123ba77d" width="262" height="107" alt="The keyValue widget of the example below, drawn by Hangar" aria-label="The keyValue widget of the example below, drawn by Hangar" data-fr="Le widget keyValue de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'keyValue'</i>, pairs: [
+    { key: <i class="s">'Branch'</i>, value: { type: <i class="s">'text'</i>, text: <i class="s">'release/2.4'</i>, mono: true } },
+    { key: <i class="s">'Checks'</i>, value: { type: <i class="s">'state'</i>, status: <i class="s">'success'</i>, label: <i class="s">'Passed'</i> } },
+    { key: <i class="s">'Size'</i>, value: { type: <i class="s">'text'</i>, text: <i class="s">'18.4 MB'</i> } }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>pairs</code></td><td>list</td><td>The lines: <code>{ key, value }</code>, where <code>value</code> is a widget.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>pairs</code></td><td>liste</td><td>Les lignes : <code>{ key, value }</code>, où <code>value</code> est un widget.</td></tr>
+</tbody></table></div>
+<h2 id="parts"><a class="d-h" href="#parts"><span data-l="en">Parts of a page</span><span data-l="fr">Parties d’une page</span></a></h2>
+<h3 id="header"><a class="d-h" href="#header"><code>header</code></a></h3>
+<p data-l="en">The title of a view, a line of state under it, actions at the end.</p>
+<p data-l="fr">Le titre d’une vue, une ligne d’état en dessous, des actions à la fin.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/header.avif?v=c3cca38d99"><img src="../../../docs/img/widgets/header.webp?v=7da20bcd45" width="500" height="91" alt="The header widget of the example below, drawn by Hangar" aria-label="The header widget of the example below, drawn by Hangar" data-fr="Le widget header de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'header'</i>, title: <i class="s">'Release 2.4'</i>,
+  state: [{ type: <i class="s">'state'</i>, status: <i class="s">'running'</i>, label: <i class="s">'Building'</i> }],
+  actions: [{ type: <i class="s">'button'</i>, label: <i class="s">'Refresh'</i>, kind: <i class="s">'ghost'</i>, onPress: 1 }]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>lead</code></td><td>widgets</td><td>Widgets before the title, a back button for instance.</td></tr>
+<tr><td><code>title</code></td><td>text, required</td><td>Its title.</td></tr>
+<tr><td><code>state</code></td><td>widgets</td><td>The line under the title.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Controls at the end, buttons as a rule.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>lead</code></td><td>widgets</td><td>Des widgets avant le titre, un bouton de retour par exemple.</td></tr>
+<tr><td><code>title</code></td><td>texte, obligatoire</td><td>Son titre.</td></tr>
+<tr><td><code>state</code></td><td>widgets</td><td>La ligne sous le titre.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Des contrôles à la fin, en général des boutons.</td></tr>
+</tbody></table></div>
+<h3 id="section"><a class="d-h" href="#section"><code>section</code></a></h3>
+<p data-l="en">A titled part of a page, with a count and actions.</p>
+<p data-l="fr">Une partie titrée d’une page, avec un compte et des actions.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/section.avif?v=56c5bb64cf"><img src="../../../docs/img/widgets/section.webp?v=03108b9f23" width="172" height="111" alt="The section widget of the example below, drawn by Hangar" aria-label="The section widget of the example below, drawn by Hangar" data-fr="Le widget section de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'section'</i>, title: <i class="s">'In progress'</i>, count: <i class="s">'2'</i>, children: [
+    { type: <i class="s">'text'</i>, text: <i class="s">'Fix the login form'</i> },
+    { type: <i class="s">'text'</i>, text: <i class="s">'Write the changelog'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>text, required</td><td>Its title.</td></tr>
+<tr><td><code>count</code></td><td>text</td><td>A count beside the title, as text.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Controls at the end, buttons as a rule.</td></tr>
+<tr><td><code>children</code></td><td>widgets</td><td>The widgets inside, in order.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>texte, obligatoire</td><td>Son titre.</td></tr>
+<tr><td><code>count</code></td><td>texte</td><td>Un compte à côté du titre, en texte.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Des contrôles à la fin, en général des boutons.</td></tr>
+<tr><td><code>children</code></td><td>widgets</td><td>Les widgets à l’intérieur, dans l’ordre.</td></tr>
+</tbody></table></div>
+<h3 id="list"><a class="d-h" href="#list"><code>list</code></a></h3>
+<p data-l="en">Rows with a glyph, a title, a second line and a value at the end.</p>
+<p data-l="fr">Des rangées avec un symbole, un titre, une seconde ligne et une valeur à la fin.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/list.avif?v=571a393bfe"><img src="../../../docs/img/widgets/list.webp?v=7bf973e14a" width="460" height="213" alt="The list widget of the example below, drawn by Hangar" aria-label="The list widget of the example below, drawn by Hangar" data-fr="Le widget list de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'list'</i>, group: true, items: [
+    { lead: { type: <i class="s">'glyph'</i>, status: <i class="s">'running'</i>, label: <i class="s">'Running'</i> }, title: <i class="s">'Fix the login form'</i>,
+      sub: <i class="s">'Ada · 12 min'</i>, end: { type: <i class="s">'text'</i>, text: <i class="s">'64%'</i> }, onPress: 1 },
+    { lead: { type: <i class="s">'glyph'</i>, status: <i class="s">'waiting'</i>, label: <i class="s">'Waiting'</i> }, title: <i class="s">'Write the changelog'</i>,
+      sub: <i class="s">'Grace · needs an answer'</i>, onPress: 2 },
+    { lead: { type: <i class="s">'glyph'</i>, status: <i class="s">'success'</i>, label: <i class="s">'Done'</i> }, title: <i class="s">'Cache the avatars'</i>,
+      sub: <i class="s">'Linus'</i>, end: { type: <i class="s">'text'</i>, text: <i class="s">'1 h'</i> }, onPress: 3 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>items</code></td><td>list</td><td>The rows. <a href="#list-items">Their fields</a> are below.</td></tr>
+<tr><td><code>group</code></td><td>true or false</td><td>Draws the rows as one box split by hairlines.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>items</code></td><td>liste</td><td>Les rangées. <a href="#list-items">Leurs champs</a> sont plus bas.</td></tr>
+<tr><td><code>group</code></td><td>vrai ou faux</td><td>Dessine les rangées en une boîte, séparées par des filets.</td></tr>
+</tbody></table></div>
+<h4 id="list-items"><a class="d-h" href="#list-items"><span data-l="en">The rows of a list</span><span data-l="fr">Les rangées d’une liste</span></a></h4>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>lead</code></td><td>widget</td><td>A widget before the title.</td></tr>
+<tr><td><code>title</code></td><td>text, required</td><td>Its title.</td></tr>
+<tr><td><code>sub</code></td><td>text</td><td>A second line.</td></tr>
+<tr><td><code>end</code></td><td>widget</td><td>A widget at the end, a value as a rule.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Controls after the value.</td></tr>
+<tr><td><code>body</code></td><td>widgets</td><td>Widgets under the title and its second line.</td></tr>
+<tr><td><code>selected</code></td><td>true or false</td><td>Drawn as chosen.</td></tr>
+<tr><td><code>wrap</code></td><td>true or false</td><td>The title and the second line wrap instead of being cut.</td></tr>
+<tr><td><code>mono</code></td><td>true or false</td><td>The title in the terminal’s font.</td></tr>
+<tr><td><code>tooltip</code></td><td>text</td><td>Words shown on hover.</td></tr>
+<tr><td><code>onPress</code></td><td>handler</td><td>Makes the row a button. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>lead</code></td><td>widget</td><td>Un widget avant le titre.</td></tr>
+<tr><td><code>title</code></td><td>texte, obligatoire</td><td>Son titre.</td></tr>
+<tr><td><code>sub</code></td><td>texte</td><td>Une seconde ligne.</td></tr>
+<tr><td><code>end</code></td><td>widget</td><td>Un widget à la fin, en général une valeur.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Des contrôles après la valeur.</td></tr>
+<tr><td><code>body</code></td><td>widgets</td><td>Des widgets sous le titre et sa seconde ligne.</td></tr>
+<tr><td><code>selected</code></td><td>vrai ou faux</td><td>Dessinée comme choisie.</td></tr>
+<tr><td><code>wrap</code></td><td>vrai ou faux</td><td>Le titre et la seconde ligne passent à la ligne au lieu d’être coupés.</td></tr>
+<tr><td><code>mono</code></td><td>vrai ou faux</td><td>Le titre dans la police du terminal.</td></tr>
+<tr><td><code>tooltip</code></td><td>texte</td><td>Des mots affichés au survol.</td></tr>
+<tr><td><code>onPress</code></td><td>gestionnaire</td><td>Fait de la rangée un bouton. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="table"><a class="d-h" href="#table"><code>table</code></a></h3>
+<p data-l="en">Columns, rows, and a sort by a column. A click on a <code>sortable</code> header sorts the rows by the <code>key</code> of their cells: give every cell of that column a <code>key</code>.</p>
+<p data-l="fr">Des colonnes, des rangées et un tri par colonne. Un clic sur l’en-tête d’une colonne <code>sortable</code> trie les rangées par le <code>key</code> de leurs cases : donne un <code>key</code> à toutes les cases de cette colonne.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/table.avif?v=d456d59f3e"><img src="../../../docs/img/widgets/table.webp?v=a344e18e45" width="460" height="145" alt="The table widget of the example below, drawn by Hangar" aria-label="The table widget of the example below, drawn by Hangar" data-fr="Le widget table de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'table'</i>, id: <i class="s">'tests'</i>, height: { px: 132 },
+  columns: [
+    { title: <i class="s">'Suite'</i>, sortable: true },
+    { title: <i class="s">'Tests'</i>, align: <i class="s">'end'</i>, width: { px: 72 }, sortable: true },
+    { title: <i class="s">'Time'</i>, align: <i class="s">'end'</i>, width: { px: 72 } }
+  ],
+  rows: [[<i class="s">'api'</i>, 48, <i class="s">'1.2 s'</i>], [<i class="s">'billing'</i>, 31, <i class="s">'0.8 s'</i>], [<i class="s">'ui'</i>, 112, <i class="s">'6.4 s'</i>]].map(([suite, tests, time]) =&gt; ({
+    cells: [
+      { content: { type: <i class="s">'text'</i>, text: suite }, key: suite },
+      { content: { type: <i class="s">'text'</i>, text: String(tests), numeric: true }, key: tests },
+      { content: { type: <i class="s">'text'</i>, text: time, numeric: true } }
+    ]
+  }))
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>columns</code></td><td>list, required</td><td>The columns: <code>{ title, align?, width?, sortable? }</code>.</td></tr>
+<tr><td><code>rows</code></td><td>list</td><td>The rows: <code>{ cells: [{ content, key? }] }</code>. <code>content</code> is a widget, <code>key</code> a text or a number.</td></tr>
+<tr><td><code>sort</code></td><td>object</td><td>The order to start with: <code>{ column, descending? }</code>, the column counted from 0.</td></tr>
+<tr><td><code>selected</code></td><td>number</td><td>The chosen row, by its place in <code>rows</code>.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is, in <code>px</code>. 240 pixels otherwise.</td></tr>
+<tr><td><code>onSort</code></td><td>handler</td><td>You sort instead of Hangar: called with <code>value.sort</code>, <code>{ column, descending }</code>.</td></tr>
+<tr><td><code>onRow</code></td><td>handler</td><td>Called with <code>value.index</code>, the row’s place in <code>rows</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>columns</code></td><td>liste, obligatoire</td><td>Les colonnes : <code>{ title, align?, width?, sortable? }</code>.</td></tr>
+<tr><td><code>rows</code></td><td>liste</td><td>Les rangées : <code>{ cells: [{ content, key? }] }</code>. <code>content</code> est un widget, <code>key</code> un texte ou un nombre.</td></tr>
+<tr><td><code>sort</code></td><td>objet</td><td>L’ordre de départ : <code>{ column, descending? }</code>, la colonne comptée à partir de 0.</td></tr>
+<tr><td><code>selected</code></td><td>nombre</td><td>La rangée choisie, par sa place dans <code>rows</code>.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur, en <code>px</code>. 240 pixels sinon.</td></tr>
+<tr><td><code>onSort</code></td><td>gestionnaire</td><td>C’est toi qui tries, pas Hangar : appelé avec <code>value.sort</code>, <code>{ column, descending }</code>.</td></tr>
+<tr><td><code>onRow</code></td><td>gestionnaire</td><td>Appelé avec <code>value.index</code>, la place de la rangée dans <code>rows</code>.</td></tr>
+</tbody></table></div>
+<h3 id="tree"><a class="d-h" href="#tree"><code>tree</code></a></h3>
+<p data-l="en">Nodes that open and close. Hangar remembers which are open.</p>
+<p data-l="fr">Des nœuds qui s’ouvrent et se ferment. Hangar retient lesquels sont ouverts.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/tree.avif?v=dc1cb66fd2"><img src="../../../docs/img/widgets/tree.webp?v=3eb2f147c7" width="300" height="128" alt="The tree widget of the example below, drawn by Hangar" aria-label="The tree widget of the example below, drawn by Hangar" data-fr="Le widget tree de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'tree'</i>, id: <i class="s">'files'</i>, selected: <i class="s">'src/api.rs'</i>, onSelect: 1, nodes: [
+    { id: <i class="s">'src'</i>, label: <i class="s">'src'</i>, icon: <i class="s">'folder'</i>, open: true, children: [
+      { id: <i class="s">'src/api.rs'</i>, label: <i class="s">'api.rs'</i> },
+      { id: <i class="s">'src/main.rs'</i>, label: <i class="s">'main.rs'</i> }
+    ] },
+    { id: <i class="s">'Cargo.toml'</i>, label: <i class="s">'Cargo.toml'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text, required</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>nodes</code></td><td>list</td><td>The nodes: <code>{ id, label, icon?, open?, children? }</code>. <code>open</code> is how a node first shows.</td></tr>
+<tr><td><code>selected</code></td><td>text</td><td>The <code>id</code> of the chosen node.</td></tr>
+<tr><td><code>onSelect</code></td><td>handler</td><td>Called with <code>value.text</code>, the node’s <code>id</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte, obligatoire</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>nodes</code></td><td>liste</td><td>Les nœuds : <code>{ id, label, icon?, open?, children? }</code>. <code>open</code> dit comment un nœud s’affiche au début.</td></tr>
+<tr><td><code>selected</code></td><td>texte</td><td>Le <code>id</code> du nœud choisi.</td></tr>
+<tr><td><code>onSelect</code></td><td>gestionnaire</td><td>Appelé avec <code>value.text</code>, le <code>id</code> du nœud.</td></tr>
+</tbody></table></div>
+<h3 id="tabs"><a class="d-h" href="#tabs"><code>tabs</code></a></h3>
+<p data-l="en">A row of tabs. Draw the panel of the chosen one under it yourself.</p>
+<p data-l="fr">Une rangée d’onglets. Dessine toi-même en dessous le panneau de celui qui est choisi.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/tabs.avif?v=40b4654988"><img src="../../../docs/img/widgets/tabs.webp?v=c7443952a1" width="268" height="67" alt="The tabs widget of the example below, drawn by Hangar" aria-label="The tabs widget of the example below, drawn by Hangar" data-fr="Le widget tabs de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'tabs'</i>, selected: <i class="s">'open'</i>, onSelect: 1, tabs: [
+    { id: <i class="s">'open'</i>, label: <i class="s">'Open'</i>, count: <i class="s">'7'</i> },
+    { id: <i class="s">'review'</i>, label: <i class="s">'In review'</i>, count: <i class="s">'2'</i> },
+    { id: <i class="s">'done'</i>, label: <i class="s">'Done'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>tabs</code></td><td>list, required</td><td>The tabs: <code>{ id, label, count? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>text, required</td><td>The <code>id</code> of the chosen tab.</td></tr>
+<tr><td><code>onSelect</code></td><td>handler</td><td>Called with <code>value.text</code>, the tab’s <code>id</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>tabs</code></td><td>liste, obligatoire</td><td>Les onglets : <code>{ id, label, count? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>texte, obligatoire</td><td>Le <code>id</code> de l’onglet choisi.</td></tr>
+<tr><td><code>onSelect</code></td><td>gestionnaire</td><td>Appelé avec <code>value.text</code>, le <code>id</code> de l’onglet.</td></tr>
+</tbody></table></div>
+<h3 id="empty"><a class="d-h" href="#empty"><code>empty</code></a></h3>
+<p data-l="en">What a part shows when it has nothing to show: empty, loading, failed or not allowed.</p>
+<p data-l="fr">Ce qu’une partie montre quand elle n’a rien à montrer : vide, en chargement, en échec ou refusée.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/empty.avif?v=9d4864165c"><img src="../../../docs/img/widgets/empty.webp?v=f0b2ffd0b7" width="270" height="114" alt="The empty widget of the example below, drawn by Hangar" aria-label="The empty widget of the example below, drawn by Hangar" data-fr="Le widget empty de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'empty'</i>, title: <i class="s">'No task in progress'</i>, text: <i class="s">'Move one to Doing and it shows here.'</i>,
+  actions: [{ type: <i class="s">'button'</i>, label: <i class="s">'Open the board'</i>, onPress: 1 }]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>kind</code></td><td><a href="#empty-kind">EmptyKind</a>, <code>empty</code> when absent</td><td>Which of the four it is.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icon</a></td><td>An icon in place of the kind’s own.</td></tr>
+<tr><td><code>title</code></td><td>text, required</td><td>Its title.</td></tr>
+<tr><td><code>text</code></td><td>text</td><td>What happened, or what to do.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Buttons under the text.</td></tr>
+<tr><td><code>children</code></td><td>widgets</td><td>Widgets between the text and the buttons.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>kind</code></td><td><a href="#empty-kind">EmptyKind</a>, <code>empty</code> par défaut</td><td>Lequel des quatre c’est.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icône</a></td><td>Une icône à la place de celle du genre.</td></tr>
+<tr><td><code>title</code></td><td>texte, obligatoire</td><td>Son titre.</td></tr>
+<tr><td><code>text</code></td><td>texte</td><td>Ce qui s’est passé, ou quoi faire.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Des boutons sous le texte.</td></tr>
+<tr><td><code>children</code></td><td>widgets</td><td>Des widgets entre le texte et les boutons.</td></tr>
+</tbody></table></div>
+<h3 id="banner"><a class="d-h" href="#banner"><code>banner</code></a></h3>
+<p data-l="en">A line that stays until things change. For what only just happened, use <code>window.notify</code>.</p>
+<p data-l="fr">Une ligne qui reste tant que la situation dure. Pour ce qui vient juste d’arriver, prends <code>window.notify</code>.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/banner.avif?v=50f5aa3270"><img src="../../../docs/img/widgets/banner.webp?v=25cb45b8df" width="500" height="96" alt="The banner widget of the example below, drawn by Hangar" aria-label="The banner widget of the example below, drawn by Hangar" data-fr="Le widget banner de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'banner'</i>, kind: <i class="s">'warning'</i>, title: <i class="s">'Two tests are slow'</i>,
+  text: <i class="s">'The ui suite takes twice as long as last week.'</i>,
+  actions: [{ type: <i class="s">'button'</i>, label: <i class="s">'Show'</i>, onPress: 1 }]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>text</td><td>In bold, before the text.</td></tr>
+<tr><td><code>text</code></td><td>text, required</td><td>The text.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#notice">Notice</a>, <code>info</code> when absent</td><td>Its colour and its icon.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Controls at the end, buttons as a rule.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>texte</td><td>En gras, avant le texte.</td></tr>
+<tr><td><code>text</code></td><td>texte, obligatoire</td><td>Le texte.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#notice">Notice</a>, <code>info</code> par défaut</td><td>Sa couleur et son icône.</td></tr>
+<tr><td><code>actions</code></td><td>widgets</td><td>Des contrôles à la fin, en général des boutons.</td></tr>
+</tbody></table></div>
+<h2 id="controls"><a class="d-h" href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></h2>
+<h3 id="button"><a class="d-h" href="#button"><code>button</code></a></h3>
+<p data-l="en">A button with words, an icon, or both. Without <code>onPress</code> it is drawn disabled. One <code>primary</code> a view.</p>
+<p data-l="fr">Un bouton avec des mots, une icône, ou les deux. Sans <code>onPress</code>, il est dessiné désactivé. Un seul <code>primary</code> par vue.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/button.avif?v=e2c33bdb22"><img src="../../../docs/img/widgets/button.webp?v=287de8f593" width="384" height="64" alt="The button widget of the example below, drawn by Hangar" aria-label="The button widget of the example below, drawn by Hangar" data-fr="Le widget button de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 8, align: <i class="s">'center'</i>, children: [
+    { type: <i class="s">'button'</i>, label: <i class="s">'Ship it'</i>, kind: <i class="s">'primary'</i>, onPress: 1 },
+    { type: <i class="s">'button'</i>, label: <i class="s">'Later'</i>, onPress: 2 },
+    { type: <i class="s">'button'</i>, label: <i class="s">'Discard'</i>, kind: <i class="s">'danger'</i>, onPress: 3 },
+    { type: <i class="s">'button'</i>, label: <i class="s">'Details'</i>, kind: <i class="s">'ghost'</i>, onPress: 4 },
+    { type: <i class="s">'button'</i>, label: <i class="s">'Not now'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text</td><td>Its words.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icon</a></td><td>An icon before the words.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#button-kind">ButtonKind</a>, <code>default</code> when absent</td><td>Its look.</td></tr>
+<tr><td><code>small</code></td><td>true or false</td><td>Read, and not drawn smaller by V4.</td></tr>
+<tr><td><code>tooltip</code></td><td>text</td><td>Words shown on hover. Always give one to a button that is only an icon.</td></tr>
+<tr><td><code>onPress</code></td><td>handler</td><td>Called on a press. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte</td><td>Ses mots.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icône</a></td><td>Une icône avant les mots.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#button-kind">ButtonKind</a>, <code>default</code> par défaut</td><td>Son aspect.</td></tr>
+<tr><td><code>small</code></td><td>vrai ou faux</td><td>Lu, mais V4 ne le dessine pas plus petit.</td></tr>
+<tr><td><code>tooltip</code></td><td>texte</td><td>Des mots affichés au survol. Donnes-en toujours à un bouton qui n’est qu’une icône.</td></tr>
+<tr><td><code>onPress</code></td><td>gestionnaire</td><td>Appelé quand on clique. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="link"><a class="d-h" href="#link"><code>link</code></a></h3>
+<p data-l="en">Words that act like a button.</p>
+<p data-l="fr">Des mots qui agissent comme un bouton.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/link.avif?v=60367ae600"><img src="../../../docs/img/widgets/link.webp?v=c3721d014b" width="190" height="50" alt="The link widget of the example below, drawn by Hangar" aria-label="The link widget of the example below, drawn by Hangar" data-fr="Le widget link de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{ type: <i class="s">'link'</i>, label: <i class="s">'Show the 12 older runs'</i>, onPress: 1 }</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+<tr><td><code>onPress</code></td><td>handler</td><td>Called on a press. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+<tr><td><code>onPress</code></td><td>gestionnaire</td><td>Appelé quand on clique. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="menu"><a class="d-h" href="#menu"><code>menu</code></a></h3>
+<p data-l="en">A button that opens a list of actions.</p>
+<p data-l="fr">Un bouton qui ouvre une liste d’actions.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/menu.avif?v=261548316a"><img src="../../../docs/img/widgets/menu.webp?v=f34d35a593" width="123" height="66" alt="The menu widget of the example below, drawn by Hangar" aria-label="The menu widget of the example below, drawn by Hangar" data-fr="Le widget menu de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'menu'</i>, id: <i class="s">'more'</i>, label: <i class="s">'Actions'</i>, onSelect: 1, items: [
+    { item: { id: <i class="s">'rerun'</i>, label: <i class="s">'Run again'</i>, hint: <i class="s">'Ctrl+R'</i> } },
+    { item: { id: <i class="s">'log'</i>, label: <i class="s">'Open the log'</i> } },
+    <i class="s">'separator'</i>,
+    { item: { id: <i class="s">'delete'</i>, label: <i class="s">'Delete'</i>, danger: true } }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Its words. Without them the button is three dots.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icon</a></td><td>An icon before the words.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#button-kind">ButtonKind</a>, <code>default</code> when absent</td><td>Its look, as a button’s.</td></tr>
+<tr><td><code>small</code></td><td>true or false</td><td>Read, and not drawn smaller by V4.</td></tr>
+<tr><td><code>items</code></td><td>list, required</td><td>The actions: <code>{ item: { id, label, hint?, danger?, disabled?, checked? } }</code>, or <code>'separator'</code>.</td></tr>
+<tr><td><code>onSelect</code></td><td>handler</td><td>Called with <code>value.text</code>, the <code>id</code> of the action.</td></tr>
+<tr><td><code>onOpen</code></td><td>handler</td><td>Called when it opens. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Ses mots. Sans eux, le bouton est trois points.</td></tr>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icône</a></td><td>Une icône avant les mots.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#button-kind">ButtonKind</a>, <code>default</code> par défaut</td><td>Son aspect, comme celui d’un bouton.</td></tr>
+<tr><td><code>small</code></td><td>vrai ou faux</td><td>Lu, mais V4 ne le dessine pas plus petit.</td></tr>
+<tr><td><code>items</code></td><td>liste, obligatoire</td><td>Les actions : <code>{ item: { id, label, hint?, danger?, disabled?, checked? } }</code>, ou <code>'separator'</code>.</td></tr>
+<tr><td><code>onSelect</code></td><td>gestionnaire</td><td>Appelé avec <code>value.text</code>, le <code>id</code> de l’action.</td></tr>
+<tr><td><code>onOpen</code></td><td>gestionnaire</td><td>Appelé quand il s’ouvre. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="textinput"><a class="d-h" href="#textinput"><code>textInput</code></a></h3>
+<p data-l="en">One line of text to type.</p>
+<p data-l="fr">Une ligne de texte à taper.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/textinput.avif?v=a031ad0a4d"><img src="../../../docs/img/widgets/textinput.webp?v=67c332e91a" width="360" height="110" alt="The textInput widget of the example below, drawn by Hangar" aria-label="The textInput widget of the example below, drawn by Hangar" data-fr="Le widget textInput de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'textInput'</i>, id: <i class="s">'focus'</i>, label: <i class="s">'Focus'</i>, value: <i class="s">'Ship the login form'</i>,
+  placeholder: <i class="s">'What matters today?'</i>, hint: <i class="s">'Your agents can read it.'</i>, onInput: 1, onSubmit: 2
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>value</code></td><td>text</td><td>The text it shows. Give the new one back in your next update.</td></tr>
+<tr><td><code>placeholder</code></td><td>text</td><td>Shown while the field is empty.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Words above the field.</td></tr>
+<tr><td><code>hint</code></td><td>text</td><td>A line of help under it.</td></tr>
+<tr><td><code>error</code></td><td>text</td><td>What is wrong with the value. Draws the field as invalid.</td></tr>
+<tr><td><code>secure</code></td><td>true or false</td><td>Dots in place of the text.</td></tr>
+<tr><td><code>mono</code></td><td>true or false</td><td>In the terminal’s font.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>onInput</code></td><td>handler</td><td>Called on each change with <code>value.text</code>, the whole text.</td></tr>
+<tr><td><code>onSubmit</code></td><td>handler</td><td>Called on Enter with <code>value.text</code>.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>value</code></td><td>texte</td><td>Le texte affiché. Redonne le nouveau à ta prochaine mise à jour.</td></tr>
+<tr><td><code>placeholder</code></td><td>texte</td><td>Affiché tant que le champ est vide.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Les mots au-dessus du champ.</td></tr>
+<tr><td><code>hint</code></td><td>texte</td><td>Une ligne d’aide en dessous.</td></tr>
+<tr><td><code>error</code></td><td>texte</td><td>Ce qui ne va pas dans la valeur. Le champ s’affiche en erreur.</td></tr>
+<tr><td><code>secure</code></td><td>vrai ou faux</td><td>Des points à la place du texte.</td></tr>
+<tr><td><code>mono</code></td><td>vrai ou faux</td><td>Dans la police du terminal.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>onInput</code></td><td>gestionnaire</td><td>Appelé à chaque changement avec <code>value.text</code>, tout le texte.</td></tr>
+<tr><td><code>onSubmit</code></td><td>gestionnaire</td><td>Appelé sur Entrée avec <code>value.text</code>.</td></tr>
+</tbody></table></div>
+<h3 id="textarea"><a class="d-h" href="#textarea"><code>textArea</code></a></h3>
+<p data-l="en">Several lines of text to type.</p>
+<p data-l="fr">Plusieurs lignes de texte à taper.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/textarea.avif?v=e24698a461"><img src="../../../docs/img/widgets/textarea.webp?v=d2b96f1597" width="400" height="142" alt="The textArea widget of the example below, drawn by Hangar" aria-label="The textArea widget of the example below, drawn by Hangar" data-fr="Le widget textArea de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'textArea'</i>, id: <i class="s">'note'</i>, label: <i class="s">'Note for the team'</i>, height: 84, onInput: 1,
+  value: <i class="s">'The avatar cache is in.\nNext: the login form, then the changelog.'</i>
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text, required</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>value</code></td><td>text</td><td>The text it shows. Give the new one back in your next update.</td></tr>
+<tr><td><code>placeholder</code></td><td>text</td><td>Read, and not shown by V4.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Words above the field.</td></tr>
+<tr><td><code>hint</code></td><td>text</td><td>A line of help under it.</td></tr>
+<tr><td><code>error</code></td><td>text</td><td>What is wrong with the value. Draws the field as invalid.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td>Its height, in pixels.</td></tr>
+<tr><td><code>fill</code></td><td>true or false</td><td>Takes the height left, in a <code>page</code> with <code>fill</code>.</td></tr>
+<tr><td><code>mono</code></td><td>true or false</td><td>In the terminal’s font.</td></tr>
+<tr><td><code>lineNumbers</code></td><td>true or false</td><td>Read, and not drawn by V4.</td></tr>
+<tr><td><code>marks</code></td><td>list</td><td>Read, and not drawn by V4.</td></tr>
+<tr><td><code>onInput</code></td><td>handler</td><td>Called on each change with <code>value.text</code>, the whole text.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte, obligatoire</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>value</code></td><td>texte</td><td>Le texte affiché. Redonne le nouveau à ta prochaine mise à jour.</td></tr>
+<tr><td><code>placeholder</code></td><td>texte</td><td>Lu, mais V4 ne l’affiche pas.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Les mots au-dessus du champ.</td></tr>
+<tr><td><code>hint</code></td><td>texte</td><td>Une ligne d’aide en dessous.</td></tr>
+<tr><td><code>error</code></td><td>texte</td><td>Ce qui ne va pas dans la valeur. Le champ s’affiche en erreur.</td></tr>
+<tr><td><code>height</code></td><td>nombre</td><td>Sa hauteur, en pixels.</td></tr>
+<tr><td><code>fill</code></td><td>vrai ou faux</td><td>Prend la hauteur qui reste, dans une <code>page</code> avec <code>fill</code>.</td></tr>
+<tr><td><code>mono</code></td><td>vrai ou faux</td><td>Dans la police du terminal.</td></tr>
+<tr><td><code>lineNumbers</code></td><td>vrai ou faux</td><td>Lu, mais V4 ne les dessine pas.</td></tr>
+<tr><td><code>marks</code></td><td>liste</td><td>Lu, mais V4 ne les dessine pas.</td></tr>
+<tr><td><code>onInput</code></td><td>gestionnaire</td><td>Appelé à chaque changement avec <code>value.text</code>, tout le texte.</td></tr>
+</tbody></table></div>
+<h3 id="search"><a class="d-h" href="#search"><code>search</code></a></h3>
+<p data-l="en">A search field, with a button that clears it.</p>
+<p data-l="fr">Un champ de recherche, avec un bouton pour l’effacer.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/search.avif?v=363207c89a"><img src="../../../docs/img/widgets/search.webp?v=b2e08fb360" width="340" height="72" alt="The search widget of the example below, drawn by Hangar" aria-label="The search widget of the example below, drawn by Hangar" data-fr="Le widget search de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{ type: <i class="s">'search'</i>, id: <i class="s">'q'</i>, placeholder: <i class="s">'Find a task'</i>, value: <i class="s">'login'</i>, onInput: 1 }</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>value</code></td><td>text</td><td>The text it shows. Give the new one back in your next update.</td></tr>
+<tr><td><code>placeholder</code></td><td>text</td><td>Shown while the field is empty.</td></tr>
+<tr><td><code>onInput</code></td><td>handler</td><td>Called on each change with <code>value.text</code>, the whole text.</td></tr>
+<tr><td><code>onSubmit</code></td><td>handler</td><td>Called on Enter with <code>value.text</code>.</td></tr>
+<tr><td><code>onClear</code></td><td>handler</td><td>Called when the field becomes empty. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>value</code></td><td>texte</td><td>Le texte affiché. Redonne le nouveau à ta prochaine mise à jour.</td></tr>
+<tr><td><code>placeholder</code></td><td>texte</td><td>Affiché tant que le champ est vide.</td></tr>
+<tr><td><code>onInput</code></td><td>gestionnaire</td><td>Appelé à chaque changement avec <code>value.text</code>, tout le texte.</td></tr>
+<tr><td><code>onSubmit</code></td><td>gestionnaire</td><td>Appelé sur Entrée avec <code>value.text</code>.</td></tr>
+<tr><td><code>onClear</code></td><td>gestionnaire</td><td>Appelé quand le champ devient vide. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="select"><a class="d-h" href="#select"><code>select</code></a></h3>
+<p data-l="en">One value among many, in a list that opens.</p>
+<p data-l="fr">Une valeur parmi beaucoup, dans une liste qui s’ouvre.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/select.avif?v=8c4aef7aab"><img src="../../../docs/img/widgets/select.webp?v=51682eb102" width="180" height="84" alt="The select widget of the example below, drawn by Hangar" aria-label="The select widget of the example below, drawn by Hangar" data-fr="Le widget select de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'select'</i>, label: <i class="s">'Branch'</i>, selected: <i class="s">'main'</i>, onSelect: 1, options: [
+    { value: <i class="s">'main'</i>, label: <i class="s">'main'</i> },
+    { value: <i class="s">'release'</i>, label: <i class="s">'release/2.4'</i> },
+    { value: <i class="s">'old'</i>, label: <i class="s">'release/2.3'</i>, disabled: true }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>options</code></td><td>list, required</td><td>The choices: <code>{ value, label, disabled? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>text</td><td>The <code>value</code> of the chosen option.</td></tr>
+<tr><td><code>placeholder</code></td><td>text</td><td>Shown while nothing is chosen.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Words above the field.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Read, and not followed by V4.</td></tr>
+<tr><td><code>onSelect</code></td><td>handler</td><td>Called with <code>value.text</code>, the <code>value</code> of the option.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>options</code></td><td>liste, obligatoire</td><td>Les choix : <code>{ value, label, disabled? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>texte</td><td>Le <code>value</code> de l’option choisie.</td></tr>
+<tr><td><code>placeholder</code></td><td>texte</td><td>Affiché tant que rien n’est choisi.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Les mots au-dessus du champ.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Lu, mais V4 ne le suit pas.</td></tr>
+<tr><td><code>onSelect</code></td><td>gestionnaire</td><td>Appelé avec <code>value.text</code>, le <code>value</code> de l’option.</td></tr>
+</tbody></table></div>
+<h3 id="radio"><a class="d-h" href="#radio"><code>radio</code></a></h3>
+<p data-l="en">One value among two to five, all in sight.</p>
+<p data-l="fr">Une valeur parmi deux à cinq, toutes visibles.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/radio.avif?v=dae58cf1ce"><img src="../../../docs/img/widgets/radio.webp?v=a0f7eda293" width="186" height="130" alt="The radio widget of the example below, drawn by Hangar" aria-label="The radio widget of the example below, drawn by Hangar" data-fr="Le widget radio de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'radio'</i>, label: <i class="s">'Run the tests'</i>, selected: <i class="s">'save'</i>, onSelect: 1, options: [
+    { value: <i class="s">'save'</i>, label: <i class="s">'On each save'</i> },
+    { value: <i class="s">'done'</i>, label: <i class="s">'When a task is done'</i> },
+    { value: <i class="s">'never'</i>, label: <i class="s">'Only when I ask'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>options</code></td><td>list, required</td><td>The choices: <code>{ value, label, disabled? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>text</td><td>The <code>value</code> of the chosen option.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Words above the field.</td></tr>
+<tr><td><code>horizontal</code></td><td>true or false</td><td>Side by side.</td></tr>
+<tr><td><code>onSelect</code></td><td>handler</td><td>Called with <code>value.text</code>, the <code>value</code> of the option.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>options</code></td><td>liste, obligatoire</td><td>Les choix : <code>{ value, label, disabled? }</code>.</td></tr>
+<tr><td><code>selected</code></td><td>texte</td><td>Le <code>value</code> de l’option choisie.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Les mots au-dessus du champ.</td></tr>
+<tr><td><code>horizontal</code></td><td>vrai ou faux</td><td>Côte à côte.</td></tr>
+<tr><td><code>onSelect</code></td><td>gestionnaire</td><td>Appelé avec <code>value.text</code>, le <code>value</code> de l’option.</td></tr>
+</tbody></table></div>
+<h3 id="checkbox"><a class="d-h" href="#checkbox"><code>checkbox</code></a></h3>
+<p data-l="en">A box to tick.</p>
+<p data-l="fr">Une case à cocher.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/checkbox.avif?v=9024cc1d0a"><img src="../../../docs/img/widgets/checkbox.webp?v=2e46247f36" width="145" height="54" alt="The checkbox widget of the example below, drawn by Hangar" aria-label="The checkbox widget of the example below, drawn by Hangar" data-fr="Le widget checkbox de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{ type: <i class="s">'checkbox'</i>, label: <i class="s">'Include drafts'</i>, checked: true, onToggle: 1 }</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+<tr><td><code>checked</code></td><td>true or false</td><td>Ticked.</td></tr>
+<tr><td><code>onToggle</code></td><td>handler</td><td>Called with <code>value.bool</code>, the new state.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+<tr><td><code>checked</code></td><td>vrai ou faux</td><td>Cochée.</td></tr>
+<tr><td><code>onToggle</code></td><td>gestionnaire</td><td>Appelé avec <code>value.bool</code>, le nouvel état.</td></tr>
+</tbody></table></div>
+<h3 id="switch"><a class="d-h" href="#switch"><code>switch</code></a></h3>
+<p data-l="en">On or off, for a setting that applies at once.</p>
+<p data-l="fr">Activé ou non, pour un réglage qui s’applique tout de suite.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/switch.avif?v=20a9428643"><img src="../../../docs/img/widgets/switch.webp?v=8a1c712f1a" width="186" height="58" alt="The switch widget of the example below, drawn by Hangar" aria-label="The switch widget of the example below, drawn by Hangar" data-fr="Le widget switch de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{ type: <i class="s">'switch'</i>, label: <i class="s">'Follow the branch'</i>, on: true, onToggle: 1 }</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+<tr><td><code>on</code></td><td>true or false</td><td>On.</td></tr>
+<tr><td><code>onToggle</code></td><td>handler</td><td>Called with <code>value.bool</code>, the new state.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+<tr><td><code>on</code></td><td>vrai ou faux</td><td>Activé.</td></tr>
+<tr><td><code>onToggle</code></td><td>gestionnaire</td><td>Appelé avec <code>value.bool</code>, le nouvel état.</td></tr>
+</tbody></table></div>
+<h3 id="filter"><a class="d-h" href="#filter"><code>filter</code></a></h3>
+<p data-l="en">A chip that is a toggle, with a count.</p>
+<p data-l="fr">Une étiquette qui s’active, avec un compte.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/filter.avif?v=5c6fcf6d99"><img src="../../../docs/img/widgets/filter.webp?v=fb468edb57" width="162" height="62" alt="The filter widget of the example below, drawn by Hangar" aria-label="The filter widget of the example below, drawn by Hangar" data-fr="Le widget filter de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 6, children: [
+    { type: <i class="s">'filter'</i>, label: <i class="s">'All'</i>, count: <i class="s">'31'</i>, pressed: true, onPress: 1 },
+    { type: <i class="s">'filter'</i>, label: <i class="s">'Failed'</i>, count: <i class="s">'2'</i>, countTone: <i class="s">'danger'</i>, onPress: 2 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+<tr><td><code>count</code></td><td>text</td><td>A count after the words, as text.</td></tr>
+<tr><td><code>countTone</code></td><td><a href="#tone">Tone</a>, <code>default</code> when absent</td><td>What the colour of the count means.</td></tr>
+<tr><td><code>pressed</code></td><td>true or false</td><td>Drawn as active. Flip it in your next update.</td></tr>
+<tr><td><code>onPress</code></td><td>handler</td><td>Called on a press. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+<tr><td><code>count</code></td><td>texte</td><td>Un compte après les mots, en texte.</td></tr>
+<tr><td><code>countTone</code></td><td><a href="#tone">Tone</a>, <code>default</code> par défaut</td><td>Ce que la couleur du compte veut dire.</td></tr>
+<tr><td><code>pressed</code></td><td>vrai ou faux</td><td>Dessiné comme actif. Inverse-le à ta prochaine mise à jour.</td></tr>
+<tr><td><code>onPress</code></td><td>gestionnaire</td><td>Appelé quand on clique. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h3 id="swatch"><a class="d-h" href="#swatch"><code>swatch</code></a></h3>
+<p data-l="en">A square of colour to choose.</p>
+<p data-l="fr">Un carré de couleur à choisir.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/swatch.avif?v=b9f9c8bb2b"><img src="../../../docs/img/widgets/swatch.webp?v=bf5f9a810f" width="154" height="58" alt="The swatch widget of the example below, drawn by Hangar" aria-label="The swatch widget of the example below, drawn by Hangar" data-fr="Le widget swatch de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 6, children: [<i class="s">'red'</i>, <i class="s">'orange'</i>, <i class="s">'green'</i>, <i class="s">'blue'</i>, <i class="s">'purple'</i>].map((ink, i) =&gt; (
+    { type: <i class="s">'swatch'</i>, ink, label: ink, selected: ink === <i class="s">'blue'</i>, onPress: i + 1 }
+  ))
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, required</td><td>A name (<code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>purple</code>, <code>magenta</code>, <code>gray</code>, <code>black</code>, <code>white</code>) or a colour, <code>'#e5484d'</code>.</td></tr>
+<tr><td><code>label</code></td><td>text, required</td><td>Its name, shown on hover.</td></tr>
+<tr><td><code>selected</code></td><td>true or false</td><td>Drawn with a ring.</td></tr>
+<tr><td><code>onPress</code></td><td>handler</td><td>Called on a press. No value.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, obligatoire</td><td>Un nom (<code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>purple</code>, <code>magenta</code>, <code>gray</code>, <code>black</code>, <code>white</code>) ou une couleur, <code>'#e5484d'</code>.</td></tr>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Son nom, affiché au survol.</td></tr>
+<tr><td><code>selected</code></td><td>vrai ou faux</td><td>Dessiné avec un anneau.</td></tr>
+<tr><td><code>onPress</code></td><td>gestionnaire</td><td>Appelé quand on clique. Aucune valeur.</td></tr>
+</tbody></table></div>
+<h2 id="states"><a class="d-h" href="#states"><span data-l="en">States</span><span data-l="fr">États</span></a></h2>
+<h3 id="chip"><a class="d-h" href="#chip"><code>chip</code></a></h3>
+<p data-l="en">A short word: a label, a count, a version.</p>
+<p data-l="fr">Un mot court : une étiquette, un compte, une version.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/chip.avif?v=829a06b7ef"><img src="../../../docs/img/widgets/chip.webp?v=f47664c84c" width="238" height="60" alt="The chip widget of the example below, drawn by Hangar" aria-label="The chip widget of the example below, drawn by Hangar" data-fr="Le widget chip de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 6, children: [
+    { type: <i class="s">'chip'</i>, label: <i class="s">'backend'</i> },
+    { type: <i class="s">'chip'</i>, label: <i class="s">'passed'</i>, tone: <i class="s">'ok'</i> },
+    { type: <i class="s">'chip'</i>, label: <i class="s">'2 failed'</i>, tone: <i class="s">'danger'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> when absent</td><td>What its colour means.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> par défaut</td><td>Ce que sa couleur veut dire.</td></tr>
+</tbody></table></div>
+<h3 id="state"><a class="d-h" href="#state"><code>state</code></a></h3>
+<p data-l="en">A state, as a glyph and a word.</p>
+<p data-l="fr">Un état, avec un symbole et un mot.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/state.avif?v=2d5ab0a96b"><img src="../../../docs/img/widgets/state.webp?v=8948b773f1" width="354" height="53" alt="The state widget of the example below, drawn by Hangar" aria-label="The state widget of the example below, drawn by Hangar" data-fr="Le widget state de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 16, children: [
+    { type: <i class="s">'state'</i>, status: <i class="s">'running'</i>, label: <i class="s">'Building'</i> },
+    { type: <i class="s">'state'</i>, status: <i class="s">'waiting'</i>, label: <i class="s">'Needs you'</i> },
+    { type: <i class="s">'state'</i>, status: <i class="s">'success'</i>, label: <i class="s">'Passed'</i> },
+    { type: <i class="s">'state'</i>, status: <i class="s">'failure'</i>, label: <i class="s">'Failed'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td><a href="#status">Status</a>, required</td><td>Which state.</td></tr>
+<tr><td><code>label</code></td><td>text, required</td><td>Its words.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td><a href="#status">Status</a>, obligatoire</td><td>Quel état.</td></tr>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Ses mots.</td></tr>
+</tbody></table></div>
+<h3 id="glyph"><a class="d-h" href="#glyph"><code>glyph</code></a></h3>
+<p data-l="en">The glyph of a state alone, at the head of a row.</p>
+<p data-l="fr">Le symbole d’un état tout seul, en tête d’une rangée.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/glyph.avif?v=5b5c4b2e96"><img src="../../../docs/img/widgets/glyph.webp?v=300ce05f1d" width="166" height="52" alt="The glyph widget of the example below, drawn by Hangar" aria-label="The glyph widget of the example below, drawn by Hangar" data-fr="Le widget glyph de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 12, align: <i class="s">'center'</i>, children: [
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'running'</i>, label: <i class="s">'Running'</i> },
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'waiting'</i>, label: <i class="s">'Waiting'</i> },
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'success'</i>, label: <i class="s">'Passed'</i> },
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'failure'</i>, label: <i class="s">'Failed'</i> },
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'neutral'</i>, label: <i class="s">'Not started'</i> },
+    { type: <i class="s">'glyph'</i>, status: <i class="s">'success'</i>, label: <i class="s">'Online'</i>, dot: true }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td><a href="#status">Status</a>, required</td><td>Which state.</td></tr>
+<tr><td><code>label</code></td><td>text, required</td><td>Its name, shown on hover.</td></tr>
+<tr><td><code>dot</code></td><td>true or false</td><td>Its smallest form, a dot.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>status</code></td><td><a href="#status">Status</a>, obligatoire</td><td>Quel état.</td></tr>
+<tr><td><code>label</code></td><td>texte, obligatoire</td><td>Son nom, affiché au survol.</td></tr>
+<tr><td><code>dot</code></td><td>vrai ou faux</td><td>Sa plus petite forme, un point.</td></tr>
+</tbody></table></div>
+<h3 id="progress"><a class="d-h" href="#progress"><code>progress</code></a></h3>
+<p data-l="en">How far something got.</p>
+<p data-l="fr">Où en est quelque chose.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/progress.avif?v=84eacc8adb"><img src="../../../docs/img/widgets/progress.webp?v=01a01b8aa0" width="359" height="49" alt="The progress widget of the example below, drawn by Hangar" aria-label="The progress widget of the example below, drawn by Hangar" data-fr="Le widget progress de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{ type: <i class="s">'progress'</i>, value: 0.64, label: <i class="s">'31 of 48 tests'</i> }</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td>number</td><td>From 0 to 1. Leave it out when there is nothing to measure.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#progress-kind">ProgressKind</a>, <code>normal</code> when absent</td><td>Its colour.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>Words with the bar.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>value</code></td><td>nombre</td><td>De 0 à 1. Ne le mets pas quand il n’y a rien à mesurer.</td></tr>
+<tr><td><code>kind</code></td><td><a href="#progress-kind">ProgressKind</a>, <code>normal</code> par défaut</td><td>Sa couleur.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Des mots avec la barre.</td></tr>
+</tbody></table></div>
+<h3 id="icon"><a class="d-h" href="#icon"><code>icon</code></a></h3>
+<p data-l="en">One of Hangar’s icons.</p>
+<p data-l="fr">Une des icônes de Hangar.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/icon.avif?v=7216d69d6b"><img src="../../../docs/img/widgets/icon.webp?v=adaf1e25d5" width="121" height="55" alt="The icon widget of the example below, drawn by Hangar" aria-label="The icon widget of the example below, drawn by Hangar" data-fr="Le widget icon de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'row'</i>, spacing: 14, align: <i class="s">'center'</i>, children: [
+    { type: <i class="s">'icon'</i>, icon: <i class="s">'folder'</i>, size: 18 },
+    { type: <i class="s">'icon'</i>, icon: <i class="s">'check'</i>, tone: <i class="s">'ok'</i>, size: 18 },
+    { type: <i class="s">'icon'</i>, icon: <i class="s">'alert'</i>, tone: <i class="s">'warn'</i>, size: 18 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icon</a>, required</td><td><a href="#icon-names">Its name</a>.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> when absent</td><td>What its colour means.</td></tr>
+<tr><td><code>size</code></td><td>number</td><td>Its size, in pixels. 14 when absent.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>icon</code></td><td><a href="#icon-names">icône</a>, obligatoire</td><td><a href="#icon-names">Son nom</a>.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> par défaut</td><td>Ce que sa couleur veut dire.</td></tr>
+<tr><td><code>size</code></td><td>nombre</td><td>Sa taille, en pixels. 14 par défaut.</td></tr>
+</tbody></table></div>
+<h2 id="pictures"><a class="d-h" href="#pictures"><span data-l="en">Pictures and charts</span><span data-l="fr">Images et graphiques</span></a></h2>
+<h3 id="image"><a class="d-h" href="#image"><code>image</code></a></h3>
+<p data-l="en">A picture. In an extension’s view, V4 does not read the file: it shows <code>description</code> in its place. A tab shows the picture.</p>
+<p data-l="fr">Une image. Dans la vue d’une extension, V4 ne lit pas le fichier : il affiche <code>description</code> à la place. Un onglet affiche l’image.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/image.avif?v=4a3a0104b9"><img src="../../../docs/img/widgets/image.webp?v=9bc73c816b" width="306" height="112" alt="The image widget of the example below, drawn by Hangar" aria-label="The image widget of the example below, drawn by Hangar" data-fr="Le widget image de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'image'</i>, source: { kit: <i class="s">'assets/map.png'</i> }, height: { px: 72 },
+  description: <i class="s">'A map of the modules and who works on each'</i>
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>source</code></td><td>object, required</td><td><code>{ kit: 'path' }</code>, a file of the kit. Tabs also take <code>data</code>, <code>file</code> and <code>held</code>.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>How wide it is.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>How tall it is.</td></tr>
+<tr><td><code>fit</code></td><td><a href="#fit">Fit</a>, <code>contain</code> when absent</td><td>How the picture fills its box. <code>scaleDown</code> is drawn as <code>contain</code>.</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>What it shows, in words.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>source</code></td><td>objet, obligatoire</td><td><code>{ kit: 'chemin' }</code>, un fichier du kit. Les onglets prennent aussi <code>data</code>, <code>file</code> et <code>held</code>.</td></tr>
+<tr><td><code>width</code></td><td><a href="#length">Length</a></td><td>Sa largeur.</td></tr>
+<tr><td><code>height</code></td><td><a href="#length">Length</a></td><td>Sa hauteur.</td></tr>
+<tr><td><code>fit</code></td><td><a href="#fit">Fit</a>, <code>contain</code> par défaut</td><td>Comment l’image remplit sa case. <code>scaleDown</code> est dessiné comme <code>contain</code>.</td></tr>
+<tr><td><code>description</code></td><td>texte</td><td>Ce qu’elle montre, en mots.</td></tr>
+</tbody></table></div>
+<h3 id="sparkline"><a class="d-h" href="#sparkline"><code>sparkline</code></a></h3>
+<p data-l="en">A line of values, for a trend at a glance.</p>
+<p data-l="fr">Une ligne de valeurs, pour voir une tendance d’un coup d’œil.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/sparkline.avif?v=5d70e77347"><img src="../../../docs/img/widgets/sparkline.webp?v=bb330e2078" width="361" height="122" alt="The sparkline widget of the example below, drawn by Hangar" aria-label="The sparkline widget of the example below, drawn by Hangar" data-fr="Le widget sparkline de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'sparkline'</i>, values: [12, 14, 13, 18, 17, 22, 21, 26, 24, 31], tone: <i class="s">'accent'</i>, fill: true,
+  label: <i class="s">'Tasks done a day'</i>
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>values</code></td><td>numbers, required</td><td>The values, in order.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> when absent</td><td>What its colour means.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td>Its height, in pixels. V4 draws at least 64.</td></tr>
+<tr><td><code>min</code></td><td>number</td><td>The bottom of the scale. The least value when absent.</td></tr>
+<tr><td><code>max</code></td><td>number</td><td>The top of the scale. The greatest value when absent.</td></tr>
+<tr><td><code>fill</code></td><td>true or false</td><td>Tints the area under the line.</td></tr>
+<tr><td><code>label</code></td><td>text</td><td>What it shows, on hover.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>values</code></td><td>nombres, obligatoire</td><td>Les valeurs, dans l’ordre.</td></tr>
+<tr><td><code>tone</code></td><td><a href="#tone">Tone</a>, <code>default</code> par défaut</td><td>Ce que sa couleur veut dire.</td></tr>
+<tr><td><code>height</code></td><td>nombre</td><td>Sa hauteur, en pixels. V4 dessine au moins 64.</td></tr>
+<tr><td><code>min</code></td><td>nombre</td><td>Le bas de l’échelle. La plus petite valeur par défaut.</td></tr>
+<tr><td><code>max</code></td><td>nombre</td><td>Le haut de l’échelle. La plus grande valeur par défaut.</td></tr>
+<tr><td><code>fill</code></td><td>vrai ou faux</td><td>Teinte la surface sous la ligne.</td></tr>
+<tr><td><code>label</code></td><td>texte</td><td>Ce qu’elle montre, au survol.</td></tr>
+</tbody></table></div>
+<h3 id="bars"><a class="d-h" href="#bars"><code>bars</code></a></h3>
+<p data-l="en">A bar for each value.</p>
+<p data-l="fr">Une barre par valeur.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/bars.avif?v=fc6148952c"><img src="../../../docs/img/widgets/bars.webp?v=aae7823a4e" width="359" height="96" alt="The bars widget of the example below, drawn by Hangar" aria-label="The bars widget of the example below, drawn by Hangar" data-fr="Le widget bars de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'bars'</i>, bars: [
+    { label: <i class="s">'api'</i>, value: 1.2, text: <i class="s">'1.2 s'</i> },
+    { label: <i class="s">'billing'</i>, value: 0.8, text: <i class="s">'0.8 s'</i> },
+    { label: <i class="s">'ui'</i>, value: 6.4, text: <i class="s">'6.4 s'</i>, tone: <i class="s">'warn'</i> }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>bars</code></td><td>list, required</td><td>The bars: <code>{ label, value, text?, tone? }</code>. Give <code>text</code>: V4 writes nothing without it.</td></tr>
+<tr><td><code>max</code></td><td>number</td><td>The top of the scale. The greatest value when absent.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a></td><td><code>horizontal</code> when absent.</td></tr>
+<tr><td><code>height</code></td><td>number</td><td>The height of a <code>vertical</code> chart, in pixels.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>bars</code></td><td>liste, obligatoire</td><td>Les barres : <code>{ label, value, text?, tone? }</code>. Donne <code>text</code> : sans lui, V4 n’écrit rien.</td></tr>
+<tr><td><code>max</code></td><td>nombre</td><td>Le haut de l’échelle. La plus grande valeur par défaut.</td></tr>
+<tr><td><code>axis</code></td><td><a href="#axis">Axis</a></td><td><code>horizontal</code> par défaut.</td></tr>
+<tr><td><code>height</code></td><td>nombre</td><td>La hauteur d’un graphique <code>vertical</code>, en pixels.</td></tr>
+</tbody></table></div>
+<h3 id="canvas"><a class="d-h" href="#canvas"><code>canvas</code></a></h3>
+<p data-l="en">Shapes at positions you choose, in units of your own. A person can draw on it with a tool.</p>
+<p data-l="fr">Des formes aux positions que tu choisis, dans tes propres unités. On peut dessiner dessus avec un outil.</p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/canvas.avif?v=75a8329c8b"><img src="../../../docs/img/widgets/canvas.webp?v=7268f2b83d" width="400" height="136" alt="The canvas widget of the example below, drawn by Hangar" aria-label="The canvas widget of the example below, drawn by Hangar" data-fr="Le widget canvas de l’exemple ci-dessous, dessiné par Hangar" decoding="async" loading="lazy"></picture></figure>
+<div class="d-code"><pre><code>{
+  type: <i class="s">'canvas'</i>, id: <i class="s">'plan'</i>, width: 360, height: 96, marks: [
+    { type: <i class="s">'rect'</i>, x: 4, y: 24, w: 92, h: 44, ink: <i class="s">'blue'</i>, width: 2 },
+    { type: <i class="s">'line'</i>, from: { x: 96, y: 46 }, to: { x: 156, y: 46 }, arrow: true, ink: <i class="s">'gray'</i>, width: 2 },
+    { type: <i class="s">'rect'</i>, x: 160, y: 24, w: 92, h: 44, ink: <i class="s">'green'</i>, width: 2 },
+    { type: <i class="s">'line'</i>, from: { x: 252, y: 46 }, to: { x: 304, y: 46 }, arrow: true, ink: <i class="s">'gray'</i>, width: 2 },
+    { type: <i class="s">'ellipse'</i>, x: 308, y: 24, w: 44, h: 44, ink: <i class="s">'purple'</i>, width: 2 }
+  ]
+}</code></pre></div>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>text, required</td><td>Its own name in the view, so that Hangar keeps its state between two updates.</td></tr>
+<tr><td><code>width</code></td><td>number, required</td><td>Its width, in its own units.</td></tr>
+<tr><td><code>height</code></td><td>number, required</td><td>Its height, in its own units.</td></tr>
+<tr><td><code>background</code></td><td>object</td><td>A picture under the marks. Not read in an extension’s view.</td></tr>
+<tr><td><code>marks</code></td><td>list</td><td><a href="#canvas-marks">What is drawn</a>, in order.</td></tr>
+<tr><td><code>zoom</code></td><td>number</td><td>Pixels for one unit. Without it, the canvas fits its width.</td></tr>
+<tr><td><code>fitHeight</code></td><td>number</td><td>The greatest height it fits in without <code>zoom</code>. 480 when absent.</td></tr>
+<tr><td><code>tool</code></td><td><a href="#tool">Tool</a></td><td>What a drag draws. Without one, a press is a point.</td></tr>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, <code>red</code> when absent</td><td>The colour of what a drag draws.</td></tr>
+<tr><td><code>stroke</code></td><td>number</td><td>The line’s width of what a drag draws, in units.</td></tr>
+<tr><td><code>description</code></td><td>text</td><td>What it shows, on hover.</td></tr>
+<tr><td><code>onDraw</code></td><td>handler</td><td>Called with <code>value.mark</code>, the shape just drawn.</td></tr>
+<tr><td><code>onPoint</code></td><td>handler</td><td>Called with <code>value.point</code>, <code>{ x, y }</code>.</td></tr>
+<tr><td><code>onFit</code></td><td>handler</td><td>Read, and never called by V4.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>texte, obligatoire</td><td>Son nom dans la vue, pour que Hangar garde son état entre deux mises à jour.</td></tr>
+<tr><td><code>width</code></td><td>nombre, obligatoire</td><td>Sa largeur, dans ses propres unités.</td></tr>
+<tr><td><code>height</code></td><td>nombre, obligatoire</td><td>Sa hauteur, dans ses propres unités.</td></tr>
+<tr><td><code>background</code></td><td>objet</td><td>Une image sous les tracés. Pas lue dans la vue d’une extension.</td></tr>
+<tr><td><code>marks</code></td><td>liste</td><td><a href="#canvas-marks">Ce qui est dessiné</a>, dans l’ordre.</td></tr>
+<tr><td><code>zoom</code></td><td>nombre</td><td>Le nombre de pixels d’une unité. Sans lui, le dessin tient dans sa largeur.</td></tr>
+<tr><td><code>fitHeight</code></td><td>nombre</td><td>La plus grande hauteur qu’il prend sans <code>zoom</code>. 480 par défaut.</td></tr>
+<tr><td><code>tool</code></td><td><a href="#tool">Tool</a></td><td>Ce qu’un glissement dessine. Sans outil, un clic est un point.</td></tr>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, <code>red</code> par défaut</td><td>La couleur de ce qu’un glissement dessine.</td></tr>
+<tr><td><code>stroke</code></td><td>nombre</td><td>L’épaisseur de ce qu’un glissement dessine, en unités.</td></tr>
+<tr><td><code>description</code></td><td>texte</td><td>Ce qu’il montre, au survol.</td></tr>
+<tr><td><code>onDraw</code></td><td>gestionnaire</td><td>Appelé avec <code>value.mark</code>, la forme qui vient d’être dessinée.</td></tr>
+<tr><td><code>onPoint</code></td><td>gestionnaire</td><td>Appelé avec <code>value.point</code>, <code>{ x, y }</code>.</td></tr>
+<tr><td><code>onFit</code></td><td>gestionnaire</td><td>Lu, mais V4 ne l’appelle jamais.</td></tr>
+</tbody></table></div>
+<h4 id="canvas-marks"><a class="d-h" href="#canvas-marks"><span data-l="en">The marks of a canvas</span><span data-l="fr">Les tracés d’un dessin</span></a></h4>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Field</th><th>Value</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>type</code></td><td>object, required</td><td>The shape, with its own fields beside it: <code>line</code> has <code>from</code>, <code>to</code> and <code>arrow?</code>. <code>rect</code> and <code>ellipse</code> have <code>x</code>, <code>y</code>, <code>w</code> and <code>h</code>. <code>path</code> has <code>points</code>. <code>circle</code> has <code>center</code> and <code>r</code>. <code>text</code> has <code>at</code>, <code>text</code>, <code>size</code>, <code>bold?</code> and <code>align?</code>. A point is <code>{ x, y }</code>.</td></tr>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, <code>red</code> when absent</td><td>The colour of its line.</td></tr>
+<tr><td><code>width</code></td><td>number</td><td>The width of its line, in units.</td></tr>
+<tr><td><code>fill</code></td><td><a href="#ink">Ink</a></td><td>The colour inside.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Champ</th><th>Valeur</th><th>Ce qu’il fait</th></tr></thead>
+<tbody>
+<tr><td><code>type</code></td><td>objet, obligatoire</td><td>La forme, avec ses propres champs à côté : <code>line</code> a <code>from</code>, <code>to</code> et <code>arrow?</code>. <code>rect</code> et <code>ellipse</code> ont <code>x</code>, <code>y</code>, <code>w</code> et <code>h</code>. <code>path</code> a <code>points</code>. <code>circle</code> a <code>center</code> et <code>r</code>. <code>text</code> a <code>at</code>, <code>text</code>, <code>size</code>, <code>bold?</code> et <code>align?</code>. Un point est <code>{ x, y }</code>.</td></tr>
+<tr><td><code>ink</code></td><td><a href="#ink">Ink</a>, <code>red</code> par défaut</td><td>La couleur de son trait.</td></tr>
+<tr><td><code>width</code></td><td>nombre</td><td>L’épaisseur de son trait, en unités.</td></tr>
+<tr><td><code>fill</code></td><td><a href="#ink">Ink</a></td><td>La couleur à l’intérieur.</td></tr>
+</tbody></table></div>
+<h2 id="values"><a class="d-h" href="#values"><span data-l="en">Values</span><span data-l="fr">Valeurs</span></a></h2>
+<p data-l="en">The words a field can hold. The first one is what a field means when it is left out, unless its widget says otherwise.</p>
+<p data-l="fr">Les mots qu’un champ peut contenir. Le premier est celui d’un champ absent, sauf si son widget dit autre chose.</p>
+<h3 id="length"><a class="d-h" href="#length">Length</a></h3>
+<p data-l="en">How wide or tall something is. <code>'fill'</code> takes the room left, <code>'shrink'</code> what the content needs, <code>{ px: 120 }</code> that many pixels, <code>{ portion: 2 }</code> a share of the room.</p>
+<p data-l="fr">Largeur ou hauteur. <code>'fill'</code> prend la place qui reste, <code>'shrink'</code> ce que demande le contenu, <code>{ px: 120 }</code> ce nombre de pixels, <code>{ portion: 2 }</code> une part de la place.</p>
+<h3 id="padding"><a class="d-h" href="#padding">Padding</a></h3>
+<p data-l="en">Room inside the edges. <code>8</code> on every side, <code>[4, 8]</code> for top and bottom then left and right, or <code>[1, 2, 3, 4]</code> for top, right, bottom, left.</p>
+<p data-l="fr">Espace à l’intérieur des bords. <code>8</code> de chaque côté, <code>[4, 8]</code> pour haut et bas puis gauche et droite, ou <code>[1, 2, 3, 4]</code> pour haut, droite, bas, gauche.</p>
+<h3 id="align"><a class="d-h" href="#align">Align</a></h3>
+<p data-l="en">Where something sits. <code>start</code> <code>center</code> <code>end</code></p>
+<p data-l="fr">Où se place quelque chose. <code>start</code> <code>center</code> <code>end</code></p>
+<h3 id="axis"><a class="d-h" href="#axis">Axis</a></h3>
+<p data-l="en">A direction. <code>vertical</code> <code>horizontal</code> <code>both</code></p>
+<p data-l="fr">Une direction. <code>vertical</code> <code>horizontal</code> <code>both</code></p>
+<h3 id="text-size"><a class="d-h" href="#text-size">TextSize</a></h3>
+<p data-l="en">The type scale. <code>body</code> <code>title</code> <code>row</code> <code>control</code> <code>small</code> <code>code</code> <code>meta</code> <code>label</code> <code>chip</code></p>
+<p data-l="fr">L’échelle du texte. <code>body</code> <code>title</code> <code>row</code> <code>control</code> <code>small</code> <code>code</code> <code>meta</code> <code>label</code> <code>chip</code></p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/values-text-size.avif?v=906681b58e"><img src="../../../docs/img/widgets/values-text-size.webp?v=c94946b4d1" width="484" height="54" alt="Every TextSize, drawn by Hangar with its name" aria-label="Every TextSize, drawn by Hangar with its name" data-fr="Chaque TextSize, dessiné par Hangar avec son nom" decoding="async" loading="lazy"></picture></figure>
+<h3 id="tone"><a class="d-h" href="#tone">Tone</a></h3>
+<p data-l="en">What a colour means. <code>default</code> <code>dim</code> <code>muted</code> <code>faint</code> <code>accent</code> <code>ok</code> <code>warn</code> <code>danger</code> <code>neutral</code></p>
+<p data-l="fr">Ce que veut dire une couleur. <code>default</code> <code>dim</code> <code>muted</code> <code>faint</code> <code>accent</code> <code>ok</code> <code>warn</code> <code>danger</code> <code>neutral</code></p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/values-tone.avif?v=6af1bfe281"><img src="../../../docs/img/widgets/values-tone.webp?v=d9d12499bb" width="547" height="54" alt="Every Tone, drawn by Hangar with its name" aria-label="Every Tone, drawn by Hangar with its name" data-fr="Chaque Tone, dessiné par Hangar avec son nom" decoding="async" loading="lazy"></picture></figure>
+<h3 id="weight"><a class="d-h" href="#weight">Weight</a></h3>
+<p data-l="en">How bold. <code>normal</code> <code>medium</code> <code>semibold</code> <code>bold</code></p>
+<p data-l="fr">La graisse. <code>normal</code> <code>medium</code> <code>semibold</code> <code>bold</code></p>
+<h3 id="wrap"><a class="d-h" href="#wrap">Wrap</a></h3>
+<p data-l="en">A text too long for its width. <code>word</code> <code>truncate</code></p>
+<p data-l="fr">Un texte trop long pour sa largeur. <code>word</code> <code>truncate</code></p>
+<h3 id="status"><a class="d-h" href="#status">Status</a></h3>
+<p data-l="en">A state. <code>neutral</code> <code>running</code> <code>success</code> <code>failure</code> <code>waiting</code></p>
+<p data-l="fr">Un état. <code>neutral</code> <code>running</code> <code>success</code> <code>failure</code> <code>waiting</code></p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/values-status.avif?v=d144d62e44"><img src="../../../docs/img/widgets/values-status.webp?v=82bcd6d1c8" width="439" height="53" alt="Every Status, drawn by Hangar with its name" aria-label="Every Status, drawn by Hangar with its name" data-fr="Chaque Status, dessiné par Hangar avec son nom" decoding="async" loading="lazy"></picture></figure>
+<h3 id="surface"><a class="d-h" href="#surface">Surface</a></h3>
+<p data-l="en">What a container is drawn on. <code>none</code> <code>card</code> <code>raised</code> <code>float</code> <code>field</code> <code>well</code> <code>selected</code> <code>accent</code> <code>danger</code></p>
+<p data-l="fr">Sur quoi un conteneur est dessiné. <code>none</code> <code>card</code> <code>raised</code> <code>float</code> <code>field</code> <code>well</code> <code>selected</code> <code>accent</code> <code>danger</code></p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/values-surface.avif?v=ea1a4a8bb0"><img src="../../../docs/img/widgets/values-surface.webp?v=5e05b00168" width="793" height="78" alt="Every Surface, drawn by Hangar with its name" aria-label="Every Surface, drawn by Hangar with its name" data-fr="Chaque Surface, dessiné par Hangar avec son nom" decoding="async" loading="lazy"></picture></figure>
+<h3 id="button-kind"><a class="d-h" href="#button-kind">ButtonKind</a></h3>
+<p data-l="en">A button’s look. <code>default</code> <code>primary</code> <code>danger</code> <code>ghost</code></p>
+<p data-l="fr">L’aspect d’un bouton. <code>default</code> <code>primary</code> <code>danger</code> <code>ghost</code></p>
+<h3 id="notice"><a class="d-h" href="#notice">Notice</a></h3>
+<p data-l="en">The kind of a banner. <code>info</code> <code>success</code> <code>warning</code> <code>error</code></p>
+<p data-l="fr">Le genre d’un bandeau. <code>info</code> <code>success</code> <code>warning</code> <code>error</code></p>
+<h3 id="empty-kind"><a class="d-h" href="#empty-kind">EmptyKind</a></h3>
+<p data-l="en">Why a part shows nothing. <code>empty</code> <code>loading</code> <code>error</code> <code>denied</code></p>
+<p data-l="fr">Pourquoi une partie ne montre rien. <code>empty</code> <code>loading</code> <code>error</code> <code>denied</code></p>
+<h3 id="progress-kind"><a class="d-h" href="#progress-kind">ProgressKind</a></h3>
+<p data-l="en">The state of a progress bar. <code>normal</code> <code>stale</code> <code>success</code> <code>failure</code></p>
+<p data-l="fr">L’état d’une barre. <code>normal</code> <code>stale</code> <code>success</code> <code>failure</code></p>
+<h3 id="line-kind"><a class="d-h" href="#line-kind">LineKind</a></h3>
+<p data-l="en">A line of a log. <code>normal</code> <code>error</code> <code>warning</code> <code>head</code> <code>added</code> <code>removed</code></p>
+<p data-l="fr">Une ligne de journal. <code>normal</code> <code>error</code> <code>warning</code> <code>head</code> <code>added</code> <code>removed</code></p>
+<h3 id="fit"><a class="d-h" href="#fit">Fit</a></h3>
+<p data-l="en">How a picture fills its box. <code>contain</code> <code>cover</code> <code>fill</code> <code>scaleDown</code></p>
+<p data-l="fr">Comment une image remplit sa case. <code>contain</code> <code>cover</code> <code>fill</code> <code>scaleDown</code></p>
+<h3 id="tool"><a class="d-h" href="#tool">Tool</a></h3>
+<p data-l="en">What a drag draws on a canvas. <code>line</code> <code>arrow</code> <code>rect</code> <code>ellipse</code> <code>free</code> <code>point</code></p>
+<p data-l="fr">Ce qu’un glissement dessine. <code>line</code> <code>arrow</code> <code>rect</code> <code>ellipse</code> <code>free</code> <code>point</code></p>
+<h3 id="ink"><a class="d-h" href="#ink">Ink</a></h3>
+<p data-l="en">A colour of your own. A name (<code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>purple</code>, <code>magenta</code>, <code>gray</code>, <code>black</code>, <code>white</code>) or <code>'#e5484d'</code>.</p>
+<p data-l="fr">Une couleur à toi. Un nom (<code>red</code>, <code>orange</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>purple</code>, <code>magenta</code>, <code>gray</code>, <code>black</code>, <code>white</code>) ou <code>'#e5484d'</code>.</p>
+<h3 id="icon-names"><a class="d-h" href="#icon-names"><span data-l="en">Icons</span><span data-l="fr">Icônes</span></a></h3>
+<p><code>alert</code> <code>check</code> <code>chevron-down</code> <code>close</code> <code>copy</code> <code>info</code> <code>lock</code> <code>more</code> <code>plus</code> <code>restart</code> <code>search</code> <code>updown</code> <code>arrow-left</code> <code>arrow-right</code> <code>arrow-up-right</code> <code>chevron-left</code> <code>chevron-right</code> <code>chevron-up</code> <code>minus</code> <code>pencil</code> <code>trash</code> <code>folder</code> <code>link</code> <code>send</code> <code>download</code> <code>play</code> <code>pause</code> <code>stop</code> <code>clock</code> <code>filter</code> <code>undo</code> <code>expand</code> <code>collapse</code></p>
+<figure class="d-shot d-shot--widget"><picture><source type="image/avif" srcset="../../../docs/img/widgets/values-icons.avif?v=a899925cd6"><img src="../../../docs/img/widgets/values-icons.webp?v=90ce9bf1d9" width="782" height="227" alt="Every icon, drawn by Hangar with its name" aria-label="Every icon, drawn by Hangar with its name" data-fr="Chaque icône, dessinée par Hangar avec son nom" decoding="async" loading="lazy"></picture></figure>
+      </div>
+    </article>
+    <nav class="d-turn" aria-label="Previous and next" data-fr="Précédent et suivant">
+      <a class="d-turn__prev" href="../../reference/api/" rel="prev"><span><span data-l="en">Previous</span><span data-l="fr">Précédent</span></span><b><span data-l="en">Extension API</span><span data-l="fr">API d’extension</span></b></a>
+      <a class="d-turn__next" href="../../reference/events/" rel="next"><span><span data-l="en">Next</span><span data-l="fr">Suivant</span></span><b><span data-l="en">Events</span><span data-l="fr">Événements</span></b></a>
+    </nav>
+  </main>
+
+  <aside class="d-toc" aria-label="On this page" data-fr="Sur cette page"><p><span data-l="en">On this page</span><span data-l="fr">Sur cette page</span></p><ul>
+<li><a href="#layout"><span data-l="en">Layout</span><span data-l="fr">Mise en page</span></a></li>
+<li><a href="#text-widgets"><span data-l="en">Text</span><span data-l="fr">Texte</span></a></li>
+<li><a href="#parts"><span data-l="en">Parts of a page</span><span data-l="fr">Parties d’une page</span></a></li>
+<li><a href="#controls"><span data-l="en">Controls</span><span data-l="fr">Contrôles</span></a></li>
+<li><a href="#states"><span data-l="en">States</span><span data-l="fr">États</span></a></li>
+<li><a href="#pictures"><span data-l="en">Pictures and charts</span><span data-l="fr">Images et graphiques</span></a></li>
+<li><a href="#values"><span data-l="en">Values</span><span data-l="fr">Valeurs</span></a></li>
+</ul></aside>
+</div>
+
+<dialog class="d-search" id="docs-search" aria-label="Search the docs" data-fr="Chercher dans la doc">
+  <div class="d-search__bar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg><input type="search" id="docs-q" role="combobox" aria-expanded="false" aria-controls="docs-hits" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search the docs" data-fr="Chercher dans la doc"><button type="button" data-close><span data-l="en">Close</span><span data-l="fr">Fermer</span></button></div>
+  <ul id="docs-hits" role="listbox" aria-label="Results" data-fr="Résultats"></ul>
+  <p class="d-search__none" id="docs-none" role="status"></p>
+</dialog>
+
+<footer class="foot" id="site-map">
+  <div class="wrap foot__in">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
+          <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
+        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
+        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
+        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
+      </svg>
+          <span class="brand__name">HangarAI</span>
+        </a>
+        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local first: usage statistics only if you turn them on.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local d’abord : statistiques d’usage seulement si tu les actives.</span></p>
+        <div class="foot__social">
+          <a href="https://github.com/hangar-ai/hangar" aria-label="HangarAI on GitHub" data-fr="HangarAI sur GitHub"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg></a>
+          <a href="https://discord.gg/hangarai" aria-label="HangarAI on Discord" data-fr="HangarAI sur Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.37-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .04-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"></path></svg></a>
+        </div>
+      </div>
+      <nav class="foot__cols" aria-label="Site map" data-fr="Plan du site">
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
+        <ul>
+          <li><a href="../../../#how"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+          <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+          <li><a href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+          <li><a href="../../../#control">Hangar Mobile</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Resources</span><span data-l="fr">Ressources</span></h2>
+        <ul>
+          <li><a href="../../../docs/" aria-current="true">Docs</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide</a></li>
+          <li><a href="../../../#faq">Questions</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/releases"><span data-l="en">Releases</span><span data-l="fr">Versions</span></a></li>
+          <li><a href="https://discord.gg/hangarai"><span data-l="en">Discord community</span><span data-l="fr">Communauté Discord</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/issues"><span data-l="en">Report a bug</span><span data-l="fr">Signaler un bug</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
+        <ul>
+          <li><a href="../../../account/"><span data-l="en">Account</span><span data-l="fr">Compte</span></a></li>
+          <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+          <li><a href="mailto:contact@hangarai.dev">Contact</a></li>
+          <li><a href="https://github.com/simnJS"><span data-l="en">Made by simnJS</span><span data-l="fr">Fait par simnJS</span></a></li>
+        </ul>
+      </div>
+      <div class="foot__col">
+        <h2 class="foot__h"><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
+        <ul>
+          <li><a href="../../../legal/notice.html"><span data-l="en">Legal notice</span><span data-l="fr">Mentions légales</span></a></li>
+          <li><a href="../../../legal/terms-app.html"><span data-l="en">App terms</span><span data-l="fr">Conditions de l’app</span></a></li>
+          <li><a href="../../../terms/"><span data-l="en">Cloud terms</span><span data-l="fr">Conditions du Cloud</span></a></li>
+          <li><a href="../../../legal/affiliate-terms.html"><span data-l="en">Affiliate terms</span><span data-l="fr">Conditions d’affiliation</span></a></li>
+          <li><a href="../../../privacy.html"><span data-l="en">Privacy and cookies</span><span data-l="fr">Confidentialité et cookies</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/LICENSE"><span data-l="en">License</span><span data-l="fr">Licence</span></a></li>
+        </ul>
+      </div>
+      </nav>
+    </div>
+    <div class="foot__base">
+      <p><span>© 2026 HangarAI</span><span><span data-l="en">Payments by</span><span data-l="fr">Paiements par</span> <a href="https://stripe.com">Stripe</a></span></p>
+      <div class="foot__end"><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
+        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
+      </div></div>
+    </div>
+  </div>
+</footer>
+<!-- /site footer -->
+
+<script src="../../../main.js?v=a849d1e48d" defer></script>
+<script src="../../../assets/lang.js?v=a961f665bf" defer></script>
+<script src="../../../assets/nav.js?v=a2538a43ce" defer></script>
+<script src="../../../docs/docs.js?v=4e6dd1c93f" defer></script>
+</body>
+</html>

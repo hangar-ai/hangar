@@ -11,6 +11,7 @@ const id = "a".repeat(22);
 test("Public index pages have both languages (the standalone replay uses JS)", () => {
   for (const path of readdirSync(root, { recursive: true })) {
     if (!path.endsWith("index.html") || path === "s/replay/index.html") continue;
+    if (path.startsWith("docs/fr/")) continue; // Only leads to the page, which has both (docs.test.mjs)
     const html = read(path);
     const count = (lang) => html.split('data-l="' + lang + '"').length - 1;
     assert.ok(count("en") > 0, path);
@@ -24,6 +25,7 @@ test("R33-08 both storage tables cover production keys", () => {
     if (
       !/\.(html|js)$/.test(path) ||
       path === "account/mock.js" ||
+      /^docs\/.+\.html$/.test(path) || // They write about hangar.ui.*, a kit's API; docs.js alone stores
       /^(vendor|assets\/model-viewer)\//.test(path)
     )
       continue;
@@ -117,6 +119,26 @@ test("Offline site", async (t) => {
         await run("getComputedStyle(document.querySelector('#ent-org-field')).display"),
         org ? "none" : "grid",
       );
+    }
+  });
+
+  await t.test("Credits say what one buys in a unit people count, and name each feature", async () => {
+    const text = (selector) =>
+      run(
+        `Array.from(document.querySelectorAll("${selector}"), (e) => e.textContent.replace(/\\s+/g, " "))`,
+      );
+    for (const [lang, buys, names] of [
+      ["en", "1 credit ≈ 1.5 min of dictation", ["Cloud Builds", "Hosted nodes", "Dictation"]],
+      ["fr", "1 crédit ≈ 1,5 min de dictée", ["Cloud Builds", "Nœuds hébergés", "Dictée"]],
+    ]) {
+      await visit("/account/?mock=enterprise&lang=" + lang + "#plan");
+      await until("document.querySelector('.credits .spent__list')");
+      assert.deepEqual(await text(".credits .panel__aside"), [buys]);
+      const named = await text(".spent__list li > span:first-child");
+      assert.deepEqual(named, [...names, "Images, standard"]);
+      const [builds, , dictation] = await text(".spent__n");
+      assert.match(builds, /^5\D046[.,]8 cr/, "a credit is no unit of credits");
+      assert.match(dictation, / min · /);
     }
   });
 
