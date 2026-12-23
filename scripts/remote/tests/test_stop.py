@@ -13,6 +13,8 @@ import time
 import unittest
 from pathlib import Path
 
+import test_programs
+
 HERE = Path(__file__).resolve().parents[1]
 
 # The box's side on a folder of its own instead of /root/hb. `BOX_OLD`: as a remote.py that knows nothing of "watch_stdin".
@@ -178,11 +180,29 @@ class Stop(unittest.TestCase):
         self.assertIn(b'"code": 3', proc.stdout.read())
 
     def test_the_second_run_of_a_target_that_failed_is_stopped_too(self):
+        self.env["HANGAR_TESTS_AT_ONCE"] = "1"  # cargo's way: its second call is that run
         proc = self.box(["cargo", "test"], watch_stdin=True)
         self.assertTrue(soon(lambda: len(self.pids()) == 1), "the target runs again")
         proc.stdin.close()
         self.assertEqual(proc.wait(20), 128 + signal.SIGTERM)
         self.assertEqual([pid for pid in self.pids() if alive(pid)], [])
+
+    def test_test_programs_that_run_side_by_side_are_all_stopped_with_what_they_started(self):
+        self.program("cargo", test_programs.CARGO)
+        (self.src / "a").mkdir(parents=True)
+        for name in ("one", "two", "three"):
+            (self.src / name).write_text(f"#!/bin/sh\ncd {self.src}\n{STUBBORN}\n")
+            (self.src / name).chmod(0o755)
+        (self.src / "programs.json").write_text(json.dumps([["a", "test", n, n, f"--test {n}"] for n in ("one", "two", "three")]))
+        (self.src / "a/Cargo.toml").touch()
+        (self.dir / "hb/lanes/0.files").write_text("\0".join(("one", "two", "three", "programs.json", "a/Cargo.toml")))
+        self.env.update(HANGAR_TESTS_AT_ONCE="3", CARGO_TARGET_DIR=str(self.dir / "target"))
+        proc = self.box(["cargo", "test", "--workspace"], watch_stdin=True)
+        self.assertTrue(soon(lambda: len(self.pids()) == 6), "three programs and the child of each")
+        proc.stdin.close()
+        self.assertEqual(proc.wait(20), 128 + signal.SIGTERM)
+        self.assertEqual([pid for pid in self.pids() if alive(pid)], [])
+        self.assertTrue(self.lane_is_free())
 
     def test_a_call_gone_while_it_waits_for_a_lane_waits_no_more(self):
         lane = open(self.dir / "hb/lanes/0.lock", "a", encoding="utf-8")

@@ -44,6 +44,65 @@ terminals, follow and answer its conversations, its board and memory, merge or s
 its deliveries, make a workspace there, rename or delete one. The PC stays their owner:
 its agents, its orchestration and its deliveries run there.
 
+### Make a project on the PC
+
+Click the **+** of the PC's line in the sidebar, or right-click the line and choose **New
+project here**. The new-workspace dialog has a **Where** row too, with this computer and the
+connected ones, and the command palette finds « New project on PC-Salon ». A server over SSH
+has all of this as well.
+
+- **Folder**: the PC's own folders. Open the one you want, type its path, or click **+** to
+  make a new one. A folder that is already a project opens it.
+- **From Git**: the PC clones the address with its own access to Git, where it keeps its
+  projects or in the folder you choose. You see it move and can cancel it: nothing of it is
+  left. **Continue in the background** closes the dialog, and the clone stays under the PC's
+  line; click it to see it again.
+- **Agent**: the ones installed on the PC, or a terminal alone.
+
+The project comes on your screen once it is made. A computer without a project says **No
+project yet**, with a button to make the first.
+
+**The PC's HQ** is in the same menu: **Open its HQ**, or **Make its HQ** when it has none.
+There is one per computer, with that computer's agent.
+
+| You see | What to do |
+|---|---|
+| **PC-Salon is slow to answer** | nothing: it is still being asked; **Try again** comes if it stays silent |
+| **The HangarAI on PC-Salon is too old** | update HangarAI on that computer; for a server, disconnect it and connect it again, which updates it |
+| **shop already holds something else** | clone into another folder, or open that one as it is; nothing was changed in it |
+| the PC's ssh key, its access to a private repository | the line under it says what to run, in a terminal of the PC |
+| **The link with PC-Salon was cut** | it may be made there all the same: once it is connected, **Look again** finds it, and nothing is made twice |
+
+In V4, a project of the PC has what one of the laptop has:
+
+- **Its Git page** shows the PC's branches, changes and worktrees. You read a diff, stage,
+  commit, pull and push from the laptop; it all runs on the PC, with the PC's own access to
+  the repository.
+- **Its files open in the preview**: click one in a conversation, or type its path in
+  **Preview a file…**. What you see is a read-only copy, up to 20 MB, and the button beside
+  its name reads it again.
+- **Pictures and files go with your message.** Paste a screenshot in the conversation or in
+  the terminal of an agent of the PC: it is sent there, and the agent gets the path it has
+  on the PC.
+- **Its settings** (right-click it, **Settings**): its name, its agents' permissions, its
+  orchestration are the PC's; the navigator folder and the colour are this laptop's own.
+- **Its panes**: add, duplicate, rename, restart, hide or close one, with the agents and the
+  accounts of the PC, never the laptop's; change an agent's model from its conversation;
+  stop one worker and leave the others at work.
+- **Removing it** first says what would be lost on the PC: the agents at work, the messages
+  waiting, the work that did not land. No folder is deleted.
+
+**The PC has its own page**: click its line in the navigator. It says its system, its
+version of HangarAI and what to do when it is behind, which coding agents it has with their
+accounts and what is left of their limits, and its projects. **Install** puts an agent on
+the PC with its maker's own installer, **Sign in** opens its sign-in in a pane there, and
+**Disconnect** or **Forget** are there too. A server over SSH has the same page.
+
+> [!NOTE]
+> A PC whose HangarAI is older does all it did before. What this version added (its Git
+> page, its files, its accounts, installing an agent) says that HangarAI must be updated
+> there, and changes nothing until then.
+
 **Your agents can make a project there too.** Tell the
 [project manager](orchestration.md#project-manager), or any agent on the laptop: « make a
 workspace called shop on PC-Salon », or « clone acme/shop on PC-Salon ». The PC makes it

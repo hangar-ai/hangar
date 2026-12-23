@@ -97,6 +97,20 @@ workers to carry it out. You follow everything from one window.
      checks to end instead of polling them, and the board answers its writes with a short
      receipt rather than the whole task: fewer tokens on every request, nothing lost
      (`board_get_task` reads a task whole).
+   - **Hangar runs the checks for its workers.** A worker asks for a check (`check_run`)
+     and goes on, or ends its turn: Hangar runs it in the worker's own folder and tells it
+     the end in a message, with what failed and where the whole output is. What passed
+     already on the same files is not run again, and the worker is told when it passed. When
+     the worker asks again after an edit, the outdated run is stopped, with everything it
+     started. You see it where the worker is: "Tests · 1 min 12" in its pane's header and
+     under its conversation, then the result, or "checked 4 min ago" when nothing had changed.
+     It runs only your workspace's check command and the narrower ones declared beside it
+     (one package, one test): the orchestrator declares them with `workspace_set_check`,
+     and a worker gives names, never a command.
+   - **How many workers help.** When today's checks took so much longer side by side that
+     one more worker gets nothing checked sooner, or when a new worktree's first check
+     takes much longer than the next ones, the orchestrator reads it in its briefing.
+     Hangar limits nothing: the orchestrator decides.
 3. **Deliver.** A worker hands in its branch with `delivery_submit`. A delivery goes
    through four steps:
    - the branch is merged in a temporary worktree;
@@ -105,6 +119,11 @@ workers to carry it out. You follow everything from one window.
    - a separate reviewer agent reads the change with a fresh context and read-only tools
      (`claude -p`, or `codex exec` in a read-only sandbox);
    - if all of that passes, the branch lands on the target branch by fast-forward.
+
+   A check that Hangar ran for the worker and that passed on exactly what lands is not run
+   a second time: the delivery says "checked 3 minutes ago, nothing changed since". Anything
+   different, and it runs: other files, another command, a target that moved, another
+   version of the tools, or a check older than a day.
 
    If a step fails, the worker receives what failed and fixes it. HangarAI never pushes,
    and a landing that would overwrite your uncommitted changes is held back.

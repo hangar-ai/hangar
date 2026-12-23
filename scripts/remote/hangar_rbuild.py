@@ -119,6 +119,7 @@ MIN_FREE_PCT = env_float("HANGAR_RBUILD_MIN_FREE_PCT", 15)
 # 19 November 2026, a check after a one-line change in hangar-app took 109 s with rustc's incremental caches and 150 s
 # without (the CI's setting); they take 5 GB of a 21 GB lane, which the disk guard frees first from idle lanes.
 INCREMENTAL = os.environ.get("HANGAR_RBUILD_INCREMENTAL", "")
+THREADS = os.environ.get("HANGAR_RBUILD_THREADS", "")  # "0": one thread a crate, as the CI (vm/rustc-threads.sh)
 MAX_DPH = env_float("HANGAR_RBUILD_MAX_DPH", 0.36)
 MAX_STORAGE = env_float("HANGAR_RBUILD_MAX_STORAGE", 0.40)  # $ per GB-month
 MIN_THREADS = int(env_float("HANGAR_RBUILD_MIN_THREADS", 32))
@@ -1054,6 +1055,31 @@ def git_out(top, *args):
     return r.returncode, r.stdout
 
 
+def content_tree(top):
+    """The worktree's content as it is now, as the id of a git tree: tracked files, and untracked ones git does not ignore,
+    so that two runs of the same content are told apart from two runs after an edit. Made with a copy of the index and an
+    object folder of its own: neither the worktree's index nor the repository gains anything. None when git cannot say."""
+    rc, out = git_out(top, "rev-parse", "--path-format=absolute", "--git-path", "index", "--git-path", "objects")
+    paths = out.decode("utf-8", "surrogateescape").splitlines()
+    if rc != 0 or len(paths) != 2:
+        return None
+    try:
+        with tempfile.TemporaryDirectory(prefix="hangar-rbuild-") as tmp:
+            index, objects = os.path.join(tmp, "index"), os.path.join(tmp, "objects")
+            if os.path.exists(paths[0]):
+                shutil.copy2(paths[0], index)  # with its date: git looks again at what was written in the same second
+            os.mkdir(objects)
+            env = {**os.environ, "GIT_INDEX_FILE": index, "GIT_OBJECT_DIRECTORY": objects,
+                   "GIT_ALTERNATE_OBJECT_DIRECTORIES": paths[1]}
+            for args in (["add", "-A"], ["write-tree"]):
+                r = subprocess.run(["git", "-C", top, *args], capture_output=True, env=env)
+                if r.returncode != 0:
+                    return None
+            return r.stdout.decode().strip()
+    except OSError:
+        return None
+
+
 PASSED = "passed.json"
 
 
@@ -1180,17 +1206,19 @@ def changed_files(top, base=None):
     return {"base": ref, "why": why, "merge_base": sha, "files": files, "old": earlier_texts(top, sha, files)}
 
 
-def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=False):
+def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=False, alone=False):
     """stay: waits for a lane of this machine as long as it takes, rather than going to another one of the pool. A run that
     makes programs always does, unless its caller follows it with HANGAR_RBUILD_WHERE: the caller would else fetch them from
     this machine, and could get an older program left in the lane of the same number.
-    changed: changed_files()'s answer for `check --affected` (the box then picks the steps), None for the full check."""
+    changed: changed_files()'s answer for `check --affected` (the box then picks the steps), None for the full check.
+    alone: each step is a target Hangar asked for (check_only)."""
     top = toplevel()
     note_where()  # an earlier run's place is not this one's
     UnderWay.journal_the_killed()
     files, skipped = file_list(top)
     key = worktree_key(top)
     head = clean_head(top) if kind == "check" else None  # what a passing check vouches for, when the tree is exactly it
+    tree = content_tree(top)
     t0 = time.time()
     m = ensure_instance("busy")
     vm_s = time.time() - t0
@@ -1199,10 +1227,13 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
     patience = None if stay else patience_for(steps, here, tried)
     payload = base64.b64encode(json.dumps({"key": key, "worktree": top, "lanes": LANES, "patience": patience, "steps": steps, "color": color,
                                            "keep_going": keep_going, "kind": kind, "min_free_gb": MIN_FREE_GB,
-                                           "min_free_pct": MIN_FREE_PCT, "incremental": INCREMENTAL,
+                                           "min_free_pct": MIN_FREE_PCT, "incremental": INCREMENTAL, "threads": THREADS,
                                            "affected": changed is not None, "watch_stdin": True}).encode()).decode()
     proc = subprocess.Popen(["ssh", *ssh_opts(m), f"root@{m['host']}", f"python3 /root/hb/bin/remote.py run {payload}"],
-                            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    red = RedTargets(steps)
+    listening = threading.Thread(target=red.pass_on, args=(proc.stderr,), daemon=True)
+    listening.start()
     lane = exit_info = plan = under_way = None
     sync, space = {}, {}
     retired = full = False
@@ -1258,6 +1289,7 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
             elif tag == "EXIT":
                 exit_info = json.loads(data)
         proc.wait()
+        listening.join(5)
     except KeyboardInterrupt:
         with contextlib.suppress(OSError):
             proc.stdin.close()
@@ -1278,10 +1310,10 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
     if retired and retry:
         with Flock("instance.lock", "instance"):
             destroy(m, "its watchdog stopped the build service")
-        return remote_run(kind, steps, keep_going, retry=False, changed=changed)
+        return remote_run(kind, steps, keep_going, retry=False, changed=changed, alone=alone)
     if full:
         go_elsewhere(here)
-        return remote_run(kind, steps, keep_going, retry, changed, stay=True)
+        return remote_run(kind, steps, keep_going, retry, changed, stay=True, alone=alone)
     if space and not space.get("ok"):
         set_label(m["id"], "busy" if space.get("busy") else "idle")
         jlog("build", id=m["id"], kind=kind, worktree=top, lane=space.get("lane"), code=UNAVAILABLE, total_s=round(total, 1), disk_short=True,
@@ -1304,7 +1336,7 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
     traffic = sync.get("sent", 0) / 1e9 * m["down_cost"]
     jlog("build", id=m["id"], kind=kind, worktree=top, lane=exit_info["lane"], code=code, vm_s=round(vm_s, 1),
          wait_s=(lane or {}).get("wait_s"), sync_s=sync.get("sync_s"), prep_s=exit_info.get("prep_s"), total_s=round(total, 1),
-         steps=exit_info["steps"], sent=sync.get("sent", 0), traffic_usd=round(traffic, 6),
+         steps=exit_info["steps"], tree=tree, sent=sync.get("sent", 0), traffic_usd=round(traffic, 6),
          argv=steps[0]["argv"] if kind == "cargo" else None, incremental=INCREMENTAL or None, plan=plan,
          free_gb=round(space["free_after"] / 1e9, 1) if space else None,
          free_end_gb=round(exit_info["free"] / 1e9, 1) if exit_info.get("free") is not None else None,
@@ -1328,7 +1360,76 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
             say("the seed mirror is out of date: refreshing it in the background (~/.local/state/hangar-rbuild/background.log)")
             spawn("seed", "pull", "--id", str(m["id"]), "--lane", str(exit_info["lane"]))
     spawn("reap", "--watch")
+    if code not in (0, UNAVAILABLE) and kind in CHECK_KINDS:
+        tell_hangar(red.named(alone))
     return code
+
+
+# What a check may tell Hangar of its failure, in lines Hangar reads (docs/native/CHECKS.md, "What a check can tell Hangar";
+# crates/hangar-core/src/delivery/red.rs reads them), and the variable Hangar asks for some targets alone with.
+SAYS = "hangar-check: "
+CHECK_ONLY = "HANGAR_CHECK_ONLY"
+CHECK_KINDS = ("check", "check part")
+BOX_SAYS = "[rbuild-box] "
+TWICE = "failed twice, alone too: "  # vm/flaky.py's words
+
+
+class RedTargets:
+    """What the box says on stderr, passed on as it comes, and the targets it says failed twice (vm/flaky.py): in which
+    step, and which."""
+
+    def __init__(self, steps):
+        self.steps = [(s["name"], f"{s['name']}: {s['argv'][0]} ") for s in steps]
+        self.step = None
+        self.found = []
+
+    def pass_on(self, stream):
+        for raw in iter(stream.readline, b""):
+            with contextlib.suppress(OSError, ValueError):
+                sys.stderr.buffer.write(raw)
+                sys.stderr.buffer.flush()
+            self.read(raw.decode("utf-8", "replace").rstrip("\r\n"))
+
+    def read(self, line):
+        if not line.startswith(BOX_SAYS):
+            return
+        said = line[len(BOX_SAYS):]
+        if said.startswith(TWICE):
+            self.found += [(self.step, target.strip()) for target in said[len(TWICE):].split(", ") if target.strip()]
+            return
+        self.step = next((name for name, start in self.steps if said.startswith(start)), self.step)
+
+    def named(self, alone=False):
+        """As Hangar gives them back. A target of the workspace's tests is cargo's own words; one of another step has its
+        name before it, since it is built otherwise there. alone: they were asked for, and each is a step."""
+        if alone:
+            return list(dict.fromkeys(step for step, _ in self.found if step))
+        return list(dict.fromkeys(target if step == "test" else f"{step}: {target}" for step, target in self.found))
+
+
+def tell_hangar(targets):
+    if targets:
+        for target in targets:
+            print(f"{SAYS}failed twice: {target}", file=sys.stderr)
+        print(f"{SAYS}takes {CHECK_ONLY}", file=sys.stderr, flush=True)
+
+
+def flaky_helper():
+    """vm/flaky.py of this worktree, or None once it is gone."""
+    import importlib.util
+    path = os.path.join(VM_DIR, "flaky.py")
+    if not os.path.isfile(path):
+        return None
+    spec = importlib.util.spec_from_file_location("hangar_rbuild_flaky", path)
+    helper, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
+    sys.dont_write_bytecode = True  # a __pycache__ in vm/ would be shipped to the box
+    try:
+        spec.loader.exec_module(helper)
+    except FileNotFoundError:
+        return None  # The worktree can disappear after isfile().
+    finally:
+        sys.dont_write_bytecode = keep
+    return helper
 
 
 def report_flaky(top, steps):
@@ -1337,21 +1438,7 @@ def report_flaky(top, steps):
     found = [(f["target"], f["tests"]) for s in steps for f in s.get("flaky") or []]
     if not found:
         return
-    import importlib.util
-    path = os.path.join(VM_DIR, "flaky.py")
-    flaky = None
-    if os.path.isfile(path):
-        spec = importlib.util.spec_from_file_location("hangar_rbuild_flaky", path)
-        helper, keep = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
-        sys.dont_write_bytecode = True  # a __pycache__ in vm/ would be shipped to the box
-        try:
-            spec.loader.exec_module(helper)
-        except FileNotFoundError:
-            pass  # The worktree can disappear after isfile().
-        else:
-            flaky = helper
-        finally:
-            sys.dont_write_bytecode = keep
+    flaky = flaky_helper()
     if flaky is not None:
         try:
             flaky.log_flaky(os.path.join(STATE, "flaky.jsonl"), top, steps)
@@ -1651,6 +1738,7 @@ def check_in_parts(second, keep_going, changed):
     head = clean_head(top)
     first_name, tests_name = CHECK_PARTS
     say(f"the check runs in two parts at the same time: {first_name} on machine {POOL_INDEX}, {tests_name} on machine {second}")
+    note_tests_on(top, second)
     refused = set()  # the machines that could not be had
     cut = None  # the part this call stopped because the other had failed: its exit code and its output say nothing
     with tempfile.TemporaryDirectory(prefix="hangar-rbuild-") as tmp:
@@ -1709,7 +1797,82 @@ def cmd_check_part(args):
         return 130
 
 
+TESTS_ON = "tests-on.json"
+
+
+def note_tests_on(top, k):
+    """This worktree's tests are built on machine `k`: what is red among them runs alone there, in a lane that has them."""
+    with contextlib.suppress(OSError):
+        os.makedirs(STATE, exist_ok=True)
+        path = os.path.join(STATE, TESTS_ON)
+        noted = {}
+        with contextlib.suppress(OSError, ValueError), open(path, encoding="utf-8") as f:
+            noted = json.load(f)
+        noted = {**(noted if isinstance(noted, dict) else {}), worktree_key(top): k}
+        tmp = f"{path}.{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(noted, f)
+        os.replace(tmp, path)
+
+
+def tests_on(top, live):
+    """The other machine this worktree's tests ran on last, while it is up; None for this one."""
+    try:
+        with open(os.path.join(STATE, TESTS_ON), encoding="utf-8") as f:
+            k = json.load(f).get(worktree_key(top))
+    except (OSError, ValueError, AttributeError):
+        return None
+    label = "hangar-rbuild" + (f"-{k}" if k else "")
+    up = any(i.get("actual_status") == "running" and (i.get("label") or "").split(" ")[0] == label for i in live)
+    return k if isinstance(k, int) and k != POOL_INDEX and k < POOL and up and has_room(k) else None
+
+
+TARGET_WORD = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.:@/+-]*$")
+
+
+def alone_step(asked):
+    """The step that runs one target tell_hangar named, alone; None for what is no such target. Its words are checked one by
+    one: they come back from a check's output, which the code under test writes too."""
+    name, _, target = asked.rpartition(": ")
+    step = next((s for s in CHECK_STEPS if s["name"] == (name or "test") and s["argv"][:2] == ["cargo", "test"]), None)
+    words, at = target.split(), 0
+    while at < len(words):
+        if words[at] in ("--lib", "--doc"):
+            at += 1
+        elif words[at] in ("-p", "--bin", "--test", "--example", "--bench") and TARGET_WORD.match((words + [""])[at + 1]):
+            at += 2
+        else:
+            return None
+    flaky = flaky_helper()
+    if not words or step is None or flaky is None:
+        return None
+    return {"name": asked, "argv": flaky.rerun_argv(step["argv"], target), **({"unset": step["unset"]} if "unset" in step else {})}
+
+
+def check_only(asked):
+    """`check` with HANGAR_CHECK_ONLY: these targets alone, whatever changed. No check: it vouches for no commit
+    (passed_record), and Hangar takes it for what it is."""
+    steps = [alone_step(target) for target in asked]
+    if None in steps:
+        say(f"{CHECK_ONLY}: {asked[steps.index(None)]!r} is no target this check named")
+        return 2
+    say(f"what was red alone, and nothing else: {', '.join(asked)}")
+    k = tests_on(toplevel(), family()) if pooled() and all(": " not in target for target in asked) else None
+    if k is not None:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        code = subprocess.call([sys.executable, "-B", os.path.abspath(__file__), "check"], env=machine_env(k))
+        if code != UNAVAILABLE:
+            return code
+        say(f"machine {k} could not take them: they run on machine {POOL_INDEX}")
+    # As a part of a check is: built with the same flags in the same lane, it compiles nothing twice.
+    return remote_run("check part", steps, keep_going=True, alone=True)
+
+
 def cmd_check(args):
+    asked = [line.strip() for line in os.environ.get(CHECK_ONLY, "").splitlines() if line.strip()]
+    if asked:
+        return check_only(asked)
     keep_going = affected = bad = False
     base = None
     it = iter(args)

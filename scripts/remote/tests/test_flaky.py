@@ -56,7 +56,8 @@ class Fake(unittest.TestCase):
             f.write(FAKE)
         os.chmod(self.cargo, os.stat(self.cargo).st_mode | stat.S_IXUSR)
         self.log = os.path.join(self.tmp.name, "calls")
-        self.env = dict(os.environ, FAKE_LOG=self.log)
+        # cargo's way, one program after the other: what a step falls back to (several at a time: test_programs.py)
+        self.env = dict(os.environ, FAKE_LOG=self.log, HANGAR_TESTS_AT_ONCE="1")
 
     def step(self, env=None, argv=None):
         said = []

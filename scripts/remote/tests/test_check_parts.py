@@ -379,6 +379,7 @@ class Refused(unittest.TestCase):
         """A machine that is up, over its guard: 75, and the journal says why."""
         with tempfile.TemporaryDirectory() as state, \
                 mock.patch.multiple(rbuild, STATE=state, EVENTS=f"{state}/events.jsonl", GUARD=5.0,
+                                    POOL=1,  # else, its real machine out of budget, it would start this run on the next one
                                     remote_run=lambda *a, **k: rbuild.guard(0.354)), \
                 contextlib.redirect_stderr(io.StringIO()) as said:
             rbuild.jlog("create", id=1, dph=0.354)

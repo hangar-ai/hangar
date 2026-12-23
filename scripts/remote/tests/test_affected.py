@@ -528,7 +528,8 @@ class Tooling(Workspace):
                 self.assertEqual(self.plan([path, "crates/hangar-theme/src/lib.rs"])["mode"], "affected")
 
     def test_the_tooling_that_sets_how_cargo_runs_is_named_with_its_reason(self):
-        self.assertEqual(sorted(affected.TOOLING_FULL), ["scripts/remote/vm/provision.sh", "scripts/remote/vm/remote.py"])
+        self.assertEqual(sorted(affected.TOOLING_FULL), ["scripts/remote/vm/provision.sh", "scripts/remote/vm/remote.py",
+                                                         "scripts/remote/vm/rustc-threads.sh"])
         for path, why in affected.TOOLING_FULL.items():
             r = self.plan([path])
             self.assertEqual(r["mode"], "full")

@@ -105,9 +105,16 @@ def write(path, text):
     os.replace(path + ".tmp", path)
 
 
+# The rented machine's graphics card is never the tests': they draw with Mesa's software drivers, as on a GitHub runner.
+# On 23 December 2026 the threads of hangar-model3d's tests stopped each other for good in the card's own driver.
+SOFTWARE_DRAWING = {"VK_ICD_FILENAMES": "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json",
+                    "__EGL_VENDOR_LIBRARY_FILENAMES": "/usr/share/glvnd/egl_vendor.d/50_mesa.json"}
+
+
 def base_env(color="never"):
     """The CI's environment for cargo, from scratch: nothing of the PC's (no HANGAR_PORT_BASE, no CARGO_TARGET_DIR)."""
     return {
+        **{name: path for name, path in SOFTWARE_DRAWING.items() if os.path.exists(path)},
         "HOME": "/root", "USER": "root", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
         "PATH": f"{CARGO_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "CARGO_HOME": CARGO_HOME, "RUSTUP_HOME": RUSTUP_HOME,
@@ -120,6 +127,18 @@ def base_env(color="never"):
         # set on a GitHub runner; without it, GTK and D-Bus clients in the tests print an error each
         "XDG_RUNTIME_DIR": RUNTIME_DIR,
     }
+
+
+# The runs whose crates are compiled with several threads each: a worktree's builds, tests and checks. Never a release's,
+# whose programs people run: it keeps the compiler as it is shipped. (cargo clippy puts its own driver there instead.)
+THREADED = ("cargo", "check", "check part")
+THREADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rustc-threads.sh")
+
+
+def threads_env(payload):
+    if payload.get("kind") in THREADED and payload.get("threads") != "0":
+        return {"RUSTC_WORKSPACE_WRAPPER": THREADS}
+    return {}
 
 
 def rustc_version():
@@ -506,6 +525,7 @@ def run(payload):
     env["CARGO_TARGET_DIR"] = target
     if p.get("incremental") in ("0", "1"):
         env["CARGO_INCREMENTAL"] = p["incremental"]
+    env.update(threads_env(p))
     to_run, planned = p["steps"], None
     if changed is not None:
         # The run is never refused for what planning could not read: it falls back to the full check.
@@ -541,6 +561,7 @@ def run(payload):
             loaded = []
             if flaky.is_test_step(step["argv"]):
                 # a target that failed under the check's load runs once more, alone, before the step says red (flaky.py)
+                e["HANGAR_TEST_TIMES"] = f"{STATE}/test-times.json"  # what each test program took, for every lane
                 rc, loaded, _ = flaky.run_test_step(step["argv"], say, lambda pr: CHILD.update(proc=pr), **spawn)
             else:
                 proc = subprocess.Popen(step["argv"], **spawn)

@@ -6,6 +6,7 @@ The details behind the [README](../../README.md):
 
 - [Install and getting started](install.md): the files per system, SmartScreen and Gatekeeper, the trial and the plans (Pro, Max), credits and computers, coming from an earlier version, first steps.
 - [Features](features.md): the interface, terminals, workspaces, board and memory, HangarAI Cloud (dictation, images, share links), replays, kits and previews, tiles and layouts, nodes, HangarAI on Discord, pane scopes, performance.
+- [Refresh a workspace](refresh.md): notes, tasks, instructions and old branches brought up to date by an agent that only reads, what you tick, and how to undo it.
 - [Orchestration and the project manager](orchestration.md): how workers, deliveries, checks and risk-based reviews work; landing together, checks in the cloud, the night shift.
 - [Agent CLI updates](cli-updates.md) covers startup checks, manual and automatic updates, active sessions and troubleshooting in both interfaces.
 - [Hangar Harness](harness.md) explains how to continue a conversation after a model is retired.

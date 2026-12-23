@@ -123,4 +123,8 @@ in 1.1, with a real chat since 1.2):
 - **A notification answered elsewhere**, on the PC or from another phone, goes away with
   the next notification, or when you open Hangar Mobile. Phones do not let an app take one
   back on its own.
+- **Projects on a server** notify your phone too, and you answer their agents from it. The
+  server does this through your computers: one that has HangarAI open and follows that
+  server tells the phone, once, even when several computers do. With no such computer
+  open, nothing reaches the phone; the first one back tells it what still waits.
 - **Since your last visit** shows what happened while you were away.

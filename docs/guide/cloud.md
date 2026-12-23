@@ -454,6 +454,33 @@ Claude Code and Codex in Hangar have four tools to pick a machine, run on it and
 - `cloud_data` lists your project's data sets, so that a run can name them
   ([Big projects](#big-projects-data-caches-results-your-image-groups)).
 
+## Credits, history and share links in V4
+
+In V4, one page says what you have, what it paid for and what is online under your
+name. Open it from the command palette (*Credits and cloud history*), from **Settings ›
+HangarAI Cloud**, or as the first tab of the Cloud sheet. *Buy credits*, wherever Hangar
+shows it, leads there too.
+
+- **Your credits**: what is left, what your plan gives and when it comes back, what you
+  bought. Each pack is there with its price; choosing one opens the website, where you
+  pay. The figure updates by itself once it is paid. When the packs cannot be read,
+  *Buy credits* opens your account's page on the website.
+- **In progress**: the cloud runs, the machines kept after one and the hosted servers,
+  with what each has cost so far. A click opens the page where you follow or stop it.
+- **Share links**: those online now, the first to end first, with the project and who
+  published it. Open one, copy it, or delete it: from then on its visitors read "This
+  link has expired" instead of what it showed, and it cannot be put back.
+- **History**: every use of your credits, day by day, for this month, the last one or
+  all of it, by service if you like. A line says what it used (images, minutes, size),
+  its credits and what they are worth in euros. A click opens its receipt: what it was
+  paid from, its rate and, for what this computer made, each image or run with its price.
+
+**Settings › HangarAI Cloud** says what each service costs now, in credits and in euros,
+and what leaves this computer. It holds the choices too: what your agents may spend a day in each
+workspace without asking you, the workspaces whose agents may publish a link without
+asking, and the use policy. They are the ones of the classic window: a change made in one
+holds in the other. A service your organization turned off says so there.
+
 ## Privacy and acceptable use
 
 - Your files and the output travel over SSH between your computer and the machine,

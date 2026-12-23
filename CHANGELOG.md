@@ -10,6 +10,43 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-23
+
+### Added
+
+- **V4: make a project on another computer or a server without leaving yours.** The **+** of its line in the sidebar, the new-workspace dialog and the command palette make one there: pick or make a folder of that machine, or give a Git address and watch the clone, with the agents installed there. It opens here once it is made. When it cannot be made, V4 says why and what to do, also when the link is cut in the middle: ask again and what was made is found.
+- **V4: a project on another computer, or on a server, has what one here has.** Its Git page shows and changes that machine's repository: diffs, commit, pull, push, worktrees. Its files open in the preview. Screenshots you paste, in the chat or in a terminal, reach the agent there. Its settings, its panes and one worker at a time are changed from here, with that machine's agents and accounts; the menus showed this computer's. Removing it says what would be lost there first.
+- **V4: each computer and server you drive has its own page.** Click its line in the sidebar: its system, its HangarAI and what to do when it is behind, its coding agents with their accounts and limits, its projects. Install an agent there or sign one in from that page.
+- V4: a connected machine without a project says so, with a button to make the first. Its line's menu opens its HQ, or makes it.
+- **V4: refresh a workspace you have used for months.** Right-click it and choose "Refresh this workspace…": an agent of yours reads its notes, its board and its instructions, and proposes what is no longer true. Hangar adds finished tasks, landed branches and leftovers on the disk. You tick what you want, and "Undo everything" puts it all back until the next refresh. The agent only reads. Archived tasks still show when you search the board.
+- **Hangar runs the checks for its workers, and never the same one twice.** A worker asks for its tests and goes on: Hangar runs them in its folder and tells it how they ended, with what failed. What passed already on the same files is not run again, a run made outdated by an edit is stopped, and a green check counts for the delivery when exactly that lands. You see it on the worker's pane and in its chat: "Tests · 1 min 12", then the result. The orchestrator can declare quicker checks beside the main one (one package, one test), and is told when one more worker would get nothing done sooner.
+- **A failed check costs one short second look.** Hangar runs again only what failed, to be sure and to find whose change it is, and looks first whether a later commit repaired it already: nothing is undone then. What waits behind is reviewed meanwhile, and the card says what Hangar is doing and why. Any project's check can do it: see `docs/native/CHECKS.md`.
+- **V4: your credits, and what they paid for, on one page.** Open it from the command palette ("Credits and cloud history"), from Settings › HangarAI Cloud, or as the first tab of the Cloud sheet. It shows what is left, when your plan's credits come back, what runs now, the links online under your name, then each image, link, run and server with what it used, its price in credits and euros, its project, its agent and its receipt. The packs are there with their prices: you pay on the website, and the figure updates by itself. "Buy credits" in the chat and the preview now leads there.
+- **V4: your share links.** Each one says the day it ends. Open it, copy it, or delete it; Hangar says first what its visitors will read instead.
+- **V4: Settings › HangarAI Cloud.** The agents' daily budget, the workspaces that may publish without asking, the use policy, and for each service what it costs now and what leaves this computer. A change made here holds in the classic window too, and the other way round.
+
+### Fixed
+
+- **A new project no longer stops on Claude Code's "Trust this folder?".** With a recent Claude Code, Hangar noted your trust in a way that no longer counted, and your first message waited behind a question that another computer did not show. Your trust also follows the project when an agent starts on another of your accounts.
+- **V4: when Claude Code does ask, you answer in the chat.** "Trust this folder?" is a card with two buttons, in "Needs you", for a project on another computer and on your phone too. Your waiting messages then go by themselves. An agent that has not started says so, with a button to its terminal.
+- **V4: edit or remove a message that waits on another computer or a server**, from here. That machine needs this version: when it is older, the chat says which one to update.
+- **Your workers carry on by themselves after an update or a restart.** Closing Hangar ended their turn as if they had finished it, so nothing told them to go on when it came back.
+- **A task is no longer closed over work that did not land.** When a worker commits again while its branch is being landed, its task stays open and Hangar asks it to deliver the rest.
+- **An agent on Hangar Harness no longer reads as idle, or as gone, while it works.** Hangar looked for it in the pane's terminal, where it does not run.
+- **A project on a server notifies your phone.** When one of its agents waits for you, a task needs you, a delivery is ready or its board is done, your phone hears of it once, even when several of your computers follow that server. Nothing arrived until now. You read the agent's conversation and answer it from the phone. It takes one of your computers open and following the server: with none, the phone hears of what still waits when one is back.
+- **Windows: the firewall no longer asks about HangarAI when your first worker starts.** Hangar looked for free ports in a way that Windows takes for a program opening itself to the network. It never needed that, whatever you answered.
+- **Enterprise: credits follow the seats.** Seats added or removed during a month change its pool of credits for the days that are left, and never take back what was used.
+- **V4: the terminal of a Windows computer keeps every line when it is resized** from another computer, on Linux, a Mac or Windows. An agent that reads it sees the same lines.
+- Windows: a terminal resized while its program hides the cursor keeps its lines too, each of them once.
+- **Signing out, then in again right away, works the first time.** A late answer about the account you left no longer brings the sign-in screen back.
+- **Your organization's rules hold while the sign-in screen is up.** Agents that were running go on with the same rules: the agents allowed, a worktree for every worker, workers that ask.
+- **V4: nothing opens behind the sign-in and plans screens.** The shortcuts for the palette, a new workspace and the rest, and those of your kits, wait until the screen is gone, and the keyboard stays in it.
+- **A new person who changes a setting before signing in is still a new person**: Hangar no longer takes those settings for an old version's.
+- V4, on Linux: the window has its name on the sign-in and plans screens too.
+- V4: a pane you hid comes back when you choose it in the command palette, on the board or in the chat. Nothing brought it back before.
+- V4: Escape closes the preview after you open a file by its path.
+- **A review by Antigravity only reads.** It could write files, and the hooks and MCP servers a branch carries ran while it was reviewed. Neither is possible now. On Windows, where this could not be checked, Antigravity is no longer offered as a reviewer, and the settings say why.
+
 ## [3.4.14] - 2026-12-23
 
 ### Added
