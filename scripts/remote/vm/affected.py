@@ -56,7 +56,7 @@ TOOLING_DIR = "scripts/remote"
 TOOLING_FULL = {
     "scripts/remote/vm/remote.py": "builds the lane's cargo environment (RUSTFLAGS, CARGO_TARGET_DIR, the rustc in use, the steps' env)",
     "scripts/remote/vm/rustc-threads.sh": "compiles the workspace's crates",
-    "scripts/remote/vm/provision.sh": "installs the box's toolchain (rustup's stable, its components and targets) and its linker",
+    "scripts/remote/vm/provision.sh": "installs the box's toolchain (the Rust it pins, its components and targets) and its linker",
 }
 # A manifest's tables whose change is the full check: they hold what every crate of the workspace is built with.
 # ([workspace.dependencies] is the exception: a change of one entry reaches the crates that use it.)

@@ -10,6 +10,31 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.5.3] - 2026-12-24
+
+Installing on Windows is one small file, and nothing HangarAI asks waits unseen any more, on your phone or on another computer. To answer from another computer, update both.
+
+### Added
+
+- **Installing HangarAI on Windows is now one small file**: open it, and HangarAI arrives. Nothing to choose, no administrator password. If the network drops while it downloads, it picks up where it stopped, by itself.
+- Open that file again on a computer that has HangarAI: it updates it, opens it, or mends it if a file is missing. Everything is kept.
+- **What HangarAI itself asks now waits on your phone too**: a share link, a paid image, a cloud run, a repository to clone. It rings, says the price and what is left, and is answered in one tap.
+- Before an agent publishes a page, look at it first, on your phone or from another computer. What goes online is exactly what was shown.
+- **Drive a computer from another one and nothing waits unseen there either**: the same requests are in Needs you and in the conversation, with the computer's name, the price and the same choices.
+- In V4, work that waits for your go on another computer is in Needs you too: merge it or send it back from there.
+
+### Changed
+
+- HangarAI has a new mark: warm white on black, on every icon.
+- The full Windows installer and the uninstaller have the same new look, and no longer ask whether to uninstall first.
+- **Installing or updating on Windows with HangarAI open no longer stops your agents without a word**: it closes properly, and asks you first when one is working.
+- A file shared with the phone no longer has a size limit.
+
+### Fixed
+
+- An agent stopped by its limit, or by an account to sign in again, says so on your phone and on your other computers, with what to do. The limits Claude Code and Codex announce are read too.
+- If the other computer's HangarAI is too old to be answered from here, one sentence says to update it.
+
 ## [3.5.2] - 2026-12-24
 
 Hangar Mobile, with far less in the way. What follows is for the app you open in the phone's browser or from its Home Screen: update your computer, it follows by itself. The iPhone and Android apps get what is on the computer's side, such as the end of the second code; their own screens come later.

@@ -5,12 +5,16 @@
 # What the CI's rust job installs on its ubuntu-22.04 runner (.github/workflows/ci.yml): the same release, so
 # the same glibc as the AppImage; the system libraries the workspace links (WebKitGTK for the webview helper's
 # engine, ALSA for cpal, OpenSSL), a C compiler for the crates whose build scripts compile C, mold as the
-# linker (`ld` points to it, like rui314/setup-mold), and rustup's stable toolchain
+# linker (`ld` points to it, like rui314/setup-mold), and one Rust, RUST_VERSION,
 # with rustfmt, clippy and the wasm32 target the kit tests build for. Mesa's software Vulkan driver (lavapipe)
 # lets the 3D capture tests draw, as on a GitHub runner, instead of skipping for want of an adapter, and the
 # fonts a runner has let the views' tests shape text (cosmic-text panics with "no default font found" without).
 set -euo pipefail
 MOLD_VERSION=3.0.0
+# Raised by hand, never by a release of Rust: a box newer than the others finds lints they do not (a check red for
+# nothing the branch did, 24 Dec 2026) and builds everything again, the mirror of dependencies being another Rust's.
+# To raise it: the new number here, the new lints mended, then a full check, which refreshes the mirror.
+RUST_VERSION=1.100.1
 export DEBIAN_FRONTEND=noninteractive
 hb=/root/hb
 mkdir -p "$hb/state" "$hb/lanes" "$hb/bin"
@@ -43,13 +47,13 @@ ld_real=$(realpath /usr/bin/ld)
 export CARGO_HOME=/root/.cargo RUSTUP_HOME=/root/.rustup PATH=/root/.cargo/bin:$PATH
 if [ ! -x /root/.cargo/bin/rustup ]; then
   curl --proto '=https' --tlsv1.2 -fsSL --retry 3 https://sh.rustup.rs |
-    sh -s -- -y -q --no-modify-path --profile minimal --default-toolchain stable \
+    sh -s -- -y -q --no-modify-path --profile minimal --default-toolchain "$RUST_VERSION" \
       --component rustfmt,clippy --target wasm32-unknown-unknown >"$hb/state/rustup.log" 2>&1 ||
     { tail -25 "$hb/state/rustup.log"; exit 1; }
 else
-  rustup update stable --no-self-update >"$hb/state/rustup.log" 2>&1 || true
-  rustup component add rustfmt clippy >>"$hb/state/rustup.log" 2>&1
-  rustup target add wasm32-unknown-unknown >>"$hb/state/rustup.log" 2>&1
+  rustup toolchain install "$RUST_VERSION" --no-self-update --profile minimal --component rustfmt,clippy \
+    --target wasm32-unknown-unknown >"$hb/state/rustup.log" 2>&1 || { tail -25 "$hb/state/rustup.log"; exit 1; }
+  rustup default "$RUST_VERSION" >>"$hb/state/rustup.log" 2>&1
 fi
 
 say "ready in $(( $(date +%s) - t0 )) s: $(nproc) threads, $(awk '/MemTotal/{printf "%d", $2/1048576}' /proc/meminfo) GB," \

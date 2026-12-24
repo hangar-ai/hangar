@@ -680,7 +680,7 @@ def ensure_tools(m):
     provisioned, scripts = tools_there(r.stdout)
     if provisioned != provision_hash():
         t0 = time.time()
-        say("provisioning the box (apt packages, mold, rustup stable): ~2-4 min, once per instance")
+        say("provisioning the box (apt packages, mold, Rust): ~2-4 min, once per instance")
         p = subprocess.run(["ssh", *ssh_opts(m), f"root@{m['host']}", "bash -s"], stdin=open(os.path.join(VM_DIR, "provision.sh"), "rb"),
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout.splitlines():
@@ -925,7 +925,7 @@ class SeedPush(threading.Thread):
         rustc = (box.get("rustc") or [""])[0]
         if (self.info.get("rustc") or "").splitlines()[:1] != [rustc]:
             say(f"seed pushed ({gb(self.sent)}) but built by {(self.info.get('rustc') or '?').splitlines()[0]}, the box has {rustc}: "
-                "cold build (a new stable Rust); the next check refreshes the mirror")
+                "cold build (another Rust); the next check refreshes the mirror")
         r = ssh(m, "python3 /root/hb/bin/remote.py seed-in", timeout=300)
         if r.returncode != 0:
             say(f"seed not installed: {(r.stderr or r.stdout).strip()[-300:]}")

@@ -93,6 +93,13 @@ one.
   code's SHA-256, the SHA-256 of the terminal's secret, the computer asking
   (name, system, hash), the account once confirmed, until the code ends (ten
   minutes).
+- **The iPhones that asked for notifications** (`phone_push_phones`,
+  `phone_push_addresses`): the device token Apple gave, sealed, its language
+  (French or not), the public key of each computer that may ring it, and the
+  addresses made for them, sealed. No account goes with it. The messages are
+  encrypted from the computer to the phone: the server cannot read them, and
+  keeps one in memory only while Apple does not take it
+  ([phone-push.md](phone-push.md)).
 
 The server keeps no request log of its own and stores no IP address: the rate
 limits count addresses in memory, for a minute. Cloudflare, in front of it,
@@ -478,6 +485,9 @@ Builds, hosted nodes, the credits, images, share links' owner routes, the
 events), counted by the account whatever the address it comes from (a household
 or an office share one, the app and a CLI too). A 3.0.x app's license token
 counts for its record, the same account's. `429 rate_limited` past them, with `Retry-After`.
+The iPhone app's notifications have theirs beside these: 30 calls of the app
+from one address, 120 messages to one phone from one computer
+([phone-push.md](phone-push.md)).
 
 They are constants of `hangar-cloud-api`, which the desktop applies before it
 sends: a folder name over 100 characters is cut to 100.
@@ -517,6 +527,8 @@ the server with a sentence naming it.
 | `HANGAR_CLOUD_BASE_URL` | `https://account.hangarai.dev` | The server's public origin (scheme and host, no path): the OAuth redirect URIs are built from it. |
 | `HANGAR_CLOUD_TRUSTED_PROXIES` | `1` | How many reverse proxies are in front of the server, 0 to 8. `1` is Cloudflare and nothing else; `2` when another proxy sits between Cloudflare and the container; `0` when the server is reached directly (development). See "Cloudflare" below. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | none | The GitHub OAuth app. Both or neither. |
+| `HANGAR_APNS_KEY`, `HANGAR_APNS_KEY_ID`, `HANGAR_APNS_TEAM_ID` | none | Apple's key, which rings the iPhone app. The three or none ([phone-push.md](phone-push.md), "Setting it up"). |
+| `HANGAR_APNS_TOPIC` | `com.hangarai.mobile` | The iPhone app's bundle identifier. |
 
 Without the two GitHub variables, sign-in is off: `/v1/auth/start` answers
 `503`. The redirect URI to register with GitHub is

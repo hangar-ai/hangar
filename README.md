@@ -130,7 +130,7 @@ Grab the file for your system from the
 
 | System | File |
 |---|---|
-| Windows (x64) | `Hangar.AI_<version>_x64-setup.exe` — per-user, no admin rights |
+| Windows (x64) | [`HangarAI-Setup.exe`](https://github.com/hangar-ai/hangar/releases/latest/download/HangarAI-Setup.exe) — one small file that fetches and installs HangarAI, no admin rights |
 | Linux (x86_64) | `.AppImage` (glibc 2.35+, `chmod +x` it), `.deb` or `.rpm` |
 | macOS | `Hangar.AI_<version>_universal.dmg` — Apple Silicon and Intel, signed and notarised, macOS 10.15+ |
 

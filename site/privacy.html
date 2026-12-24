@@ -138,8 +138,8 @@
     </header>
 
     <div class="legal">
-      <p data-l="en" class="legal__date">Last updated: 1 December 2026.</p>
-      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 1<sup>er</sup> décembre 2026.</p>
+      <p data-l="en" class="legal__date">Last updated: 24 December 2026.</p>
+      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 24 décembre 2026.</p>
 
       <div data-l="en" class="legal__short">
         <p><strong>In short.</strong></p>
@@ -153,6 +153,7 @@
           <li>Image generation sends an agent's prompt, and the image to edit, through our server to fal, which is told not to store them; our server keeps neither. A share link stores the files you publish until it ends, and anyone with the link can see them.</li>
           <li>Hosted services use a few providers, each listed with what it receives and keeps: Stripe for payments, Groq for dictation, Vast.ai and Cloudflare R2 for Cloud Builds, Hetzner and R2 for hosted nodes, fal for image generation, and R2 again for share links.</li>
           <li>Hangar Mobile from anywhere, when you turn it on, passes your devices' traffic through our server, encrypted end to end: the relay cannot read it, and stores nothing.</li>
+          <li>The iPhone app's notifications, when you turn them on, go through our server and then Apple, encrypted by your computer for your iPhone alone: neither can read them. Our server keeps the address Apple gives your iPhone, without your name or your account.</li>
           <li>Your computers, on by default with a paid plan, shows each of your computers to the others through the same relay: it sees each computer's name and system and when it is connected, passes what one computer says to another encrypted end to end, and keeps none of it. You can turn it off on each computer.</li>
           <li>A bug report, when you send one from the app, carries what you write and, if you leave them ticked, a capture of the window and the app's recent logs, with secrets, other people's email addresses and your folders masked first. It is kept 90 days: <a href="#bug-reports">Bug reports</a>.</li>
           <li>The HangarAI account is how you use the app: you sign in with GitHub. The server stores who signed in, your plan and credits, the computers you signed in on, and, only if you turn the statistics sync on, usage totals per computer, day, model and project name. No limit on computers, and no automated decision about them: an account seen on many computers only raises a flag that a person reads.</li>
@@ -174,6 +175,7 @@
           <li>La génération d’images envoie le prompt d’un agent, et l’image à retoucher, à fal en passant par notre serveur&nbsp;; fal a pour consigne de ne pas les stocker, et notre serveur ne garde ni l’un ni l’autre. Un lien de partage stocke les fichiers que vous publiez jusqu’à son terme, et toute personne qui a le lien peut les voir.</li>
           <li>Les services hébergés font appel à quelques prestataires, chacun listé avec ce qu’il reçoit et ce qu’il garde&nbsp;: Stripe pour les paiements, Groq pour la dictée, Vast.ai et Cloudflare R2 pour Cloud Builds, Hetzner et R2 pour les nœuds hébergés, fal pour la génération d’images, et R2 encore pour les liens de partage.</li>
           <li>Hangar Mobile de partout, quand vous l’activez, fait passer le trafic de vos appareils par notre serveur, chiffré de bout en bout&nbsp;: le relais ne peut pas le lire, et ne stocke rien.</li>
+          <li>Les notifications de l’app iPhone, quand vous les activez, passent par notre serveur puis par Apple, chiffrées par votre ordinateur pour votre iPhone seulement&nbsp;: ni l’un ni l’autre ne peut les lire. Notre serveur garde l’adresse qu’Apple donne à votre iPhone, sans votre nom ni votre compte.</li>
           <li>Tes ordinateurs, activé par défaut avec une offre payante, montre chacun de vos ordinateurs aux autres par le même relais&nbsp;: il voit le nom et le système de chaque ordinateur et quand il est connecté, fait passer ce qu’un ordinateur dit à l’autre chiffré de bout en bout, et n’en garde rien. Vous pouvez le désactiver sur chaque ordinateur.</li>
           <li>Un signalement de bug, quand vous en envoyez un depuis l’app, contient ce que vous écrivez et, si vous les laissez cochés, une capture de la fenêtre et les journaux récents de l’app, les secrets, les adresses e-mail des autres et vos dossiers masqués d’abord. Il est conservé 90 jours&nbsp;: <a href="#bug-reports">Signalements de bugs</a>.</li>
           <li>Le compte HangarAI, c’est ce avec quoi vous utilisez l’app&nbsp;: vous vous connectez avec GitHub. Le serveur stocke qui s’est connecté, votre offre et vos crédits, les ordinateurs où vous vous êtes connecté, et, seulement si vous activez la synchronisation des statistiques, des totaux d’usage par ordinateur, jour, modèle et nom de projet. Pas de limite d’ordinateurs, et aucune décision automatisée à leur sujet&nbsp;: un compte vu sur beaucoup d’ordinateurs lève seulement un signalement qu’une personne lit.</li>
@@ -933,6 +935,43 @@
         Un téléphone appairé par le relais sans Tailscale exécute l’app web Hangar Mobile que sert le serveur&nbsp;:
         le chiffrement protège vos données du relais, mais vous comptez sur le fait que cette app soit celle qui
         est publiée. Pour tenir complètement le serveur à l’écart, appairez par Tailscale.
+      </p>
+
+      <h2 id="iphone-notifications"><span data-l="en">The iPhone app's notifications</span><span data-l="fr">Les notifications de l’app iPhone</span></h2>
+      <p data-l="en">
+        Only once you turn them on, in the app and then in Apple's own question. Your computer writes the
+        notification (who asks, what, in which project) and encrypts it for your iPhone, with a key that
+        never leaves the phone. It passes through our server, then through Apple, which is the only way to
+        ring an iPhone: neither can read it. Both see that a message went to your iPhone, when, and its size.
+      </p>
+      <p data-l="fr">
+        Seulement une fois que vous les activez, dans l’app puis dans la question que pose Apple. Votre
+        ordinateur écrit la notification (qui demande, quoi, dans quel projet) et la chiffre pour votre iPhone,
+        avec une clé qui ne quitte jamais le téléphone. Elle passe par notre serveur, puis par Apple, seul
+        moyen de faire sonner un iPhone&nbsp;: aucun des deux ne peut la lire. Les deux voient qu’un message est
+        parti vers votre iPhone, quand, et sa taille.
+      </p>
+      <p data-l="en">What our server stores, with no account, name or IP address:</p>
+      <p data-l="fr">Ce que notre serveur stocke, sans compte, ni nom, ni adresse IP&nbsp;:</p>
+      <ul data-l="en">
+        <li>The address Apple gives the app on your iPhone (its device token), encrypted; whether the phone is in French; a hash of the secret by which the app makes itself known.</li>
+        <li>For each computer you paired, its public key and the address made for it, encrypted.</li>
+        <li>When your iPhone last opened the app and when it last rang.</li>
+      </ul>
+      <ul data-l="fr">
+        <li>L’adresse qu’Apple donne à l’app sur votre iPhone (son jeton d’appareil), chiffrée&nbsp;; si le téléphone est en français&nbsp;; un hash du secret par lequel l’app se fait reconnaître.</li>
+        <li>Pour chaque ordinateur appairé, sa clé publique et l’adresse créée pour lui, chiffrée.</li>
+        <li>Quand votre iPhone a ouvert l’app pour la dernière fois, et quand il a sonné pour la dernière fois.</li>
+      </ul>
+      <p data-l="en">
+        It never stores a message. When Apple cannot take one at once, it waits, still encrypted, in the
+        server's memory, never on disk. Turning notifications off in the app deletes all of this from our
+        server; so does not opening the app nor being rung for 180 days.
+      </p>
+      <p data-l="fr">
+        Il ne stocke jamais un message. Quand Apple ne peut pas le prendre tout de suite, il attend, toujours
+        chiffré, dans la mémoire du serveur, jamais sur disque. Désactiver les notifications dans l’app supprime
+        tout cela de notre serveur&nbsp;; 180 jours sans ouvrir l’app ni recevoir de notification aussi.
       </p>
 
       <h2 id="your-computers"><span data-l="en">Your computers</span><span data-l="fr">Tes ordinateurs</span></h2>
@@ -1809,7 +1848,7 @@
             <td><span class="subp__k">How long</span>The session, 30 days or until you sign out.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Hosted services</span><span class="subp__for">Dictation, images, share links, Cloud Builds, hosted nodes, the relay, Your computers</span></th>
+            <th scope="row"><span class="subp__name">Hosted services</span><span class="subp__for">Dictation, images, share links, Cloud Builds, hosted nodes, the relay, the iPhone app’s notifications, Your computers</span></th>
             <td><span class="subp__k">Legal basis</span>The contract: the service you start, under the <a href="terms/">HangarAI Cloud terms</a>.</td>
             <td><span class="subp__k">How long</span>As each service’s section above says.</td>
           </tr>
@@ -1886,7 +1925,7 @@
             <td><span class="subp__k">Combien de temps</span>La session, 30 jours ou jusqu’à la déconnexion.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Services hébergés</span><span class="subp__for">Dictée, images, liens de partage, Cloud Builds, nœuds hébergés, le relais, Tes ordinateurs</span></th>
+            <th scope="row"><span class="subp__name">Services hébergés</span><span class="subp__for">Dictée, images, liens de partage, Cloud Builds, nœuds hébergés, le relais, les notifications de l’app iPhone, Tes ordinateurs</span></th>
             <td><span class="subp__k">Base légale</span>Le contrat&nbsp;: le service que vous lancez, selon les <a href="terms/">conditions de HangarAI Cloud</a>.</td>
             <td><span class="subp__k">Combien de temps</span>Comme le dit la section de chaque service ci-dessus.</td>
           </tr>
@@ -1921,13 +1960,13 @@
       <h2 id="recipients"><span data-l="en">Who receives it, and transfers outside the EU</span><span data-l="fr">Qui la reçoit, et les transferts hors de l’UE</span></h2>
       <p data-l="en">
         Only the companies below, each for what its line says. Those that work for us (processors)
-        act on our instructions; Stripe and GitHub act on their own account, under their own
+        act on our instructions; Stripe, GitHub and Apple act on their own account, under their own
         privacy policies. None receives your data to advertise or to sell it. An authority may also
         receive it when the law requires us to hand it over.
       </p>
       <p data-l="fr">
         Seulement les entreprises ci-dessous, chacune pour ce que dit sa ligne. Celles qui travaillent pour nous
-        (sous-traitants) agissent sur nos instructions&nbsp;; Stripe et GitHub agissent pour leur propre compte, selon
+        (sous-traitants) agissent sur nos instructions&nbsp;; Stripe, GitHub et Apple agissent pour leur propre compte, selon
         leurs propres politiques de confidentialité. Aucune ne reçoit vos données pour faire de la publicité ni pour
         les vendre. Une autorité peut aussi les recevoir quand la loi nous oblige à les lui transmettre.
       </p>
@@ -1975,6 +2014,11 @@
             <th scope="row"><span class="subp__name">Hetzner Online GmbH</span><span class="subp__for">Hosted nodes’ servers (processor)</span></th>
             <td><span class="subp__k">Where</span>Germany, Finland</td>
             <td><span class="subp__k">Transfer outside the EU</span>None.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Rings your iPhone, only if you turn the iPhone app’s notifications on (on its own account)</span></th>
+            <td><span class="subp__k">Where</span>Ireland (Apple Distribution International Limited) and the United States (Apple Inc.)</td>
+            <td><span class="subp__k">Transfer outside the EU</span>Apple receives the address it gave your iPhone and a message it cannot read, with nothing that says who you are. What it does with them is in <a href="https://www.apple.com/legal/privacy/">its privacy policy</a>.</td>
           </tr>
           <tr>
             <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">Signing in to the HangarAI account, downloading the app, serving the live data file (on its own account)</span></th>
@@ -2032,6 +2076,11 @@
             <th scope="row"><span class="subp__name">Hetzner Online GmbH</span><span class="subp__for">Les serveurs des nœuds hébergés (sous-traitant)</span></th>
             <td><span class="subp__k">Où</span>Allemagne, Finlande</td>
             <td><span class="subp__k">Transfert hors de l’UE</span>Aucun.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Fait sonner votre iPhone, seulement si vous activez les notifications de l’app iPhone (pour son propre compte)</span></th>
+            <td><span class="subp__k">Où</span>Irlande (Apple Distribution International Limited) et États-Unis (Apple Inc.)</td>
+            <td><span class="subp__k">Transfert hors de l’UE</span>Apple reçoit l’adresse qu’elle a donnée à votre iPhone et un message qu’elle ne peut pas lire, sans rien qui dise qui vous êtes. Ce qu’elle en fait est dans <a href="https://www.apple.com/legal/privacy/">sa politique de confidentialité</a>.</td>
           </tr>
           <tr>
             <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">La connexion au compte HangarAI, le téléchargement de l’app, le service du fichier de données en direct (pour son propre compte)</span></th>
