@@ -21,8 +21,9 @@ images a Codex agent makes. When the agent asks you something, each question sho
 options as large buttons, and a **Terminal** button still shows any pane's raw screen. Shells
 keep the terminal view.
 
-Hangar serves a web app that you can add to your phone's Home Screen. The native iPhone
-and Android apps use the same pairing. Connect through your own Tailscale network or use
+Hangar serves a web app that you can add to your phone's Home Screen. The native apps use
+the same pairing: **[iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ)** (open the
+link on the iPhone) and **[Android](https://hangarai.dev/mobile/)**. Connect through your own Tailscale network or use
 [HangarAI's relay](#from-anywhere-without-tailscale).
 
 **Attach a photo or file.** In an agent's chat or console, tap the paperclip on iPhone

@@ -14,7 +14,7 @@
 
 - [HangarAI](https://hangarai.dev/): HangarAI turns the AIs you already have, Claude, Codex (beta), Antigravity (beta) and OpenCode, into one team on your computer. You say what you want once, they handle it together: the work is tested, goes on while you sleep, and asks you on your phone when it needs you. Windows, Mac and Linux, free for 14 days.
 - [Pricing](https://hangarai.dev/pricing/): HangarAI's pricing: a 14-day free trial with no card, HangarAI Pro at €20 a month or €192 a year, HangarAI Max at €39 a month or €374 a year, and credits for what runs on our servers.
-- [Hangar Mobile](https://hangarai.dev/mobile/): Download HangarAI Mobile for iOS or Android and pair your phone with your computer.
+- [Hangar Mobile](https://hangarai.dev/mobile/): HangarAI on your phone: the iPhone app on TestFlight, the Android app to download, and how to pair them with your computer.
 
 ## Optional
 

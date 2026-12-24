@@ -50,7 +50,6 @@ Lance une commande avec [`commands.executeNative`](https://hangarai.dev/docs/fr/
 | `chat.focus` | Chat: focus the composer |
 | `chat.jump` | Chat: jump to latest |
 | `chat.details` | Chat: show or hide the tools’ details |
-| `chat.replay` | Chat: replay the conversation |
 | `board.open` | Board |
 | `board.create-task` | New task |
 | `board.open-git` | Git |

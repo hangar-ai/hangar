@@ -61,7 +61,8 @@ start. Then make a workspace (`Ctrl`/`Cmd`+`Shift`+`N`), and say what you want.
 - **Checked, then landed.** Your check runs on every delivery, a reviewer agent reads the risky ones,
   and it lands on your computer.
 - **On your phone.** Read, answer, allow, save what they made, through your own network or an
-  end-to-end encrypted relay. [Hangar Mobile](docs/guide/mobile.md)
+  end-to-end encrypted relay. [iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ) ·
+  [Android](https://hangarai.dev/mobile/) · [How it works](docs/guide/mobile.md)
 - **From another computer.** On the sofa with the laptop, you drive the big one in the office.
   [Your computers](docs/guide/computers.md)
 - **Several accounts.** When one gets close to its limit, the next piece of work starts on the one
