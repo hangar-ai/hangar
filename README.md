@@ -1,80 +1,85 @@
 <p align="center">
-  <img src="assets/logo.png" alt="HangarAI logo" width="88" height="88">
-</p>
-
-<h1 align="center">HangarAI</h1>
-
-<p align="center">
-  <b>Run a team of coding agents in one native window, and steer them from your phone.</b><br>
-  <sub>Claude Code, Codex (beta), Antigravity (beta) and OpenCode, side by side. Any one is enough.</sub>
+  <a href="https://hangarai.dev"><img src="docs/images/readme/hero.webp" width="100%" alt="HangarAI. Stop juggling your AIs. HangarAI turns the AIs you already have into one team, on your computer. Around the words, a dozen dim windows, each with an AI waiting, failing or undoing the others' work."></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hangar-ai/hangar/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/hangar-ai/hangar?style=flat-square"></a>
-  <img alt="Platforms: Windows, macOS, Linux" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-informational?style=flat-square">
-</p>
-
-<p align="center">
-  <a href="#install">Download</a> ·
-  <a href="docs/guide/README.md">Guide</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://hangarai.dev">Website</a> ·
+  <a href="#download"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="https://hangarai.dev">Website</a> &nbsp;·&nbsp;
+  <a href="docs/guide/README.md">Guide</a> &nbsp;·&nbsp;
+  <a href="https://hangarai.dev/docs/">Make a kit</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">What's new</a> &nbsp;·&nbsp;
   <a href="https://discord.gg/hangarai">Discord</a>
 </p>
 
-![The chat view of a Recipes workspace: you talk to Iris, the orchestrator, who split the app into four board tasks and started workers; the side panel shows each task's progress, and the inspector shows Iris's session and context use.](docs/images/chat-view.png)
+You already have Claude Code, Codex (beta), Antigravity (beta) or OpenCode. HangarAI makes them one
+team, on your computer and on your accounts. You say what you want once; they share the work, test
+it, carry on while you sleep, and ask you on your phone when it is yours to decide. Any one of them
+is enough to start.
 
-HangarAI is a native desktop app (Rust, no Electron) that runs the coding agents already on
-your machine — Claude Code, Codex (beta), Antigravity (beta) and OpenCode, any one or several — as many
-sessions as you need, with a shared board, a shared memory and an orchestrator. No usage telemetry; the
-HangarAI account and what it sends are described on the
-[privacy page](https://hangarai.dev/privacy.html).
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/once.webp" width="100%" alt="You say it once. A conversation with Ava: “Let my customers pay in one tap, and email them the receipt.” Four agents share the work."></td>
+    <td width="50%"><img src="docs/images/readme/asks.webp" width="100%" alt="The question comes to you. On a phone, Ava asks: “Do you ship outside Europe?”, with two answers to tap."></td>
+  </tr>
+  <tr>
+    <td valign="top">One agent plans and hands out the parts. Each works in its own copy of the project, so nobody undoes anyone else's work.</td>
+    <td valign="top">Questions, permissions, finished work waiting for your go: one list, for all your projects, on your computer and on your phone.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/night.webp" width="100%" alt="Go to sleep. It keeps going. The morning report: three things ready, one waits for you."></td>
+    <td width="50%"><img src="docs/images/readme/ready.webp" width="100%" alt="It's ready. The finished payment page of the example shop, on a phone."></td>
+  </tr>
+  <tr>
+    <td valign="top">Leave what you want done and a budget. In the morning, one report: what is ready, what waits for you, what it cost.</td>
+    <td valign="top">Your project's own tests run on what the team brings back. What fails goes back to whoever did it. HangarAI never pushes for you.</td>
+  </tr>
+</table>
 
-This repository holds HangarAI's releases, its user guide, its website and its issue
-tracker. The source code is not public.
+## Download
 
-## What it does
+| | |
+|---|---|
+| **Windows** | [**HangarAI-Setup.exe**](https://github.com/hangar-ai/hangar/releases/latest/download/HangarAI-Setup.exe) · one small file, nothing to choose, no administrator password |
+| **Linux** | [**AppImage**](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_amd64.AppImage) · [.deb](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_amd64.deb) · [.rpm](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_x86_64.rpm) · x86-64, distributions from 2022 on |
+| **Mac** | [**.dmg**](https://github.com/hangar-ai/hangar/releases/download/v3.3.1/Hangar.AI_3.3.1_aarch64.dmg) · Apple Silicon, macOS 11 or later · 3.3.1 is the latest version on the Mac for now |
 
-- 🖥️ **Many agents, one window.** See which agents are working, waiting for you or done.
-  Each workspace holds up to 40 panes by default (terminals and views combined).
-  You can raise the limit to 100 in orchestration settings.
-  Layout presets arrange up to 16 terminals. Beyond 16 panes, Hangar checks free memory
-  and CPU load before opening another local pane.
-- 📋 **A shared board and memory over MCP.** Agents claim tasks atomically, leave notes,
-  and record what the next session should know.
-- 🧭 **Orchestrator and workers, of any agent.** One agent plans, Claude Code, Codex,
-  Antigravity or OpenCode; workers, of the same agent or another, each get a git worktree and a branch. Every
-  delivery is merged in a scratch worktree, run through your check command, read by a
-  reviewer agent, then landed locally. Hangar never pushes.
-- 🤝 **Delegate.** An agent hands a sub-task to the other one — a review, a question about
-  the repository, a set of images — and gets the result back, with no board task.
-- 🎨 **Images from Codex.** What a Codex session draws shows in the chat, on your phone and
-  on Discord; a Claude Code orchestrator can ask Codex for images and use the files.
-- 📱 **Hangar Mobile.** See what waits for you, answer your agents' questions with a tap,
-  allow or deny permissions — over Tailscale or HangarAI's end-to-end encrypted relay.
-  Sign in on any plan, including Free, to use the relay, **Your computers** and
-  optional statistics sync without spending credits.
-- 🧩 **Kits and previews.** Kits add skills, MCP servers and tabs of their own; agents show
-  you images, code, Markdown, PDFs, web pages, video and 3D models beside their terminal.
-  Write your own, or have an agent write it: [the documentation of kits](https://hangarai.dev/docs/).
-- ☁️ **Cloud Builds.** A check or a build on a 32-thread machine rented for you alone, then
-  destroyed: from the palette, from a terminal (`hangar-ai cloud run`), or every delivery's
-  check. Paid with your credits at the machine's rate, shown before it starts; Pro runs 3 at
-  once, Max 5, first in the queue.
-- 🖼️ **Image generation.** Claude Code and Codex draw or edit an image for you, from a quick
-  draft to the best quality, paid with your credits; it opens beside the terminal.
-- 🔗 **Share links.** You or an agent publish a page, a PDF, an image or a 3D model at
-  hangarai.dev for 30 days, from its pane, with a code to open it on a phone.
-- 🎙️ **Dictation.** Hold a key and speak. It is hosted, paid with your HangarAI credits: the
-  audio goes to HangarAI's server, then to Groq to be transcribed, and is not stored.
+After that, HangarAI updates itself in one click. It is free for 14 days, no card asked, then 20 €
+a month (Pro) or 39 € (Max), VAT included: [what each plan has](https://hangarai.dev/pricing/). Your
+AIs stay on your own plans or API keys. Installs of 2.5.1 and earlier keep HangarAI for free.
 
-More: [features](docs/guide/features.md) · [cloud features by plan](docs/guide/features.md#hangarai-cloud) ·
-[orchestration](docs/guide/orchestration.md) ·
-[Codex (beta)](docs/guide/codex.md) · [Antigravity (beta)](docs/guide/antigravity.md) ·
-[OpenCode](docs/guide/opencode.md) ·
-[MCP tools](docs/guide/mcp.md) · [privacy](docs/guide/privacy.md)
+It needs one of [Claude Code](https://code.claude.com/docs/en/overview),
+[Codex](https://developers.openai.com/codex), [Antigravity CLI](https://antigravity.google/docs/cli/)
+or [OpenCode](https://opencode.ai), signed in; HangarAI installs any of them for you at its first
+start. Then make a workspace (`Ctrl`/`Cmd`+`Shift`+`N`), and say what you want.
+[Install guide](docs/guide/install.md).
 
-## Claude Code, Codex, Antigravity and OpenCode
+## Everything it does
+
+- **A team, of any agent.** An orchestrator and its workers, each with its own git worktree and
+  branch; up to 40 at once per project, 100 if you raise it. [Orchestration](docs/guide/orchestration.md)
+- **A shared board and memory.** What one learns, the others know. [MCP tools](docs/guide/mcp.md)
+- **Checked, then landed.** Your check runs on every delivery, a reviewer agent reads the risky ones,
+  and it lands on your computer.
+- **On your phone.** Read, answer, allow, save what they made, through your own network or an
+  end-to-end encrypted relay. [Hangar Mobile](docs/guide/mobile.md)
+- **From another computer.** On the sofa with the laptop, you drive the big one in the office.
+  [Your computers](docs/guide/computers.md)
+- **Several accounts.** When one gets close to its limit, the next piece of work starts on the one
+  with the most room.
+- **See it, right there.** A page, an image, a PDF, a video or a 3D model opens beside the
+  conversation.
+- **A bigger machine.** A check or a build on a machine rented for you alone, then destroyed. Paid
+  with your credits; the rate shows before it starts. [HangarAI Cloud](docs/guide/features.md#hangarai-cloud)
+- **Images, share links, dictation.** Draw an image, publish a page for 30 days, hold a key and
+  speak.
+- **Kits.** Tabs, skills and tools for what you do. [The kits](https://github.com/hangar-ai), and
+  [how to write yours](https://hangarai.dev/docs/), or have an agent write it.
+
+It is a native app, in Rust, with no usage telemetry: [what leaves your computer](docs/guide/privacy.md).
+
+<details>
+<summary><b>What works with which agent</b></summary>
+<br>
 
 Hangar asks each agent what it can do, never which agent it is, so every feature works with
 any one alone, and says so where one does less:
@@ -122,40 +127,18 @@ reconfigures; Windows panes run without Hangar attached
 ([what it does and does not do](docs/guide/opencode.md)). Something wrong in an OpenCode pane?
 Use the [OpenCode bug form](https://github.com/hangar-ai/hangar/issues/new?template=opencode-bug.yml).
 
-## Install
-
-Grab the file for your system from the
-**[latest release](https://github.com/hangar-ai/hangar/releases/latest)** (under
-**Assets**). After that, HangarAI updates itself in one click.
-
-| System | File |
-|---|---|
-| Windows (x64) | [`HangarAI-Setup.exe`](https://github.com/hangar-ai/hangar/releases/latest/download/HangarAI-Setup.exe) — one small file that fetches and installs HangarAI, no admin rights |
-| Linux (x86_64) | `.AppImage` (glibc 2.35+, `chmod +x` it), `.deb` or `.rpm` |
-| macOS | `Hangar.AI_<version>_universal.dmg` — Apple Silicon and Intel, signed and notarised, macOS 10.15+ |
-
-HangarAI starts with a 14-day free trial, no card asked. Then **HangarAI Pro**, 20 € a month or
-192 € a year, or **HangarAI Max**, 39 € a month or 374 € a year, for more than three times the
-credits of the hosted features; VAT included, see the
-[pricing](https://hangarai.dev/pricing/). Installs of 2.5.1 and earlier keep HangarAI for free.
-
-You also need [Claude Code](https://code.claude.com/docs/en/overview),
-[Codex](https://developers.openai.com/codex) or
-[Antigravity CLI](https://antigravity.google/docs/cli/),
-[OpenCode](https://opencode.ai) installed and signed in (HangarAI's
-first-run sheet installs any of them for you). Then create a workspace (`Ctrl`/`Cmd`+`Shift`+`N`): it
-starts with one agent pane, its orchestrator. Tell it what you want built.
-
-More: [install guide](docs/guide/install.md) · [Hangar Mobile](docs/guide/mobile.md) ·
-[changelog](CHANGELOG.md).
+</details>
 
 ## Bugs and ideas
 
-[Open an issue](https://github.com/hangar-ai/hangar/issues/new/choose) — there is a form for
-bugs, one for Codex (beta), one for OpenCode and one for ideas — or come to
-[Discord](https://discord.gg/hangarai). Security issues: [SECURITY.md](SECURITY.md).
+[Open an issue](https://github.com/hangar-ai/hangar/issues/new/choose): there is a form for bugs, one
+for each agent and one for ideas. Or come to [Discord](https://discord.gg/hangarai). Security
+issues: [SECURITY.md](SECURITY.md). Logo, colours and pictures: [brand.hangarai.dev](https://brand.hangarai.dev).
 
-## 💝 Contributors
+This repository holds HangarAI's releases, its guide, its website and its issue tracker. The source
+code is not public.
+
+## Contributors
 
 <table>
   <tr>
