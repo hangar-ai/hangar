@@ -161,10 +161,7 @@
 }
 
 .rf-hero__num--soft {
-  background: linear-gradient(100deg, var(--fg-hi) 30%, var(--accent-hi));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg-hi);
 }
 
 .rf-hero__per {

@@ -1,5 +1,7 @@
 // node --test site/tests/*.test.mjs   (Node + google-chrome or $CHROME, no server)
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import test from "node:test";
 import { browser } from "./chrome.mjs";
@@ -17,6 +19,17 @@ test("Public index pages have both languages (the standalone replay uses JS)", (
     assert.ok(count("en") > 0, path);
     assert.equal(count("fr"), count("en"), path);
   }
+});
+
+test("Every page holds the parts, the header, the footer and the stamps of today", () => {
+  const script = new URL("../../scripts/site-assemble.mjs", import.meta.url);
+  assert.match(execFileSync("node", [script.pathname, "--check"], { encoding: "utf8" }), /^in step/m);
+});
+
+test("The share page's one inline script is the one its policy lets run", () => {
+  const [, script] = read("s/index.html").match(/<script>([^]*?)<\/script>/);
+  const hash = createHash("sha256").update(script).digest("base64");
+  assert.ok(read("../sws.toml").includes(`'sha256-${hash}'`));
 });
 
 test("R33-08 both storage tables cover production keys", () => {
@@ -95,6 +108,20 @@ test("Offline site", async (t) => {
     ];
     const file = new URL(path, root);
     if (type && file.href.startsWith(root.href) && existsSync(file)) return [type, readFileSync(file)];
+  });
+
+  await t.test("Home: prices by the month or the year, one question open from a link, both languages", async () => {
+    await visit("/?lang=fr#faq-codex");
+    await until("document.querySelector('#faq-codex').open");
+    const shown = `[...document.querySelectorAll('.plan__amount')].filter(e => e.offsetWidth).map(e => e.innerText.replace(/\\s/g, ''))`;
+    assert.deepEqual(await run(shown), ["0€", "20€", "39€"]);
+    await run("document.querySelector('.period button:last-child').click()");
+    assert.deepEqual(await run(shown), ["0€", "192€", "374€"]);
+    assert.equal(await run("document.documentElement.lang"), "fr");
+    await run("HangarLang.set('en')");
+    assert.deepEqual(await run(shown), ["€0", "€192", "€374"]);
+    assert.equal(await run("document.querySelectorAll('h1').length"), 1);
+    assert.equal(await run("document.documentElement.scrollWidth <= innerWidth"), true);
   });
 
   await t.test("R33-01 checkout actions and organization field respect hidden", async () => {

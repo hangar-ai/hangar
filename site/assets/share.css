@@ -40,8 +40,8 @@
 /* The viewer's bar has no sheet to take the language on a phone: it stays
    in the bar, the one control there. */
 @media (max-width: 959px) {
-  .share-bar__end > .lang {
-    display: block;
+  .bar .share-bar__end > .bar__lang {
+    display: inline-flex;
   }
 }
 

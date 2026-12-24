@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Made by scripts/site-docs/build.mjs. Change its source, not this file. -->
-<html lang="en" data-theme="auto">
+<html lang="en" data-theme="studio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,9 +9,8 @@
 <link rel="canonical" href="https://hangarai.dev/docs/reference/native/">
 <link rel="alternate" type="text/markdown" hreflang="en" href="../../reference/native.md">
 <link rel="alternate" type="text/markdown" hreflang="fr" href="../../fr/reference/native.md">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f0f0f0" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="../../../favicon.ico" sizes="48x48">
 <link rel="icon" href="../../../logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
@@ -20,19 +19,19 @@
 <meta property="og:url" content="https://hangarai.dev/docs/reference/native/">
 <meta property="og:title" content="Native commands, views and tools: HangarAI docs">
 <meta property="og:description" content="The IDs of Hangar’s own commands, views and MCP tools, to run, replace, wrap or hide them.">
-<meta property="og:image" content="https://hangarai.dev/og.png?v=0e19edd1ad">
+<meta property="og:image" content="https://hangarai.dev/og.png?v=19849f5194">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../../../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../../styles.css?v=69e314f7b6">
+<link rel="stylesheet" href="../../../styles.css?v=1c07fdf71c">
+<link rel="stylesheet" href="../../../assets/shell.css?v=6e241ad2be">
 <link rel="stylesheet" href="../../../assets/pages.css?v=0d57a0eef6">
 <link rel="stylesheet" href="../../../docs/docs.css?v=b8df0c56f6">
 <script>
 (function (r) {
   r.classList.add('js');
-  // The header before the first paint: the announcement already dismissed, and
+  // The header before the first paint:
   // "Account" rather than "Sign in" where the account was opened before.
   try {
-    r.setAttribute('data-announce-seen', localStorage.getItem('hangar.announce') || '');
     if (localStorage.getItem('hangar.account.seen') === '1') r.classList.add('signed');
   } catch (e) {}
   // The language before the first paint (assets/lang.js wires the switch).
@@ -54,114 +53,36 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
 
 <!-- site header: the same on every page (assets/nav.js wires it) -->
-<div class="announce" id="announce" data-id="3.4.0">
-  <div class="announce__in">
-    <a class="announce__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md#340---2026-12-10">
-      <span class="announce__tag"><span data-l="en">New</span><span data-l="fr">Nouveau</span></span>
-      <span class="announce__text"><b>HangarAI 3.4</b><span class="announce__rest"> — <span data-l="en">Opt-in Hangar V4 Preview: native GPUI app, bundled Hangar Harness &amp; V4 orchestration</span><span data-l="fr">Aperçu Hangar V4 en opt-in&nbsp;: app native GPUI, Hangar Harness inclus et orchestration V4</span></span></span>
-      <span class="announce__more"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></span>
-    </a>
-    <button type="button" class="announce__x" aria-label="Dismiss" data-fr="Masquer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
-  </div>
-</div>
 <header class="bar" id="bar">
   <div class="bar__in">
-    <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
-      <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
-        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
-        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
-        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
-      </svg>
-      <span class="brand__name">HangarAI</span>
-    </a>
-
-    <nav class="nav" aria-label="Main" data-fr="Principal">
-      <ul class="nav__list">
-        <li class="nav__item nav__item--menu">
-          <a class="nav__link nav__trigger" href="../../../#how" aria-expanded="false" aria-controls="menu-product"><span data-l="en">Product</span><span data-l="fr">Produit</span><svg class="nav__chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"></path></svg></a>
-          <div class="menu" id="menu-product">
-            <ul class="menu__grid">
-              <li><a class="menu__item" href="../../../#how" data-spy="how">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></span><span class="menu__desc"><span data-l="en">Say the objective. The team does the rest.</span><span data-l="fr">Donne l’objectif. L’équipe fait le reste.</span></span></span>
-              </a></li>
-              <li><a class="menu__item" href="../../../#team" data-spy="team">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">A team, not a chatbot</span><span data-l="fr">Une équipe, pas un chatbot</span></span><span class="menu__desc"><span data-l="en">Claude Code, Codex, OpenCode and Antigravity, up to 40 at once.</span><span data-l="fr">Claude Code, Codex, OpenCode et Antigravity, jusqu’à 40 à la fois.</span></span></span>
-              </a></li>
-              <li><a class="menu__item" href="../../../#land" data-spy="land">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">Lands fast, and safe</span><span data-l="fr">Fusionné vite, sans casse</span></span><span class="menu__desc"><span data-l="en">Checked before it lands, kept on your computer.</span><span data-l="fr">Vérifié avant d’arriver, gardé sur ton ordinateur.</span></span></span>
-              </a></li>
-              <li><a class="menu__item" href="../../../#night" data-spy="night">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">Works while you sleep</span><span data-l="fr">Avance pendant que tu dors</span></span><span class="menu__desc"><span data-l="en">A report in the morning, computer on or off.</span><span data-l="fr">Un rapport au réveil, ordinateur allumé ou éteint.</span></span></span>
-              </a></li>
-              <li><a class="menu__item" href="../../../#cloud" data-spy="cloud">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">Cloud power</span><span data-l="fr">La puissance du cloud</span></span><span class="menu__desc"><span data-l="en">CPU or GPU machines, by the second.</span><span data-l="fr">Des machines CPU ou GPU, à la seconde.</span></span></span>
-              </a></li>
-              <li><a class="menu__item" href="../../../#control" data-spy="control">
-                <span class="menu__icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span>
-                <span><span class="menu__title"><span data-l="en">You stay in control</span><span data-l="fr">Tu gardes la main</span></span><span class="menu__desc"><span data-l="en">Needs you, budgets, Hangar Mobile.</span><span data-l="fr">Besoin de toi, budgets, Hangar Mobile.</span></span></span>
-              </a></li>
-            </ul>
-            <p class="menu__foot">
-              <a href="../../../#features"><span data-l="en">Also in the box</span><span data-l="fr">Et aussi</span></a>
-              <a href="../../../#faq">Questions</a>
-              <a class="menu__get" href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg></a>
-            </p>
-          </div>
-        </li>
-        <li><a class="nav__link" href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
-        <li><a class="nav__link" href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
-        <li><a class="nav__link" href="../../../docs/" aria-current="true">Docs</a></li>
-        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
-        <li><a class="nav__link" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg class="nav__ext" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 7.5 2.5M3.5 2.5h4v4"></path></svg></a></li>
-      </ul>
+    <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil"><svg class="brand__mark" viewBox="200 200 624 624" aria-hidden="true"><path d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/></svg><span class="brand__name">HangarAI</span></a>
+    <nav class="bar__nav" aria-label="Main" data-fr="Principal">
+      <a class="bar__link bar__features" href="../../../features/"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a>
+      <a class="bar__link" href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a>
+      <a class="bar__link" href="../../../docs/" aria-current="true">Docs</a>
     </nav>
-
     <div class="bar__end">
-      <div class="lang">
-        <button type="button" class="nav__link lang__btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-fr="Langue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z"></path></svg><span data-l="en">EN</span><span data-l="fr">FR</span></button>
-        <div class="lang__menu" id="lang-menu" role="group" aria-label="Language" data-fr="Langue">
-          <button type="button" class="lang__opt" data-set-lang="en" lang="en" aria-pressed="true">English<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
-          <button type="button" class="lang__opt" data-set-lang="fr" lang="fr" aria-pressed="false">Français<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
-        </div>
-      </div>
-      <a class="nav__link bar__signin" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
-      <a class="btn btn--primary btn--sm bar__cta" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
-      <a class="bar__menu" href="#site-map" role="button" aria-controls="sheet" aria-expanded="false" aria-label="Menu"><i></i><i></i></a>
+      <button type="button" class="bar__link bar__lang js-only" data-l="en" data-set-lang="fr" lang="fr">Français</button><button type="button" class="bar__link bar__lang js-only" data-l="fr" data-set-lang="en" lang="en">English</button>
+      <a class="bar__link bar__sign" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+      <a class="go go--trial go--sm" href="../../../#download"><span data-l="en">Try it free</span><span data-l="fr">Essai gratuit</span></a>
+      <a class="bar__menu" href="#site-map" role="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-fr="Menu"><i></i><i></i></a>
     </div>
   </div>
 </header>
-
 <div class="sheet" id="sheet" hidden>
-  <nav class="sheet__nav" aria-label="Main" data-fr="Principal">
-    <p class="sheet__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></p>
-    <ul class="sheet__grid">
-        <li><a href="../../../#how" data-spy="how"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="5" r="2.5"></circle><circle cx="18.5" cy="12" r="2.5"></circle><circle cx="18.5" cy="19" r="2.5"></circle><path d="M8 12h8M7.6 10.7l8.8-4.4M7.6 13.3l8.8 4.4"></path></svg></span><span data-l="en">How it works</span><span data-l="fr">Comment ça marche</span></a></li>
-        <li><a href="../../../#team" data-spy="team"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.2 19.5a5.8 5.8 0 0 1 11.6 0"></path><circle cx="17.2" cy="9" r="2.4"></circle><path d="M16.2 14.1a4.6 4.6 0 0 1 5 4.6"></path></svg></span><span data-l="en">The team</span><span data-l="fr">L’équipe</span></a></li>
-        <li><a href="../../../#land" data-spy="land"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5.5" r="2.2"></circle><circle cx="6" cy="18.5" r="2.2"></circle><circle cx="18" cy="12" r="2.2"></circle><path d="M6 7.7v8.6M7.6 7.1c1.5 3 4.3 4.7 8.2 4.9"></path></svg></span><span data-l="en">Landing</span><span data-l="fr">La fusion</span></a></li>
-        <li><a href="../../../#night" data-spy="night"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z"></path></svg></span><span data-l="en">Night shift</span><span data-l="fr">Mode nuit</span></a></li>
-        <li><a href="../../../#cloud" data-spy="cloud"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 18.5h10.3a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.6 9.3a4.6 4.6 0 0 0 .6 9.2Z"></path></svg></span>Cloud Builds</a></li>
-        <li><a href="../../../#control" data-spy="control"><span class="menu__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 21V4.5"></path><path d="M5.5 4.5h11.8l-2.3 4 2.3 4H5.5"></path></svg></span><span data-l="en">In control</span><span data-l="fr">Tu gardes la main</span></a></li>
+  <nav aria-label="Menu" data-fr="Menu">
+    <ul>
+      <li><a href="../../../features/"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+      <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+      <li><a href="../../../docs/" aria-current="true">Docs</a></li>
+      <li><a href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+      <li><a href="../../../#faq">Questions</a></li>
     </ul>
   </nav>
-  <ul class="sheet__list">
-    <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
-    <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
-    <li><a href="../../../docs/" aria-current="true">Docs<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
-    <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
-    <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"></path></svg></a></li>
-  </ul>
   <div class="sheet__end">
-    <div class="sheet__lang"><span data-l="en">Language</span><span data-l="fr">Langue</span><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
-        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
-      </div></div>
-    <a class="btn" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
-    <a class="btn btn--primary" href="../../../#download"><span data-l="en">Start free trial</span><span data-l="fr">Essai gratuit</span></a>
+    <div class="seg" role="group" aria-label="Language" data-fr="Langue"><button type="button" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div>
+    <a class="go" href="../../../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+    <a class="go go--trial" href="../../../#download"><span data-l="en">Try it free</span><span data-l="fr">Essai gratuit</span></a>
   </div>
 </div>
 <!-- /site header -->
@@ -674,56 +595,41 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 </dialog>
 
 <footer class="foot" id="site-map">
-  <div class="wrap foot__in">
-    <div class="foot__top">
-      <div class="foot__brand">
-        <a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
-          <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
-        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
-        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
-        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
-      </svg>
-          <span class="brand__name">HangarAI</span>
-        </a>
-        <p class="foot__tag"><span data-l="en">A team of coding agents, in one native window. Local first: usage statistics only if you turn them on.</span><span data-l="fr">Une équipe d’agents de code, dans une seule fenêtre native. En local d’abord : statistiques d’usage seulement si tu les actives.</span></p>
-        <div class="foot__social">
-          <a href="https://github.com/hangar-ai/hangar" aria-label="HangarAI on GitHub" data-fr="HangarAI sur GitHub"><svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"></path></svg></a>
-          <a href="https://discord.gg/hangarai" aria-label="HangarAI on Discord" data-fr="HangarAI sur Discord"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.37-.44.86-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.64-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .04-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42s.96-2.42 2.16-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42s.95-2.42 2.15-2.42c1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"></path></svg></a>
-        </div>
-      </div>
-      <nav class="foot__cols" aria-label="Site map" data-fr="Plan du site">
-      <div class="foot__col">
-        <h2 class="foot__h"><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
+  <div class="foot__in">
+    <nav class="foot__top" aria-label="Site map" data-fr="Plan du site">
+      <div class="foot__brand"><a class="brand" href="../../../" aria-label="HangarAI, home" data-fr="HangarAI, accueil"><svg class="brand__mark" viewBox="200 200 624 624" aria-hidden="true"><path d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/></svg><span>HangarAI</span></a></div>
+      <div>
+        <h2><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
         <ul>
-          <li><a href="../../../#how"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+          <li><a href="../../../features/"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
           <li><a href="../../../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
           <li><a href="../../../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
-          <li><a href="../../../#control">Hangar Mobile</a></li>
-          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">Changelog</span><span data-l="fr">Nouveautés</span></a></li>
+          <li><a href="../../../mobile/">Hangar Mobile</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span></a></li>
         </ul>
       </div>
-      <div class="foot__col">
-        <h2 class="foot__h"><span data-l="en">Resources</span><span data-l="fr">Ressources</span></h2>
+      <div>
+        <h2><span data-l="en">Help</span><span data-l="fr">Aide</span></h2>
         <ul>
           <li><a href="../../../docs/" aria-current="true">Docs</a></li>
           <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide</a></li>
           <li><a href="../../../#faq">Questions</a></li>
-          <li><a href="https://github.com/hangar-ai/hangar/releases"><span data-l="en">Releases</span><span data-l="fr">Versions</span></a></li>
-          <li><a href="https://discord.gg/hangarai"><span data-l="en">Discord community</span><span data-l="fr">Communauté Discord</span></a></li>
+          <li><a href="https://discord.gg/hangarai">Discord</a></li>
           <li><a href="https://github.com/hangar-ai/hangar/issues"><span data-l="en">Report a bug</span><span data-l="fr">Signaler un bug</span></a></li>
         </ul>
       </div>
-      <div class="foot__col">
-        <h2 class="foot__h"><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
+      <div>
+        <h2><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
         <ul>
           <li><a href="../../../account/"><span data-l="en">Account</span><span data-l="fr">Compte</span></a></li>
           <li><a href="../../../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
           <li><a href="mailto:contact@hangarai.dev">Contact</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar">GitHub</a></li>
           <li><a href="https://github.com/simnJS"><span data-l="en">Made by simnJS</span><span data-l="fr">Fait par simnJS</span></a></li>
         </ul>
       </div>
-      <div class="foot__col">
-        <h2 class="foot__h"><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
+      <div>
+        <h2><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
         <ul>
           <li><a href="../../../legal/notice.html"><span data-l="en">Legal notice</span><span data-l="fr">Mentions légales</span></a></li>
           <li><a href="../../../legal/terms-app.html"><span data-l="en">App terms</span><span data-l="fr">Conditions de l’app</span></a></li>
@@ -733,22 +639,18 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
           <li><a href="https://github.com/hangar-ai/hangar/blob/main/LICENSE"><span data-l="en">License</span><span data-l="fr">Licence</span></a></li>
         </ul>
       </div>
-      </nav>
-    </div>
+    </nav>
     <div class="foot__base">
       <p><span>© 2026 HangarAI</span><span><span data-l="en">Payments by</span><span data-l="fr">Paiements par</span> <a href="https://stripe.com">Stripe</a></span></p>
-      <div class="foot__end"><div class="lang-seg" role="group" aria-label="Language" data-fr="Langue">
-        <button type="button" class="lang-seg__btn" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
-        <button type="button" class="lang-seg__btn" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
-      </div></div>
+      <div class="seg js-only" role="group" aria-label="Language" data-fr="Langue"><button type="button" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div>
     </div>
   </div>
 </footer>
 <!-- /site footer -->
 
-<script src="../../../main.js?v=a849d1e48d" defer></script>
-<script src="../../../assets/lang.js?v=a961f665bf" defer></script>
-<script src="../../../assets/nav.js?v=a2538a43ce" defer></script>
+<script src="../../../main.js?v=23b3437fdf" defer></script>
+<script src="../../../assets/lang.js?v=ef03041eff" defer></script>
+<script src="../../../assets/nav.js?v=6c6e072882" defer></script>
 <script src="../../../docs/docs.js?v=4e6dd1c93f" defer></script>
 </body>
 </html>

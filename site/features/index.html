@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-fr="HangarAI : tout ce qu’il sait faire">HangarAI: everything it does</title>
+<meta name="description" content="The 36 features of HangarAI, one sentence each, with their limits and their documentation: a team of AIs in one conversation, tests, the night shift, your phone, several accounts, images, bigger machines." data-fr="Les 36 fonctionnalités de HangarAI, une phrase chacune, avec leurs limites et leur documentation : une équipe d’IA dans une seule conversation, les tests, le mode nuit, ton téléphone, plusieurs comptes, des images, de plus grosses machines.">
+<link rel="canonical" href="https://hangarai.dev/features/">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0b">
+
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HangarAI">
+<meta property="og:url" content="https://hangarai.dev/features/">
+<meta property="og:title" content="HangarAI: everything it does" data-fr="HangarAI : tout ce qu’il sait faire">
+<meta property="og:description" content="The 36 features of HangarAI, one sentence each, with their limits and their documentation: a team of AIs in one conversation, tests, the night shift, your phone, several accounts, images, bigger machines." data-fr="Les 36 fonctionnalités de HangarAI, une phrase chacune, avec leurs limites et leur documentation : une équipe d’IA dans une seule conversation, les tests, le mode nuit, ton téléphone, plusieurs comptes, des images, de plus grosses machines.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HangarAI: everything it does" data-fr="HangarAI : tout ce qu’il sait faire">
+<meta name="twitter:description" content="The 36 features of HangarAI, one sentence each, with their limits and their documentation: a team of AIs in one conversation, tests, the night shift, your phone, several accounts, images, bigger machines." data-fr="Les 36 fonctionnalités de HangarAI, une phrase chacune, avec leurs limites et leur documentation : une équipe d’IA dans une seule conversation, les tests, le mode nuit, ton téléphone, plusieurs comptes, des images, de plus grosses machines.">
+<meta property="og:image" content="https://hangarai.dev/og.png?v=19849f5194">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words “Stop juggling your AIs” among a dozen dim windows, each with an AI waiting, failing or undoing the others’ work.">
+<meta name="twitter:image" content="https://hangarai.dev/og.png?v=19849f5194">
+<meta name="twitter:image:alt" content="The words “Stop juggling your AIs” among a dozen dim windows, each with an AI waiting, failing or undoing the others’ work.">
+
+<link rel="preload" href="../fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/shell.css?v=6e241ad2be">
+<link rel="stylesheet" href="../assets/home.css?v=edbf220e29">
+<link rel="stylesheet" href="../assets/features/home.css?v=e112390396">
+<link rel="stylesheet" href="../assets/features/features.css?v=7e1b263a56">
+<script>
+(function (r) {
+  r.classList.add('js');
+  // "Account" rather than "Sign in" where the account was opened before.
+  try {
+    if (localStorage.getItem('hangar.account.seen') === '1') r.classList.add('signed');
+  } catch (e) {}
+  var q = null;
+  try { q = new URLSearchParams(location.search); } catch (e) {}
+  // The language before the first paint (assets/lang.js wires the switch).
+  var l = q && q.get('lang');
+  if (l !== 'en' && l !== 'fr') { try { l = localStorage.getItem('hangar.lang'); } catch (e) {} }
+  if (l !== 'en' && l !== 'fr') l = /^fr\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 'fr' : 'en';
+  r.lang = l;
+  r.dataset.lang = l;
+})(document.documentElement);
+</script>
+</head>
+<body class="studio">
+
+<a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
+
+<!-- site header: the same on every page, written from this one by scripts/site-assemble.mjs (assets/nav.js wires it) -->
+<header class="bar" id="bar">
+  <div class="bar__in">
+    <a class="brand" href="../" aria-label="HangarAI, home" data-fr="HangarAI, accueil"><svg class="brand__mark" viewBox="200 200 624 624" aria-hidden="true"><path d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/></svg><span class="brand__name">HangarAI</span></a>
+    <nav class="bar__nav" aria-label="Main" data-fr="Principal">
+      <a class="bar__link bar__features" href="../features/" aria-current="page"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a>
+      <a class="bar__link" href="../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a>
+      <a class="bar__link" href="../docs/">Docs</a>
+    </nav>
+    <div class="bar__end">
+      <button type="button" class="bar__link bar__lang js-only" data-l="en" data-set-lang="fr" lang="fr">Français</button><button type="button" class="bar__link bar__lang js-only" data-l="fr" data-set-lang="en" lang="en">English</button>
+      <a class="bar__link bar__sign" href="../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+      <a class="go go--trial go--sm" href="../#download"><span data-l="en">Try it free</span><span data-l="fr">Essai gratuit</span></a>
+      <a class="bar__menu" href="#site-map" role="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu" data-fr="Menu"><i></i><i></i></a>
+    </div>
+  </div>
+</header>
+<div class="sheet" id="sheet" hidden>
+  <nav aria-label="Menu" data-fr="Menu">
+    <ul>
+      <li><a href="../features/" aria-current="page"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+      <li><a href="../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+      <li><a href="../docs/">Docs</a></li>
+      <li><a href="../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+      <li><a href="../#faq">Questions</a></li>
+    </ul>
+  </nav>
+  <div class="sheet__end">
+    <div class="seg" role="group" aria-label="Language" data-fr="Langue"><button type="button" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div>
+    <a class="go" href="../account/"><span class="if-out"><span data-l="en">Sign in</span><span data-l="fr">Se connecter</span></span><span class="if-in"><span data-l="en">Account</span><span data-l="fr">Compte</span></span></a>
+    <a class="go go--trial" href="../#download"><span data-l="en">Try it free</span><span data-l="fr">Essai gratuit</span></a>
+  </div>
+</div>
+<!-- /site header -->
+
+<main id="main" tabindex="-1">
+<div class="part f-index f-page">
+  <header class="f-top">
+    <h1 class="part__title"><span data-l="en">Everything it does.</span><span data-l="fr">Tout ce qu’il sait faire.</span></h1>
+    <p class="part__lede"><span data-l="en">36 things, one sentence each. What it changes for you, and its limit.</span><span data-l="fr">36 choses, une phrase chacune. Ce que ça change pour toi, et la limite.</span></p>
+  </header>
+  <form class="f-find js-only" role="search">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><input type="search" name="q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Night, phone, Git…" data-en="Night, phone, Git…" data-fr="Nuit, téléphone, Git…" aria-label="Find a feature"></label>
+    <button type="button" hidden aria-label="Clear" data-fr="Effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </form>
+  <p class="sr-only f-found" role="status"></p>
+  <div class="f-list">
+    <p class="f-none" hidden><span class="f-if-near"><span data-l="en">Nothing says “<q></q>” word for word. The nearest:</span><span data-l="fr">Rien ne dit «&nbsp;<q></q>&nbsp;» mot pour mot. Le plus proche&nbsp;:</span></span><span class="f-if-far"><span data-l="en">Nothing here about “<q></q>”. <a href="https://discord.gg/hangarai">Ask on Discord</a>: someone will tell you whether HangarAI does it.</span><span data-l="fr">Rien ici sur «&nbsp;<q></q>&nbsp;». <a href="https://discord.gg/hangarai">Demande sur Discord</a>&nbsp;: on te dira si HangarAI le fait.</span></span></p>
+    <section class="f-group" aria-labelledby="g-team">
+      <h2 class="f-label" id="g-team"><span data-l="en">Your team</span><span data-l="fr">Ton équipe</span></h2>
+      <ul>
+        <li class="f-line" id="one-conversation" data-f="one-conversation" data-find="orchestrator orchestrateur chat multi-agent agents lead manager swarm subagents sous-agents plan">
+          <h3><a class="f-name" href="#one-conversation"><span data-l="en">One conversation</span><span data-l="fr">Une seule conversation</span></a></h3>
+          <p class="f-says"><span data-l="en">You say what you want once. One AI leads: it splits the work, hands it to the others and answers you.</span><span data-l="fr">Tu dis une fois ce que tu veux. Une IA dirige : elle découpe le travail, le confie aux autres et te répond.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#orchestrator-mode"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="several-at-once" data-f="several-at-once" data-find="parallel parallèle workers agents limit limite panes concurrent team équipe fast vite">
+          <h3><a class="f-name" href="#several-at-once"><span data-l="en">Several at once</span><span data-l="fr">À plusieurs en même temps</span></a></h3>
+          <p class="f-says"><span data-l="en">Four, ten, twenty: each takes a part, and they all move forward together.</span><span data-l="fr">À quatre, à dix, à vingt : chacune prend une partie, et tout avance ensemble.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">40 AIs at once per project, up to 100 if you raise it. Past 16, your computer needs memory to spare.</span><span data-l="fr">40 IA à la fois par projet, jusqu’à 100 si tu montes la limite. Passé 16, il faut de la mémoire libre.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#workspaces"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="a-copy-each" data-f="a-copy-each" data-find="git worktree branch branche merge fusion conflict conflit isolation">
+          <h3><a class="f-name" href="#a-copy-each"><span data-l="en">A copy each</span><span data-l="fr">Chacune sa copie</span></a></h3>
+          <p class="f-says"><span data-l="en">Every AI works on its own copy of your project, so nobody undoes anybody’s work. What comes back is joined in order.</span><span data-l="fr">Chaque IA travaille sur sa propre copie du projet : personne ne défait le travail de personne. Ce qui revient est réuni dans l’ordre.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Your project must use Git. Without it, they share one folder.</span><span data-l="fr">Ton projet doit utiliser Git. Sans lui, elles partagent un seul dossier.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#orchestrator-mode"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="memory" data-f="memory" data-find="memory mémoire context contexte notes knowledge rules règles CLAUDE.md AGENTS.md remember">
+          <h3><a class="f-name" href="#memory"><span data-l="en">A memory that stays</span><span data-l="fr">Une mémoire qui reste</span></a></h3>
+          <p class="f-says"><span data-l="en">What one learns, the others know. Your habits, your decisions, the traps already met: you never explain them twice.</span><span data-l="fr">Ce que l’une apprend, les autres le savent. Tes habitudes, tes choix, les pièges déjà vus : tu ne les expliques plus.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#board-memory-and-statistics"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="the-board" data-f="the-board" data-find="board tableau tasks tâches kanban todo tickets progress progression priorities dependencies jira trello linear">
+          <h3><a class="f-name" href="#the-board"><span data-l="en">Who does what</span><span data-l="fr">Qui fait quoi</span></a></h3>
+          <p class="f-says"><span data-l="en">What is under way, what waits, what is finished: one board, kept up to date by the team itself.</span><span data-l="fr">Ce qui avance, ce qui attend, ce qui est fini : un seul tableau, que l’équipe tient à jour <span class="f-nb">elle-même</span>.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#board-memory-and-statistics"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="change-your-mind" data-f="change-your-mind" data-find="plan mode queue file d’attente stop interrupt steer interrompre arrêter approve approuver message">
+          <h3><a class="f-name" href="#change-your-mind"><span data-l="en">Change your mind midway</span><span data-l="fr">Change d’avis en route</span></a></h3>
+          <p class="f-says"><span data-l="en">Write while they work: it is read at the next step. Or ask for the plan first, and say what to change in it.</span><span data-l="fr">Écris pendant qu’elles travaillent : c’est lu à l’étape suivante. Ou demande d’abord le plan, et dis ce qu’il faut y changer.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Until it is read, you can still edit or remove your message.</span><span data-l="fr">Tant qu’il n’est pas lu, ton message peut encore être modifié ou retiré.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md#351---2026-12-24"><span data-l="en">In the release notes</span><span data-l="fr">Dans les nouveautés, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="show-it" data-f="show-it" data-find="screenshot capture paste coller drop glisser déposer image file fichier folder dossier drag attach joindre">
+          <h3><a class="f-name" href="#show-it"><span data-l="en">Show it, don’t describe it</span><span data-l="fr">Montre, ne décris pas</span></a></h3>
+          <p class="f-says"><span data-l="en">Paste a screenshot, drop a file or a whole folder on the conversation. They look at it with you.</span><span data-l="fr">Colle une capture, dépose un fichier ou un dossier entier dans la conversation. Elles le regardent avec toi.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#tiles-and-layouts"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="project-manager" data-f="project-manager" data-find="project manager chef de projet HQ status statut overview several projects plusieurs projets">
+          <h3><a class="f-name" href="#project-manager"><span data-l="en">One place to ask about everything</span><span data-l="fr">Un seul endroit pour tout savoir</span></a></h3>
+          <p class="f-says"><span data-l="en">Ask where all your projects stand, or pass on an instruction, without opening each of them.</span><span data-l="fr">Demande où en sont tous tes projets, ou fais passer une consigne, sans les ouvrir un par un.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">It follows and passes on. It never writes code.</span><span data-l="fr">Elle suit et transmet. Elle n’écrit jamais de code.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#project-manager"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-checked">
+      <h2 class="f-label" id="g-checked"><span data-l="en">Checked</span><span data-l="fr">Vérifié</span></h2>
+      <ul>
+        <li class="f-line" id="tested" data-f="tested" data-find="test tests check vérification CI delivery livraison revert annuler quality qualité lint build merge train">
+          <h3><a class="f-name" href="#tested"><span data-l="en">Tested every time</span><span data-l="fr">Testé à chaque fois</span></a></h3>
+          <p class="f-says"><span data-l="en">Your project’s tests run on what the team brings back. What fails is undone and goes back to whoever did it.</span><span data-l="fr">Les tests de ton projet passent sur ce que l’équipe rapporte. Ce qui échoue est annulé et repart chez celle qui l’a fait.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">You need tests: HangarAI runs yours, it does not invent any.</span><span data-l="fr">Il te faut des tests : HangarAI lance les tiens, il n’en invente pas.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#orchestrator-mode"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="second-look" data-f="second-look" data-find="review relecture reviewer code review security sécurité risk risque pull request PR">
+          <h3><a class="f-name" href="#second-look"><span data-l="en">A second look</span><span data-l="fr">Un deuxième regard</span></a></h3>
+          <p class="f-says"><span data-l="en">Payments, <span class="f-nb">sign-in</span>, secrets, big changes: an AI that did not write them reads them before they go in.</span><span data-l="fr">Paiement, connexion, secrets, gros changements : une IA qui ne les a pas écrits les relit avant qu’ils entrent.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Small changes without risk go in without it. You choose what counts as risky.</span><span data-l="fr">Les petits changements sans risque s’en passent. Tu choisis ce qui est à risque.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#orchestrator-mode"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="needs-you" data-f="needs-you" data-find="needs you besoin de toi notifications permission question approve autoriser allow deny refuser inbox attente">
+          <h3><a class="f-name" href="#needs-you"><span data-l="en">What needs you</span><span data-l="fr">Ce qui t’attend</span></a></h3>
+          <p class="f-says"><span data-l="en">Questions, permissions, finished work waiting for your go: one list, for all your projects. The rest carries on.</span><span data-l="fr">Questions, permissions, travail fini qui attend ton feu vert : une seule liste, pour tous tes projets. Le reste continue.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#orchestrator-mode"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="see-changes" data-f="see-changes" data-find="diff git commit push pull changes modifications files fichiers github gitlab branch">
+          <h3><a class="f-name" href="#see-changes"><span data-l="en">See what changed</span><span data-l="fr">Vois ce qui a changé</span></a></h3>
+          <p class="f-says"><span data-l="en">Every file, line by line, before you publish anything. You save and send from the same page.</span><span data-l="fr">Chaque fichier, ligne par ligne, avant de publier quoi que ce soit. Tu enregistres et tu envoies depuis la même page.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#workspaces"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="nothing-leaves" data-f="nothing-leaves" data-find="privacy vie privée confidentialité local data données push deploy déployer telemetry télémétrie RGPD GDPR security sécurité offline hors ligne sans internet vpn proxy secret">
+          <h3><a class="f-name" href="#nothing-leaves"><span data-l="en">Nothing goes out without your yes</span><span data-l="fr">Rien ne sort sans ton oui</span></a></h3>
+          <p class="f-says"><span data-l="en">The work stays on your computer. Putting it online is a decision, and it is yours.</span><span data-l="fr">Le travail reste sur ton ordinateur. Le mettre en ligne est une décision, et c’est la tienne.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Your AIs still talk to their makers, as they do without HangarAI.</span><span data-l="fr">Tes IA parlent toujours à leur éditeur, comme sans HangarAI.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/privacy.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-sleep">
+      <h2 class="f-label" id="g-sleep"><span data-l="en">While you sleep</span><span data-l="fr">Pendant que tu dors</span></h2>
+      <ul>
+        <li class="f-line" id="night-shift" data-f="night-shift" data-find="night nuit sleep dormir overnight morning report rapport du matin budget schedule autonomous autonome">
+          <h3><a class="f-name" href="#night-shift"><span data-l="en">The night shift</span><span data-l="fr">Le mode nuit</span></a></h3>
+          <p class="f-says"><span data-l="en">Leave what you want done and a budget. In the morning, one report: what is ready, what waits for you, what it cost.</span><span data-l="fr">Laisse ce que tu veux voir fait, et un budget. Au réveil, un seul rapport : ce qui est prêt, ce qui t’attend, ce que ça a coûté.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">For the projects of this computer, which stays on. Questions wait for the morning; nothing is published at night.</span><span data-l="fr">Pour les projets de cet ordinateur, qui reste allumé. Les questions attendent le matin ; rien n’est publié la nuit.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/orchestration.md#night-shift"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="computer-off" data-f="computer-off" data-find="hosted node nœud hébergé cloud server serveur off éteint laptop closed hetzner remote">
+          <h3><a class="f-name" href="#computer-off"><span data-l="en">With your computer off</span><span data-l="fr">Ordinateur éteint</span></a></h3>
+          <p class="f-says"><span data-l="en">Rent a server for a few hours: your team carries on there, then the work comes home.</span><span data-l="fr">Loue un serveur pour quelques heures : ton équipe continue <span class="f-nb">là-bas</span>, puis le travail rentre à la maison.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Pro and Max. From 34 credits a started hour, in Germany or Finland. Claude Code and Codex.</span><span data-l="fr">Pro et Max. À partir de 34 crédits l’heure entamée, en Allemagne ou en Finlande. Claude Code et Codex.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/hosted-nodes.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="picks-up" data-f="picks-up" data-find="resume reprendre session background arrière-plan tray restart redémarrer awake veille sleep history historique">
+          <h3><a class="f-name" href="#picks-up"><span data-l="en">Picks up where it was</span><span data-l="fr">Reprend où c’en était</span></a></h3>
+          <p class="f-says"><span data-l="en">Close the window: it goes on. Restart the computer: every conversation comes back where you left it.</span><span data-l="fr">Ferme la fenêtre : ça continue. Redémarre l’ordinateur : chaque conversation revient où tu l’avais laissée.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">While they work, your computer does not fall asleep by itself. Closing the lid still puts it to sleep.</span><span data-l="fr">Pendant qu’elles travaillent, ton ordinateur ne s’endort pas tout seul. Fermer l’écran l’endort toujours.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#agents-and-terminals"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-everywhere">
+      <h2 class="f-label" id="g-everywhere"><span data-l="en">Everywhere with you</span><span data-l="fr">Partout avec toi</span></h2>
+      <ul>
+        <li class="f-line" id="phone" data-f="phone" data-find="mobile phone téléphone smartphone tablet tablette ipad iphone android ios app notification push tailscale relay relais remote à distance">
+          <h3><a class="f-name" href="#phone"><span data-l="en">On your phone</span><span data-l="fr">Sur ton téléphone</span></a></h3>
+          <p class="f-says"><span data-l="en">It tells you when it needs you. You answer with a tap, wherever you are, and the work goes on.</span><span data-l="fr">Il te prévient quand il a besoin de toi. Tu réponds d’un geste, où que tu sois, et le travail repart.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">iPhone and Android. Your computer, or a server, must be on.</span><span data-l="fr">iPhone et Android. Ton ordinateur, ou un serveur, doit être allumé.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/mobile.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="your-computers" data-f="your-computers" data-find="computers ordinateurs laptop portable remote à distance desktop pc mac sync synchroniser drive piloter encrypted chiffré">
+          <h3><a class="f-name" href="#your-computers"><span data-l="en">From one computer to another</span><span data-l="fr">D’un ordinateur à l’autre</span></a></h3>
+          <p class="f-says"><span data-l="en">On the sofa with the laptop, you drive the big one in the office. The work stays where it runs.</span><span data-l="fr">Dans le canapé avec le portable, tu pilotes le gros du bureau. Le travail reste là où il tourne.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Both on, HangarAI open on each, same account.</span><span data-l="fr">Les deux allumés, HangarAI ouvert sur chacun, même compte.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/computers.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="your-server" data-f="your-server" data-find="ssh vps server serveur linux node nœud raspberry pi gpu headless hangar-node remote">
+          <h3><a class="f-name" href="#your-server"><span data-l="en">On a server of yours</span><span data-l="fr">Sur un serveur à toi</span></a></h3>
+          <p class="f-says"><span data-l="en">Your projects can live on your own server. They go on there without you, and open here as if they were here.</span><span data-l="fr">Tes projets peuvent vivre sur ton propre serveur. Ils y continuent sans toi, et s’ouvrent ici comme s’ils y étaient.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">A Linux machine you reach over SSH.</span><span data-l="fr">Une machine Linux que tu joins en SSH.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#nodes"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="discord" data-f="discord" data-find="discord bot chat slack channel salon thread rich presence">
+          <h3><a class="f-name" href="#discord"><span data-l="en">On Discord</span><span data-l="fr">Sur Discord</span></a></h3>
+          <p class="f-says"><span data-l="en">Your projects as channels of your own server: read, answer, allow, approve.</span><span data-l="fr">Tes projets en salons, sur ton propre serveur : lis, réponds, autorise, valide.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">With a bot you create. Only the account you pair is listened to.</span><span data-l="fr">Avec un bot que tu crées. Seul le compte que tu relies est écouté.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#hangarai-on-discord"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="dictation" data-f="dictation" data-find="voice voix dictation dictée speech parler micro microphone whisper transcription talk">
+          <h3><a class="f-name" href="#dictation"><span data-l="en">Say it out loud</span><span data-l="fr"><span class="f-nb">Dis-le</span> à voix haute</span></a></h3>
+          <p class="f-says"><span data-l="en">Hold a key, speak, let go. Your words are written where you are.</span><span data-l="fr">Maintiens une touche, parle, relâche. Tes mots s’écrivent là où tu es.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">About 0.7 credit a minute, two minutes at a time. The sound is transcribed by Groq and never kept.</span><span data-l="fr">Environ 0,7 crédit la minute, deux minutes à la fois. Le son est transcrit par Groq et n’est jamais gardé.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#hangarai-cloud"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-ais">
+      <h2 class="f-label" id="g-ais"><span data-l="en">Your AIs, your accounts</span><span data-l="fr">Tes IA, tes comptes</span></h2>
+      <ul>
+        <li class="f-line" id="your-ais" data-f="your-ais" data-find="claude code codex opencode antigravity openai chatgpt anthropic google gemini install installer subscription abonnement copilot cursor agent sign in connexion cli update mise à jour">
+          <h3><a class="f-name" href="#your-ais"><span data-l="en">The AIs you already have</span><span data-l="fr">Les IA que tu as déjà</span></a></h3>
+          <p class="f-says"><span data-l="en">Claude Code, Codex, OpenCode, Antigravity: your own accounts, in one team. One is enough, and HangarAI installs what is missing.</span><span data-l="fr">Claude Code, Codex, OpenCode, Antigravity : tes propres comptes, dans une seule équipe. Une suffit, et HangarAI installe celles qui manquent.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Codex and Antigravity are in beta. Each stays on its own plan, paid to its maker.</span><span data-l="fr">Codex et Antigravity sont en bêta. Chacune garde son abonnement, payé à son éditeur.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/install.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="several-accounts" data-f="several-accounts" data-find="accounts comptes limit limite quota rate limit switch changer pro max plan 5 hours heures weekly">
+          <h3><a class="f-name" href="#several-accounts"><span data-l="en">Several accounts</span><span data-l="fr">Plusieurs comptes</span></a></h3>
+          <p class="f-says"><span data-l="en">When one gets close to its limit, the next piece of work starts on the one with the most room.</span><span data-l="fr">Quand l’un approche de sa limite, le travail suivant démarre sur celui qui a le plus de marge.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Claude Code, Codex and OpenCode. Off until you turn it on.</span><span data-l="fr">Claude Code, Codex et OpenCode. Désactivé tant que tu ne l’actives pas.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#agents-and-terminals"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="what-it-uses" data-f="what-it-uses" data-find="usage statistics statistiques tokens cost coût budget credits crédits limit limite spending dépenses price pricing prix tarif tarifs bill facture cher expensive">
+          <h3><a class="f-name" href="#what-it-uses"><span data-l="en">Know what it uses</span><span data-l="fr">Sais ce que ça consomme</span></a></h3>
+          <p class="f-says"><span data-l="en">What is left on each plan, what each project used, and a daily ceiling on what your team may spend.</span><span data-l="fr">Ce qu’il reste sur chaque abonnement, ce que chaque projet a consommé, et un plafond par jour pour ce que ton équipe peut dépenser.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">The ceiling is on HangarAI credits: 100 a day per project unless you change it.</span><span data-l="fr">Le plafond porte sur les crédits HangarAI : 100 par jour et par projet, sauf si tu le changes.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#board-memory-and-statistics"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="other-models" data-f="other-models" data-find="harness api key clé api ollama local llm openrouter groq gemini openai deepseek mistral llama v4 byok">
+          <h3><a class="f-name" href="#other-models"><span data-l="en">Other models too</span><span data-l="fr">D’autres modèles aussi</span></a></h3>
+          <p class="f-says"><span data-l="en">OpenAI, Gemini, OpenRouter, Groq, or a model that runs on your own computer with Ollama.</span><span data-l="fr">OpenAI, Gemini, OpenRouter, Groq, ou un modèle qui tourne sur ton propre ordinateur avec Ollama.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">In the V4 preview, with Hangar Harness. Keys are billed by their maker.</span><span data-l="fr">Dans l’aperçu V4, avec Hangar Harness. Les clés sont facturées par leur éditeur.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/harness.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-make">
+      <h2 class="f-label" id="g-make"><span data-l="en">Make and show</span><span data-l="fr">Créer et montrer</span></h2>
+      <ul>
+        <li class="f-line" id="see-it" data-f="see-it" data-find="preview aperçu localhost dev server serveur de dev browser navigateur pdf markdown video 3d glb stl image html">
+          <h3><a class="f-name" href="#see-it"><span data-l="en">See it, right there</span><span data-l="fr"><span class="f-nb">Vois-le</span>, tout de suite</span></a></h3>
+          <p class="f-says"><span data-l="en">A page, an image, a PDF, a video, a 3D model: what they make opens beside the conversation.</span><span data-l="fr">Une page, une image, un PDF, une vidéo, un modèle 3D : ce qu’elles font s’ouvre à côté de la conversation.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">In the V4 preview, you can also point at an element of your running site and say what to change.</span><span data-l="fr">Dans l’aperçu V4, tu peux aussi montrer un élément de ton site en marche et dire quoi changer.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#kits-and-previews"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="images" data-f="images" data-find="image images generate générer draw dessiner edit retoucher logo illustration icon flux nano banana">
+          <h3><a class="f-name" href="#images"><span data-l="en">Images on request</span><span data-l="fr">Des images à la demande</span></a></h3>
+          <p class="f-says"><span data-l="en">Ask for a picture, or for a change to one. It is drawn, shown, and saved in your project.</span><span data-l="fr">Demande une image, ou une retouche. Elle est dessinée, montrée, et rangée dans ton projet.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">From 3 to about 40 credits an image. Trial, Pro and Max.</span><span data-l="fr">De 3 à 40 crédits environ par image. Essai, Pro et Max.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#hangarai-cloud"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="share-links" data-f="share-links" data-find="share partager link lien publish publier host héberger url qr code client demo démo">
+          <h3><a class="f-name" href="#share-links"><span data-l="en">A link to show it</span><span data-l="fr">Un lien pour le montrer</span></a></h3>
+          <p class="f-says"><span data-l="en">A page, a PDF, an image, a 3D model: online in one click, with a code to open it on a phone.</span><span data-l="fr">Une page, un PDF, une image, un modèle 3D : en ligne en un clic, avec un code pour l’ouvrir sur un téléphone.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">30 days, about 1 credit per 50 MB. You can extend it or delete it. Trial, Pro and Max.</span><span data-l="fr">30 jours, environ 1 crédit par 50 Mo. Tu peux le prolonger ou le supprimer. Essai, Pro et Max.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#hangarai-cloud"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="replays" data-f="replays" data-find="replay timelapse history historique share partager twitter build in public timeline export">
+          <h3><a class="f-name" href="#replays"><span data-l="en">The film of your work</span><span data-l="fr">Le film de ton travail</span></a></h3>
+          <p class="f-says"><span data-l="en">Your team’s work, played again on a page you can share: who did what, and when it was finished.</span><span data-l="fr">Le travail de ton équipe, rejoué sur une page à partager : qui a fait quoi, et quand c’était fini.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">You choose what goes. Secrets, addresses and names are taken out first. Shared as a link.</span><span data-l="fr">Tu choisis ce qui part. Secrets, adresses et noms sont retirés avant. Partagé comme un lien.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#replays"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="meeting-notes" data-f="meeting-notes" data-find="meeting réunion notes notetaker transcription record enregistrer summary résumé call zoom meet v4">
+          <h3><a class="f-name" href="#meeting-notes"><span data-l="en">Notes from your meetings</span><span data-l="fr">Les notes de tes réunions</span></a></h3>
+          <p class="f-says"><span data-l="en">It listens, writes down, sums up. What was decided goes to your project in one click.</span><span data-l="fr">Il écoute, il note, il résume. Ce qui a été décidé rejoint ton projet en un clic.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">In the V4 preview. Transcription uses your credits.</span><span data-l="fr">Dans l’aperçu V4. La transcription utilise tes crédits.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">In the release notes</span><span data-l="fr">Dans les nouveautés, en anglais</span></a></div>
+        </li>
+      </ul>
+    </section>
+    <section class="f-group" aria-labelledby="g-hood">
+      <h2 class="f-label" id="g-hood"><span data-l="en">Under the hood</span><span data-l="fr">Sous le capot</span></h2>
+      <ul>
+        <li class="f-line" id="bigger-machine" data-f="bigger-machine" data-find="cloud builds gpu cpu h100 a100 rtx 4090 build ci tests train entraînement machine learning render rendu server">
+          <h3><a class="f-name" href="#bigger-machine"><span data-l="en">A bigger machine</span><span data-l="fr">Une plus grosse machine</span></a></h3>
+          <p class="f-says"><span data-l="en">Heavy work goes to a machine rented for you alone, CPU or GPU, and your computer stays free.</span><span data-l="fr">Le gros travail part sur une machine louée pour toi seul, CPU ou GPU, et ton ordinateur reste libre.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Pro and Max. Paid by the second with your credits; the rate shows before it starts.</span><span data-l="fr">Pro et Max. Payée à la seconde avec tes crédits ; le tarif s’affiche avant le départ.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/cloud.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="kits" data-f="kits" data-find="kit kits extension plugin mcp skill skills hooks api library bibliothèque customize personnaliser commands">
+          <h3><a class="f-name" href="#kits"><span data-l="en">Make it your own</span><span data-l="fr">À ta façon</span></a></h3>
+          <p class="f-says"><span data-l="en">Commands, views and tools of your own, or <span class="f-nb">ready-made</span> ones from the Library.</span><span data-l="fr">Des commandes, des vues et des outils à toi, ou déjà prêts dans la Bibliothèque.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">A kit’s code runs on your computer: HangarAI asks before turning it on.</span><span data-l="fr">Le code d’un kit tourne sur ton ordinateur : HangarAI demande avant de l’activer.</span></p><a class="f-doc" data-l="en" href="../docs/">In the docs</a><a class="f-doc" data-l="fr" href="../docs/fr/">Dans la doc</a></div>
+        </li>
+        <li class="f-line" id="refresh" data-f="refresh" data-find="refresh remettre à neuf clean nettoyer tidy ranger old branches archive undo annuler v4 cleanup">
+          <h3><a class="f-name" href="#refresh"><span data-l="en">A project made new again</span><span data-l="fr">Un projet remis à neuf</span></a></h3>
+          <p class="f-says"><span data-l="en">After months, it finds what is out of date, notes, tasks, old copies, and tidies what you tick.</span><span data-l="fr">Après des mois, il repère ce qui n’est plus à jour, notes, tâches, vieilles copies, et range ce que tu coches.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">In the V4 preview. One click undoes everything.</span><span data-l="fr">Dans l’aperçu V4. Un clic annule tout.</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/refresh.md"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="terminal" data-f="terminal" data-find="terminal shell bash zsh powershell wsl cli console tmux path chemin vscode panes panneaux split écran tiles">
+          <h3><a class="f-name" href="#terminal"><span data-l="en">The terminal is still there</span><span data-l="fr">Le terminal est toujours là</span></a></h3>
+          <p class="f-says"><span data-l="en">Every AI runs in a real one. Open it, type in it, click a path to see the file at its line.</span><span data-l="fr">Chaque IA tourne dans un vrai terminal. <span class="f-nb">Ouvre-le</span>, tape dedans, clique sur un chemin pour voir le fichier à sa ligne.</span></p>
+          <div class="f-fine"><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#agents-and-terminals"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="light" data-f="light" data-find="theme thème dark sombre light clair rust native electron memory mémoire speed vitesse windows mac macos linux ubuntu language langue shortcuts raccourcis">
+          <h3><a class="f-name" href="#light"><span data-l="en">Light, and in your colours</span><span data-l="fr">Légère, et à tes couleurs</span></a></h3>
+          <p class="f-says"><span data-l="en">A real desktop app, not a web page in disguise. 33 themes, dark and light, in English and in French.</span><span data-l="fr">Une vraie app de bureau, pas une page web déguisée. 33 thèmes, sombres et clairs, en français et en anglais.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">Windows, Linux, and Mac (Apple Silicon, 3.3.1 for now).</span><span data-l="fr">Windows, Linux et Mac (Apple Silicon, en 3.3.1 pour l’instant).</span></p><a class="f-doc" href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/features.md#performance"><span data-l="en">In the guide</span><span data-l="fr">Dans le guide, en anglais</span></a></div>
+        </li>
+        <li class="f-line" id="company" data-f="company" data-find="enterprise entreprise team équipe organization organisation sso oidc okta entra seats sièges policy audit admin compliance">
+          <h3><a class="f-name" href="#company"><span data-l="en">For a whole company</span><span data-l="fr">Pour toute une entreprise</span></a></h3>
+          <p class="f-says"><span data-l="en">Seats, roles, your own <span class="f-nb">sign-in</span>, shared credits, and rules that hold on every computer.</span><span data-l="fr">Des places, des rôles, votre propre connexion, des crédits en commun, et des règles qui tiennent sur chaque ordinateur.</span></p>
+          <div class="f-fine"><p class="f-limit"><span data-l="en">With HangarAI Enterprise.</span><span data-l="fr">Avec HangarAI Enterprise.</span></p><a class="f-doc" href="../pricing/#enterprise"><span data-l="en">The offer</span><span data-l="fr">L’offre</span></a></div>
+        </li>
+      </ul>
+    </section>
+  </div>
+  <div class="f-side" aria-hidden="true"><div class="f-stage"></div></div>
+</div>
+
+<section class="part f-try" aria-labelledby="try">
+  <h2 class="part__title" id="try"><span data-l="en">All of it, free for 14&nbsp;days.</span><span data-l="fr">Tout, gratuit pendant 14&nbsp;jours.</span></h2>
+  <a class="go go--trial" href="../#download"><span data-l="en">Start the trial</span><span data-l="fr">Démarrer l’essai</span></a>
+  <p class="small"><span data-l="en">No card. Windows, Mac (Apple&nbsp;Silicon),&nbsp;Linux.</span><span data-l="fr">Sans carte. Windows, Mac (Apple&nbsp;Silicon),&nbsp;Linux.</span></p>
+</section>
+</main>
+
+<!-- site footer: the same on every page -->
+<footer class="foot" id="site-map">
+  <div class="foot__in">
+    <nav class="foot__top" aria-label="Site map" data-fr="Plan du site">
+      <div class="foot__brand"><a class="brand" href="../" aria-label="HangarAI, home" data-fr="HangarAI, accueil"><svg class="brand__mark" viewBox="200 200 624 624" aria-hidden="true"><path d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/></svg><span>HangarAI</span></a></div>
+      <div>
+        <h2><span data-l="en">Product</span><span data-l="fr">Produit</span></h2>
+        <ul>
+          <li><a href="../features/" aria-current="page"><span data-l="en">Features</span><span data-l="fr">Fonctionnalités</span></a></li>
+          <li><a href="../pricing/"><span data-l="en">Pricing</span><span data-l="fr">Tarifs</span></a></li>
+          <li><a href="../#download"><span data-l="en">Download</span><span data-l="fr">Télécharger</span></a></li>
+          <li><a href="../mobile/">Hangar Mobile</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/CHANGELOG.md"><span data-l="en">What’s new</span><span data-l="fr">Nouveautés</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2><span data-l="en">Help</span><span data-l="fr">Aide</span></h2>
+        <ul>
+          <li><a href="../docs/">Docs</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/docs/guide/README.md">Guide</a></li>
+          <li><a href="../#faq">Questions</a></li>
+          <li><a href="https://discord.gg/hangarai">Discord</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/issues"><span data-l="en">Report a bug</span><span data-l="fr">Signaler un bug</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2><span data-l="en">Company</span><span data-l="fr">Société</span></h2>
+        <ul>
+          <li><a href="../account/"><span data-l="en">Account</span><span data-l="fr">Compte</span></a></li>
+          <li><a href="../affiliates/"><span data-l="en">Affiliates</span><span data-l="fr">Affiliation</span></a></li>
+          <li><a href="mailto:contact@hangarai.dev">Contact</a></li>
+          <li><a href="https://github.com/hangar-ai/hangar">GitHub</a></li>
+          <li><a href="https://github.com/simnJS"><span data-l="en">Made by simnJS</span><span data-l="fr">Fait par simnJS</span></a></li>
+        </ul>
+      </div>
+      <div>
+        <h2><span data-l="en">Legal</span><span data-l="fr">Légal</span></h2>
+        <ul>
+          <li><a href="../legal/notice.html"><span data-l="en">Legal notice</span><span data-l="fr">Mentions légales</span></a></li>
+          <li><a href="../legal/terms-app.html"><span data-l="en">App terms</span><span data-l="fr">Conditions de l’app</span></a></li>
+          <li><a href="../terms/"><span data-l="en">Cloud terms</span><span data-l="fr">Conditions du Cloud</span></a></li>
+          <li><a href="../legal/affiliate-terms.html"><span data-l="en">Affiliate terms</span><span data-l="fr">Conditions d’affiliation</span></a></li>
+          <li><a href="../privacy.html"><span data-l="en">Privacy and cookies</span><span data-l="fr">Confidentialité et cookies</span></a></li>
+          <li><a href="https://github.com/hangar-ai/hangar/blob/main/LICENSE"><span data-l="en">License</span><span data-l="fr">Licence</span></a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="foot__base">
+      <p><span>© 2026 HangarAI</span><span><span data-l="en">Payments by</span><span data-l="fr">Paiements par</span> <a href="https://stripe.com">Stripe</a></span></p>
+      <div class="seg js-only" role="group" aria-label="Language" data-fr="Langue"><button type="button" data-set-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button><button type="button" data-set-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button></div>
+    </div>
+  </div>
+</footer>
+<!-- /site footer -->
+
+<script src="../assets/lang.js?v=ef03041eff" defer></script>
+<script src="../assets/features/home.js?v=10bee4510a" defer></script>
+<script src="../assets/features/features.js?v=a3244b362f" defer></script>
+<script src="../assets/nav.js?v=6c6e072882" defer></script>
+</body>
+</html>

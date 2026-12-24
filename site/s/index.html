@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="auto">
+<html lang="en" data-theme="studio">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,9 +9,8 @@
 <!-- The share's id in this page's address is the link's only secret: no
      request from here names it to anyone else. -->
 <meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0a0b">
 
 <!-- Absolute paths: this page is served at /s/<id> as well as /s/. Its
      script and style live in /assets/: the server rewrites every /s/* here.
@@ -22,9 +21,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <link rel="preload" href="/fonts/inter-latin-opsz.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=69e314f7b6">
+<link rel="stylesheet" href="/styles.css?v=1c07fdf71c">
+<link rel="stylesheet" href="/assets/shell.css?v=6e241ad2be">
 <link rel="stylesheet" href="/assets/pages.css?v=0d57a0eef6">
-<link rel="stylesheet" href="/assets/share.css?v=aaaaa9425d">
+<link rel="stylesheet" href="/assets/share.css?v=0ae7d1d3d9">
 <script>
 (function (r) {
   r.classList.add('js');
@@ -42,25 +42,12 @@
 <a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="fr">Aller au contenu</span></a>
 
 <!-- the site's header, kept to the brand and the language: the viewer
-     shows what was shared, not the site (assets/nav.js wires the menu) -->
+     shows what was shared, not the site (assets/nav.js wires the switch) -->
 <header class="bar" id="bar">
   <div class="bar__in">
-    <a class="brand" href="/" aria-label="HangarAI, home" data-fr="HangarAI, accueil">
-      <svg class="brand__mark" width="20" height="20" viewBox="200 200 624 624" aria-hidden="true">
-        <rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>
-        <rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>
-        <rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>
-      </svg>
-      <span class="brand__name">HangarAI</span>
-    </a>
+    <a class="brand" href="/" aria-label="HangarAI, home" data-fr="HangarAI, accueil"><svg class="brand__mark" viewBox="200 200 624 624" aria-hidden="true"><path d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/></svg><span>HangarAI</span></a>
     <div class="bar__end share-bar__end">
-      <div class="lang">
-        <button type="button" class="nav__link lang__btn" aria-expanded="false" aria-controls="lang-menu" aria-label="Language" data-fr="Langue"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.25"></circle><path d="M1.75 8h12.5M8 1.75c1.7 1.8 2.5 3.9 2.5 6.25S9.7 12.45 8 14.25C6.3 12.45 5.5 10.35 5.5 8S6.3 3.55 8 1.75Z"></path></svg><span data-l="en">EN</span><span data-l="fr">FR</span></button>
-        <div class="lang__menu" id="lang-menu" role="group" aria-label="Language" data-fr="Langue">
-          <button type="button" class="lang__opt" data-set-lang="en" lang="en" aria-pressed="true">English<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
-          <button type="button" class="lang__opt" data-set-lang="fr" lang="fr" aria-pressed="false">Français<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"></path></svg></button>
-        </div>
-      </div>
+      <button type="button" class="bar__link bar__lang js-only" data-l="en" data-set-lang="fr" lang="fr">Français</button><button type="button" class="bar__link bar__lang js-only" data-l="fr" data-set-lang="en" lang="en">English</button>
     </div>
   </div>
 </header>
@@ -233,8 +220,8 @@
 
 <p id="live" class="sr-only" role="status" aria-live="polite"></p>
 
-<script src="/assets/lang.js?v=a961f665bf" defer></script>
-<script src="/assets/nav.js?v=a2538a43ce" defer></script>
+<script src="/assets/lang.js?v=ef03041eff" defer></script>
+<script src="/assets/nav.js?v=6c6e072882" defer></script>
 <script src="/assets/share.js?v=fdc4704e99" defer></script>
 </body>
 </html>

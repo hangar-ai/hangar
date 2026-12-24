@@ -3,118 +3,21 @@
 
    Small jobs around a static page; the page reads fine without them.
 
-     1. themes: repaint the page, and show the hero in the matching scheme
-     2. where you are, marked in the header's Product menu
-     3. the download for the system you are on
-     4. the film, which plays with sound when asked and loads nothing before
-     5. the short lists, folded to their titles on a phone
-     6. the billing period of the offers (here and on pricing/)
+     1. links within the home page: a short dissolve, and a question
+        linked to opens; the place one was reading, kept through a reload
+        or a phone turned over
+     2. the download for the system you are on, first and large
+     3. the billing period of the offers (here and on pricing/)
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   var root = document.documentElement;
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
-  /* ── 1. themes ─────────────────────────────────────────────────
-     Eight of the app's 33, with the chrome tokens the web app's
-     deriveChromeTokens() computed for them, copied as they came out
-     (crates/hangar-theme holds them now, with the same values). */
+  /* ── 1. links within the page ────────────────────────────────── */
 
-  var THEMES = [
-    {id:"graphite",name:"Graphite",light:false,bg:"#121316",sunken:"#0c0c0e",chrome:"#1b1c1f",bar:"#202124",raised:"#232426",border:"#2c2d30",borderStrong:"#414245",sep:"#090a0b",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#c8c9ce",fg2:"#9c9da2",fg3:"#8c8d91",accent:"#3e8bff",accentHi:"#68a5ff",accentFg:"#0b192e",accentSoft:"rgba(62, 139, 255, 0.14)",working:"#5fd27f",waiting:"#e7c06b",yours:"#6fd4df",danger:"#ff7b72",segTrack:"#121316",segThumb:"#3d3e41",shadow:"rgba(0,0,0,0.45)",fgHi:"#ecedf0"},
-    {id:"tokyo-night",name:"Tokyo Night",light:false,bg:"#1a1b26",sunken:"#111219",chrome:"#23242f",bar:"#282933",raised:"#2a2b35",border:"#33343e",borderStrong:"#484951",sep:"#0d0e13",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#c0caf5",fg2:"#9aa3c6",fg3:"#8a91b2",accent:"#7aa2f7",accentHi:"#97b6f9",accentFg:"#161d2c",accentSoft:"rgba(122, 162, 247, 0.14)",working:"#9ece6a",waiting:"#e0af68",yours:"#0db9d7",danger:"#f77e95",segTrack:"#1a1b26",segThumb:"#424454",shadow:"rgba(0,0,0,0.45)",fgHi:"#d9dff9"},
-    {id:"catppuccin-mocha",name:"Catppuccin Mocha",light:false,bg:"#1e1e2e",sunken:"#14141e",chrome:"#272736",bar:"#2c2c3b",raised:"#2e2e3d",border:"#373745",borderStrong:"#4b4b58",sep:"#0f0f17",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#cdd6f4",fg2:"#a3aac4",fg3:"#9399b3",accent:"#cba6f7",accentHi:"#d6baf9",accentFg:"#251e2c",accentSoft:"rgba(203, 166, 247, 0.14)",working:"#a6e3a1",waiting:"#f9e2af",yours:"#94e2d5",danger:"#f38ba8",segTrack:"#1e1e2e",segThumb:"#47495a",shadow:"rgba(0,0,0,0.45)",fgHi:"#e1e6f8"},
-    {id:"dracula",name:"Dracula",light:false,bg:"#282a36",sunken:"#1a1b23",chrome:"#31333e",bar:"#353742",raised:"#373944",border:"#40414c",borderStrong:"#53555e",sep:"#14151b",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#f8f8f2",fg2:"#c6c7c5",fg3:"#b3b4b4",accent:"#bd93f9",accentHi:"#ccabfa",accentFg:"#221a2d",accentSoft:"rgba(189, 147, 249, 0.14)",working:"#50fa7b",waiting:"#f1fa8c",yours:"#8be9fd",danger:"#ff9999",segTrack:"#282a36",segThumb:"#565860",shadow:"rgba(0,0,0,0.45)",fgHi:"#fbfbf7"},
-    {id:"nord",name:"Nord",light:false,bg:"#2e3440",sunken:"#1e222a",chrome:"#363c48",bar:"#3b404b",raised:"#3d424d",border:"#454a55",borderStrong:"#585d66",sep:"#171a20",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#d8dee9",fg2:"#bbc1cc",fg3:"#a8aeb9",accent:"#88c0d0",accentHi:"#a2ceda",accentFg:"#182325",accentSoft:"rgba(136, 192, 208, 0.14)",working:"#b1c89d",waiting:"#ebcb8b",yours:"#b3c0e1",danger:"#e1b6ba",segTrack:"#2e3440",segThumb:"#565b66",shadow:"rgba(0,0,0,0.45)",fgHi:"#e8ebf2"},
-    {id:"rose-pine",name:"Rosé Pine",light:false,bg:"#191724",sunken:"#100f17",chrome:"#22202d",bar:"#272531",raised:"#292733",border:"#32313c",borderStrong:"#474550",sep:"#0d0c12",line:"rgba(255, 255, 255, 0.07)",lineStrong:"rgba(255, 255, 255, 0.12)",fg:"#e0def4",fg2:"#b0aec2",fg3:"#9e9caf",accent:"#c4a7e7",accentHi:"#d1baec",accentFg:"#231e2a",accentSoft:"rgba(196, 167, 231, 0.14)",working:"#7ba6b7",waiting:"#f6c177",yours:"#9cd8cb",danger:"#ed7d9c",segTrack:"#191724",segThumb:"#464452",shadow:"rgba(0,0,0,0.45)",fgHi:"#ecebf8"},
-    {id:"github-light",name:"GitHub Light",light:true,bg:"#ffffff",sunken:"#ffffff",chrome:"#f5f5f5",bar:"#f0f0f0",raised:"#ededed",border:"#e3e3e3",borderStrong:"#cccccc",sep:"#dbdbdb",line:"rgba(0, 0, 0, 0.08)",lineStrong:"rgba(0, 0, 0, 0.14)",fg:"#24292f",fg2:"#595c61",fg3:"#686c71",accent:"#0969da",accentHi:"#085cc0",accentFg:"#ffffff",accentSoft:"rgba(9, 105, 218, 0.14)",working:"#116329",waiting:"#9b4708",yours:"#166a6d",danger:"#ba1f29",segTrack:"#dedede",segThumb:"#ffffff",shadow:"rgba(0,0,0,0.12)",fgHi:"#1b1f23"},
-    {id:"catppuccin-latte",name:"Catppuccin Latte",light:true,bg:"#eff1f5",sunken:"#f5f6f9",chrome:"#e5e7eb",bar:"#e1e3e6",raised:"#dee0e4",border:"#d5d6da",borderStrong:"#bfc1c4",sep:"#cecfd3",line:"rgba(0, 0, 0, 0.08)",lineStrong:"rgba(0, 0, 0, 0.14)",fg:"#4c4f69",fg2:"#53566f",fg3:"#60627a",accent:"#8839ef",accentHi:"#712fc6",accentFg:"#ffffff",accentSoft:"rgba(136, 57, 239, 0.14)",working:"#28641b",waiting:"#8f4207",yours:"#0f6166",danger:"#b00d30",segTrack:"#d0d2d5",segThumb:"#f5f6f9",shadow:"rgba(0,0,0,0.12)",fgHi:"#393b4f"}
-  ];
-
-  var TOKENS = {
-    bg: '--bg', sunken: '--bg-sunken', chrome: '--chrome', bar: '--chrome-bar', raised: '--raised',
-    border: '--border', borderStrong: '--border-strong', sep: '--sep', line: '--line',
-    lineStrong: '--line-strong', fgHi: '--fg-hi', fg: '--fg', fg2: '--fg-secondary', fg3: '--fg-muted',
-    accent: '--accent', accentHi: '--accent-hi', accentFg: '--accent-fg', accentSoft: '--accent-soft',
-    working: '--state-working', waiting: '--state-waiting', yours: '--state-yours', danger: '--danger',
-    segTrack: '--seg-track', segThumb: '--seg-thumb', shadow: '--shadow'
-  };
-
-  // Until a visitor picks one, the page follows the system: Graphite, or
-  // GitHub Light on a light system (styles.css, data-theme="auto").
-  var prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  var currentTheme = prefersLight ? 'github-light' : 'graphite';
-
-  function applyTheme(theme) {
-    Object.keys(TOKENS).forEach(function (key) {
-      root.style.setProperty(TOKENS[key], theme[key]);
-    });
-    root.style.colorScheme = theme.light ? 'light' : 'dark';
-    root.dataset.theme = theme.id;
-    // The hero has a capture of the app in each scheme.
-    root.dataset.scheme = theme.light ? 'light' : 'dark';
-    currentTheme = theme.id;
-    Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (meta) {
-      meta.setAttribute('content', theme.bar);
-    });
-  }
-
-  (function swatches() {
-    var host = document.getElementById('swatches');
-    if (!host) return;
-    THEMES.forEach(function (theme) {
-      var button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'sw';
-      button.setAttribute('aria-pressed', String(theme.id === currentTheme));
-      var strip = document.createElement('span');
-      strip.className = 'sw__strip';
-      strip.setAttribute('aria-hidden', 'true');
-      [theme.bg, theme.raised, theme.fg, theme.accent, theme.working, theme.waiting, theme.yours].forEach(function (c) {
-        var i = document.createElement('i');
-        i.style.background = c;
-        strip.appendChild(i);
-      });
-      button.appendChild(strip);
-      button.appendChild(document.createTextNode(theme.name));
-      button.addEventListener('click', function () {
-        applyTheme(theme);
-        Array.prototype.forEach.call(host.children, function (el) {
-          el.setAttribute('aria-pressed', String(el === button));
-        });
-      });
-      host.appendChild(button);
-    });
-  })();
-
-  /* ── 2. where you are ─────────────────────────────────────────
-     The header's Product menu and the phone's sheet list the page's
-     sections (data-spy); the one on screen is marked in both. */
-  var spied = {};
-  Array.prototype.forEach.call(document.querySelectorAll('[data-spy]'), function (a) {
-    var id = a.getAttribute('data-spy');
-    (spied[id] = spied[id] || []).push(a);
-  });
-  if ('IntersectionObserver' in window && document.getElementById('top')) {
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        Object.keys(spied).forEach(function (id) {
-          spied[id].forEach(function (a) {
-            if (id === entry.target.id) a.setAttribute('aria-current', 'true');
-            else a.removeAttribute('aria-current');
-          });
-        });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(spied).concat(['top']).forEach(function (id) {
-      var section = document.getElementById(id);
-      if (section) spy.observe(section);
-    });
-  }
-
-  // A link to a question opens it.
   function openTarget() {
     var target = window.location.hash && document.getElementById(window.location.hash.slice(1));
     if (target && target.tagName === 'DETAILS') target.open = true;
@@ -122,155 +25,159 @@
   window.addEventListener('hashchange', openTarget);
   openTarget();
 
-  /* ── 3. the download for this system ─────────────────────────── */
-
-  // A text in both languages, as the page writes its own (data-l):
-  // the one on screen follows the language switch, with no script.
-  function both(el, en, fr) {
-    [['en', en], ['fr', fr]].forEach(function (pair) {
-      var span = document.createElement('span');
-      span.dataset.l = pair[0];
-      pair[1].forEach(function (part) {
-        span.appendChild(typeof part === 'string' ? document.createTextNode(part) : part);
-      });
-      el.appendChild(span);
+  // Several screens of story lie between the header and what its links lead
+  // to: rather than race through them, one picture gives way to the other.
+  function dissolve(change) {
+    if (!document.startViewTransition || reduced.matches) return change();
+    document.startViewTransition(change);
+  }
+  if (document.getElementById('story')) {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest('a[href^="#"]');
+      var target = a && document.getElementById(a.getAttribute('href').slice(1));
+      if (!target || !document.startViewTransition || reduced.matches) return;
+      e.preventDefault();
+      dissolve(function () { window.location.hash = a.getAttribute('href'); });
     });
   }
 
-  function link(href, text) {
-    var a = document.createElement('a');
-    a.href = href;
-    a.textContent = text;
-    return a;
+  // Where one was reading, by the line itself and not by a height: the page is
+  // not as long on a phone turned over, nor while a reload draws it again.
+  (function keepPlace() {
+    var story = document.getElementById('story');
+    if (!story) return;
+    var marks = document.querySelectorAll('main > section:not(#story), #features li, .plan, .plat, .qa details, .foot');
+    var width = window.innerWidth;
+    var timer = 0;
+    var held = null;
+
+    function here() {
+      if (story.getBoundingClientRect().bottom > window.innerHeight / 2) return null; // the story keeps its own
+      var line = window.innerHeight * 0.4;
+      var best = null;
+      each(marks, function (el, i) {
+        var top = el.getBoundingClientRect().top;
+        if (top <= line && el.offsetWidth) best = { mark: i, top: Math.round(top), of: window.innerHeight };
+      });
+      return best;
+    }
+    function back(place) {
+      var el = place && marks[place.mark];
+      if (!el) return;
+      var top = place.top > 0 ? place.top * window.innerHeight / place.of : Math.max(place.top, -el.offsetHeight);
+      var off = el.getBoundingClientRect().top - top;
+      if (Math.abs(off) > 2) window.scrollBy({ top: off, behavior: 'instant' });
+    }
+    function note() {
+      if (window.innerWidth !== width) return;
+      held = here();
+      try { history.replaceState(Object.assign({}, history.state, { place: held }), ''); } catch (e) { /* refused when too often */ }
+    }
+    window.addEventListener('scroll', function () { clearTimeout(timer); timer = setTimeout(note, 160); }, { passive: true });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === width) return;
+      var place = held;
+      clearTimeout(timer);
+      requestAnimationFrame(function () {
+        back(place);
+        requestAnimationFrame(function () { back(place); width = window.innerWidth; });
+      });
+    });
+
+    var place = history.state && history.state.place;
+    var how = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!place || !how || (how.type !== 'reload' && how.type !== 'back_forward')) return;
+    held = place;
+    var moved = false;
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (type) {
+      window.addEventListener(type, function () { moved = true; }, { passive: true, once: true });
+    });
+    window.addEventListener('load', function () {
+      [0, 120, 400].forEach(function (ms) { setTimeout(function () { if (!moved) back(place); }, ms); });
+    });
+  })();
+
+  /* ── 2. the download for this system ─────────────────────────── */
+
+  // A text in both languages, as the page writes its own (data-l).
+  function both(el, en, fr) {
+    el.textContent = '';
+    [['en', en], ['fr', fr]].forEach(function (pair) {
+      var span = document.createElement('span');
+      span.dataset.l = pair[0];
+      span.textContent = pair[1];
+      el.appendChild(span);
+    });
+    return el;
   }
 
   (function platform() {
+    var plats = document.querySelector('.plats');
+    if (!plats) return;
     var ua = navigator.userAgent;
     var touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
-    var os = /Android|iPhone|iPad|iPod/.test(ua) || touchMac ? null
+    var handheld = /Android|iPhone|iPad|iPod/.test(ua) || touchMac;
+    var os = handheld ? null
       : /Mac OS X|Macintosh/.test(ua) ? 'macos'
       : /Windows/.test(ua) ? 'windows'
       : /Linux|X11|CrOS/.test(ua) ? 'linux'
       : null;
-    if (!os) return;
 
-    var card = document.querySelector('.plat[data-os="' + os + '"]');
+    // HangarAI installs on a computer: a phone sends itself the address.
+    var send = document.getElementById('send');
+    if (handheld && send && navigator.share) {
+      send.hidden = false;
+      send.addEventListener('click', function () {
+        navigator.share({ title: 'HangarAI', url: 'https://hangarai.dev/#download' }).catch(function () { /* closed */ });
+      });
+    }
+
+    var card = os && plats.querySelector('.plat[data-os="' + os + '"]');
     if (!card) return;
+    plats.insertBefore(card, plats.firstChild);
     card.classList.add('is-you');
-    var title = card.querySelector('.plat__os');
-    if (title) {
-      var you = document.createElement('span');
-      you.className = 'plat__you';
-      both(you, ['This computer'], ['Cet ordinateur']);
-      title.appendChild(you);
+    var get = card.querySelector('.plat__get');
+    get.classList.add('go--trial');
+    var you = document.createElement('small');
+    both(you, 'for this computer', 'pour cet ordinateur');
+    card.querySelector('.plat__os').append(' ', you);
+
+    // The Mac's file is a click away, on the releases page: its trial links
+    // lead to the download, which says so.
+    if (!/\.(exe|AppImage)$/.test(get.href)) return;
+
+    // The trial's buttons fetch the file, and show what comes next.
+    var status = document.createElement('p');
+    status.className = 'plat__status';
+    status.setAttribute('role', 'status');
+    get.after(status);
+    function started() {
+      both(status, 'Your download starts. Open the file, then sign in with GitHub.', 'Ton téléchargement démarre. Ouvre le fichier, puis connecte-toi avec GitHub.');
     }
-
-    // The hero's button starts the trial: it downloads the app for this
-    // system, which the row of systems under it marks.
-    var file = card.querySelector('.plat__get');
-    var get = document.getElementById('get');
-    if (get && file) get.href = file.href;
-    var mine = document.querySelector('.hero__os [data-os="' + os + '"]');
-    if (mine) mine.setAttribute('aria-current', 'true');
-
-    var note = document.getElementById('getnote');
-    if (note && os === 'windows') {
-      both(note,
-        [' SmartScreen warns on first run because the installer is not signed yet: ', link('#faq-smartscreen', 'here is what to do'), '.'],
-        [' SmartScreen te prévient au premier lancement, car l’installeur n’est pas encore signé\u00a0: ', link('#faq-smartscreen', 'voici quoi faire'), '.']);
-    }
-  })();
-
-  /* ── 4. the film ───────────────────────────────────────────────
-     One player per language, neither loaded until it plays
-     (preload="none"); over them, the film's first title and a play
-     button. A click plays the film of the page's language with its
-     sound, and the player's own controls take over. The hero's "Watch
-     the film" brings it on screen and starts it in the same click, so
-     the browser lets the sound play. Another language pauses it. */
-
-  (function film() {
-    var box = document.getElementById('film-player');
-    if (!box) return;
-    var cover = box.querySelector('.film__cover');
-    var videos = box.querySelectorAll('.film__video');
-
-    function current() {
-      var lang = root.dataset.lang === 'fr' ? 'fr' : 'en';
-      return box.querySelector('.film__video[data-l="' + lang + '"]') || videos[0];
-    }
-
-    function play() {
-      var video = current();
-      box.classList.add('is-on');
-      var started = video.play();
-      if (started && started.catch) started.catch(function () { /* the controls are there */ });
-      video.focus({ preventScroll: true });
-    }
-
-    if (cover) cover.addEventListener('click', play);
-
-    Array.prototype.forEach.call(document.querySelectorAll('[data-play-film]'), function (link) {
-      link.addEventListener('click', function (e) {
+    get.addEventListener('click', started);
+    each(document.querySelectorAll('[data-trial]'), function (a) {
+      a.href = get.href;
+      a.addEventListener('click', function (e) {
         if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        var frame = box.querySelector('.film__frame');
-        var rect = frame.getBoundingClientRect();
-        var top = window.scrollY + rect.top - Math.max(16, (window.innerHeight - rect.height) / 2);
-        window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
-        play();
-      });
-    });
-
-    // assets/lang.js comes after this file; both have run by then.
-    document.addEventListener('DOMContentLoaded', function () {
-      if (!window.HangarLang) return;
-      window.HangarLang.on(function () {
-        Array.prototype.forEach.call(videos, function (v) { v.pause(); });
-        box.classList.remove('is-on');
+        setTimeout(function () {
+          dissolve(function () { document.getElementById('download').scrollIntoView({ behavior: 'instant', block: 'start' }); });
+          started();
+        }, 60);
       });
     });
   })();
 
-  /* ── 5. the short lists ────────────────────────────────────────
-     The facts under the orchestrator and the list under "Everything
-     else" are written open. On a phone they fold to their titles, a
-     tap away each; they open again when the screen grows. */
+  /* ── 3. the billing period ─────────────────────────────────────
+     The monthly and yearly prices are both in the page; the switch
+     shows one. Without script both stay, each with its own button. */
 
-  (function folds() {
-    var folds = document.querySelectorAll('details.fold');
-    if (!folds.length) return;
-    var roomy = window.matchMedia('(min-width: 600px)');
-    function set() {
-      Array.prototype.forEach.call(folds, function (d) { d.open = roomy.matches; });
-    }
-    set();
-    if (roomy.addEventListener) roomy.addEventListener('change', set);
-    else if (roomy.addListener) roomy.addListener(set);
-
-    // Folding moved what a link to a section points at: go back to it.
-    if (!roomy.matches && window.location.hash) {
-      var target = document.getElementById(window.location.hash.slice(1));
-      if (target) {
-        try { target.scrollIntoView({ block: 'start', behavior: 'instant' }); }
-        catch (e) { target.scrollIntoView(true); }
-      }
-    }
-  })();
-
-  /* ── 6. the billing period ─────────────────────────────────────
-     Pro's monthly and yearly prices are both in the page; the switch
-     shows one (styles.css, .pricing[data-period]). Without script both
-     stay, each with its own button. */
-
-  Array.prototype.forEach.call(document.querySelectorAll('.pricing'), function (box) {
+  each(document.querySelectorAll('.pricing'), function (box) {
     var buttons = box.querySelectorAll('[data-set-period]');
-    Array.prototype.forEach.call(buttons, function (button) {
+    each(buttons, function (button) {
       button.addEventListener('click', function () {
         box.dataset.period = button.dataset.setPeriod;
-        Array.prototype.forEach.call(buttons, function (b) {
-          b.setAttribute('aria-pressed', String(b === button));
-        });
+        each(buttons, function (b) { b.setAttribute('aria-pressed', String(b === button)); });
       });
     });
   });

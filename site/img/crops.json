@@ -2,29 +2,19 @@
   "$comment": [
     "What scripts/site-crops.mjs cuts out of the captures, and how. Run it with --sources <folder of captures>;",
     "scripts/site-shots/shoot makes the captures and runs it (site/README.md, \"Captures\").",
-    "The windows are HangarAI 3.0 drawn headless by hangar-app's ignored test marketing::pictures, on its demo",
-    "workspace: a 1440 x 900 window at scale 2, so 2880 x 1800 px (panes: 1520 x 900; chatm, chatml: 760 x 900).",
+    "The windows are HangarAI drawn headless by hangar-app's ignored test marketing::pictures, on its demo",
+    "workspace: a 1440 x 900 window at scale 2, so 2880 x 1800 px.",
     "rect: [x, y, width, height] in capture pixels (scale 1: one capture pixel per unit).",
     "widths: the files written, img/<name>-<width>.avif and .webp; the page's srcset follows them.",
     "fade: pixels over which an edge the crop cuts through fades to that edge's own colour.",
-    "Names ending in -m are the phone crops: one panel, drawn near its real size on a phone.",
-    "hero-m, hero-light-m: the conversation of « Chat + team », the tiles stacked beside it in a 760 px window.",
-    "model, model-m: the 3D preview, which the test's software renderer does not draw; still the 2.2 capture.",
-    "Names starting with mobile- are Hangar Mobile itself, in its mock mode (scripts/site-shots/mobile.mjs): whole screens,",
-    "390 x 844 at scale 2 with an iPhone's safe areas, the PC and a workspace renamed; the page draws the phone.",
-    "cloud, cloud-light: the Cloud space at work as 3.0 has it (a Cloud Builds machine, a hosted node, a share link, images and dictation); on no page now.",
-    "cloud-builds, cloud-builds-light: Cloud Builds' price sheet with its machine picker (the catalog's classes, an RTX 4090 picked), cut to the sheet; the home's cloud pillar and the pricing page's Pro or Max.",
-    "account, account-light: Settings › Account, the whole page (Ada Lovelace's Pro plan, her credits, two computers, sync, invite, delete), 1640 px wide at scale 2, from hangar-app's ignored test settings::tests::pictures::account_page_pictures (its account-pro-page-en-… picture, copied as account.png, and the same run with the theme set to github-light as account-light.png); the pricing page.",
-    "plans, plans-light: the plans from a trial's badge (upgrade.png of marketing::pictures); the pricing page.",
+    "cloud-builds: Cloud Builds' price sheet with its machine picker (the catalog's classes, an RTX 4090 picked), cut to the sheet.",
+    "account: Settings › Account, the whole page (Ada Lovelace's Pro plan, her credits, two computers, sync, invite, delete), 1640 px wide at scale 2, from hangar-app's ignored test settings::tests::pictures::account_page_pictures (its account-pro-page-en-… picture, copied as account.png).",
+    "plans: the plans from a trial's badge (upgrade.png of marketing::pictures).",
     "pages: the pages whose data-crop tags the script fills, each with its way to img/."
   ],
   "scale": 1,
   "out": ".",
   "pages": [
-    {
-      "page": "../index.html",
-      "href": "img/"
-    },
     {
       "page": "../pricing/index.html",
       "href": "../img/"
@@ -41,208 +31,8 @@
     }
   },
   "images": {
-    "hero": {
-      "src": "chat.png",
-      "rect": [
-        0,
-        0,
-        2880,
-        1800
-      ],
-      "widths": [
-        1280,
-        1920,
-        2560
-      ]
-    },
-    "hero-light": {
-      "src": "light.png",
-      "rect": [
-        0,
-        0,
-        2880,
-        1800
-      ],
-      "widths": [
-        1280,
-        1920,
-        2560
-      ]
-    },
-    "hero-m": {
-      "src": "chatm.png",
-      "rect": [
-        0,
-        92,
-        836,
-        1138
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "hero-light-m": {
-      "src": "chatml.png",
-      "rect": [
-        0,
-        92,
-        836,
-        1138
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "panes": {
-      "src": "panes.png",
-      "rect": [
-        0,
-        0,
-        3040,
-        1800
-      ],
-      "widths": [
-        1186,
-        2372
-      ]
-    },
-    "panes-m": {
-      "src": "panes.png",
-      "rect": [
-        1520,
-        640,
-        1520,
-        812
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "board": {
-      "src": "board.png",
-      "rect": [
-        520,
-        185,
-        1160,
-        650
-      ],
-      "fade": {
-        "bottom": 40
-      },
-      "widths": [
-        560,
-        1120
-      ]
-    },
-    "board-m": {
-      "src": "board.png",
-      "rect": [
-        520,
-        185,
-        1160,
-        650
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "model": {
-      "src": "model.png",
-      "rect": [
-        508,
-        92,
-        2372,
-        1630
-      ],
-      "widths": [
-        1186,
-        2372
-      ]
-    },
-    "model-m": {
-      "src": "model.png",
-      "rect": [
-        1696,
-        92,
-        1184,
-        1630
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "nodes": {
-      "src": "nodes.png",
-      "rect": [
-        1000,
-        592,
-        1290,
-        380
-      ],
-      "widths": [
-        560,
-        1120
-      ]
-    },
-    "nodes-m": {
-      "src": "nodes.png",
-      "rect": [
-        1008,
-        604,
-        1262,
-        300
-      ],
-      "widths": [
-        400,
-        800
-      ]
-    },
-    "cloud": {
-      "src": "cloud.png",
-      "rect": [
-        0,
-        0,
-        2880,
-        1800
-      ],
-      "widths": [
-        1280,
-        2560
-      ]
-    },
-    "cloud-light": {
-      "src": "cloud-light.png",
-      "rect": [
-        0,
-        0,
-        2880,
-        1800
-      ],
-      "widths": [
-        1280,
-        2560
-      ]
-    },
     "cloud-builds": {
       "src": "cloud-builds.png",
-      "rect": [
-        840,
-        132,
-        1200,
-        1536
-      ],
-      "widths": [
-        600,
-        1200
-      ]
-    },
-    "cloud-builds-light": {
-      "src": "cloud-builds-light.png",
       "rect": [
         840,
         132,
@@ -267,19 +57,6 @@
         1120
       ]
     },
-    "account-light": {
-      "src": "account-light.png",
-      "rect": [
-        8,
-        8,
-        1544,
-        2464
-      ],
-      "widths": [
-        560,
-        1120
-      ]
-    },
     "plans": {
       "src": "upgrade.png",
       "rect": [
@@ -291,71 +68,6 @@
       "widths": [
         1280,
         2560
-      ]
-    },
-    "plans-light": {
-      "src": "upgrade-light.png",
-      "rect": [
-        0,
-        0,
-        2880,
-        1800
-      ],
-      "widths": [
-        1280,
-        2560
-      ]
-    },
-    "mobile-for-you": {
-      "src": "mobile/for-you.png",
-      "rect": [
-        0,
-        0,
-        780,
-        1688
-      ],
-      "widths": [
-        300,
-        600
-      ]
-    },
-    "mobile-question": {
-      "src": "mobile/question.png",
-      "rect": [
-        0,
-        0,
-        780,
-        1688
-      ],
-      "widths": [
-        300,
-        600
-      ]
-    },
-    "mobile-permission": {
-      "src": "mobile/permission.png",
-      "rect": [
-        0,
-        0,
-        780,
-        1688
-      ],
-      "widths": [
-        300,
-        600
-      ]
-    },
-    "mobile-shared": {
-      "src": "mobile/shared.png",
-      "rect": [
-        0,
-        0,
-        780,
-        1688
-      ],
-      "widths": [
-        300,
-        600
       ]
     }
   }

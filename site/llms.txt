@@ -12,7 +12,7 @@
 
 ## HangarAI
 
-- [HangarAI](https://hangarai.dev/): HangarAI turns Claude Code, Codex (beta), OpenCode and Antigravity (beta) into a dev team: an orchestrator plans, workers code in parallel on branches of their own, and finished work lands together, checked. It works through the night, even with your computer off, runs builds and GPU work in the cloud and asks you what matters, on your phone too. A native app for Windows, macOS and Linux, free for 14 days.
+- [HangarAI](https://hangarai.dev/): HangarAI turns the AIs you already have, Claude, Codex (beta), Antigravity (beta) and OpenCode, into one team on your computer. You say what you want once, they handle it together: the work is tested, goes on while you sleep, and asks you on your phone when it needs you. Windows, Mac and Linux, free for 14 days.
 - [Pricing](https://hangarai.dev/pricing/): HangarAI's pricing: a 14-day free trial with no card, HangarAI Pro at €20 a month or €192 a year, HangarAI Max at €39 a month or €374 a year, and credits for what runs on our servers.
 - [Hangar Mobile](https://hangarai.dev/mobile/): Download HangarAI Mobile for iOS or Android and pair your phone with your computer.
 

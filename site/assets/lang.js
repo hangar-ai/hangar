@@ -50,9 +50,33 @@
     if (lang !== 'en' && lang !== 'fr') return;
     try { localStorage.setItem(KEY, lang); } catch (e) { /* private window: the choice lasts this page */ }
     if (lang === get()) return;
+    asked(lang);
     apply(lang);
     listeners.forEach(function (fn) { fn(lang); });
   }
+
+  // An address that names its language (?lang=fr) keeps it from page to page,
+  // and follows the switch: nothing is stored for someone who chose nothing.
+  function asked(lang) {
+    var here = new URL(location.href);
+    var named = here.searchParams.get('lang');
+    if (named !== 'en' && named !== 'fr') return false;
+    if (lang && lang !== named) {
+      here.searchParams.set('lang', lang);
+      try { history.replaceState(history.state, '', here); } catch (e) { /* the page still changes */ }
+    }
+    return true;
+  }
+  function carry(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.origin !== location.origin || /^#/.test(a.getAttribute('href')) || !asked()) return;
+    var to = new URL(a.href);
+    if (!/(\/|\.html)$/.test(to.pathname) || to.searchParams.has('lang')) return;
+    to.searchParams.set('lang', get());
+    a.href = to.href;
+  }
+  document.addEventListener('click', carry, true);
+  document.addEventListener('auxclick', carry, true);
 
   window.HangarLang = {
     get: get,

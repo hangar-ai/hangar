@@ -51,10 +51,7 @@
 }
 
 .aff-fact__big {
-  background: linear-gradient(100deg, var(--fg-hi) 35%, var(--accent-hi));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg-hi);
   font-size: clamp(36px, 5vw, 52px);
   font-weight: 700;
   line-height: 1.05;
@@ -262,11 +259,9 @@
   max-width: 860px;
   margin-inline: auto;
   padding: clamp(36px, 6vw, 64px) 24px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  border: 1px solid var(--border);
   border-radius: 16px;
-  background:
-    radial-gradient(70% 90% at 50% 0%, var(--accent-soft), transparent 70%),
-    var(--chrome);
+  background: var(--chrome);
   text-align: center;
 }
 
@@ -358,9 +353,6 @@
     row-gap: 10px;
     max-width: none;
     padding: clamp(40px, 4vw, 56px) clamp(40px, 4.4vw, 64px);
-    background:
-      radial-gradient(60% 120% at 0% 0%, var(--accent-soft), transparent 70%),
-      var(--chrome);
     text-align: left;
   }
 

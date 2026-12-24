@@ -46,6 +46,13 @@ export async function browser(t, respond) {
     });
   }
 
+  // An answer to a request the page made. Chrome never replies about one the page
+  // has left behind (a navigation, the end of the test): nothing waits for it.
+  function tell(method, params) {
+    if (child.exitCode === null && !child.killed)
+      child.stdio[3].write(JSON.stringify({ id: ++id, sessionId, method, params }) + "\0");
+  }
+
   child.stdio[4].setEncoding("utf8").on("data", (chunk) => {
     const messages = (buffer + chunk).split("\0");
     buffer = messages.pop();
@@ -58,11 +65,11 @@ export async function browser(t, respond) {
         const { requestId, request } = msg.params;
         const response = respond(new URL(request.url));
         if (!response) {
-          void send("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
+          tell("Fetch.failRequest", { requestId, errorReason: "BlockedByClient" });
           continue;
         }
         const [type, body] = response;
-        void send("Fetch.fulfillRequest", {
+        tell("Fetch.fulfillRequest", {
           requestId,
           responseCode: 200,
           responseHeaders: [{ name: "Content-Type", value: type }],
@@ -94,8 +101,9 @@ export async function browser(t, respond) {
     await run(`new Promise((resolve,reject) => {
       const end = performance.now() + 5000;
       function check() {
-        if (${expression}) resolve(true);
-        else if (performance.now() > end) reject(Error(${JSON.stringify(expression)} + " on " + location.href + ": " + document.body.innerText.slice(0,500)));
+        // Between two pages there is a moment without a root element: nothing to read yet.
+        if (document.documentElement && (${expression})) resolve(true);
+        else if (performance.now() > end) reject(Error(${JSON.stringify(expression)} + " on " + location.href + ": " + document.body?.innerText.slice(0,500)));
         else setTimeout(check, 30);
       }
       check();

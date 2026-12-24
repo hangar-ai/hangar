@@ -5,23 +5,31 @@ and JavaScript, no framework, no build step for the page itself, and nothing
 loaded from another origin.
 
 ```
-index.html            the page
+index.html            the home page; its story and its features are pasted in from their folders
+features/             every feature, one page
+assets/shell.css      what every page shares: the letter, the colours, the button, the header, the footer
+assets/home.css       the home page's ground, and its price, download and questions
+assets/story/         the story at the top of the home page: story.html, its style, its script, its pictures
+assets/features/      the features: home.html (the home page's part), and what features/ uses
+styles.css            the pages beside the home (pricing, account, buy, docs, legal, mobile, invitations, shares)
+main.js               links within the home page, the download for this system, the billing period
+assets/nav.js         the header, on every page
+assets/lang.js        English or French
+assets/motion.js      the small motion of pricing/ and affiliates/
 privacy.html          privacy and cookies: what each part stores, the GDPR's controller, legal bases,
                       recipients and transfers, rights, and every cookie (see The legal pages)
 legal/                the legal notice, the app terms, the affiliate terms and their legal.css
 terms/                HangarAI Cloud's terms
-styles.css            every colour is a token; Graphite unless main.js swaps them
-main.js               themes, section bar, download per OS, the film, folds
-assets/motion.js      the scroll-driven motion (see Motion below)
-assets/mobile.css     the Hangar Mobile section: the phones drawn around their screens
 docs/                 the documentation of kits, written by scripts/site-docs (see The documentation below)
 llms.txt, sitemap.xml written by it too
 robots.txt            names the sitemap
 vendor/               GSAP 3.15.0 and its ScrollTrigger, unchanged, and their licence
-img/                  crops of captures of the app, AVIF + WebP, cut as img/crops.json says
-video/                the 3.0 film (EN, FR; 1080p and 720p), its covers and the night shift's still
+img/                  crops of captures of the app, AVIF + WebP, cut as img/crops.json says;
+                      mobile-shared-600.webp stays for marketing/trailer, no page shows it
+video/                the 3.0 film (EN, FR; 1080p and 720p) and its covers: no page shows it, its addresses stay
 fonts/                Inter (latin, variable, with optical sizes) and its OFL licence
-og.png                the 1200×630 share image for X, Open Graph and the rest
+og.png                the 1200×630 share image for X, Open Graph and the rest,
+                      drawn from the home page (see Captures, 4)
 favicon.ico           16/32/48 px, for whatever still asks for /favicon.ico
 apple-touch-icon.png  180 px
 logo.svg              copied from ../assets/logo.svg
@@ -30,222 +38,108 @@ logo.svg              copied from ../assets/logo.svg
 ## Preview
 
 ```bash
-npx serve site           # or: python -m http.server -d site 8080
+python3 -m http.server -d site 8080
 ```
 
-The page used to carry a browser demo, the React app built for the web with a
-scripted backend. The app is native now, so there is no web build of it to show:
-the demo went with the React sources (it is at tag `v1.12.1`, under `demo/`).
+After any change to a style, a script, the header, the footer, the story or the
+home page's features:
+
+```bash
+node scripts/site-assemble.mjs        # then, for the docs: node scripts/site-docs/build.mjs
+```
+
+It pastes the parts into `index.html` (between `<!-- part: … -->` and
+`<!-- /part -->`: change the file it names, never the pasted text), links their
+styles and scripts, writes the home page's header and footer into every other
+page (between `<!-- site header` and `<!-- /site header -->`, and the same for
+the footer), and stamps every style, script and the share image with the start
+of its hash. `--check` writes nothing and fails when something is out of step.
 
 ## The page
 
-It sells what you get, then shows how, in this order:
+From top to bottom:
 
-1. **Hero**: what is new in 3.1 as one quiet line of text, then the
-   outcome, in three headlines that take turns, each with its
-   sentence (a week of work in a day; your AI dev team, you call the shots;
-   it keeps shipping while you sleep), *Start the 14-day trial* (the
-   installer for the visitor's system, marked in the row of systems under
-   it) and *Watch the 40 s film*; the workspace in its « Chat + team »
-   tiles, whose top edge closes the first screen; under it, three facts in
-   a row of specs, each true and in the changelog (four agents, in
-   parallel, Hangar Mobile). The first headline is the page's `<h1>`, and the one a visitor
-   without script or with reduced motion sees; the other two are drawn over
-   it in the same grid cell and are `aria-hidden` (no live region: nothing
-   is read again and again). The cell is as tall as the tallest headline in
-   the language on screen, at every width, so a change moves nothing.
-2. **The problem**: five pains of running agents by hand, one line each.
-3. **How it works**: three steps (the objective, the orchestrator hands out the
-   work, finished work lands together).
-4. **The film** (below).
-5. **The 3.0 pillars**, one block each, a sentence of outcome and two to four
-   facts beside a real picture: a team, not a chatbot (the panes); lands fast
-   and safe (the landing measured, in HTML); works while you sleep (the night
-   shift's sheet, a still of the film); cloud power (Cloud Builds' price
-   sheet); you stay in control (two Hangar Mobile screens).
-6. **Also in the box**, the theme swatches, and *Native, in Rust* as one
-   measured line; pricing (the numbers of `pricing/`); downloads; questions.
+1. **The header**, quiet, always there: Features, Pricing, Docs, the language,
+   the account, the trial. Features stays in sight on a phone too; past the
+   first screen there, the trial takes the place of the name.
+2. **The story** (`assets/story/`): from ten windows and three AIs to one calm
+   conversation. It sells the product, in words anyone reads.
+3. **Everything it does** (`assets/features/home.html`), and the whole list on
+   `features/`.
+4. **The price**, by the month first: the numbers of `pricing/`.
+5. **The download**, the visitor's system first and large (`main.js`); the two
+   others beside. A phone can send itself the address.
+6. **The questions**, short, in the page for search engines. A link to
+   `#faq-…` opens its question.
+7. **The footer**.
 
-The sections before 3.0's (`#chat`, `#orchestrator`, `#mobile`, `#kits`,
-`#experiments`, `#performance`) are anchors on the sections that took their
-place (`.alias`), since the other pages' menus still name them.
+The sections of the pages before this one (`#team`, `#land`, `#night`,
+`#cloud`, `#control`, `#mobile`, `#kits`…) are empty anchors (`.alias`): links
+to them are still about. `account/` reads the version and the files from the
+download section (`#download-title`, `.plat`), so keep those names.
 
-Hangar runs four agents since 3.1: the page names Claude Code, Codex,
-OpenCode and Antigravity, Codex and Antigravity marked beta where the page
-lists them (the title, the description, the agents fold, the download) as the
-app's Settings › Accounts marks them. The hosted node (the « Keep running in
-the cloud » answer, and the privacy page's « Where it goes ») installs Claude
-Code and Codex only: those two sentences stay at two agents.
+The trial's links carry `data-trial`: on Windows and Linux, `main.js` points
+them at the installer, and the click also shows the download section, which
+says what to do next. On a Mac they lead to that section, since the Mac's file
+is on the releases page.
 
-Every claim on it comes from the code, `CHANGELOG.md` or the English strings,
-true on main the day it is written: what 3.0 does not ship is not on it (hosted
-nodes and the GPU machines of Cloud Builds are on it, since main has both).
-When a feature changes, check the copy against
-`crates/hangar-i18n/dict/en.json` (the English strings say what the app does in
-plain words; the French ones give the app's own French words: *fusionner*,
-*Besoin de toi*, *Mode nuit*, *lancement*) and against the file the claim
-names: `crates/hangar-app/src/state/types.rs` for the defaults,
-`crates/hangar-core/src/delivery.rs` for the delivery and its speed modes,
-`crates/hangar-app/src/settings/experiments.rs` for the experiments,
-`crates/hangar-app/src/cloud/service.rs` for what HangarAI Cloud offers.
+### What it may say
 
-The figures are measures only. The 65 s is
-`delivery::tests::together::measure_ten_ready_deliveries_one_at_a_time_and_together`
-(`docs/native/DELIVERIES.md`, "Ten ready at once": 64.5 s, rounded as the
-changelog does; the page cites the changelog, which is public); the memory
-line is `docs/native/BENCHMARK.md`'s, 1.12.1 against 2.0. Add a figure only
-with the measure it comes from.
+Every claim is one the app keeps today. Before changing one, check it in
+`CHANGELOG.md`, in `docs/guide/`, and in the app's own strings
+(`crates/hangar-i18n/dict/en.json` and `fr.json`). Two that are easy to get
+wrong: work is joined to the project first and tested there, and what fails is
+undone and sent back (so never "checked before it joins"); Codex and
+Antigravity are beta, which is said wherever they are listed.
 
-On a phone (below 600 px) the page keeps every point and drops detail: the
-words wrapped in `.wide-only` are left out there, so read them with the rest
-when the copy changes. The short facts (under the first pillar and "Also in
-the box") are `<details class="fold">`, written open; `main.js` folds them to
-their titles on a phone, and above 600 px they simply stay open.
-
-The landing card (`#race`) is HTML, not a capture: the measure's two times and
-their bars, written at their end.
-
-### The film
-
-`video/` holds the 40 s film of `marketing/trailer`, served from the site. Its
-cover is the film's first title in the page's language (a still, AVIF and
-WebP); nothing of the film loads before a click (`preload="none"`), which plays
-the one in the page's language, with its sound, and gives the player's own
-controls. The hero's *Watch the 40 s film* brings it to the middle of the
-screen and starts it in the same click (so the browser lets the sound play).
-A `media` source picks 1080p from 800 px up, 720p below. Without script, the
-players show with their controls.
-
-Made from the trailer's renders (`~/dev/hangar-trailer/final`, see
-`marketing/trailer/README.md`):
-
-```bash
-T=~/dev/hangar-trailer/final
-# 1080p: the renders themselves (H.264 at CRF 14, about 2.9 Mb/s: the film is
-# flat colour and text), the index moved to the front for streaming
-ffmpeg -i $T/hangarai-3.0-trailer-en.mp4 -map 0:v:0 -map 0:a:0 -c copy -map_metadata -1 \
-  -movflags +faststart video/hangarai-3.0-en-1080p.mp4          # and -fr
-# 720p, about 1.1 Mb/s (English from the ProRes master)
-ffmpeg -i $T/hangarai-3.0-trailer-en-master.mov -map 0:v:0 -map 0:a:0 \
-  -vf "scale=1280:720:flags=lanczos,format=yuv420p" -c:v libx264 -preset slower -crf 20 \
-  -maxrate 3500k -bufsize 7000k -profile:v high -level 4.1 -g 120 \
-  -c:a aac -b:a 160k -ac 2 -ar 48000 -map_metadata -1 -movflags +faststart \
-  video/hangarai-3.0-en-720p.mp4                                 # and -fr, from its .mp4
-# covers: the first title (1.6 s), 960 and 1920 wide; the night shift's sheet
-# (21.6 s, cropped 1320 × 728 at 300, 290), 660 and 1320 wide; each as WebP
-# (-c:v libwebp -quality 82) and AVIF (-c:v libaom-av1 -still-picture 1 -crf 30)
-```
-
-Their `?v=` stamps are the first ten hex digits of each file's SHA-1, as the
-crop script writes them, but by hand: `scripts/site-crops.mjs` does not know
-`video/`. Stamp them again when a file changes.
+No big word is one of ours: not orchestrator, worker, workspace, delivery,
+merge or branch. French is written, not translated, and says *tu*. A feature
+that is not built is left out: nothing is "coming".
 
 ## Motion
 
-`assets/motion.js`, with GSAP and ScrollTrigger from `vendor/` (3.15.0, the
-npm package's `dist/` files as they came; `vendor/GSAP-LICENSE.md` holds the
-licence and their checksums). About 46 KB gzipped together; nothing comes from
-another origin. To update GSAP, copy the two files from the new package, change
-the `?v=3.15.0` of their `<script>` tags, and the version and checksums in the
-licence file (the crop script stamps `assets/motion.js`, not `vendor/`).
+The story moves with the scroll (`assets/story/story.js` says how). After it,
+nothing moves by itself: a hover, a press, a question that opens. A link within
+the home page dissolves from one place to the other (the browser's view
+transitions, where it has them) rather than race through the story.
 
-What moves, top to bottom:
+`pricing/` and `affiliates/` keep `assets/motion.js`, with GSAP and
+ScrollTrigger from `vendor/` (3.15.0, the npm package's `dist/` files as they
+came; `vendor/GSAP-LICENSE.md` holds the licence and their checksums). To
+update GSAP, copy the two files from the new package, change the `?v=3.15.0` of
+their `<script>` tags, and the version and checksums in the licence file. Its
+numbers live in `TUNE` at its top.
 
-- **Hero.** At load, the headline rises word by word and the rest of the copy
-  after it (timed, once). Then the three headlines take turns, 4.5 s each
-  (`TUNE.headlineFor`): the one on screen and its sentence fade out, a little
-  blurred and a few pixels up, as the next come in the same way, word by
-  word; the pill under them fills meanwhile, and a click on a pill goes to its
-  headline. They wait under the pointer, while a pill has the keyboard's
-  focus, while the tab is hidden and while the hero is off screen; a change
-  of language keeps the headline on screen. As you scroll, the window, leaning
-  back from its top edge in perspective, lies flat by the time its top nears
-  the bar. Nothing else moves with the scroll.
-- **A team, not a chatbot.** The panes window leans back and lies flat as it
-  comes in.
-- **Lands fast, and safe.** As the card comes in, 65 counts up and the two bars
-  grow from nothing: together quickly, one after the other slowly.
-- **You stay in control.** The two phones fade up one after the other, with
-  the other reveals.
-- **Everywhere.** Section titles rise line by line out of a mask; cards, steps,
-  facts and short texts fade up a few pixels as they enter; links within the page glide to
-  their section (any wheel, touch or key stops the glide).
-
-How: `gsap.matchMedia()` with three sets. `full` (960 px and wider) does all of
-the above; `light` (narrower) drops the tilts for plain rises and fades;
-`reduce` is next.
-
-**Reduced motion** (`prefers-reduced-motion: reduce`): nothing travels, scales
-or counts. Titles, cards and texts only fade in, and the landing card shows
-its final state. The headlines do not turn by themselves: the first stays,
-and a pill changes it with a slow fade. The inline script in `<head>` does not even set
-`motion` then.
-
-Without script everything is visible as written: the only CSS that hides
-anything (the hero's copy, before its entrance) applies under `html.motion`,
-which the inline script sets before the first paint and takes back after 3 s if
-`motion.js` never set `motion-ready`.
-
-Tuning: the numbers live in `TUNE` at the top of `motion.js` (scrub lag, the
-hero's tilt, scale, lift and where it lies flat, the windows' tilt, the
-reveals' rise, the line stagger, the counting time). Rules
-to keep: move `transform` and `opacity` only (the exception is the landing's
-figure while it counts, held at its final width so nothing shifts); give back
-the final state on the way out of a set (each returns its cleanups). Check with
-the page served locally and headless Chrome at 1440 and 390 px, with and
-without reduced motion, and a layout-shift observer while scrolling: it should
-read 0.
+With reduced motion nothing travels. Without script every page reads as
+written, in English.
 
 ## Design
 
-The page wears the app's own chrome tokens. `styles.css` holds Graphite, the
-default theme, exactly as `crates/hangar-theme` has it, and GitHub Light for
-a visitor whose system is light (`data-theme="auto"` on `<html>`, a
-`prefers-color-scheme` block). `main.js` holds the same tokens for eight
-themes, two of them light, and the swatches under "Also in the box" repaint
-the page; picking one sets `data-theme` to its id and `data-scheme` to light
-or dark.
+One dark room, one light, one object. `assets/shell.css` holds it: night
+(`--night`, `--ground`), a warm white (`--ink`) and two greys for text, one
+hairline, one curve. There is no light theme: the site is the same room for
+everyone. The light is the story's, and comes from above; nothing else glows.
 
-The hero has a capture in each scheme (`hero`, `hero-light`): the page shows
-the one that matches the theme on screen, and the other, `loading="lazy"`
-under `display: none`, is never fetched.
+- **The white button is the trial**, on the home page and in the header, and
+  nothing else there is white. Every other button is dark.
+- **One column**: `--side` is the side of every section, 20 to 60 px, and the
+  column stops at 1440 px. Changes of layout are at 700, 860, 900 and 1024 px.
+- **Type** is Inter with its optical sizes, 600 for titles, tracked tighter as
+  it grows. Titles balance their lines and never leave a word alone.
+- **Touch** targets are 44 px or more, hover is only for a mouse, focus is a
+  blue ring.
+- **Contrast**: every text one must read clears 4.5:1 on its ground.
 
-Graphite keeps colour for meaning, and so does the page: green is an agent at
-work, amber one waiting on you, cyan your turn, blue the focus and the thing
-to click. There is no decoration: no wash of the accent, no glow, no grid
-behind a head. The accent marks what to click (the primary button, and on
-the download cards only the visitor's system), what you picked (Pro, the
-billing period, a theme) and the last step of the landing, yours to push;
-section names, icons and list marks stay in the text's greys. Depth comes
-from the surface steps and hairlines; only a window of the app over the page
-keeps a soft neutral shadow. Radii follow the app: 4 to 6 px for controls,
-8 for small cards, 10 for cards, floating panels and windows, nested ones
-smaller by the padding between them; nothing is a pill but the toggle and
-the phones' own shapes. Type is Inter, as in the app, with its optical
-sizes doing the display cut of the headlines, at 560 to 600 (no heavier),
-tracked tighter only from 32 px up; monospace is only for what a terminal
-would print. Headlines of one sentence end without a full stop; those of
-two keep both.
-
-The signature is the landing card (`.flow`): the four steps from finished
-to yours as nodes on one rail, the way branches join the line, the last
-node in the accent.
-
-Every text token clears 4.5:1 on every surface it sits on, in all eight themes.
-
-To add a theme to the swatches, take its tokens from the app rather than
-picking them by eye. The theme crate prints them:
-
-```bash
-cargo run -q -p hangar-theme --example kit-tokens -- kanagawa
-```
-
-then map the `--*` names to the keys `TOKENS` lists in `main.js`.
+`styles.css` gives the pages beside the home the same colours under the names
+they already use (`--bg`, `--fg`, `--border`…). There, colour means something as
+in the app: green is an agent at work, amber one waiting on you, blue the focus
+and what is picked.
 
 ## Captures
 
-Every picture in `img/` is the real app, HangarAI 3.0 in its tiles, on a demo
-written for the site: made-up names and work, and no path, account or project of the
+The home page has no capture: its story and its features are drawn in the page.
+The pictures in `img/` are the pricing page's (`plans`, `cloud-builds`,
+`account`): the real app on a demo written for the site: made-up names and work, and no path, account or project of the
 person taking them. One command makes them all again:
 
 ```bash
@@ -266,16 +160,17 @@ the PC). In order:
    terminal at that size and filled.
 2. **Hangar Mobile.** `scripts/site-shots/mobile.mjs` serves `mobile/` in its
    mock mode with Vite (on `HANGAR_PORT_BASE`) and has a headless Chrome draw
-   four screens at 390 × 844 and scale 2, with an iPhone's safe areas. The
+   four screens at 390 × 844 and scale 2, with an iPhone's safe areas (no page
+   shows them now). The
    mock's PC and one of its workspaces bear the names of the person who wrote
    it: they are renamed as the files are served (`STUDIO-PC`, `hangar-ai`),
    never in `mobile/`.
 3. **`img/`**, cut by `scripts/site-crops.mjs` as `img/crops.json` says
    (below), which also stamps the page.
-4. **`og.png`**: `scripts/site-shots/og.html` (the brand, the headline, one
-   line on the orchestrator, the hero bleeding off the bottom) rendered at
-   1200 × 630; and the README's `docs/images/chat-view.png`, the hero
-   (« Chat + team ») at 1440 × 900.
+4. **`og.png`**: `scripts/site-shots/og.html`, the home page's own first screen
+   in English with the brand where the button is, at 1200 × 630 (its head says
+   how to draw it alone; do so when the first screen changes); and the README's
+   `docs/images/chat-view.png`, « Chat + team » at 1440 × 900.
 
 The demo (`crates/hangar-app/src/marketing/recipes.rs`) is a **Recipes**
 workspace. Iris, the orchestrator (Claude Code, Opus), planned the app as
@@ -310,22 +205,17 @@ The captures, all of the main window:
 
 | Capture | What | Pixels |
 |---|---|---|
-| `chat`, `light` | the hero: Recipes in « Chat + team », the conversation with Iris pinned on the left, and the tiles that arrived by themselves on the right: Needs you, Agents, Cloud (its runs and what they cost), Machines; Graphite and GitHub Light | 2880 × 1800 |
+| `chat`, `light` | Recipes in « Chat + team », the conversation with Iris pinned on the left, and the tiles that arrived by themselves on the right: Needs you, Agents, Cloud (its runs and what they cost), Machines; Graphite and GitHub Light | 2880 × 1800 |
 | `chatm`, `chatml` | the same alone in a 760 × 900 window, its tiles stacked, for the phone's hero | 1520 × 1800 |
 | `panes` | « Terminals »: Iris, Ben, Dan and Eva at work, Eva's permission in amber; the navigator closed and the window 1520 wide, for the headers' room | 3040 × 1800 |
 | `board` | the board, every stage, zoomed over « Chat + team » from the bar | 2880 × 1800 |
 | `cloud`, `cloud-light` | the Cloud space at work: the delivery's check on a Cloud Builds machine, a build setting up, a hosted node, a job queued behind them, a share link, the history of images and dictation (no page shows it now) | 2880 × 1800 |
-| `cloud-builds`, `cloud-builds-light` | Cloud Builds' price sheet over « Chat + team »: the machine picker (the catalog's cards, an RTX 4090 picked for Recipes' photo tagger), the rate on the best machine free now, the files that go and the estimate (the pricing page's Pro or Max, the home's cloud pillar) | 2880 × 1800 |
+| `cloud-builds`, `cloud-builds-light` | Cloud Builds' price sheet over « Chat + team »: the machine picker (the catalog's cards, an RTX 4090 picked for Recipes' photo tagger), the rate on the best machine free now, the files that go and the estimate (the pricing page's Pro or Max) | 2880 × 1800 |
 | `account`, `account-light` | Settings › Account, the whole page, tall and narrow: Ada Lovelace's Pro plan, Upgrade to Max, the credits, pay as you go, the history, her two computers (rename, sign out, no count), the sync, the invitation, Delete my account (the pricing page's credits and computers). **Not drawn by `marketing::pictures`**, whose demo has no signed-in account: it is the ignored test `settings::tests::pictures::account_page_pictures` (`HANGAR_ACCOUNT_SNAPSHOTS=<folder>`, the runner trick of `settings/tests/pictures.rs`), whose `account-pro-page-en-graphite-tiny-skia.png` is copied here as `account.png`; `account-light.png` is the same run with the test's `theme` set to `github-light` | 1640 × 5000 (the window is 1560 × 2480 of it) |
 | `upgrade`, `upgrade-light` | the plans sheet a trial's badge opens: Pro and Max as the server sells them (the pricing page's offers, cut as `plans`) | 2880 × 1800 |
 | `plans`, `plans-light` | the screen after a trial: the plans (no field to type in) | 2880 × 1800 |
-| `trial` | the hero on a trial: its badge in the title bar | 2880 × 1800 |
+| `trial` | the same on a trial: its badge in the title bar | 2880 × 1800 |
 | `nodes` | Settings › Nodes, a node connected with Claude Code and Codex | 2880 × 1800 |
-
-The 3D preview (`model`, `model-m`) is not among them: its viewport is drawn
-by the GPU, which the test's software renderer has not, so those two are still
-the 2.2 capture of a debug build (`HANGAR_DEV_CAPTURE_DIR`, `kill -USR1`).
-`shoot` cuts only the images whose capture it has.
 
 Before a capture goes public, check it frame by frame: no `/home/<you>` or
 `C:\Users\…` path, no e-mail address, no other project, and no "bypass
@@ -336,7 +226,7 @@ permissions" banner.
 
 ```bash
 node scripts/site-crops.mjs --sources <folder of captures>          # every image
-node scripts/site-crops.mjs --sources <folder> --only hero,board     # some of them
+node scripts/site-crops.mjs --sources <folder> --only plans,account   # some of them
 ```
 
 The pixels are Pillow's, through Python, and it must write AVIF (Pillow 11.2
@@ -350,10 +240,9 @@ optionally a fade over an edge the crop cuts through. The first width sets the
 that, so it must be at least the width the layout gives the image. Every width
 becomes `img/<name>-<width>.avif` (quality 62) and `.webp` (quality 82), and
 widths an image no longer has are deleted. The script then writes into each
-page `crops.json` lists under `pages` (`index.html`, `pricing/index.html`,
+page `crops.json` lists under `pages` (`pricing/index.html`,
 each with its way to `img/`) the `srcset`, `src`, `width` and `height` of
-each `<source>` and `<img>` marked `data-crop="<name>"`, and the stamps of
-what the page loads. It can also place numbered outlines over an image
+each `<source>` and `<img>` marked `data-crop="<name>"`. It can also place numbered outlines over an image
 (`marks`, `<span class="mark" data-of="…">`); the pages use none now.
 
 The pricing page is in English and French: an image there carries its French
@@ -362,24 +251,16 @@ caption in the page's `data-l` spans.
 It warns when a width asks for more pixels than the capture has there, or a
 rectangle runs off it.
 
-Every URL it writes carries `?v=` and the start of the file's hash, and so do
-`styles.css`, `main.js`, `assets/mobile.css` and the share image `og.png`. The
-site sends images, styles and scripts with a four-hour browser cache, so
+Every URL it writes carries `?v=` and the start of the file's hash, and
+`site-assemble.mjs` and `site-docs/build.mjs` do the same for the styles, the
+scripts and `og.png`. The site sends them with a four-hour browser cache, so
 without it a visitor who came before an update would get the new page with the
-old images under it. After changing `styles.css`, `main.js` or `og.png` by
-hand, run the script again (`--html-only` is enough) so their stamps follow.
+old files under it.
 
 The full-window captures are not kept in the repository; `--sources` names the
 folder that holds them. To swap them, put the new ones in a folder, set each
 image's `src` and `rect`, and run the script. Nothing in the page is edited by
 hand.
-
-Below 600 px each `<picture>` switches, through a `media` source, to the `-m`
-crop of the same image, drawn close to the size the app draws it so its text
-reads on a phone: the narrow « Chat + team », one pane (Eva's permission). Everything
-below the hero is `loading="lazy"`. Some crops (`tasks`, `board`, `model`,
-`nodes`, `cloud`, two of the phones) are on no page since 3.0's home; the
-crop script says so, and they stay cut for a page that wants them.
 
 ## The legal pages
 
@@ -537,12 +418,12 @@ desktop downloads still point to the desktop release. Verify the download
 without signing in before updating the link in `mobile/index.html`.
 Only that page can link to `releases/download/mobile-vX.Y.Z/HangarAI-android.apk`.
 
-The version is still written in the page as text: replace it in the download
-heading (`3.1` now), the JSON-LD's `softwareVersion` (`3.1.0`), the announce bar (its
-`data-id` is the version, so a new one shows again to whoever dismissed the last) and the share
-titles, which name the minor version. Forgetting is not fatal: the app offers each
-new version once installed, and "Every file of the latest release" always
-points at `/releases/latest`.
+The version is still written in the home page as text: replace it in the
+download's title (`3.5.1` now), and in the JSON-LD's `softwareVersion`, then run
+`node scripts/site-assemble.mjs`. The Mac's own version is named in its line of
+the download and in the question `#faq-macos`: change both when a release has a
+`.dmg` again. Forgetting is not fatal: the app offers each new version once
+installed, and "Every file of this version" always points at `/releases/latest`.
 
 ## Deploy
 
@@ -558,7 +439,7 @@ the page uses right (`image/avif`, `image/webp`, `font/woff2`, `image/x-icon`,
 refuses the file. After a change of server or of image format, check them:
 
 ```bash
-curl -sI https://hangarai.dev/img/hero-1280.avif | grep -i content-type
+curl -sI https://hangarai.dev/img/plans-1280.avif | grep -i content-type
 ```
 
 The canonical address is https://hangarai.dev, which the canonical link and

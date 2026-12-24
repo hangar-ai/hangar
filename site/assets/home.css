@@ -1,0 +1,143 @@
+/* ═══════════════════════════════════════════════════════════════
+   HangarAI site: the home page's ground, and what comes after the
+   story and the features: the price, the download, the questions.
+   Same house, same light, and nothing that moves by itself.
+   (assets/shell.css first; assets/story/ and assets/features/ have
+   their own.)
+   ═══════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--night); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--top) + 8px); scrollbar-color: #3d3e41 var(--ground); color-scheme: dark; }
+body { margin: 0; background: var(--ground); color: var(--ink-2); font: 400 17px/1.5 var(--sans); letter-spacing: -0.011em; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+.skip { position: fixed; z-index: 60; left: 16px; top: -80px; padding: 13px 20px; border-radius: 999px; background: var(--ink); color: #101113; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+.alias { display: block; height: 0; }
+#main:focus { outline: none; }
+
+/* Over the story, the header takes no room of its own. */
+.over .bar { position: fixed; inset: 0 0 auto; }
+html:not(.js) .over .bar { position: absolute; }
+
+.part { padding: clamp(72px, 8.4vw, 124px) var(--side); }
+.part :is(h2, h3, p, ul) { margin: 0; }
+.part ul { padding: 0; list-style: none; }
+.part a:not(.go) { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.32); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color 0.2s; }
+@media (hover: hover) { .part a:not(.go):hover { text-decoration-color: currentColor; } }
+.part__title { color: var(--ink); font-weight: 600; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.04; letter-spacing: -0.038em; text-wrap: balance; }
+/* A tablet hears the same voice as the story; the third of a page holds the download's. */
+@media (min-width: 640px) and (max-width: 1439px) and (min-height: 600px) { .part__title { font-size: clamp(52px, calc(41px + 1.8vw), 68px); } }
+@media (min-width: 1024px) and (max-width: 1439px) { .download .part__title { font-size: 4.6vw; } }
+.part__lede { margin-top: 24px !important; max-width: 34em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; text-wrap: pretty; }
+.small { color: var(--ink-3); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+
+/* ── the price ──────────────────────────────────────────────── */
+.price__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+.period { flex: none; }
+.period button { padding: 0 18px; font-size: 15px; letter-spacing: -0.01em; }
+.period small { margin-left: 5px; color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.period [aria-pressed="true"] small { color: var(--ink-2); }
+
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, auto); column-gap: var(--g); margin-top: clamp(48px, 5vw, 80px); }
+.plan { display: grid; grid-row: span 5; grid-template-rows: subgrid; align-content: start; position: relative; }
+.plan + .plan::before { content: ""; position: absolute; inset: 0 auto 0 calc(var(--g) / -2); width: 1px; background: var(--hair); }
+.plan__name { color: var(--ink); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: -0.02em; }
+.plan__price { margin-top: 20px !important; color: var(--ink-3); }
+.plan__amount { display: inline-block; margin-right: 10px; color: var(--ink); font-size: clamp(48px, 5vw, 76px); font-weight: 600; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.plan__note { margin-top: 12px !important; text-wrap: balance; }
+.plan__cta { margin-top: 28px; justify-self: start; }
+.plan__list { margin-top: 32px !important; }
+.plan__list li { padding: 11px 0; border-top: 1px solid var(--hair); }
+.pricing[data-period="year"] [data-when="month"], .pricing[data-period="month"] [data-when="year"] { display: none; }
+.price__notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--g); margin-top: clamp(40px, 4.5vw, 72px); }
+.price__notes > :first-child { grid-column: 2; }
+.price__notes a[href$="#compare"] { white-space: nowrap; }
+#download .small.after { text-wrap: balance; }
+.get__all { display: table; margin-top: 6px; }
+@media (pointer: coarse) { .get__all { margin: 0 0 -11px; padding: 11px 0; } }
+
+/* ── the download ───────────────────────────────────────────── */
+.download__in, .faq__in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px var(--g); }
+.download__in > :last-child, .faq__in > :last-child { grid-column: span 2; }
+.download__v { color: var(--ink-3); }
+.plats { align-self: start; }
+.plat { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 26px 0; border-top: 1px solid var(--hair); }
+.plats .plat:last-child { border-bottom: 1px solid var(--hair); }
+.plat__os { color: var(--ink); font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.028em; }
+.plat__os small { margin-left: 8px; color: var(--ink-3); font-size: 15px; font-weight: 400; letter-spacing: -0.01em; white-space: nowrap; }
+.plat__words { display: grid; gap: 4px; margin-top: 6px; }
+.plat__get { grid-column: 2; grid-row: 1 / 3; }
+.plat__get .ext { margin-left: 5px; font-weight: 500; opacity: 0.68; }
+.plat__alts a { margin-left: 6px; }
+/* This computer: first, and large. */
+.plat.is-you { padding: 0 0 36px; border-top: 0; }
+.is-you .plat__os { font-size: clamp(32px, 3.2vw, 44px); letter-spacing: -0.036em; line-height: 1.12; }
+.is-you .plat__get { grid-column: 1; grid-row: auto; justify-self: start; min-height: 56px; margin-top: 24px; padding: 0 30px; font-size: 18px; }
+.is-you .plat__words { grid-column: 1; margin-top: 20px; }
+.plat__status { grid-column: 1; margin-top: 16px !important; color: var(--ink); }
+.plat__status:empty { display: none; }
+.send { margin-top: 28px; }
+.send[hidden] { display: none; }
+
+/* ── the questions ──────────────────────────────────────────── */
+.faq .part__title { position: sticky; top: calc(var(--top) + 24px); align-self: start; }
+.qa details { border-top: 1px solid var(--hair); }
+.qa details:last-child { border-bottom: 1px solid var(--hair); }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 76px; padding: 18px 0; color: var(--ink); font-size: clamp(19px, 1.55vw, 23px); font-weight: 500; line-height: 1.3; letter-spacing: -0.022em; text-wrap: balance; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.qa summary::-webkit-details-marker { display: none; }
+/* The plus that turns into a minus. */
+.qa summary::after { content: ""; flex: none; width: 16px; height: 16px; background: linear-gradient(currentColor, currentColor) 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1.5px 100% no-repeat; color: var(--ink-3); transition: background-size 0.3s var(--soft), color 0.2s; }
+.qa [open] > summary::after { background-size: 100% 1.5px, 1.5px 0; }
+@media (hover: hover) { .qa summary:hover::after { color: var(--ink); } }
+.qa__a { display: grid; gap: 14px; max-width: 43em; padding: 0 40px 30px 0; text-wrap: pretty; }
+.qa code { font: 0.9em/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; color: var(--ink); }
+.qa b { color: var(--ink); font-weight: 500; }
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .qa details { interpolate-size: allow-keywords; }
+    .qa details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.35s var(--soft), opacity 0.25s, content-visibility 0.35s allow-discrete; }
+    .qa details[open]::details-content { height: auto; opacity: 1; }
+  }
+}
+
+/* A jump within the page is a short dissolve, not a race through the story. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+
+@media (max-width: 1179px) { .price__head { flex-direction: column; align-items: flex-start; } }
+
+/* ── a tablet upright, a phone ──────────────────────────────── */
+@media (max-width: 1023px) {
+  .download__in, .faq__in { grid-template-columns: minmax(0, 1fr); }
+  .download__in > :last-child, .faq__in > :last-child { grid-column: auto; }
+  .faq .part__title { position: static; }
+}
+@media (max-width: 859px) {
+  .plans { grid-template-columns: 1fr; grid-template-rows: none; }
+  .plan { grid-row: auto; grid-template-rows: none; padding: 40px 0; border-top: 1px solid var(--hair); }
+  .plan + .plan::before { display: none; }
+  .plan__amount { font-size: 60px; }
+  .plan__list { margin-top: 28px !important; }
+  .price__notes > :first-child { grid-column: auto; }
+  .price__notes { grid-template-columns: 1fr; margin-top: 0; padding-top: 32px; border-top: 1px solid var(--hair); }
+}
+/* A tablet upright: each offer is a line, its price on the left. */
+@media (min-width: 640px) and (max-width: 859px) {
+  .plan { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+  .plan > * { grid-column: 1; }
+  .plan > .plan__list { grid-column: 2; grid-row: 1 / 6; margin-top: 0 !important; }
+  .plan__list li:first-child { padding-top: 0; border-top: 0; }
+}
+@media (max-width: 699px) {
+  .plan__cta { justify-self: stretch; min-height: 52px; }
+  .plat { grid-template-columns: 1fr; }
+  .plat__get { grid-column: 1; grid-row: auto; justify-self: stretch; margin-top: 18px; }
+  .is-you .plat__get { justify-self: stretch; }
+  .send { width: 100%; min-height: 52px; }
+  .qa__a { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part a, .qa summary::after { transition-duration: 0.01s !important; }
+}
+
+/* A very large screen: the story grows with it, and the page around it too. */
+@media (min-width: 1800px) and (min-height: 1000px) { .studio > .bar, .studio > .foot, .part { zoom: 1.15; } html { scroll-padding-top: 86px; } }
+@media (min-width: 2400px) and (min-height: 1200px) { .studio > .bar, .studio > .foot, .part { zoom: 1.39; } html { scroll-padding-top: 103px; } }
