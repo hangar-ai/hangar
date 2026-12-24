@@ -10,6 +10,47 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-24
+
+HangarAI has a new look: one calm conversation with your whole team in it, on the PC and on the phone. To see it from your phone or another computer, update both.
+
+### Added
+
+- **V4 has a new look**, the one of HangarAI's site: calmer, darker, one light. Everything stays where it was, and the theme you chose keeps its colours.
+- In V4, **your team is in the conversation**: one line per agent, with what it is doing. When one waits for you, you answer or allow it right there.
+- **Agents can show pictures in their answers**: a screenshot of the page they made, a before and after, a chart. They appear where the agent put them, on the PC and on the phone. Click one to see it large, copy it or save it.
+- An answer keeps the picture it showed, even when the agent changes the file later. A picture on the internet is never loaded by itself: it stays a link.
+- In V4, **« See it » under what an agent made**: an image, a document or a file opens beside the conversation. A web page opens in its window.
+- The iPhone app is on TestFlight: Settings › Mobile has the link.
+
+### Changed
+
+- In V4, what HangarAI writes in the conversation by itself is in your language, and workers are called agents.
+- In V4, a new project opens on one question and the field to answer it.
+- The welcome page has the new look and the new mark, in both windows.
+- **The phone's web app has the new look**, on every screen, in dark and in light. With a PC on this version, agents show their model and its version. A project's agents are listed with its orchestrator first, then who needs you.
+- On the phone's web app, a message shows the instant you send it. While its agent has not read it, you can send it now; with a PC on this version, you can also edit it or remove it. What HangarAI says in a conversation is one line that opens.
+- The iPhone app does the same: « Send now », Edit and Remove under a message its agent has not read, and what HangarAI says on one line that opens.
+- In V4, **a message you send is in the conversation the moment you press Enter**, pictures included, even while the agent works. Until it is read, « Send now », Edit and remove are right under it.
+- In V4, **the agents' column is a calm list**: the orchestrator first, then who needs you, who works and, folded, who has finished. Each agent shows its model with its version, and a ring that fills as its task goes on. In a large window, the column stays while an agent's conversation is open.
+- In V4, HangarAI's news that follow each other are one line (« After the restart: 5 back at work, 6 waiting for work »); click it to read them one by one. A landing, a failure or an agent that needs you still stands by itself.
+- In V4, steps you opened fold again once the agent goes on, and tools are named in words.
+
+### Fixed
+
+- **After a restart of HangarAI, the agents that waited for a command they had started in the background go on by themselves**, and so does an orchestrator stopped in the middle of its work. Before, they stayed asleep until somebody wrote to them.
+- In V4, a question can be answered even in a very small pane.
+- In V4, a narrow window no longer cuts the bottom panel's tabs, the project's name or the message field.
+- The link to the iPhone app in V4's settings led nowhere.
+- **The iPhone app no longer closes by itself** when a request to the PC is cut on its way, which happened most in Shared. Its videos and thumbnails there also take less memory.
+- In V4, the model under the message field could lose its version or its effort.
+- **From your phone, an agent on another of your computers shows its real conversation.** What you write, stop, allow or answer goes to that computer, and one that is off is named.
+- What is left of your plans moves again with agents on Hangar Harness. Claude no longer gives a five-hour figure for some plans: the old one, stuck at 0 %, is gone, and comes back if Claude gives it again.
+
+### Removed
+
+- In V4, the conversation's replay button.
+
 ## [3.5.3] - 2026-12-24
 
 Installing on Windows is one small file, and nothing HangarAI asks waits unseen any more, on your phone or on another computer. To answer from another computer, update both.

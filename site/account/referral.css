@@ -728,8 +728,7 @@
 .rf-share__msg {
   margin-top: 12px;
   padding: 10px 12px;
-  border-left: 2px solid var(--accent);
-  border-radius: 0 var(--r) var(--r) 0;
+  border-radius: var(--r);
   background: var(--bg-sunken);
   color: var(--fg-secondary);
   font-size: 13px;

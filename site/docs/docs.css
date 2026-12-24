@@ -653,13 +653,14 @@ html:has(.docs) {
 /* ── notes ───────────────────────────────────────────────────── */
 
 .d-note {
-  padding-left: 16px;
-  border-left: 2px solid var(--border-strong);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
   color: var(--fg-secondary);
 }
 
 .d-note--warning {
-  border-left-color: var(--state-waiting);
+  border-color: var(--border-strong);
   color: var(--fg);
 }
 
