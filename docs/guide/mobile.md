@@ -64,6 +64,12 @@ if the attachment button is missing.
 - Each phone pairs with a one-time code. **Settings → Mobile** lists the paired phones
   (*through the relay* beside those that use it), and revoking one cuts it off, through
   Tailscale and the relay alike, and stops its notifications.
+- A paired phone stays paired: it allows, lands and hands over without being asked for
+  another code, also after Hangar restarts. The lock of your phone protects it, so
+  revoke a phone you lose or give away. To have a phone confirm itself again from time to
+  time, start Hangar (or `hangar-node`) with `HANGAR_MOBILE_STEP_UP_HOURS` set to a
+  number of hours: past them, allowing a permission, landing a delivery and handing the
+  orchestrator over ask the phone for a new code from **Settings → Mobile**.
 
 Your PC has to stay on, with Hangar open, for the phone to reach it. For a few days away,
 **Settings → Mobile** has two options: keep the PC from going to sleep while Hangar Mobile

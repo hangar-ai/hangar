@@ -10,6 +10,32 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-24
+
+Hangar Mobile, with far less in the way. What follows is for the app you open in the phone's browser or from its Home Screen: update your computer, it follows by itself. The iPhone and Android apps get what is on the computer's side, such as the end of the second code; their own screens come later.
+
+### Changed
+
+- **A paired phone is never asked for a second code.** It allows, lands and hands over at once, also after Hangar restarts. `HANGAR_MOBILE_STEP_UP_HOURS` brings the code back if you want it.
+- **On the phone, a conversation reads as a conversation**: one line for all an agent did in a turn, opened with a touch, and one living line while it works.
+- **On the phone, a message you send is there at once** and stays until it is read, even if you leave the screen or lose the network.
+- **On the phone, you allow, refuse and answer straight from For you**, questions on the board included. Above a command to allow, you read what the agent says it is for.
+- **Your phone rings about ten seconds after an agent asks you something**, instead of two minutes, says what is asked, and opens the right place when you tap. It stays silent while you have that conversation in front of you on the computer.
+- Send a message from your phone and leave: it rings with the first words of the answer.
+- On the phone, Save hands a shared video, picture or file to the phone itself, and the pictures agents make are shown in the conversation.
+- On the phone, the orchestrator is one tap from its project, and the Home Screen app can be paired with a pasted link.
+- The computer no longer falls asleep by itself while something waits for your answer and your phone receives its notifications. The same setting as before turns this off.
+- **In "Allow everything", an agent no longer stops to ask about a harmless command** that could not be read with certainty. A script it hands to a shell is read before it runs, and a removal that may take your home folder or the whole project is refused or asked.
+- **"Always allow" on Claude Code is remembered**: the card says which commands it lets through and where, and Claude Code no longer asks for them. It is not offered where Claude Code keeps nothing.
+
+### Fixed
+
+- On the phone, the picture button no longer disappears, and it takes several pictures at once.
+- Claude Code's newer questions are answered from the chat and from the phone, even without Hangar's plugin.
+- When Claude Code asks a second time about a dangerous removal, the card comes back with its warning.
+- Two agents that ask at the same moment both reach your phone.
+- From another computer, the header says the command an agent waits on instead of "dialog open".
+
 ## [3.5.1] - 2026-12-24
 
 Driving a computer from another one: update both. Most of what follows needs 3.5.1 on each side.

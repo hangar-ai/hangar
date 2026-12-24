@@ -419,7 +419,7 @@ without signing in before updating the link in `mobile/index.html`.
 Only that page can link to `releases/download/mobile-vX.Y.Z/HangarAI-android.apk`.
 
 The version is still written in the home page as text: replace it in the
-download's title (`3.5.1` now), and in the JSON-LD's `softwareVersion`, then run
+download's title (`3.5.2` now), and in the JSON-LD's `softwareVersion`, then run
 `node scripts/site-assemble.mjs`. The Mac's own version is named in its line of
 the download and in the question `#faq-macos`: change both when a release has a
 `.dmg` again. Forgetting is not fatal: the app offers each new version once
