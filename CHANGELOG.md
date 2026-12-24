@@ -10,6 +10,46 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-24
+
+Driving a computer from another one: update both. Most of what follows needs 3.5.1 on each side.
+
+### Changed
+
+- **What you write while an agent works is read at its next step**, as in Claude Code and Codex in a terminal, no longer at the end of the whole turn. It goes with the results of the tool under way, several messages in their order. Until the agent has read it, you can edit or remove it, and the chat says when it will be read. Ctrl+Shift+Enter keeps a message for the end of the turn; a `/command` always waits for it. After Stop, what waits goes at once.
+
+### Fixed
+
+- **From another computer, Stop stops the agent**, and says so when it could not. With Hangar Harness it did nothing.
+- **From another computer, you see a project's workers at their real size in Panes**, however many there are. From the third or fourth on, they were too thin to be seen; those layouts come right by themselves.
+- **From another computer, the chat is live**: the reply as it is written, the tools that run, how long the turn has lasted. It said "Waiting for a model response" while the agent worked.
+- From another computer, changing the model or the effort keeps the turn that runs, and the list shows that computer's models.
+- From another computer, a plan is approved or sent back from the chat.
+- From another computer, the chat says when an agent has stopped or did not start, with a button to try again, and a message for it is said to wait, not to be sent.
+- From another computer, a project's deliveries show in its panes and in the list of workers; you land them or send them back. A folded list names the worker that waits for you, and a window opened late shows what it asks.
+- From another computer, changing the permission mode reaches the agents already at work, and the title bar shows the project's branch.
+- When the other computer is off, its workers say so, instead of "Idle" or "Stopped".
+- **An instruction to every pane, or a meeting's notes, no longer runs as a command** in the hidden terminal of a Hangar Harness agent, on your own computer too. It reaches the agent, and "Sent" is said only when it did.
+- **With automatic landing off, a delivery that passed says it waits for your go**, with Approve. It read "Stopped, not delivered", with no button.
+- What you write when you send a plan back to Hangar Harness now reaches it.
+- With Hangar Harness, your messages in the chat show only what you wrote, no longer a long list of tool names.
+- Your messages sent to Claude Code from another computer or your phone show as yours, no longer as a folded "Hangar Event".
+- **"Request changes" from another computer or your phone takes the delivery back.** It could still be landed with one click.
+- From another computer, a message sent to Claude Code after a Stop is no longer lost.
+- From another computer, pictures show in the chat instead of their path, and the effort can be chosen.
+- **From another computer, a Hangar Harness conversation opens in its terminal and comes back to the chat**, wherever it was taken from. The keyboard stays in the pane when you switch between the two, on your own computer too.
+- **"Allow" never answers "No" to Claude Code.** In its auto mode, some questions list "No" first, and Hangar pressed Enter without reading them. It now reads the question and picks the line you chose, on this computer, from another one and from your phone.
+- A message sent while Claude Code asks for a permission no longer answers it: it waits its turn.
+- **Following an agent at work on another computer uses about ten times less data**, and far less still while a long command runs.
+- From another computer, the model menu lists that computer's accounts and models, its local ones included, and the chat says on which computer to sign in.
+- From another computer, an agent that waits for you in its terminal says so.
+- When the other computer is off, the time of what was running stops counting.
+- **When an orchestrator or the night shift interrupts a Claude Code agent, its message reaches the agent at once.** When you press Stop yourself, everyone else's messages wait until you go on.
+- A message kept for the end of the turn stays there when it is sent from another computer, or reordered from Discord.
+- `/compact` works in Hangar Harness on a Claude account.
+- The chat shows a slash command as you wrote it, with the program's answer when it refuses one, and no longer shows raw tags after a change of model or effort.
+- When the other computer has an older HangarAI, most of what it cannot do says so, with its name and to update it.
+
 ## [3.5.0] - 2026-12-23
 
 ### Added
