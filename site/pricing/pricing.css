@@ -132,6 +132,11 @@
     white-space: nowrap;
   }
 
+  /* A price for Max is wider than its column. */
+  .compare__table td .compare__sub {
+    white-space: normal;
+  }
+
   .compare__table thead th {
     width: 30%;
   }

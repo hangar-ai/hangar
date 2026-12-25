@@ -173,6 +173,11 @@ Pro includes 3,000 credits a month, Max 10,000 and the trial 150
   what each service spent, by day, filtered by service and period, with a receipt for every
   line. **Settings → Cloud** lists each service with its rate and what leaves this computer;
   packs of credits and pay as you go are in **Settings → Account**.
+- **Agents' steps in plain words.** The chat says what an agent does in its own words when it
+  gave some. Turn on *Describe agents' steps in plain words* (Settings › General) for a short
+  sentence in your language for each group of steps: their commands go to Groq through
+  HangarAI, passwords and keys taken out first ([what is sent](privacy.md)). Included with
+  Pro, Max, Lifetime and Enterprise, without credits; the trial does not have it.
 - **Dictation.** Hold a key, speak, let go, and the text is typed into the focused pane. The
   recording goes to HangarAI's server, which has Groq transcribe it on HangarAI's own key;
   neither keeps the audio or the text. About 0.66 credit a minute (Settings → Dictation shows

@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="../styles.css?v=1c07fdf71c">
 <link rel="stylesheet" href="../assets/shell.css?v=6e241ad2be">
 <link rel="stylesheet" href="../assets/pages.css?v=0d57a0eef6">
-<link rel="stylesheet" href="pricing.css?v=e4a7c50bc5">
+<link rel="stylesheet" href="pricing.css?v=e2ea4905cf">
 <script>
 (function (r) {
   r.classList.add('js');
@@ -135,7 +135,7 @@
           <a class="btn btn--primary plan__cta" data-when="year" href="../buy/?product=pro_yearly"><span data-l="en">Subscribe yearly</span><span data-l="fr">S’abonner à l’année</span></a>
           <ul class="plan__list">
             <li><span data-l="en">The whole app, and every update</span><span data-l="fr">Toute l’app, et chaque mise à jour</span></li>
-            <li><span data-l="en">3,000 credits every month, about <span data-hours="dictation:3000">75</span> hours of hosted dictation</span><span data-l="fr">3&nbsp;000 crédits chaque mois, environ <span data-hours="dictation:3000">75</span>&nbsp;heures de dictée hébergée</span></li>
+            <li><span data-l="en">3,000 credits every month, about <span data-hours="dictation_mai:3000">25</span> hours of hosted dictation, or <span data-hours="dictation:3000">75</span> with the economical model</span><span data-l="fr">3&nbsp;000 crédits chaque mois, environ <span data-hours="dictation_mai:3000">25</span>&nbsp;heures de dictée hébergée, ou <span data-hours="dictation:3000">75</span> avec le modèle économique</span></li>
             <li><span data-l="en">3 cloud machines at once: Cloud Builds, CPU or GPU, and hosted nodes</span><span data-l="fr">3 machines cloud à la fois&nbsp;: Cloud Builds, CPU ou GPU, et nœuds hébergés</span></li>
             <li><span data-l="en">On every computer you sign in on</span><span data-l="fr">Sur chaque ordinateur où tu te connectes</span></li>
             <li><span data-l="en">Statistics synced across your machines</span><span data-l="fr">Statistiques synchronisées entre tes machines</span></li>
@@ -153,7 +153,7 @@
           <a class="btn plan__cta" data-when="year" href="../buy/?product=max_yearly"><span data-l="en">Subscribe yearly</span><span data-l="fr">S’abonner à l’année</span></a>
           <ul class="plan__list">
             <li><span data-l="en">Everything in Pro</span><span data-l="fr">Tout ce qu’a Pro</span></li>
-            <li><span data-l="en">10,000 credits every month, about <span data-hours="dictation:10000">250</span> hours of hosted dictation</span><span data-l="fr">10&nbsp;000 crédits chaque mois, environ <span data-hours="dictation:10000">250</span>&nbsp;heures de dictée hébergée</span></li>
+            <li><span data-l="en">10,000 credits every month, about <span data-hours="dictation_mai:10000">95</span> hours of hosted dictation, or <span data-hours="dictation:10000">250</span> with the economical model</span><span data-l="fr">10&nbsp;000 crédits chaque mois, environ <span data-hours="dictation_mai:10000">95</span>&nbsp;heures de dictée hébergée, ou <span data-hours="dictation:10000">250</span> avec le modèle économique</span></li>
             <li><span data-l="en">5 cloud machines at once, Cloud Builds first in the queue</span><span data-l="fr">5 machines cloud à la fois, Cloud Builds en tête de file</span></li>
             <li><span data-l="en">Switch back to Pro, or cancel, at any time</span><span data-l="fr">Retour à Pro, ou résiliation, à tout moment</span></li>
           </ul>
@@ -338,9 +338,9 @@
               <td><b><span data-l="en">10,000</span><span data-l="fr">10&nbsp;000</span></b></td>
             </tr>
             <tr>
-              <th scope="row"><span data-l="en">In hours of hosted dictation</span><span data-l="fr">En heures de dictée hébergée</span></th>
-              <td>≈ <span data-hours="dictation:3000">75</span>&nbsp;h</td>
-              <td>≈ <span data-hours="dictation:10000">250</span>&nbsp;h</td>
+              <th scope="row"><span data-l="en">In hours of hosted dictation</span><span data-l="fr">En heures de dictée hébergée</span><span class="compare__sub"><span data-l="en">Recommended model, or economical one</span><span data-l="fr">Modèle recommandé, ou économique</span></span></th>
+              <td>≈ <span data-hours="dictation_mai:3000">25</span> <span data-l="en">or</span><span data-l="fr">ou</span> <span data-hours="dictation:3000">75</span>&nbsp;h</td>
+              <td>≈ <span data-hours="dictation_mai:10000">95</span> <span data-l="en">or</span><span data-l="fr">ou</span> <span data-hours="dictation:10000">250</span>&nbsp;h</td>
             </tr>
             <tr>
               <th scope="row"><span data-l="en">The whole app, and every update</span><span data-l="fr">Toute l’app, et chaque mise à jour</span></th>
@@ -428,7 +428,7 @@
           <dl class="cred__rates">
             <div>
               <dt><span data-l="en">Hosted dictation</span><span data-l="fr">Dictée hébergée</span></dt>
-              <dd><span data-l="en">1 credit ≈ <span data-per-credit="dictation">1.5</span> min</span><span data-l="fr">1 crédit ≈ <span data-per-credit="dictation">1,5</span>&nbsp;min</span></dd>
+              <dd><span data-l="en"><span data-rate="dictation">0.7</span> to <span data-rate="dictation_scribe">4.4</span> a minute</span><span data-l="fr"><span data-rate="dictation">0,7</span> à <span data-rate="dictation_scribe">4,4</span> la minute</span></dd>
             </div>
             <div>
               <dt><span data-l="en">Image generation</span><span data-l="fr">Génération d’images</span></dt>
@@ -554,8 +554,8 @@
         <details id="faq-credit">
           <summary><span data-l="en">What is a credit?</span><span data-l="fr">Qu’est-ce qu’un crédit&nbsp;?</span></summary>
           <div class="qa__a">
-            <p data-l="en">The unit of what runs on HangarAI’s servers rather than on your computer: hosted dictation, image generation, share links, Cloud Builds and hosted nodes. 1 credit is about <span data-per-credit="dictation">1.5</span> minutes of dictation, and is worth the same whatever it pays for; each service shows its rate in credits before you use it. Your monthly allowance is spent first, then the credits you bought, then pay as you go if you turned it on.</p>
-            <p data-l="fr">L’unité de ce qui tourne sur les serveurs de HangarAI plutôt que sur ton ordinateur&nbsp;: la dictée hébergée, la génération d’images, les liens de partage, Cloud Builds et les nœuds hébergés. 1 crédit, c’est environ <span data-per-credit="dictation">1,5</span>&nbsp;minute de dictée, et il vaut la même chose quoi qu’il paie&nbsp;; chaque service affiche son tarif en crédits avant usage. L’allocation du mois est dépensée en premier, puis les crédits achetés, puis le paiement à l’usage si tu l’as activé.</p>
+            <p data-l="en">The unit of what runs on HangarAI’s servers rather than on your computer: hosted dictation, image generation, share links, Cloud Builds and hosted nodes. 1 credit is about <span data-per-credit="dictation_mai">0.6</span> minutes of dictation with the recommended model, <span data-per-credit="dictation">1.5</span> with the economical one, and is worth the same whatever it pays for; each service shows its rate in credits before you use it. Your monthly allowance is spent first, then the credits you bought, then pay as you go if you turned it on.</p>
+            <p data-l="fr">L’unité de ce qui tourne sur les serveurs de HangarAI plutôt que sur ton ordinateur&nbsp;: la dictée hébergée, la génération d’images, les liens de partage, Cloud Builds et les nœuds hébergés. 1 crédit, c’est environ <span data-per-credit="dictation_mai">0,6</span>&nbsp;minute de dictée avec le modèle recommandé, <span data-per-credit="dictation">1,5</span> avec l’économique, et il vaut la même chose quoi qu’il paie&nbsp;; chaque service affiche son tarif en crédits avant usage. L’allocation du mois est dépensée en premier, puis les crédits achetés, puis le paiement à l’usage si tu l’as activé.</p>
           </div>
         </details>
 

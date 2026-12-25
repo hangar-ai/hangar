@@ -138,8 +138,8 @@
     </header>
 
     <div class="legal">
-      <p data-l="en" class="legal__date">Last updated: 24 December 2026.</p>
-      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 24 décembre 2026.</p>
+      <p data-l="en" class="legal__date">Last updated: 25 December 2026.</p>
+      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 25 décembre 2026.</p>
 
       <div data-l="en" class="legal__short">
         <p><strong>In short.</strong></p>
@@ -147,11 +147,11 @@
           <li>No usage statistics unless you accept them. At the first launch the app asks, and until you say yes nothing is sent, not even a refusal. With your yes, it sends a fixed list of events (which features you open, which kinds of agents you launch, the app's version and system, errors by their code) under a random install id, to PostHog in the EU: never your code, prompts, messages, paths, or file or project names. Settings › Privacy changes your answer at any time: <a href="#usage-statistics">Usage statistics</a>.</li>
           <li>The plan check sends a hash of your computer and a second signal of it, the app's version and a random number: at launch, then while the app runs. The server answers with a signed answer, which the app keeps for 72 hours in case our server is down. No key, no count of computers.</li>
           <li>The app fetches a small signed file of live data (a corrected text, a list of Codex releases that do not work, a feature switched off for an incident) from our server and from GitHub, at launch and every 30 minutes. Each request carries the app's version and nothing else: no account, no identifier. Nothing about you is stored: <a href="#live-data">Live data</a>.</li>
-          <li>Dictation sends the audio you record to our server, which has Groq transcribe it. Neither keeps the audio or the text.</li>
+          <li>Dictation sends the audio you record and your list of words to our server, which passes them to the model you chose in Settings › Voice: Microsoft’s, ElevenLabs’ or Mistral’s, reached through OpenRouter, or Whisper, at Groq, which also writes when the model you chose does not answer. Our server keeps none of it, and only uses services that commit to keeping neither the audio nor the text.</li>
           <li>Cloud Builds, when you start one, sends your project's files over SSH, straight from your computer, to a machine rented for you alone, with CPU threads or a GPU, then wipes and destroys it. Our server gets the job's record, never a file or a line of output; the dependency cache is stored encrypted with a key only your computer has, for 14 days.</li>
           <li>Hosted nodes, when you keep a workspace running in the cloud, send the workspaces you move there over SSH, straight from your computer, to a server rented for you alone at Hetzner, in Germany or Finland, which is deleted at the end. Our server gets the session's record, never your code. When your computer is off at the end, the work waits in Cloudflare R2 sealed with a key only your computer has, and is deleted once restored or after 7 days.</li>
           <li>Image generation sends an agent's prompt, and the image to edit, through our server to fal, which is told not to store them; our server keeps neither. A share link stores the files you publish until it ends, and anyone with the link can see them.</li>
-          <li>Hosted services use a few providers, each listed with what it receives and keeps: Stripe for payments, Groq for dictation, Vast.ai and Cloudflare R2 for Cloud Builds, Hetzner and R2 for hosted nodes, fal for image generation, and R2 again for share links.</li>
+          <li>Hosted services use a few providers, each listed with what it receives and keeps: Stripe for payments, OpenRouter (with Microsoft, ElevenLabs or Mistral behind it) and Groq for dictation, Groq again for the agents’ steps in plain words, Vast.ai and Cloudflare R2 for Cloud Builds, Hetzner and R2 for hosted nodes, fal for image generation, and R2 again for share links.</li>
           <li>Hangar Mobile from anywhere, when you turn it on, passes your devices' traffic through our server, encrypted end to end: the relay cannot read it, and stores nothing.</li>
           <li>The iPhone app's notifications, when you turn them on, go through our server and then Apple, encrypted by your computer for your iPhone alone: neither can read them. Our server keeps the address Apple gives your iPhone, without your name or your account.</li>
           <li>Your computers, on by default with a paid plan, shows each of your computers to the others through the same relay: it sees each computer's name and system and when it is connected, passes what one computer says to another encrypted end to end, and keeps none of it. You can turn it off on each computer.</li>
@@ -169,11 +169,11 @@
           <li>Aucune statistique d’usage sans votre accord. Au premier lancement l’app vous le demande, et tant que vous n’avez pas dit oui rien n’est envoyé, pas même un refus. Avec votre oui, elle envoie une liste fixe d’événements (les fonctions que vous ouvrez, les types d’agents que vous lancez, la version et le système de l’app, les erreurs par leur code) sous un identifiant d’installation aléatoire, à PostHog, dans l’UE&nbsp;: jamais votre code, vos prompts, vos messages, vos chemins, ni des noms de fichiers ou de projets. Réglages › Confidentialité change votre réponse à tout moment&nbsp;: <a href="#usage-statistics">Statistiques d’usage</a>.</li>
           <li>La vérification de l’offre envoie un hash de votre ordinateur et un second signal de celui-ci, la version de l’app et un nombre aléatoire&nbsp;: au lancement, puis pendant que l’app tourne. Le serveur répond par une réponse signée, que l’app garde 72 heures au cas où notre serveur serait en panne. Pas de clé, pas de nombre d’ordinateurs.</li>
           <li>L’app récupère un petit fichier signé de données en direct (un texte corrigé, la liste des versions de Codex qui ne marchent pas, une fonction coupée pendant un incident) auprès de notre serveur et de GitHub, au lancement puis toutes les 30 minutes. Chaque requête porte la version de l’app et rien d’autre&nbsp;: ni compte, ni identifiant. Rien sur vous n’est conservé&nbsp;: <a href="#live-data">Données en direct</a>.</li>
-          <li>La dictée envoie l’audio que vous enregistrez à notre serveur, qui le fait transcrire par Groq. Ni l’un ni l’autre ne garde l’audio ni le texte.</li>
+          <li>La dictée envoie l’audio que vous enregistrez et votre liste de mots à notre serveur, qui les transmet au modèle choisi dans Réglages › Voix&nbsp;: celui de Microsoft, d’ElevenLabs ou de Mistral, joint par OpenRouter, ou Whisper, chez Groq, qui écrit aussi quand le modèle choisi ne répond pas. Notre serveur n’en garde rien, et ne passe que par des services qui s’engagent à ne garder ni l’audio ni le texte.</li>
           <li>Cloud Builds, quand vous en lancez un, envoie les fichiers de votre projet par SSH, directement depuis votre ordinateur, vers une machine louée pour vous seul, avec des threads CPU ou un GPU, puis l’efface et la détruit. Notre serveur reçoit l’enregistrement du job, jamais un fichier ni une ligne de sortie&nbsp;; le cache des dépendances est stocké chiffré, avec une clé que seul votre ordinateur possède, pendant 14 jours.</li>
           <li>Les nœuds hébergés, quand vous gardez un workspace en marche dans le cloud, envoient les workspaces que vous y déplacez par SSH, directement depuis votre ordinateur, vers un serveur loué pour vous seul chez Hetzner, en Allemagne ou en Finlande, supprimé à la fin. Notre serveur reçoit l’enregistrement de la session, jamais votre code. Si votre ordinateur est éteint à la fin, le travail attend dans Cloudflare R2, scellé avec une clé que seul votre ordinateur possède, et il est supprimé une fois rapatrié ou au bout de 7 jours.</li>
           <li>La génération d’images envoie le prompt d’un agent, et l’image à retoucher, à fal en passant par notre serveur&nbsp;; fal a pour consigne de ne pas les stocker, et notre serveur ne garde ni l’un ni l’autre. Un lien de partage stocke les fichiers que vous publiez jusqu’à son terme, et toute personne qui a le lien peut les voir.</li>
-          <li>Les services hébergés font appel à quelques prestataires, chacun listé avec ce qu’il reçoit et ce qu’il garde&nbsp;: Stripe pour les paiements, Groq pour la dictée, Vast.ai et Cloudflare R2 pour Cloud Builds, Hetzner et R2 pour les nœuds hébergés, fal pour la génération d’images, et R2 encore pour les liens de partage.</li>
+          <li>Les services hébergés font appel à quelques prestataires, chacun listé avec ce qu’il reçoit et ce qu’il garde&nbsp;: Stripe pour les paiements, OpenRouter (avec Microsoft, ElevenLabs ou Mistral derrière lui) et Groq pour la dictée, Groq encore pour les étapes des agents dites en clair, Vast.ai et Cloudflare R2 pour Cloud Builds, Hetzner et R2 pour les nœuds hébergés, fal pour la génération d’images, et R2 encore pour les liens de partage.</li>
           <li>Hangar Mobile de partout, quand vous l’activez, fait passer le trafic de vos appareils par notre serveur, chiffré de bout en bout&nbsp;: le relais ne peut pas le lire, et ne stocke rien.</li>
           <li>Les notifications de l’app iPhone, quand vous les activez, passent par notre serveur puis par Apple, chiffrées par votre ordinateur pour votre iPhone seulement&nbsp;: ni l’un ni l’autre ne peut les lire. Notre serveur garde l’adresse qu’Apple donne à votre iPhone, sans votre nom ni votre compte.</li>
           <li>Tes ordinateurs, activé par défaut avec une offre payante, montre chacun de vos ordinateurs aux autres par le même relais&nbsp;: il voit le nom et le système de chaque ordinateur et quand il est connecté, fait passer ce qu’un ordinateur dit à l’autre chiffré de bout en bout, et n’en garde rien. Vous pouvez le désactiver sur chaque ordinateur.</li>
@@ -549,21 +549,37 @@
           </tr>
           <tr>
             <th scope="row">
+              <span class="subp__name"><a href="https://openrouter.ai">OpenRouter</a></span>
+              <span class="subp__for">Dictation: passing the audio to the model you chose, and to that one only: Microsoft (Azure), ElevenLabs or Mistral</span>
+              <span class="subp__where">OpenRouter and Microsoft are based in the United States, ElevenLabs in the United Kingdom, Mistral in France</span>
+              <span class="state state--live">In use</span>
+            </th>
+            <td>
+              <span class="subp__k">What it receives</span>
+              The audio you record, rebuilt by our server without its tags or file name, the language if you set one, and your list of words (names you type there are sent as you typed them): not your account, your computer or your IP address.
+            </td>
+            <td>
+              <span class="subp__k">What it keeps</span>
+              Nothing of the audio, the words or the text: each request asks for zero data retention, and is refused rather than sent to a service without it. OpenRouter names one exception, content flagged as child sexual abuse. It counts its own usage (requests, durations, cost).
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">
               <span class="subp__name"><a href="https://groq.com">Groq</a></span>
-              <span class="subp__for">Dictation: turning the audio into text</span>
+              <span class="subp__for">Dictation: turning the audio into text. Agents’ steps in plain words, if you turn them on: writing the sentence</span>
               <span class="subp__where">Based in the United States</span>
               <span class="state state--live">In use</span>
             </th>
             <td>
               <span class="subp__k">What it receives</span>
-              The audio you record, rebuilt by our server without its tags or file name, and sent from our server: not your account, your computer or your IP address.
+              For dictation: the recordings Whisper writes, because you chose it, because the model you chose did not answer, or because the app is HangarAI 3.6.0 or older. The audio, rebuilt by our server without its tags or file name, the language if you set one, and your list of words. For the agents’ steps: <a href="#steps">the commands of the steps to describe</a>, with the passwords and keys HangarAI recognises taken out. Never your account, your computer or your IP address.
             </td>
             <td>
               <span class="subp__k">What it keeps</span>
-              Nothing of the audio or the text. Groq keeps no data of a request by default, and
+              Nothing of the audio, the commands or the text. Groq keeps no data of a request by default, and
               HangarAI’s account has its Zero Data Retention on, which also turns off the logs Groq may
               otherwise keep for up to 30 days to look into errors or abuse. Groq counts its own usage
-              (requests, durations), which holds none of your audio or text.
+              (requests, durations), which holds none of your audio, commands or text.
             </td>
           </tr>
           <tr>
@@ -722,22 +738,37 @@
           </tr>
           <tr>
             <th scope="row">
+              <span class="subp__name"><a href="https://openrouter.ai">OpenRouter</a></span>
+              <span class="subp__for">Dictée&nbsp;: transmettre l’audio au modèle choisi, et à lui seul&nbsp;: Microsoft (Azure), ElevenLabs ou Mistral</span>
+              <span class="subp__where">OpenRouter et Microsoft sont basés aux États-Unis, ElevenLabs au Royaume-Uni, Mistral en France</span>
+              <span class="state state--live">Utilisé</span>
+            </th>
+            <td>
+              <span class="subp__k">Ce qu’il reçoit</span>
+              L’audio que vous enregistrez, reconstruit par notre serveur sans ses étiquettes ni son nom de fichier, la langue si vous en avez réglé une, et votre liste de mots (les noms que vous y écrivez partent tels quels)&nbsp;: ni votre compte, ni votre ordinateur, ni votre adresse IP.
+            </td>
+            <td>
+              <span class="subp__k">Ce qu’il garde</span>
+              Rien de l’audio, des mots ni du texte&nbsp;: chaque requête exige la non-conservation des données (zero data retention), et elle est refusée plutôt qu’envoyée à un service qui ne l’applique pas. OpenRouter cite une exception, les contenus signalés comme pédocriminels. Il compte sa propre utilisation (requêtes, durées, coût).
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">
               <span class="subp__name"><a href="https://groq.com">Groq</a></span>
-              <span class="subp__for">Dictée&nbsp;: transformer l’audio en texte</span>
+              <span class="subp__for">Dictée&nbsp;: transformer l’audio en texte. Étapes des agents dites en clair, si vous les activez&nbsp;: écrire la phrase</span>
               <span class="subp__where">Basé aux États-Unis</span>
               <span class="state state--live">Utilisé</span>
             </th>
             <td>
               <span class="subp__k">Ce qu’il reçoit</span>
-              L’audio que vous enregistrez, reconstruit par notre serveur sans ses étiquettes ni son nom de
-              fichier, et envoyé depuis notre serveur&nbsp;: ni votre compte, ni votre ordinateur, ni votre adresse IP.
+              Pour la dictée&nbsp;: les enregistrements que Whisper écrit, parce que vous l’avez choisi, parce que le modèle choisi n’a pas répondu, ou parce que l’app est HangarAI 3.6.0 ou plus ancienne. L’audio, reconstruit par notre serveur sans ses étiquettes ni son nom de fichier, la langue si vous en avez réglé une, et votre liste de mots. Pour les étapes des agents&nbsp;: <a href="#steps">les commandes des étapes à décrire</a>, sans les mots de passe ni les clés que HangarAI reconnaît. Jamais votre compte, votre ordinateur ni votre adresse IP.
             </td>
             <td>
               <span class="subp__k">Ce qu’il garde</span>
-              Rien de l’audio ni du texte. Groq ne garde par défaut aucune donnée d’une requête, et le compte
+              Rien de l’audio, des commandes ni du texte. Groq ne garde par défaut aucune donnée d’une requête, et le compte
               de HangarAI a sa Zero Data Retention activée, ce qui désactive aussi les journaux que Groq peut
               sinon garder jusqu’à 30 jours pour examiner des erreurs ou des abus. Groq compte sa propre
-              utilisation (requêtes, durées), qui ne contient rien de votre audio ni de votre texte.
+              utilisation (requêtes, durées), qui ne contient rien de votre audio, de vos commandes ni de votre texte.
             </td>
           </tr>
           <tr>
@@ -886,21 +917,74 @@
 
       <h2 id="dictation"><span data-l="en">Dictation</span><span data-l="fr">Dictée</span></h2>
       <p data-l="en">
-        The audio you record is sent to the account server, which has
-        <a href="https://groq.com">Groq</a> transcribe it and sends the text back. Groq receives the
-        audio only: nothing in what it receives identifies your account, your computer or you, and the
-        audio file's metadata is removed first. Neither the server nor HangarAI keeps the audio or the
-        text: the server writes down only the account's id, how many seconds were billed and whether
-        it worked, which is what the credits are counted from.
+        The audio you record is sent to the account server, with the words you listed in Settings ›
+        Voice. The server passes them to the model you chose there, through
+        <a href="https://openrouter.ai">OpenRouter</a>: MAI-Transcribe (Microsoft), which is chosen
+        for you at first, Scribe (ElevenLabs) or Voxtral (Mistral). If you chose Whisper, it goes to
+        <a href="https://groq.com">Groq</a> instead; it goes there too when the model you chose does
+        not answer. Your meeting notes go the same way. Nothing they receive names your account or your computer, unless you say it or
+        list it, and the audio file's metadata is removed first. The server keeps neither the audio, the words
+        nor the text: it writes down only the account's id, the model, how many seconds were billed and
+        whether it worked, which is what the credits are counted from.
       </p>
       <p data-l="fr">
-        L’audio que vous enregistrez est envoyé au serveur de comptes, qui le fait transcrire par
-        <a href="https://groq.com">Groq</a> et vous renvoie le texte. Groq ne reçoit que l’audio&nbsp;: rien de
-        ce qu’il reçoit n’identifie votre compte, votre ordinateur ou vous, et les métadonnées du fichier audio
-        sont supprimées au préalable. Ni le serveur ni HangarAI ne gardent l’audio ou le texte&nbsp;: le serveur
-        note seulement l’id du compte, le nombre de secondes facturées et si cela a fonctionné, ce qui sert
-        à compter les crédits.
+        L’audio que vous enregistrez est envoyé au serveur de comptes, avec les mots listés dans Réglages ›
+        Voix. Le serveur les transmet au modèle que vous y avez choisi, par
+        <a href="https://openrouter.ai">OpenRouter</a>&nbsp;: MAI-Transcribe (Microsoft), choisi pour vous au
+        départ, Scribe (ElevenLabs) ou Voxtral (Mistral). Si vous avez choisi Whisper, l’enregistrement va
+        plutôt chez <a href="https://groq.com">Groq</a>&nbsp;; il y va aussi quand le modèle choisi ne répond
+        pas. Vos notes de réunion passent par le même chemin. Rien de ce qu’ils reçoivent ne nomme votre compte ou votre ordinateur, sauf si vous le
+        dites ou l’écrivez dans la liste, et les métadonnées du fichier audio sont supprimées au préalable. Le
+        serveur ne garde ni l’audio, ni les mots, ni le texte&nbsp;: il note seulement l’id du compte, le modèle,
+        le nombre de secondes facturées et si cela a fonctionné, ce qui sert à compter les crédits.
       </p>
+
+      <h2 id="steps"><span data-l="en">Agents’ steps in plain words</span><span data-l="fr">Les étapes des agents dites en clair</span></h2>
+      <p data-l="en">
+        This is off until you turn it on, in Settings › General, and comes with the paid plans. HangarAI
+        then has a light model at <a href="https://groq.com">Groq</a> write, in one sentence, what your
+        agents are doing.
+      </p>
+      <p data-l="fr">
+        C’est désactivé tant que vous ne l’activez pas, dans Réglages › Général, et compris dans les offres
+        payantes. HangarAI fait alors écrire à un modèle léger, chez <a href="https://groq.com">Groq</a>, ce
+        que font vos agents, en une phrase.
+      </p>
+      <ul data-l="en">
+        <li>
+          <strong>What leaves your computer</strong>: for the conversations you look at, the commands your
+          agents ran, shortened, the note an agent wrote about each, the app’s language, and how many files
+          were read or changed. Your computer first takes out the passwords, keys and tokens it recognises.
+          A command can still hold a name or a word that is private: leave the option off if yours do.
+        </li>
+        <li>
+          <strong>What never leaves</strong>: what the commands print, the content of your files, your
+          messages and your agents’ answers.
+        </li>
+        <li>
+          <strong>What our server keeps</strong>: how many sentences were asked for each day, by everyone
+          together, and one line in its log for each: your account’s id, the length and whether it worked.
+          Never the commands, never the sentences, which stay on your computer.
+        </li>
+      </ul>
+      <ul data-l="fr">
+        <li>
+          <strong>Ce qui quitte votre ordinateur</strong>&nbsp;: pour les conversations que vous regardez, les
+          commandes que vos agents ont lancées, raccourcies, la note qu’un agent a écrite sur chacune, la langue
+          de l’app, et le nombre de fichiers lus ou modifiés. Votre ordinateur retire d’abord les mots de passe,
+          les clés et les jetons qu’il reconnaît. Une commande peut encore contenir un nom ou un mot privé&nbsp;:
+          laissez l’option désactivée si c’est le cas des vôtres.
+        </li>
+        <li>
+          <strong>Ce qui ne part jamais</strong>&nbsp;: ce que les commandes affichent, le contenu de vos
+          fichiers, vos messages et les réponses de vos agents.
+        </li>
+        <li>
+          <strong>Ce que notre serveur garde</strong>&nbsp;: le nombre de phrases demandées chaque jour, tous
+          comptes confondus, et une ligne dans son journal pour chacune&nbsp;: l’id de votre compte, la longueur
+          et si cela a fonctionné. Jamais les commandes, jamais les phrases, qui restent sur votre ordinateur.
+        </li>
+      </ul>
 
       <h2 id="mobile-relay"><span data-l="en">Hangar Mobile from anywhere</span><span data-l="fr">Hangar Mobile de partout</span></h2>
       <p data-l="en">
@@ -1848,7 +1932,7 @@
             <td><span class="subp__k">How long</span>The session, 30 days or until you sign out.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Hosted services</span><span class="subp__for">Dictation, images, share links, Cloud Builds, hosted nodes, the relay, the iPhone app’s notifications, Your computers</span></th>
+            <th scope="row"><span class="subp__name">Hosted services</span><span class="subp__for">Dictation, agents’ steps in plain words, images, share links, Cloud Builds, hosted nodes, the relay, the iPhone app’s notifications, Your computers</span></th>
             <td><span class="subp__k">Legal basis</span>The contract: the service you start, under the <a href="terms/">HangarAI Cloud terms</a>.</td>
             <td><span class="subp__k">How long</span>As each service’s section above says.</td>
           </tr>
@@ -1925,7 +2009,7 @@
             <td><span class="subp__k">Combien de temps</span>La session, 30 jours ou jusqu’à la déconnexion.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Services hébergés</span><span class="subp__for">Dictée, images, liens de partage, Cloud Builds, nœuds hébergés, le relais, les notifications de l’app iPhone, Tes ordinateurs</span></th>
+            <th scope="row"><span class="subp__name">Services hébergés</span><span class="subp__for">Dictée, étapes des agents dites en clair, images, liens de partage, Cloud Builds, nœuds hébergés, le relais, les notifications de l’app iPhone, Tes ordinateurs</span></th>
             <td><span class="subp__k">Base légale</span>Le contrat&nbsp;: le service que vous lancez, selon les <a href="terms/">conditions de HangarAI Cloud</a>.</td>
             <td><span class="subp__k">Combien de temps</span>Comme le dit la section de chaque service ci-dessus.</td>
           </tr>
@@ -1996,9 +2080,14 @@
             <td><span class="subp__k">Transfer outside the EU</span>The Commission’s standard contractual clauses, and the EU-U.S. Data Privacy Framework, to which Stripe, LLC is certified, as Stripe’s privacy policy says.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Groq</span><span class="subp__for">Dictation (processor)</span></th>
+            <th scope="row"><span class="subp__name">OpenRouter</span><span class="subp__for">Dictation (processor), with Microsoft, ElevenLabs, Mistral</span></th>
+            <td><span class="subp__k">Where</span>United States, United Kingdom (ElevenLabs), France (Mistral)</td>
+            <td><span class="subp__k">Transfer outside the EU</span>Contractual safeguards (standard contractual clauses) for the United States, the Commission’s adequacy decision for the United Kingdom. They receive only the audio, its language and your list of words.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">Groq</span><span class="subp__for">Dictation, agents’ steps in plain words (processor)</span></th>
             <td><span class="subp__k">Where</span>United States</td>
-            <td><span class="subp__k">Transfer outside the EU</span>Contractual safeguards (standard contractual clauses). Groq receives only the audio, with nothing that identifies you.</td>
+            <td><span class="subp__k">Transfer outside the EU</span>Contractual safeguards (standard contractual clauses). Groq receives only the audio, its language and your list of words and, if you turned the steps in plain words on, the commands to describe.</td>
           </tr>
           <tr>
             <th scope="row"><span class="subp__name">fal (Features &amp; Labels, Inc.)</span><span class="subp__for">Image generation (processor)</span></th>
@@ -2058,9 +2147,14 @@
             <td><span class="subp__k">Transfert hors de l’UE</span>Les clauses contractuelles types de la Commission, et le cadre de protection des données UE–États-Unis (Data Privacy Framework), auquel Stripe, LLC est certifié, comme le dit la politique de confidentialité de Stripe.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Groq</span><span class="subp__for">Dictée (sous-traitant)</span></th>
+            <th scope="row"><span class="subp__name">OpenRouter</span><span class="subp__for">Dictée (sous-traitant), avec Microsoft, ElevenLabs, Mistral</span></th>
+            <td><span class="subp__k">Où</span>États-Unis, Royaume-Uni (ElevenLabs), France (Mistral)</td>
+            <td><span class="subp__k">Transfert hors de l’UE</span>Des garanties contractuelles (clauses contractuelles types) pour les États-Unis, la décision d’adéquation de la Commission pour le Royaume-Uni. Ils ne reçoivent que l’audio, sa langue et votre liste de mots.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">Groq</span><span class="subp__for">Dictée, étapes des agents dites en clair (sous-traitant)</span></th>
             <td><span class="subp__k">Où</span>États-Unis</td>
-            <td><span class="subp__k">Transfert hors de l’UE</span>Des garanties contractuelles (clauses contractuelles types). Groq ne reçoit que l’audio, sans rien qui vous identifie.</td>
+            <td><span class="subp__k">Transfert hors de l’UE</span>Des garanties contractuelles (clauses contractuelles types). Groq ne reçoit que l’audio, sa langue et votre liste de mots et, si vous avez activé les étapes dites en clair, les commandes à décrire.</td>
           </tr>
           <tr>
             <th scope="row"><span class="subp__name">fal (Features &amp; Labels, Inc.)</span><span class="subp__for">Génération d’images (sous-traitant)</span></th>

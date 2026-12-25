@@ -10,6 +10,28 @@ Every release, with its installers, is on the
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-25
+
+Talk instead of typing, with far fewer mistakes: you choose the model that writes. And HangarAI can say in one plain sentence what your agents are doing.
+
+### Added
+
+- **Choose who writes what you say**, in Settings › Voice: MAI-Transcribe 2.5 (Microsoft), recommended and chosen for you, Scribe v3 (ElevenLabs), the most precise, Voxtral Small 3.1 (Mistral), made in Europe, or Whisper Turbo (OpenAI), with which your credits last the longest. Each says what it is good at, what a minute costs and who receives your recording. Your meeting notes follow the same choice.
+- **« Your words »**, in Settings › Voice: the names of your projects and your technical words, so that they are written as you spell them.
+- If the model you chose does not answer, Whisper writes your dictation, and you pay Whisper's rate. The credits history names the model that wrote.
+- In V4, **HangarAI can say in plain words what your agents do**, in your language: « Asking Apple where the review stands », then « Checked build 114 with Apple ». Turn it on in Settings › General. The commands of the conversations you look at then go to Groq through HangarAI, with passwords and keys taken out on your computer first; what they print, your files and your messages are never sent. Included with Pro, Max, Lifetime and Enterprise, without credits. Your phones show the same sentences.
+
+### Changed
+
+- Dictation makes far fewer mistakes, above all when you mix two languages. A minute with the recommended model costs 1.74 credits; it was 0.66 with Whisper.
+- In V4 and on the phone, **the conversation says what an agent is doing in its own words** when it gave some, or names the file it reads and what it searches for, rather than « Running a command ». Steps that are over say what was done, not only how many there were; open them to see each command, as before.
+- Under Hangar Harness, agents write those words in the language of your app.
+
+### Fixed
+
+- Dictation no longer loses what you say after a pause. This one was repaired on HangarAI's servers: 3.6.0 has it already.
+- An orchestrator that starts an agent without naming it no longer fails because another computer already has an agent of that name: the new one takes the next free name.
+
 ## [3.6.0] - 2026-12-24
 
 HangarAI has a new look: one calm conversation with your whole team in it, on the PC and on the phone. To see it from your phone or another computer, update both.

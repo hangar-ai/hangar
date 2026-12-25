@@ -316,7 +316,7 @@ outside the Americas and is Stripe's main establishment in the EU; Stripe is
 an independent controller of the buyer's payment data (stripe.com/privacy,
 2026-11-20: standard contractual clauses, Stripe, LLC certified to the DPF);
 the checkout is on checkout.stripe.com, the customer portal on
-billing.stripe.com (no custom domain with Managed Payments); Groq, fal, Vast.ai: contractual clauses, as their policies say;
+billing.stripe.com (no custom domain with Managed Payments); OpenRouter, Groq, fal, Vast.ai: contractual clauses, as their policies say;
 Hetzner Online GmbH, in the EU. A new provider goes in `privacy.html`'s
 providers table, in `#recipients` with its country and transfer mechanism,
 and, if it hosts the site, in the legal notice.
@@ -419,7 +419,7 @@ without signing in before updating the link in `mobile/index.html`.
 Only that page can link to `releases/download/mobile-vX.Y.Z/HangarAI-android.apk`.
 
 The version is still written in the home page as text: replace it in the
-download's title (`3.6.0` now), and in the JSON-LD's `softwareVersion`, then run
+download's title (`3.7.0` now), and in the JSON-LD's `softwareVersion`, then run
 `node scripts/site-assemble.mjs`. The Mac's own version is named in its line of
 the download and in the question `#faq-macos`: change both when a release has a
 `.dmg` again. Forgetting is not fatal: the app offers each new version once

@@ -271,6 +271,9 @@
       err_claimed_elsewhere: 'That key is already on another HangarAI account.',
 
       feature_dictation: 'Dictation',
+      feature_dictation_mai: 'Dictation · MAI-Transcribe',
+      feature_dictation_scribe: 'Dictation · Scribe',
+      feature_dictation_voxtral: 'Dictation · Voxtral',
       feature_cloud_build: 'Cloud Builds',
       feature_hosted_node: 'Hosted nodes',
       feature_image_draft: 'Images, draft',
@@ -513,6 +516,9 @@
       err_claimed_elsewhere: 'Cette clé est déjà sur un autre compte HangarAI',
 
       feature_dictation: 'Dictée',
+      feature_dictation_mai: 'Dictée · MAI-Transcribe',
+      feature_dictation_scribe: 'Dictée · Scribe',
+      feature_dictation_voxtral: 'Dictée · Voxtral',
       feature_cloud_build: 'Cloud Builds',
       feature_hosted_node: 'Nœuds hébergés',
       feature_image_draft: 'Images, brouillon',

@@ -94,6 +94,16 @@ HangarAI itself only goes online in these cases:
   metadata is removed first. Neither the server nor Hangar keeps the audio or the text; the
   server writes down only the account's id, how many seconds were billed and whether it
   worked.
+- **Agents' steps in plain words** is off by default. When you turn on *Describe agents' steps
+  in plain words* in Settings › General, the commands your agents run in a conversation you or
+  your phone look at, and the agents' own notes about them, go through HangarAI's server to
+  [Groq](https://groq.com), which writes one short sentence for each group of steps. Before
+  they leave your computer, they are cut short, and passwords, keys, tokens and the values of
+  variables are taken out. The output of commands, your files, your messages and the agents'
+  answers are never sent. Neither the server nor Hangar's logs keep the commands or the
+  sentence; the server writes down only the account's id, the size of the request and whether
+  it worked. The sentences are kept on your computer. Turn the switch off to stop: nothing more
+  is sent.
 - **Image generation**, when an agent draws or edits an image for you: the prompt, and the
   image to edit, go through HangarAI's server to [fal](https://fal.ai), in the United
   States, which is told not to keep them. The image comes back to your computer; the server
