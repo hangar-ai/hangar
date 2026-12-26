@@ -1,15 +1,29 @@
 /* ═══════════════════════════════════════════════════════════════
    HangarAI site: the share viewer, hangarai.dev/s/<id> (s/index.html)
 
-   On top of styles.css and pages.css. One quiet frame around what was
-   shared: its kind, its title, "Shared with HangarAI · until …", the
-   content as wide as the window allows, and a footer with the report
-   and the site. Light or dark as the visitor's system is.
+   On top of styles.css and pages.css. What was shared is in the middle of
+   the window, in a frame of its own shape and as large as the window
+   allows; its title and "Shared with HangarAI · until …" are centered
+   over it, the site and the report at the edges.
    ═══════════════════════════════════════════════════════════════ */
 
-.share,
-.share-foot {
-  --share-foot: 56px;
+.share-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* The bar and the footer keep the same edges, so that what is between them
+   is in the middle of both. */
+.share-page .bar__in {
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.share-page .share-bar__end {
+  margin-right: calc(-1 * clamp(9px, 1vw, 14px));
 }
 
 /* What the script turns off stays off, whatever display a class gives. */
@@ -18,18 +32,19 @@
   display: none !important;
 }
 
+/* The height left for the content: share.js measures what the bar, the
+   title and the footer take, on however many lines they are. */
 .share {
   --share-pad: var(--gutter);
+  --share-room: max(280px, calc(100vh - var(--share-taken, 260px)));
+  --share-room: max(280px, calc(100dvh - var(--share-taken, 260px)));
   display: flex;
+  flex: 1;
   flex-direction: column;
   width: 100%;
   max-width: 1600px;
-  /* The window less the bar and the footer: the stage grows into what
-     is left, so that "Report this page" is on the first screen. */
-  min-height: calc(100vh - var(--bar-h) - var(--share-foot));
-  min-height: calc(100dvh - var(--bar-h) - var(--share-foot));
   margin-inline: auto;
-  padding: clamp(20px, 3vw, 36px) var(--share-pad) 8px;
+  padding: 12px var(--share-pad);
   outline: none;
 }
 
@@ -51,62 +66,47 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  min-height: 0;
+  align-items: center;
+  justify-content: center;
 }
 
 .share__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px 24px;
-  margin-bottom: clamp(16px, 2vw, 22px);
-}
-
-.share__titles {
-  min-width: 0;
-  flex: 1 1 320px;
-}
-
-.share__kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 22px;
-  margin: 0 0 8px;
-  color: var(--fg-muted);
-  font-size: 12px;
-  font-weight: 620;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.share__kind:empty,
-.share__kind-name:empty {
-  display: none;
-}
-
-.share__kind-icon {
-  display: inline-flex;
-  color: var(--fg-secondary);
+  width: 100%;
+  max-width: 760px;
+  margin-bottom: 18px;
+  text-align: center;
 }
 
 .share__title {
   margin: 0;
   color: var(--fg-hi);
-  font-size: clamp(22px, 2.6vw, 30px);
+  font-size: clamp(20px, 2vw, 26px);
   font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.022em;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Under the title, on one line where there is room: who, until when, and
+   what can be done with it. */
+.share__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  min-height: 32px;
+  margin-top: 4px;
 }
 
 .share__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  margin: 8px 0 0;
+  justify-content: center;
+  gap: 0 8px;
+  margin: 0;
   color: var(--fg-secondary);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
@@ -123,12 +123,20 @@
 .share__tools {
   display: flex;
   flex: none;
-  gap: 8px;
+}
+
+.share__tools .btn {
+  padding: 0 10px;
 }
 
 .share__tools[hidden],
 .share__tools .btn[hidden] {
   display: none;
+}
+
+/* The shape is not known yet: the title would move when it is. */
+.share[data-state="live"]:not([data-settled]) .share__head {
+  visibility: hidden;
 }
 
 /* What is waited for: grey bars where the words will be. */
@@ -141,27 +149,38 @@
 }
 
 .share__wait--title {
-  width: min(420px, 70%);
+  width: min(420px, 70vw);
   height: 0.9em;
 }
 
 .share__wait--meta {
-  width: min(260px, 50%);
+  width: min(260px, 50vw);
 }
 
 /* ── the stage ──────────────────────────────────────────────── */
 
+/* As large as the window allows at the shape of what it holds: --ratio is
+   the content's own, given by share.js once it is known. */
 .share__stage {
+  --ratio: 1.7778;
   position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-height: 320px;
+  flex: none;
+  width: min(100%, var(--share-room) * var(--ratio));
+  aspect-ratio: var(--ratio);
   overflow: hidden;
-  border: 1px solid var(--border);
   border-radius: var(--r-xl);
   background: var(--bg-sunken);
+}
+
+/* The line around it is drawn over the content: beside it, it would leave
+   its ground in the round corners. */
+.share__stage::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in srgb, var(--fg-hi) 13%, transparent);
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
 }
 
 .share__shimmer {
@@ -182,20 +201,30 @@
   }
 }
 
-/* A page or a Markdown document: the frame fills the stage, white as a
-   page with no background of its own is. */
+/* A page, a document: no shape of its own, so all the height there is, and
+   the width it is read at. */
 .share__stage[data-kind="page"],
+.share__stage[data-kind="replay"],
 .share__stage[data-kind="markdown"],
-.share__stage[data-kind="pdf"] {
-  min-height: 420px;
-  background: #ffffff;
+.share__stage[data-kind="pdf"],
+.share__stage[data-kind="model"] {
+  width: 100%;
+  height: var(--share-room);
+  aspect-ratio: auto;
 }
 
-/* A replay (s/replay/) draws its own page, light or dark as the
-   visitor's system is: as tall as the window lets it be. */
+.share__stage[data-kind="markdown"] {
+  max-width: 880px;
+}
+
+.share__stage[data-kind="pdf"] {
+  max-width: 1040px;
+}
+
+/* A replay (s/replay/) draws its own page: it needs some height, and the
+   window scrolls when there is less. */
 .share__stage[data-kind="replay"] {
-  min-height: max(560px, calc(100dvh - var(--bar-h) - var(--share-foot) - 150px));
-  background: var(--bg);
+  min-height: 560px;
 }
 
 .share__frame {
@@ -204,12 +233,28 @@
   width: 100%;
   height: 100%;
   border: 0;
+  border-radius: inherit;
+  /* white, as a page with no ground of its own is */
+  background: #ffffff;
+}
+
+.share__stage[data-kind="replay"] .share__frame {
   background: transparent;
 }
 
-/* An image: fitted, on a quiet checkerboard that shows its transparency. */
+.share__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* An image: never larger than it is, on a quiet checkerboard that shows
+   its transparency. */
 .share__stage[data-kind="image"] {
-  padding: clamp(12px, 2vw, 28px);
+  max-width: var(--wide, 100%);
   background-color: var(--bg-sunken);
   background-image:
     linear-gradient(45deg, var(--line) 25%, transparent 25%),
@@ -220,20 +265,21 @@
   background-size: 16px 16px;
 }
 
+/* A long capture: at a width it can be read at, the window scrolls. */
+.share__stage[data-kind="image"][data-tall] {
+  width: min(100%, 900px);
+}
+
 .share__image {
   display: block;
-  max-width: 100%;
-  max-height: max(240px, calc(100vh - var(--bar-h) - 360px));
-  max-height: max(240px, calc(100dvh - var(--bar-h) - 360px));
-  min-height: 0;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  border-radius: var(--r-xs);
-  box-shadow: 0 18px 50px -24px var(--shadow);
 }
 
 /* A 3D model: turned by hand, on a soft pool of light. */
 .share__stage[data-kind="model"] {
-  min-height: 420px;
+  max-width: calc(var(--share-room) * 1.7778);
   background: radial-gradient(70% 60% at 50% 42%, color-mix(in srgb, var(--fg-hi) 7%, var(--bg-sunken)), var(--bg-sunken) 72%);
 }
 
@@ -281,18 +327,18 @@
 }
 
 .share__stage:fullscreen {
-  border: 0;
   border-radius: 0;
 }
 
-.share__stage:fullscreen .share__image {
-  max-height: 100vh;
+.share__stage:fullscreen::after {
+  display: none;
 }
 
 .share__trouble {
   margin: 12px 0 0;
   color: var(--danger);
   font-size: 14px;
+  text-align: center;
 }
 
 /* ── an ended share, or none ────────────────────────────────── */
@@ -366,7 +412,7 @@
   justify-content: space-between;
   gap: 8px 20px;
   max-width: 1600px;
-  min-height: var(--share-foot);
+  min-height: 56px;
   margin-inline: auto;
   padding: 8px var(--gutter) max(12px, env(safe-area-inset-bottom));
   color: var(--fg-muted);
@@ -558,50 +604,31 @@
 @media (max-width: 599px) {
   .share {
     --share-pad: 12px;
-    padding-top: 18px;
+    padding-block: 8px;
   }
 
   .share__head {
-    align-items: flex-start;
-    padding-inline: 4px;
-  }
-
-  .share__tools {
-    width: 100%;
-  }
-
-  .share__tools .btn {
-    flex: 1;
+    margin-bottom: 14px;
   }
 
   .share__stage {
     border-radius: var(--r-lg);
   }
 
-  .share__stage[data-kind="page"],
-  .share__stage[data-kind="markdown"],
-  .share__stage[data-kind="pdf"] {
-    min-height: 62vh;
-    min-height: 62dvh;
-  }
-
-  .share__stage[data-kind="replay"] {
-    min-height: 74vh;
-    min-height: 74dvh;
-  }
-
-  .share__stage[data-kind="model"] {
-    min-height: 56vh;
-    min-height: 56dvh;
-  }
-
-  .share__image {
-    max-height: 64vh;
-    max-height: 64dvh;
-  }
-
+  /* All of it in the middle, as the content is. */
   .share-foot__in {
-    padding-inline: 16px;
+    justify-content: center;
+    gap: 0 18px;
+    padding: 4px 16px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .share-foot__end {
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .share-foot__made {
+    margin-left: 0;
   }
 }
 

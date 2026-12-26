@@ -42,7 +42,6 @@
 
   var WORDS = {
     en: {
-      kind: { page: 'Page', markdown: 'Document', pdf: 'PDF', image: 'Image', model: '3D model', replay: 'Replay' },
       shared: 'Shared with HangarAI',
       until: 'until {date}',
       offline: 'This device could not reach HangarAI’s server. Check the connection and try again.',
@@ -63,7 +62,6 @@
       loaded: '{title}, shared with HangarAI, is shown.'
     },
     fr: {
-      kind: { page: 'Page', markdown: 'Document', pdf: 'PDF', image: 'Image', model: 'Modèle 3D', replay: 'Replay' },
       shared: 'Partagé avec HangarAI',
       until: 'jusqu’au {date}',
       offline: 'Cet appareil n’a pas pu joindre le serveur de HangarAI. Vérifie la connexion et réessaie.',
@@ -85,21 +83,13 @@
     }
   };
 
-  var ICONS = {
-    page: '<svg width="14" height="14" viewBox="0 0 16 16"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 5.75h11" stroke="currentColor" stroke-width="1.3"/></svg>',
-    markdown: '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.75 5v8.25a1 1 0 0 1-1 1h-7.75a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1Z M9.25 2v3.25h3.25M5.5 8.5h5M5.5 11h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/></svg>',
-    pdf: '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 1.75h5.5L12.75 5v8.25a1 1 0 0 1-1 1h-7.75a1 1 0 0 1-1-1V2.75a1 1 0 0 1 1-1Z M9.25 2v3.25h3.25" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-    image: '<svg width="14" height="14" viewBox="0 0 16 16"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.75" cy="6.25" r="1.1" fill="currentColor"/><path d="m2.5 11.5 3.25-3 2.5 2.25 2-1.75 3.25 2.75" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-    model: '<svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 1.75 13.5 4.8v6.4L8 14.25 2.5 11.2V4.8L8 1.75Zm0 0v0M2.75 4.95 8 8l5.25-3.05M8 8v6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
-    replay: '<svg width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.6 5.6v4.8L10.4 8 6.6 5.6Z" fill="currentColor"/></svg>'
-  };
-
   var root = document.documentElement;
   var main = document.getElementById('main');
   var stage = document.getElementById('share-stage');
   var titleEl = document.getElementById('share-title');
   var metaEl = document.getElementById('share-meta');
-  var kindEl = document.getElementById('share-kind');
+  var headEl = document.getElementById('share-head');
+  var footEl = document.getElementById('share-foot');
   var troubleEl = document.getElementById('share-trouble');
   var fullBtn = document.getElementById('share-full');
   var openLink = document.getElementById('share-open');
@@ -192,15 +182,12 @@
     troubleEl.textContent = state.trouble ? word(state.trouble) : '';
   }
 
-  // What the head and the stage call a share: a replay, or its kind.
+  // What the stage calls a share: a replay, or its kind.
   function shownKind(share) {
     return share.kind === 'page' && REPLAY_ENTRY.test(share.entry) ? 'replay' : share.kind;
   }
 
   function head(share) {
-    var kind = shownKind(share);
-    kindEl.querySelector('.share__kind-icon').innerHTML = ICONS[kind] || '';
-    kindEl.querySelector('.share__kind-name').textContent = (WORDS[lang()].kind[kind]) || '';
     titleEl.textContent = share.title;
     document.title = share.title + ' · HangarAI';
     var date = new Date(share.expires_at);
@@ -259,6 +246,7 @@
     var shimmer = stage.querySelector('.share__shimmer');
     if (shimmer) shimmer.remove();
     state.trouble = key;
+    settle();
     render();
   }
 
@@ -271,6 +259,152 @@
       stage.appendChild(shimmer);
     }
     stage.dataset.kind = kind;
+    stage.style.removeProperty('--ratio');
+    stage.style.removeProperty('--wide');
+    delete stage.dataset.tall;
+    delete main.dataset.settled;
+    clearTimeout(waiting);
+  }
+
+  /* ── the frame takes the shape of what it holds ────────────── */
+
+  // Nothing is seen before the shape is known, or the title would move as it
+  // comes; a slow network shows the frame at the usual one meanwhile.
+  var SLOW = 2500;
+  var waiting = 0;
+
+  function settle(width, height, wide) {
+    clearTimeout(waiting);
+    if (width > 0 && height > 0) {
+      stage.style.setProperty('--ratio', String(width / height));
+      if (wide) stage.style.setProperty('--wide', wide + 'px');
+      // A long capture of a page is read by scrolling, never as a thread.
+      if (wide && height > width * 2.4) stage.dataset.tall = '';
+    }
+    main.dataset.settled = '';
+  }
+
+  // What the window has left for the content: all of it less the bar, the
+  // title and the footer, on however many lines they are.
+  function measure() {
+    var room = window.getComputedStyle(main);
+    var taken = document.getElementById('bar').offsetHeight + footEl.offsetHeight +
+      parseFloat(room.paddingTop) + parseFloat(room.paddingBottom) +
+      headEl.offsetHeight + parseFloat(window.getComputedStyle(headEl).marginBottom);
+    if (headEl.offsetHeight) main.style.setProperty('--share-taken', Math.ceil(taken) + 'px');
+  }
+
+  function showVideo(film, share, otherwise) {
+    var el = document.createElement('video');
+    el.className = 'share__video share__content';
+    el.controls = true;
+    el.playsInline = true;
+    el.preload = 'metadata';
+    el.loop = film.loop;
+    el.muted = film.muted;
+    el.autoplay = film.autoplay && film.muted && !reducedMotion();
+    el.setAttribute('aria-label', share.title);
+    if (film.poster) el.poster = film.poster;
+    el.addEventListener('loadedmetadata', function () {
+      settle(el.videoWidth, el.videoHeight);
+      reveal(el);
+    });
+    // One this browser cannot read alone: the page it came in, as it is.
+    var failed = false;
+    function fall() {
+      if (failed || el.readyState > 0) return;
+      failed = true;
+      el.remove();
+      otherwise();
+    }
+    el.addEventListener('error', fall);
+    film.sources.forEach(function (source, at) {
+      var one = document.createElement('source');
+      one.src = source.src;
+      if (source.type) one.type = source.type;
+      if (at === film.sources.length - 1) one.addEventListener('error', fall);
+      el.appendChild(one);
+    });
+    stage.appendChild(el);
+  }
+
+  // A page that holds one video, or one image, and not a word more is shown
+  // as that video or that image: its frame then has its shape, where a page
+  // in a frame tells nobody its size. The page is only read here, as text:
+  // nothing of it is put in this one but the addresses of its own files.
+  var WRAPS = ['DIV', 'MAIN', 'FIGURE', 'SECTION', 'ARTICLE', 'P', 'CENTER', 'STYLE'];
+  var SMALL_PAGE = 16 * 1024;
+
+  function alone(html, url, base, share) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    if (doc.querySelector('script, base, meta[http-equiv]')) return null;
+    var media = doc.body.querySelectorAll('video, img');
+    if (media.length !== 1) return null;
+    var it = media[0];
+    var plain = Array.prototype.every.call(doc.body.querySelectorAll('*'), function (el) {
+      var handles = Array.prototype.some.call(el.attributes, function (a) { return /^on/i.test(a.name); });
+      return !handles && (el === it || it.contains(el) || WRAPS.indexOf(el.tagName) !== -1);
+    });
+    if (!plain) return null;
+    var words = doc.body.cloneNode(true);
+    Array.prototype.forEach.call(words.querySelectorAll('style, video'), function (el) { el.remove(); });
+    if (words.textContent.trim()) return null;
+    var own = (share.files || []).map(function (file) { return fileUrl(base, file.path); });
+    function address(asked) {
+      if (!asked) return null;
+      try {
+        var full = new URL(asked, url);
+        full.search = '';
+        full.hash = '';
+        return own.indexOf(full.href) !== -1 ? full.href : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    if (it.tagName === 'IMG') {
+      var image = address(it.getAttribute('src'));
+      return image ? { image: image } : null;
+    }
+    var sources = it.getAttribute('src') ? [{ src: address(it.getAttribute('src')) }]
+      : Array.prototype.map.call(it.querySelectorAll('source'), function (el) {
+        return { src: address(el.getAttribute('src')), type: el.getAttribute('type') };
+      });
+    if (!sources.length || !sources.every(function (source) { return source.src; })) return null;
+    if (it.querySelector('track')) return null;
+    return {
+      sources: sources,
+      poster: address(it.getAttribute('poster')),
+      loop: it.hasAttribute('loop'),
+      muted: it.hasAttribute('muted'),
+      autoplay: it.hasAttribute('autoplay')
+    };
+  }
+
+  function showPage(url, base, share) {
+    function framed() {
+      if (state.share !== share) return;
+      stage.dataset.kind = 'page';
+      fullBtn.hidden = !canFull();
+      settle();
+      frame(url, share, true);
+    }
+    var entry = (share.files || []).filter(function (file) { return file.path === share.entry; })[0];
+    if (!entry || !(entry.size <= SMALL_PAGE) || !window.DOMParser) return framed();
+    fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(function (res) {
+      return res.ok ? res.text() : '';
+    }).then(function (html) {
+      if (state.share !== share) return;
+      var found = html ? alone(html, url, base, share) : null;
+      if (!found) return framed();
+      stage.dataset.kind = found.image ? 'image' : 'video';
+      fullBtn.hidden = !(found.image && canFull());
+      if (found.image) showImage(found.image, share);
+      else showVideo(found, share, framed);
+    }).catch(framed);
+  }
+
+  function canFull() {
+    return !!(stage.requestFullscreen && document.fullscreenEnabled);
   }
 
   function showImage(url, share) {
@@ -279,7 +413,10 @@
     img.alt = share.title;
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('load', function () { reveal(img); });
+    img.addEventListener('load', function () {
+      settle(img.naturalWidth, img.naturalHeight, img.naturalWidth);
+      reveal(img);
+    });
     img.addEventListener('error', function () { trouble('image'); });
     img.src = url;
     stage.appendChild(img);
@@ -365,8 +502,8 @@
     state.trouble = null;
     clearStage(shownKind(share));
     set('live');
-    var canFull = !!(stage.requestFullscreen && document.fullscreenEnabled);
-    fullBtn.hidden = !(canFull && (kind === 'page' || kind === 'markdown' || kind === 'model' || kind === 'image'));
+    waiting = setTimeout(settle, SLOW);
+    fullBtn.hidden = !(canFull() && (shownKind(share) === 'replay' || kind === 'markdown' || kind === 'model' || kind === 'image'));
     // The file in a tab of its own: for an image or a PDF only (a phone's
     // browser shows no PDF inside a page). A page, an SVG (a document that
     // may run script: the files' origin sends one opened alone back here)
@@ -375,8 +512,10 @@
     openLink.hidden = !((kind === 'image' && !svg) || kind === 'pdf');
     if (!openLink.hidden) openLink.href = url;
     else openLink.removeAttribute('href');
-    if (kind === 'image') showImage(url, share);
-    else if (kind === 'pdf') frame(url, share, false);
+    if (kind === 'image') return showImage(url, share);
+    if (kind === 'page' && shownKind(share) === 'page') return showPage(url, base, share);
+    settle();
+    if (kind === 'pdf') frame(url, share, false);
     else if (kind === 'page' || kind === 'markdown') frame(url, share, true);
     else if (kind === 'model') showModel(url, share);
   }
@@ -427,6 +566,15 @@
   });
 
   document.getElementById('share-retry').addEventListener('click', load);
+
+  /* ── the room there is ─────────────────────────────────────── */
+
+  if (window.ResizeObserver) {
+    var watch = new ResizeObserver(measure);
+    watch.observe(headEl);
+    watch.observe(footEl);
+  }
+  window.addEventListener('resize', measure);
 
   /* ── the report ────────────────────────────────────────────── */
 
