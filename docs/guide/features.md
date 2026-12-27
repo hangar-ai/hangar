@@ -162,11 +162,12 @@ After sign-in, every plan, including Free, provides the encrypted
 |---|---|
 | Dictation | All, including Free |
 | Hosted image generation and share links | Trial, Pro, Max, Lifetime, Enterprise |
-| Cloud Builds and hosted nodes | Pro, Max, Lifetime, Enterprise |
+| Cloud Builds and hosted nodes | Trial, Pro, Max, Lifetime, Enterprise |
 
 Enterprise access also depends on your organization's policy and credits mode.
-Pro includes 3,000 credits a month, Max 10,000 and the trial 150
-([the plans](install.md#the-trial-then-a-plan)).
+Pro includes 3,000 credits a month and Max 10,000. The trial has everything Pro has, with
+150 credits for its 14 days ([the plans](install.md#the-trial-then-a-plan)); once they are
+used, go on with Pro or a pack of credits, and all that needs no credits still works.
 
 - **The Cloud space.** The cloud chip in the status bar, or **Show HangarAI Cloud** in the
   command palette: your balance, the machines and share links at work, and the history of
@@ -177,7 +178,7 @@ Pro includes 3,000 credits a month, Max 10,000 and the trial 150
   gave some. Turn on *Describe agents' steps in plain words* (Settings › General) for a short
   sentence in your language for each group of steps: their commands go to Groq through
   HangarAI, passwords and keys taken out first ([what is sent](privacy.md)). Included with
-  Pro, Max, Lifetime and Enterprise, without credits; the trial does not have it.
+  every plan, the trial too, without credits.
 - **Dictation.** Hold a key, speak, let go, and the text is typed into the focused pane. The
   recording goes to HangarAI's server, which has Groq transcribe it on HangarAI's own key;
   neither keeps the audio or the text. About 0.66 credit a minute (Settings → Dictation shows
@@ -195,8 +196,7 @@ Pro includes 3,000 credits a month, Max 10,000 and the trial 150
   shows its QR code. Anyone with the link opens it at hangarai.dev/s/…, served from
   share.hangarai.dev, a domain apart from everything else, with a *Report* button. The pane's
   *Shared* chip and the Cloud space extend a link (up to a year), copy it or delete it. A page
-  with a password field, a card form or a form that posts is refused, and a trial keeps 3
-  links live at once. Agents publish with `share_publish`, after your OK unless the
+  with a password field, a card form or a form that posts is refused. Agents publish with `share_publish`, after your OK unless the
   workspace lets them, and list and delete the links they published.
 - **Cloud Builds.** A build, a test suite, a training run or a delivery's check on a machine
   rented for you alone, billed by the second: 32 or 64 CPU threads, or a GPU (an RTX 4090, an

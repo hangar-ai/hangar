@@ -10,7 +10,8 @@
    refusals. Nothing leaves the browser.
 
    &as= picks the account: pro, max, monthly (a payment failed),
-   canceling, ended, lifetime, trial, free, none (never opened the app),
+   canceling, ended, lifetime, trial, trial_ended (its cloud data kept 29
+   days more), free, none (never opened the app),
    suspended, down (the server cannot be reached). &ref= its referral
    program (active, new, starting, waiting, top); &slow=1 makes every
    call take a second; &signin=denied comes back from "GitHub" with
@@ -28,15 +29,16 @@
   var DAY = 86400000;
   var SIGNED_IN = 'hangar.mock.session';
   var CHALLENGE = 'hangar.mock.challenge';
+  var SIGN_INS = 'hangar.mock.signins';
 
-  var SCENARIOS = ['pro', 'max', 'enterprise', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'free', 'none', 'suspended', 'down'];
+  var SCENARIOS = ['pro', 'max', 'enterprise', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'trial_ended', 'free', 'none', 'suspended', 'down'];
   var ENT_ROLES = ['owner', 'admin', 'billing', 'member'];
   var ENTERPRISE_PRODUCTS = ['enterprise_software_monthly', 'enterprise_software_yearly', 'enterprise_cloud_monthly', 'enterprise_cloud_yearly'];
 
   // The computers that ask to be connected, by their code.
   var CODES = {
-    K7QDM2XP: { name: 'build-01', os: 'linux' },
-    M4CB0K23: { name: 'MacBook de Léa', os: 'macos' }
+    K7QDM2XP: { name: 'build-01', os: 'linux', from: { address: '203.0.113.24', here: false } },
+    M4CB0K23: { name: 'MacBook de Léa', os: 'macos', from: { address: '198.51.100.7', here: true } }
   };
 
   function euro(cents) {
@@ -223,6 +225,16 @@
           payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
         computers = [computer('dev_c1', 'Atelier', 'windows', '3f9a1c2e', 5, 0.2, now)];
         break;
+      case 'trial_ended':
+        plan = 'none';
+        billing = false;
+        subscription = null;
+        trial = { available: false, ends_at: now - 1 * DAY, data_until: now + 29 * DAY };
+        created = now - 15 * DAY;
+        credits = { allowance: null, purchased_left: 0, spent_this_period: [],
+          payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
+        computers = [computer('dev_c1', 'Atelier', 'windows', '3f9a1c2e', 15, 0.2, now)];
+        break;
       case 'free':
         plan = 'free';
         billing = false;
@@ -263,6 +275,10 @@
       billing: { portal: billing },
       credits: credits,
       computers: computers,
+      phones: as === 'free' || as === 'none' ? [] : [
+        { id: 'ph_1', name: 'iPhone', os: 'ios', created_at: now - 12 * DAY, last_seen_at: now - 4 * 60000 },
+        { id: 'ph_2', name: 'Pixel 8 (Chrome)', os: 'android', created_at: now - 60 * DAY, last_seen_at: now - 3 * DAY }
+      ],
       plans: PLANS,
       packs: PACKS,
       rates: RATES,
@@ -641,8 +657,8 @@
       ],
       acc_m3: [
         { id: 'dev_l1', name: 'ThinkPad X1 Carbon', os: 'linux', created_at: now - 150 * DAY, last_seen_at: now - 4 * 3600000, revoked_at: null, auth_method: 'sso' },
-        { id: 'dev_l2', name: 'Windows Dev Rig', os: 'windows', created_at: now - 60 * DAY, last_seen_at: now - 3 * DAY, revoked_at: null, auth_method: 'github' },
-        { id: 'dev_l3', name: 'Old Laptop', os: 'macos', created_at: now - 320 * DAY, last_seen_at: now - 45 * DAY, revoked_at: now - 40 * DAY, auth_method: 'github' }
+        { id: 'dev_l2', name: 'Windows Dev Rig', os: 'windows', created_at: now - 60 * DAY, last_seen_at: now - 3 * DAY, revoked_at: null, auth_method: 'sso' },
+        { id: 'dev_l3', name: 'Old Laptop', os: 'macos', created_at: now - 320 * DAY, last_seen_at: now - 45 * DAY, revoked_at: now - 40 * DAY, auth_method: 'sso' }
       ]
     };
 
@@ -825,8 +841,17 @@
     return { store: store, inviteTokens: inviteTokens, summaryOf: summaryOf, pushAudit: pushAudit, role: role };
   }
 
+  // The ways &ways= names, `google,apple,github` or fewer: all three
+  // unless told.
+  function waysOf(raw) {
+    var asked = String(raw || 'google,apple,github').split(',');
+    var list = ['google', 'apple', 'github'].filter(function (p) { return asked.indexOf(p) >= 0; });
+    return list.length ? list : ['github'];
+  }
+
   function create(options) {
     options = options || {};
+    var ways = waysOf(options.ways);
     var as = SCENARIOS.indexOf(options.as) >= 0 ? options.as : 'pro';
     var now = Date.now();
     var built = build(as, now);
@@ -847,6 +872,29 @@
     } else if (as === 'pro' || as === 'max') {
       data.organizations = [];
     }
+    data.sign_ins = [{ provider: 'github', email: data.account.email, added_at: built.created }];
+    if (as === 'enterprise') data.sign_ins.push({ provider: 'oidc:org_acme', organization: 'Acme Engineering', email: data.account.email, added_at: built.created });
+    try {
+      // What a page before this one added, or removed.
+      var keptWays = JSON.parse(sessionStorage.getItem(SIGN_INS) || 'null');
+      if (keptWays) data.sign_ins = keptWays;
+    } catch (e) { /* as made */ }
+
+    function keepWays() {
+      try { sessionStorage.setItem(SIGN_INS, JSON.stringify(data.sign_ins)); } catch (e) { /* this page only */ }
+    }
+
+    // The provider is skipped: the page comes back at once.
+    function comeBack(state, answer) {
+      var url = new URL(location.href);
+      // The server's way back holds its answer and nothing of the address left.
+      ['code', 'state', 'error', 'added', 'buy', 'seats', 'quantity', 'org_name', 'org_id', 'from'].forEach(function (k) { url.searchParams.delete(k); });
+      url.hash = '';
+      Object.keys(answer).forEach(function (k) { url.searchParams.set(k, answer[k]); });
+      url.searchParams.set('state', state);
+      return url.toString();
+    }
+
     if (options.keys === '1') data.can_claim_key = true;
     if (options.keys === '0') data.can_claim_key = false;
     var entries = null;
@@ -939,21 +987,50 @@
       refScenarios: REF_SCENARIOS,
 
       ssoMockUrl: function (state, challenge) {
-        return this.startUrl(state, challenge);
+        return this.signIns.startUrl('sso', state, challenge);
       },
 
-      // GitHub is skipped: the page comes back at once with a code, or
-      // with access_denied, and the state it left with. The way back is
-      // the account area, whichever page started the sign-in.
-      startUrl: function (state, challenge) {
-        try { sessionStorage.setItem(CHALLENGE, challenge); } catch (e) { /* the exchange then fails, as it should */ }
-        var url = new URL(/\/buy\/?$/.test(location.pathname) ? '../account/' : location.href, location.href);
-        if (url.pathname !== location.pathname) url.search = location.search;
-        ['code', 'state', 'error', 'product', 'done', 'session'].forEach(function (k) { url.searchParams.delete(k); });
-        if (options.signin === 'denied') url.searchParams.set('error', 'access_denied');
-        else url.searchParams.set('code', 'mock_' + A.random(12));
-        url.searchParams.set('state', state);
-        return url.toString();
+      // What account/signin.js calls (portal.md, "The ways to sign in").
+      signIns: {
+        ways: function () { return wait({ ways: ways }); },
+        startUrl: function (provider, state, challenge) {
+          try { sessionStorage.setItem(CHALLENGE, challenge); } catch (e) { /* the exchange then fails, as it should */ }
+          return comeBack(state, options.signin === 'denied' ? { error: 'access_denied' } : { code: 'mock_' + A.random(12) });
+        },
+        add: function (provider, state) {
+          var refused = gate();
+          if (refused) return refused;
+          var ends = { denied: 'access_denied', taken: 'taken', already: 'already' }[options.signin];
+          return wait({ url: comeBack(state, ends ? { error: ends } : { added: 'mock_' + provider }) });
+        },
+        finish: function (ticket) {
+          var refused = gate();
+          if (refused) return refused;
+          var provider = String(ticket).replace(/^mock_/, '');
+          if (ways.indexOf(provider) < 0) return refuse(400, 'invalid_code');
+          data.sign_ins.push({
+            provider: provider, added_at: Date.now(),
+            email: provider === 'apple' ? 'k7qd2m4xpb@privaterelay.appleid.com' : 'ada@example.org'
+          });
+          keepWays();
+          return wait({ sign_ins: data.sign_ins });
+        },
+        remove: function (provider) {
+          var refused = gate();
+          if (refused) return refused;
+          if (data.sign_ins.length < 2) return refuse(409, 'wrong_state');
+          data.sign_ins = data.sign_ins.filter(function (way) { return way.provider !== provider; });
+          keepWays();
+          return wait({ sign_ins: data.sign_ins });
+        },
+        deleteAccount: function () {
+          var refused = gate();
+          if (refused) return refused;
+          // The owner of an organization hands it over first.
+          if (as === 'enterprise') return refuse(409, 'wrong_state');
+          try { sessionStorage.setItem(SIGNED_IN, '0'); sessionStorage.removeItem(SIGN_INS); } catch (e) { /* nothing kept */ }
+          return wait(null);
+        }
       },
 
       session: function (code, verifier) {
@@ -1017,8 +1094,17 @@
         var key = clean(code);
         var who = CODES[key];
         if (!who || connected[key]) return refuse(400, 'invalid_code');
-        return wait({ name: who.name, os: who.os });
+        return wait({ name: who.name, os: who.os, from: who.from });
       },
+
+      signOutPhone: function (id) {
+        var refused = gate();
+        if (refused) return refused;
+        data.phones = data.phones.filter(function (x) { return x.id !== id; });
+        return wait(null);
+      },
+
+      phoneCode: function () { return wait({ code: 'mock' }); },
 
       connect: function (code) {
         var refused = gate();
@@ -1500,6 +1586,8 @@
           if (!e) return refuse(404, 'not_found');
           var issuer = body.issuer || body.issuer_url || '';
           if (!/^https:\/\//.test(issuer)) return refuse(400, 'bad_request');
+          if (body.enabled && !e.domains.some(function (d) { return d.verified_at; })) return refuse(409, 'wrong_state');
+          if (e.org.sso && !body.client_secret && (e.org.sso.issuer !== issuer || e.org.sso.client_id !== body.client_id)) return refuse(400, 'bad_request');
           e.org.sso = {
             id: (e.org.sso && e.org.sso.id) || 'sso_' + Date.now().toString(36),
             kind: 'oidc', issuer: issuer, client_id: body.client_id, scopes: body.scopes || 'openid email profile',

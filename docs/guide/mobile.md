@@ -21,10 +21,19 @@ images a Codex agent makes. When the agent asks you something, each question sho
 options as large buttons, and a **Terminal** button still shows any pane's raw screen. Shells
 keep the terminal view.
 
-Hangar serves a web app that you can add to your phone's Home Screen. The native apps use
-the same pairing: **[iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ)** (open the
-link on the iPhone) and **[Android](https://hangarai.dev/mobile/)**. Connect through your own Tailscale network or use
-[HangarAI's relay](#from-anywhere-without-tailscale).
+**Sign in, and your computers are there.** On the phone, open
+**[account.hangarai.dev/mobile](https://account.hangarai.dev/mobile/)** and tap **Sign in**, with the
+account you use in HangarAI. Every computer signed in to it is listed, on or asleep: tap one and it
+opens. There is no code to scan or type, and a computer that comes online appears by itself.
+Faster still: scan the QR code in **Settings → Mobile** on a computer, and the phone opens it
+straight away.
+
+A phone that joins your account is told once on your computers and your other phones, with
+**It's not me**, which signs it out at once.
+
+It is a web app that you can add to your phone's Home Screen. There are native apps too: **[iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ)** (open the
+link on the iPhone) and **[Android](https://hangarai.dev/mobile/)**. The Android app opens a computer by its QR code. The phone goes through
+[HangarAI's relay](#from-anywhere-without-tailscale), or through your own Tailscale network.
 
 **Attach a photo or file.** In an agent's chat or console, tap the paperclip on iPhone
 or **+** on Android, then choose **Photo** or **File**. Each selection copies up to
@@ -34,7 +43,7 @@ to give the agent the file paths, with or without a message. The web app puts ea
 path directly in the text field. For the project manager, update Hangar on the PC
 if the attachment button is missing.
 
-**Set up Tailscale** (once, about a minute):
+**Use your own Tailscale network** instead (once, about a minute):
 
 1. **Install [Tailscale](https://tailscale.com/download)** on the PC and on the phone, and
    sign in to the same account on both. It is a free app that links your own devices
@@ -44,9 +53,9 @@ if the attachment button is missing.
    Mobile an address like `https://your-pc.your-tailnet.ts.net`. The first time, Tailscale
    may ask you to allow HTTPS on your network: open the page Hangar shows, then click
    again.
-4. **Click "Show the code" and scan the QR code** with the phone's camera. It opens Hangar
-   Mobile and pairs the phone. You can also type the 6-digit code, which works once and
-   for five minutes.
+4. **Show the QR code and scan it** with the phone's camera. It opens Hangar Mobile and
+   pairs the phone. It works once and for five minutes; the six digits under it are for a
+   phone whose camera cannot scan.
 5. **Add it to the Home Screen.** On an iPhone, in Safari, tap **Share**, then **Add to
    Home Screen**. On Android, in Chrome, open the menu and choose **Add to Home screen**
    (or **Install app**). Open Hangar from there and tap **Turn on notifications**.
@@ -60,14 +69,20 @@ if the attachment button is missing.
 - Hangar Mobile listens on `127.0.0.1` only, on a port of its own, apart from the agents'
   API: nothing is opened on your local network or on the Internet.
 - Tailscale Serve is a way in, over HTTPS, and only from devices on your own Tailscale
-  network. The relay, when you turn it on, is the other: your PC connects out to it, and
-  only your paired phones, with their keys, get through.
-- Each phone pairs with a one-time code. **Settings → Mobile** lists the paired phones
-  (*through the relay* beside those that use it), and revoking one cuts it off, through
-  Tailscale and the relay alike, and stops its notifications.
-- A paired phone stays paired: it allows, lands and hands over without being asked for
+  network. The relay is the other: your PC connects out to it, and only the phones of your
+  account and those you paired, with their keys, get through.
+- What protects your computers is your account: whoever can sign in to it can open them from
+  a phone. Use a strong sign-in at GitHub or your SSO, with a second factor.
+- **Settings → Mobile** lists the phones that reach this computer, and removing one cuts it off
+  there, through Tailscale and the relay alike, and stops its notifications. To cut a phone
+  from all your computers at once, sign it out from **Computers** on
+  [your account's page](https://hangarai.dev/account/).
+- A phone you paired with a code before stays paired, with nothing to do.
+- Hangar Mobile is on by default. On a computer where it had never been on, an update turns it on and
+  says so once, with **Turn it off** right there. If you turned it off yourself, it stays off.
+- A linked phone stays linked: it allows, lands and hands over without being asked for
   another code, also after Hangar restarts. The lock of your phone protects it, so
-  revoke a phone you lose or give away. To have a phone confirm itself again from time to
+  sign out a phone you lose or give away. To have a phone confirm itself again from time to
   time, start Hangar (or `hangar-node`) with `HANGAR_MOBILE_STEP_UP_HOURS` set to a
   number of hours: past them, allowing a permission, landing a delivery and handing the
   orchestrator over ask the phone for a new code from **Settings → Mobile**.
@@ -76,23 +91,42 @@ Your PC has to stay on, with Hangar open, for the phone to reach it. For a few d
 **Settings → Mobile** has two options: keep the PC from going to sleep while Hangar Mobile
 is on, and start Hangar when you log in, with your workspaces and Hangar Mobile.
 
+## Update a computer from your phone
+
+Open **Your computers** (from the line at the foot of **For you**, or from the notification
+that says a version is there). Each computer says where it stands, and **Update** does the rest
+over there, with nobody in front of it: the download, the check of its signature, the install,
+the restart. With several waiting, **Update all** does them together.
+
+- **You see each step.** While it restarts, your phone says so, not that the computer is
+  unreachable; then **Up to date · 3.8.0**. You can close the app meanwhile.
+- **Agents at work there** are named before you choose: **When they're done** waits for them,
+  **Now** cuts their turn, and they pick it up again.
+- **If the new version does not start**, the one before comes back by itself and the line says
+  why, with **Try again**.
+- **When somebody has to be there** (a Linux computer where nobody is logged in on the screen, for one),
+  the line says so before you press anything.
+- **A computer whose HangarAI is from before this** is to be updated there, just this once.
+- Once it is back, **what is new** shows on the phone you asked from, once.
+
+The app you add to the Home Screen has this now. The iPhone app of the App Store gets it at its next version.
+
 ## From anywhere, without Tailscale
 
-Sign in to HangarAI on the PC. You can use the relay on any plan, including Free,
+This is how a phone of your account reaches your computers. You can use the relay on any plan, including Free,
 without spending credits. On Enterprise, your organization can disable it. Your phone and PC
 encrypt everything between them so the relay cannot read it.
 
-1. **Turn Hangar Mobile on** in **Settings → Mobile**.
-2. **Turn on "Use Hangar Mobile from anywhere"** in the **From anywhere** section. Its
-   state shows right below: *Connected to the relay* in green, *Connecting to the relay…*,
-   or the relay out of reach and when Hangar tries again.
-3. **Click "Show the code" and scan the QR code** with the phone's camera. The page says
-   *Waiting for the phone…*, then *Connected* with the phone's name. The code works once
-   and for five minutes.
-4. **Add it to the Home Screen**, as above.
+1. **Sign in to HangarAI on the PC.** Hangar Mobile and *Use Hangar Mobile from anywhere* are
+   on from the first launch of a new install; both are in **Settings → Mobile**, where the
+   relay's state shows. If you turned Hangar Mobile off, it stays off: turn it on there. Until then,
+   your phone lists that computer and says so.
+2. **Sign in on the phone**, or scan the QR code in **Settings → Mobile**. It works once and for
+   five minutes.
+3. **Add it to the Home Screen**, as above.
 
-If Tailscale is set up too, the code you are shown is the relay's, which works anywhere;
-**Pair over Tailscale instead** shows the tailnet's one.
+If Tailscale is set up too, the QR code you are shown is the relay's, which works anywhere;
+the tailnet's one is under it.
 
 A phone already paired over Tailscale needs nothing more: once the relay is on, it gets
 its key by itself, still uses Tailscale whenever it can, and goes through the relay when
@@ -100,13 +134,13 @@ your tailnet is out of reach, then back to Tailscale as soon as it answers. A sm
 beside the PC's name says when it goes through the relay.
 
 > [!NOTE]
-> Pairing through the relay needs a recent browser: **iOS 17 or later** on an iPhone.
+> Reaching a computer through the relay needs a recent browser: **iOS 17 or later** on an iPhone.
 > The agents' apps (their dev servers) still open through Tailscale only.
 
 **What the relay sees:** when your devices connect, and the size and timing of what they
 exchange; never what it is (your projects, your messages, your files). It stores nothing.
-A phone paired by the relay's QR code runs the copy of the app the HangarAI server
-serves: if you need the encryption to hold even against that server, pair over Tailscale.
+A phone without Tailscale runs the copy of the app the HangarAI server
+serves, and that server says which phones are yours: if you need the encryption to hold even against that server, pair over Tailscale.
 The design is in [the relay's document](../native/relay.md).
 
 ## What it does

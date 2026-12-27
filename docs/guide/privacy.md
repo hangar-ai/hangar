@@ -14,9 +14,9 @@ Your workspaces, the board, the memory and the statistics stay on your machine:
   and is separate from the usage reporting below. Enterprise policy can restrict
   sync and relay access.
 - the MCP API listens on `127.0.0.1` only, behind a token that changes at each launch;
-- [Hangar Mobile](mobile.md), off until you turn it on, listens on `127.0.0.1` too, and
-  only your own devices reach it, through Tailscale or, if you turn it on, through the
-  end-to-end encrypted relay described below.
+- [Hangar Mobile](mobile.md), which you can turn off, listens on `127.0.0.1` too, and
+  only your own devices reach it, through Tailscale or through the end-to-end encrypted relay
+  described below.
 
 HangarAI itself only goes online in these cases:
 
@@ -68,8 +68,10 @@ HangarAI itself only goes online in these cases:
     It lets HangarAI open for up to 72 hours when the server cannot be reached, never after a
     refusal; it is deleted when you sign out;
   - **when you sign in without a browser** (`hangar-ai account sign-in`): the computer's name,
-    its system and its hash, and a hash of a secret the terminal keeps to itself. The short
-    code it prints works once, for ten minutes;
+    its system and its hash, and a hash of a secret the terminal keeps to itself. The link
+    it shows, as a QR code too, works once, for ten minutes. The page that asks you to connect
+    it says the IP address it asks from, which the server keeps in memory for those ten minutes
+    and writes nowhere;
   - **when the answer or the app fails its checks** (an answer altered, signed by another key
     or meant for another account or computer; an executable that does not match its seal): a
     report with the account's id when there is one, the app's version and a reason code, and
@@ -124,24 +126,34 @@ HangarAI itself only goes online in these cases:
   end, the work is brought back over SSH, or parked in Cloudflare R2 in the EU, sealed with a
   key only your computer holds, and deleted once restored, or after 7 days
   ([Hosted nodes](hosted-nodes.md)).
-- **Hangar Mobile from anywhere** is off by default. Every signed-in plan, including Free,
-  can use the relay without spending credits.
+- **Hangar Mobile from anywhere** is on by default, on every signed-in plan, including Free, without
+  spending credits; Settings › Mobile turns it off. Where it was never on, an update turns it on and
+  says so once, with a button that turns it off there and then. If you turned it off, it stays off.
   Your PC and your phones connect to a relay on HangarAI's account server, which passes their
   traffic along. That traffic is encrypted end to end between your devices, with keys the
   server never has: the relay cannot read your projects, messages or files. It sees when your
   devices connect and disconnect, the size and timing of what they exchange, the IP addresses
-  they connect from, and the account your PC uses. It stores none of this: nothing is written
-  to disk or to logs, and it is gone when the connection closes. A phone that pairs through
+  they connect from, the account your PC uses, and which phone asks for which of
+  your computers. It stores none of this: nothing is written
+  to disk or to logs, and it is gone when the connection closes. A phone that uses
   the relay without Tailscale runs the Hangar Mobile web app the server serves: the encryption
   protects your data from the relay, but you rely on that app being the published one. To keep
   the server out of the picture entirely, pair over Tailscale.
+- **The phones signed in to your account.** For each, the server stores its name, its system, an
+  identifier the app drew at random, a hash of its token, and when it signed in and was last
+  seen, until you sign it out (on the phone, from a computer or on hangarai.dev/account) or
+  delete your account. It is what says which phones are yours: a phone that joins is told on
+  your computers and your other phones.
 - **Your computers** is on by default on every signed-in plan, including Free. Turn off
   *Show to my other computers* in Settings › Computers to hide this computer.
   Each visible computer connects to the same relay so your other computers can list it. The
   relay sees each computer's name and system and when it is connected, and tells them to
   your account's other computers and nobody else. What two computers say to each other is
-  encrypted end to end with keys they agree on when you pair them with a six-digit code: the
-  relay sees its size and timing, and the IP addresses they connect from. It keeps none of it
+  encrypted end to end with keys they agree on by themselves, being signed in to the same
+  account: the relay sees its size and timing, and the IP addresses they connect from, and
+  keeps none of it. The account server is what says which computers are yours. With no code
+  between them, it could introduce one of its own: we do not, and any computer that joins is
+  told on the others and on your phone
   ([Your computers](computers.md)).
 - **Updates.** It checks the GitHub release feed for a new version, and installs one only
   when the feed and the build are signed with HangarAI's release key.

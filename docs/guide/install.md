@@ -28,9 +28,9 @@ installs it in one click. An install of 2.x or 1.x offers 3.0 the same way.
 > macOS 15 and later, go to **System Settings → Privacy & Security** and click **Open
 > Anyway**.
 
-HangarAI runs coding agents in its panes: [Claude Code](https://code.claude.com/docs/en/overview),
-[Codex](https://learn.chatgpt.com/docs/codex/cli) (beta), or both; either one is enough. If
-neither is installed, HangarAI offers to install them the first time it opens (see below).
+HangarAI works with the AI subscription you already have: Claude, ChatGPT or Google. One is
+enough, and nothing has to be installed first: HangarAI does it the first time it opens (see
+[Getting started](#getting-started)).
 
 ## The trial, then a plan
 
@@ -71,7 +71,9 @@ on every computer you sign in on. There is no Lifetime plan.
 - **Invite & earn.** Your link, from Settings → Account or hangarai.dev/account, earns you 30 % of
   what the people you bring pay, for as long as they pay; they get 1,000 credits.
 - **Without a plan**, once the trial is over, HangarAI shows its plans' screen only: your
-  workspaces, board and memory wait for you, untouched.
+  workspaces, board and memory wait for you, untouched. What a trial kept on HangarAI's
+  servers (project data, build caches, results) is deleted 30 days after its end, unless you
+  took a plan or a pack of credits before then; the screen says the date.
 - **Installs of 2.5.1 and earlier** keep HangarAI for free: at their first launch of 3.0 or
   later you sign in with GitHub (no card, nothing to pay) and your HangarAI account gets the
   free plan, on every computer you sign in on, with 30 credits a month for dictation.
@@ -141,29 +143,47 @@ left out, mainly screen reader support, which HangarAI still lacks.
 
 ## Getting started
 
-0. **Your agents.** When Hangar finds neither Claude Code nor Codex on this machine, it
-   opens a **Set up your coding agents** sheet at start, with a card per agent (Codex
-   marked beta); it stands in the way only until one of them is installed.
-   **Install Claude Code** runs Anthropic's official installer, exactly as
-   [Claude Code's docs](https://code.claude.com/docs/en/setup) give it —
-   `curl -fsSL https://claude.ai/install.sh | bash` on macOS and Linux,
-   `irm https://claude.ai/install.ps1 | iex` in PowerShell on Windows. **Install Codex**
-   runs OpenAI's — `curl -fsSL https://chatgpt.com/codex/install.sh | sh`, or
-   `irm https://chatgpt.com/codex/install.ps1 | iex` ([Codex (beta)](codex.md)). Either
-   installs for your user only, with no administrator password, and the sheet shows what
-   it prints as it runs. If it fails, the sheet says why, shows the installer's output, and
-   links to the install guide. Once an agent is found, **Sign in** opens it in a pane,
-   where it asks for your account the first time (Claude, or ChatGPT or an OpenAI API key
-   for Codex); the sheet notices when you are signed in. **Use Hangar with shells only**
-   sets the agents aside: Hangar stops asking, and new workspaces start with a shell. Turn
-   it back off in **Settings → General → Shells only, without an agent**.
-1. **Create a workspace** with `Ctrl`/`Cmd`+`Shift`+`N` and pick a project folder. The
-   workspace starts with one agent pane, its orchestrator: tell it what you want. *Starts
-   with* offers Claude Code or Codex, Claude Code by default when both are installed (or the
-   one in **Settings → General → Default agents**). Outside a git repository its workers
-   share the folder (`git init` gives each one a worktree). **More options** has the other
-   setups: the workers' agent, several panes, a layout, shells and agents of your choice.
-   With no agent installed, the dialog says so and the workspace starts with a shell.
+A new install opens on Hangar V4 and asks one thing at a time.
+
+0. **Which AI do you already have?** Pick the subscription you pay for: **Claude** (Pro, Max
+   or Team), **ChatGPT** (Plus, Pro or Business) or **Google** (AI Pro or Ultra). With
+   **I have none**, you start free with a Google account; Google limits how much you can use
+   each week. HangarAI then installs what it needs and opens the sign-in in your browser. You
+   see how far it is on one line; what the installer prints is under **Details**. A cut
+   connection is gone on from where it was, and when an installer fails, HangarAI tries the
+   maker's other ways by itself (winget, Homebrew, npm, when they are there). The
+   installers are the makers' own, for your user only, with no administrator password:
+   [Claude Code's](https://code.claude.com/docs/en/setup),
+   [Codex's](https://learn.chatgpt.com/docs/codex/cli) for ChatGPT, and
+   [Antigravity's](antigravity.md) for Google. OpenCode, an API key or a local model are under
+   **I use something else**. If one of them is already here and signed in, nothing is asked.
+1. **What are we making?** Say it in your own words, or drop a picture or a file. You can write
+   while the AI installs: your message stays in its conversation, even if HangarAI closes, and
+   leaves by itself once the AI is ready. HangarAI makes the project's folder, named from what
+   you asked, in the folder of **Settings → General → Projects folder** (else in one of yours
+   that no cloud service keeps in sync), and starts one agent there, the orchestrator, which
+   calls in help when it needs some.
+   - **A project you already have**: the last ones you opened with Claude Code or Codex are
+     listed, by name. They are read on this computer, and nothing of them is sent. **Open an
+     existing project** takes any folder, **From Git** an address. The files of a project you
+     open can run commands on your computer: open those you trust.
+   - **If something fails**, one sentence says why, with one button to put it right. **Choose
+     another AI** is there at every moment, and what you wrote stays.
+   - **Git** is not needed to begin. When a second agent starts in a project on a computer
+     without it, one line in the chat offers to install it, so that each agent works in its own
+     copy: your system may ask for your password, and says so before. Your project is followed
+     with Git only if you say yes.
+   - **The next projects** start on the same page: `Ctrl`/`Cmd`+`Shift`+`N`. **All the
+     settings** opens the full form: its folder, its agents, a layout, shells.
+
+   A new project runs on **Hangar Harness**, HangarAI's own agent, as soon as it has a
+   subscription, a key or a local model to work with. **Settings → General → Default agents**
+   picks another one for every new project. The projects you already have keep theirs.
+
+   If you had HangarAI before, you keep your window, and Hangar v3, the classic one, is one
+   click away in **Settings → Experimental**. In the classic window, a **Set up your coding
+   agents** sheet installs the agents, with a card for each, and the new-workspace dialog
+   offers Claude Code or Codex.
 2. **Connect your agents to Hangar.** Codex panes get Hangar's MCP server at every launch,
    with nothing to set up. For Claude Code, open the MCP panel (`Ctrl`/`Cmd`+`Alt`+`M`;
    `Alt` is `Option` on a Mac) and click **Configure**. The panel can also write a short

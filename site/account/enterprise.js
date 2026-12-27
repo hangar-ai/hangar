@@ -83,7 +83,7 @@
       inv_eyebrow: 'Organization invitation',
       inv_join_title: 'Join {org}',
       inv_req_title: 'Request to join {org}',
-      inv_signedout_hint: 'Sign in below with GitHub or Enterprise SSO to accept this invitation.',
+      inv_signedout_hint: 'Sign in below to accept this invitation.',
       inv_role_badge: 'Role: {role}',
       inv_seat_yes: 'Enterprise seat included',
       inv_seat_no: 'Seatless access',
@@ -141,7 +141,11 @@
       ent_member_noseat_hint: 'You are a member of {org} without an assigned seat. Ask an admin if you need one.',
       ent_leave_org: 'Leave organization',
       ent_leave_confirm_t: 'Leave {org}?',
-      ent_leave_confirm_d: 'You will lose access to this organization and any assigned Enterprise seat.',
+      ent_leave_confirm_d: 'You will lose access to this organization and any assigned Enterprise seat. Computers and phones signed in with its SSO are signed out; your account stays yours.',
+      ent_leave_only_way: '{org}’s SSO is the only way into your account. Add another one under Account first, then you can leave.',
+      ent_sso_gate_t: '{org} is managed through its own sign-in',
+      ent_sso_gate_d: 'You came in another way. Sign in with the organization’s SSO to see its members and settings.',
+      ent_sso_gate_btn: 'Sign in with {org}’s SSO',
       ent_left_toast: 'You left {org}.',
       ent_active_policies: 'Active organization policies',
       ent_policy_version: 'Signed Ed25519 · Policy v{v}',
@@ -216,16 +220,15 @@
       mem_cap_toast: 'Monthly credit cap updated for {name}.',
       mem_removed_toast: '{name} removed from organization.',
       mem_remove_confirm_t: 'Remove {name}?',
-      mem_remove_confirm_d: 'Their seat and access to {org} will be revoked immediately.',
+      mem_remove_confirm_d: 'Their seat and access to {org} end now, and what they opened with its SSO is signed out. Their account stays theirs.',
 
       /* Member Devices drawer */
       dev_drawer_title: '{name}’s devices',
       dev_drawer_sub: 'Remote IT sign-out revokes the machine token immediately.',
-      dev_empty: 'No signed-in devices recorded for this member.',
+      dev_empty: 'No computer signed in with the organization’s SSO. The ones this person signed in another way are theirs: they don’t show here.',
       dev_signout_btn: 'Sign out remotely',
       dev_revoked: 'Signed out {when}',
       dev_auth_sso: 'SSO',
-      dev_auth_github: 'GitHub',
       dev_signout_confirm_t: 'Sign out {device} remotely?',
       dev_signout_confirm_d: 'HangarAI on this device will immediately lose access and ask {name} to sign in again.',
       dev_revoked_toast: '{device} was signed out remotely.',
@@ -299,7 +302,7 @@
 
       /* Verified Domains */
       dom_title: 'Verified domains',
-      dom_lede: 'Claim corporate email domains via DNS TXT to enable automatic team joining and SSO enforcement.',
+      dom_lede: 'Prove that your email domains are yours with a DNS TXT record. SSO opens only to their addresses, and people can join the team by themselves.',
       dom_add_ph: 'acme.com',
       dom_add_btn: 'Add domain',
       dom_empty: 'No domains added yet.',
@@ -318,20 +321,33 @@
       dom_updated_toast: 'Domain settings updated.',
       dom_deleted_toast: '{domain} removed.',
       dom_copied_toast: 'Copied to clipboard.',
+      dom_remove_confirm_t: 'Remove {domain}?',
+      dom_remove_confirm_d: 'SSO will no longer open to its addresses, and the people who signed in with one are signed out. They find the same account once the domain is verified again.',
 
       /* SSO (OIDC) */
       sso_title: 'Single Sign-On (OIDC)',
       sso_lede: 'Authenticate members via your corporate identity provider on both web and desktop.',
+      sso_address: 'Redirect address',
+      sso_address_hint: 'Register this address at your provider (it may say “redirect URI”). It is your organization’s own, and stays the same if its name or slug changes.',
+      sso_address_copied: 'Address copied.',
       sso_preset: 'Provider preset',
       sso_issuer: 'Issuer URL (HTTPS)',
       sso_client_id: 'Client ID',
       sso_client_secret: 'Client Secret',
       sso_secret_keep: 'Leave blank to keep the currently sealed secret.',
+      sso_secret_again: 'The issuer or the client ID changed: enter the client secret again. The one we keep was for the previous provider.',
+      sso_issuer_change: 'Changing it signs out everyone who came in with this SSO.',
+      sso_domain_first: 'Verify a domain first. SSO opens only to addresses of a domain your organization has proved is its own.',
+      sso_domain_none: 'Nobody can sign in with this SSO: no domain of the organization is verified.',
+      sso_domain_add: 'Add a domain',
+      sso_domain_finish: 'Finish verifying {domain}',
+      sso_remove_confirm_t: 'Remove SSO?',
+      sso_remove_confirm_d: 'Everyone who signed in with it is signed out. Those who have no other way in won’t reach their account until you set SSO up again; nothing of theirs is deleted.',
       sso_scopes: 'Scopes',
       sso_enable: 'Enable SSO',
       sso_enable_d: 'Allow members to sign in using this OIDC provider.',
       sso_enforce: 'Enforce SSO',
-      sso_enforce_d: 'Require SSO authentication for all Enterprise seats (blocks GitHub-only sessions).',
+      sso_enforce_d: 'Require SSO authentication for all Enterprise seats (blocks sessions opened any other way).',
       sso_jit: 'JIT Provisioning',
       sso_jit_d: 'Automatically add users authenticated by this IdP as organization members.',
       sso_jit_seat: 'JIT Auto-seat',
@@ -479,7 +495,7 @@
       inv_eyebrow: 'Invitation d’organisation',
       inv_join_title: 'Rejoindre {org}',
       inv_req_title: 'Demander à rejoindre {org}',
-      inv_signedout_hint: 'Connecte-toi ci-dessous avec GitHub ou le SSO Enterprise pour accepter cette invitation.',
+      inv_signedout_hint: 'Connecte-toi ci-dessous pour accepter cette invitation.',
       inv_role_badge: 'Rôle : {role}',
       inv_seat_yes: 'Siège Enterprise inclus',
       inv_seat_no: 'Accès sans siège',
@@ -537,7 +553,11 @@
       ent_member_noseat_hint: 'Tu es membre de {org} sans siège attribué. Demande à un admin si tu en as besoin.',
       ent_leave_org: 'Quitter l’organisation',
       ent_leave_confirm_t: 'Quitter {org} ?',
-      ent_leave_confirm_d: 'Tu perdras l’accès à cette organisation et ton éventuel siège Enterprise.',
+      ent_leave_confirm_d: 'Tu perdras l’accès à cette organisation et ton éventuel siège Enterprise. Les ordinateurs et téléphones connectés avec son SSO sont déconnectés ; ton compte reste à toi.',
+      ent_leave_only_way: 'Le SSO de {org} est la seule entrée de ton compte. Ajoutes-en une autre dans Compte, puis tu pourras partir.',
+      ent_sso_gate_t: '{org} se gère avec sa propre connexion',
+      ent_sso_gate_d: 'Tu es entré autrement. Connecte-toi avec le SSO de l’organisation pour voir ses membres et ses réglages.',
+      ent_sso_gate_btn: 'Se connecter avec le SSO de {org}',
       ent_left_toast: 'Tu as quitté {org}.',
       ent_active_policies: 'Politiques actives de l’organisation',
       ent_policy_version: 'Signé Ed25519 · Politique v{v}',
@@ -612,16 +632,15 @@
       mem_cap_toast: 'Plafond mensuel mis à jour pour {name}.',
       mem_removed_toast: '{name} retiré de l’organisation.',
       mem_remove_confirm_t: 'Retirer {name} ?',
-      mem_remove_confirm_d: 'Son siège et son accès à {org} seront immédiatement révoqués.',
+      mem_remove_confirm_d: 'Son siège et son accès à {org} s’arrêtent maintenant, et ce qui a été ouvert avec son SSO est déconnecté. Son compte lui reste.',
 
       /* Member Devices drawer */
       dev_drawer_title: 'Appareils de {name}',
       dev_drawer_sub: 'La déconnexion à distance révoque immédiatement le jeton de la machine.',
-      dev_empty: 'Aucun appareil connecté enregistré pour ce membre.',
+      dev_empty: 'Aucun ordinateur connecté avec le SSO de l’organisation. Ceux que cette personne a connectés autrement sont à elle : ils ne s’affichent pas ici.',
       dev_signout_btn: 'Déconnecter à distance',
       dev_revoked: 'Déconnecté {when}',
       dev_auth_sso: 'SSO',
-      dev_auth_github: 'GitHub',
       dev_signout_confirm_t: 'Déconnecter {device} à distance ?',
       dev_signout_confirm_d: 'HangarAI sur cet appareil perdra immédiatement l’accès et demandera à {name} de se reconnecter.',
       dev_revoked_toast: '{device} a été déconnecté à distance.',
@@ -695,7 +714,7 @@
 
       /* Verified Domains */
       dom_title: 'Domaines vérifiés',
-      dom_lede: 'Vérifie tes domaines e-mail via DNS TXT pour activer la jonction automatique et le SSO.',
+      dom_lede: 'Prouve que tes domaines e-mail sont à toi avec un enregistrement DNS TXT. Le SSO ne s’ouvre qu’à leurs adresses, et les gens peuvent rejoindre l’équipe tout seuls.',
       dom_add_ph: 'acme.com',
       dom_add_btn: 'Ajouter',
       dom_empty: 'Aucun domaine ajouté pour l’instant.',
@@ -714,20 +733,33 @@
       dom_updated_toast: 'Réglages du domaine mis à jour.',
       dom_deleted_toast: '{domain} supprimé.',
       dom_copied_toast: 'Copié dans le presse-papiers.',
+      dom_remove_confirm_t: 'Supprimer {domain} ?',
+      dom_remove_confirm_d: 'Le SSO ne s’ouvrira plus à ses adresses, et ceux qui sont entrés avec l’une d’elles sont déconnectés. Ils retrouvent le même compte une fois le domaine vérifié à nouveau.',
 
       /* SSO (OIDC) */
       sso_title: 'Authentification unique (OIDC)',
       sso_lede: 'Authentifie tes membres via ton fournisseur d’identité d’entreprise sur le web et le desktop.',
+      sso_address: 'Adresse de retour',
+      sso_address_hint: 'Enregistre cette adresse chez ton fournisseur (il peut dire « URI de redirection »). Elle est propre à ton organisation, et reste la même si son nom ou son slug change.',
+      sso_address_copied: 'Adresse copiée.',
       sso_preset: 'Modèle de fournisseur',
       sso_issuer: 'URL de l’émetteur (HTTPS)',
       sso_client_id: 'Client ID',
       sso_client_secret: 'Client Secret',
       sso_secret_keep: 'Laisse vide pour conserver le secret chiffré actuel.',
+      sso_secret_again: 'L’émetteur ou le client ID a changé : saisis à nouveau le client secret. Celui que l’on garde était pour le fournisseur précédent.',
+      sso_issuer_change: 'La changer déconnecte tous ceux qui sont entrés avec ce SSO.',
+      sso_domain_first: 'Vérifie d’abord un domaine. Le SSO ne s’ouvre qu’aux adresses d’un domaine que ton organisation a prouvé être le sien.',
+      sso_domain_none: 'Personne ne peut se connecter avec ce SSO : aucun domaine de l’organisation n’est vérifié.',
+      sso_domain_add: 'Ajouter un domaine',
+      sso_domain_finish: 'Finir de vérifier {domain}',
+      sso_remove_confirm_t: 'Supprimer le SSO ?',
+      sso_remove_confirm_d: 'Tous ceux qui sont entrés avec sont déconnectés. Ceux qui n’ont pas d’autre entrée n’atteindront plus leur compte tant que tu n’as pas remis un SSO ; rien de ce qu’ils ont n’est supprimé.',
       sso_scopes: 'Scopes',
       sso_enable: 'Activer le SSO',
       sso_enable_d: 'Autorise les membres à se connecter via ce fournisseur OIDC.',
       sso_enforce: 'Imposer le SSO',
-      sso_enforce_d: 'Exige une session SSO pour tous les sièges Enterprise (bloque les sessions GitHub seules).',
+      sso_enforce_d: 'Exige une session SSO pour tous les sièges Enterprise (bloque les sessions ouvertes autrement).',
       sso_jit: 'Provisioning JIT',
       sso_jit_d: 'Ajoute automatiquement les utilisateurs authentifiés par cet IdP à l’organisation.',
       sso_jit_seat: 'Siège automatique JIT',
@@ -1140,8 +1172,19 @@
       }).format(new Date(ms));
     }
 
+    // An organization that requires its own sign-in: the page offers it.
+    function noted(err) {
+      if (err && err.code === 'org_sso_required' && E.org) E.needsSso = E.org.id;
+    }
+
     function handleErr(err, targetFlash) {
       if (ctx.gone && ctx.gone(err)) return;
+      noted(err);
+      if (E.org && E.needsSso === E.org.id) {
+        E.flash = null;
+        ctx.render();
+        return;
+      }
       var msg = t(ctx.errorKey(err));
       if (targetFlash) {
         E.flash = msg;
@@ -1201,10 +1244,9 @@
     function ssoSignInView() {
       var busy = E.ssoBusy;
       return [
-        h('div.signin__divider', t('sso_or')),
         !E.ssoOpen
           ? ctx.button(t('sso_button'), {
-            block: true, cls: 'btn--lg', onclick: function () {
+            quiet: true, block: true, onclick: function () {
               E.ssoOpen = true;
               E.ssoError = null;
               ctx.focus('#sso-input');
@@ -1492,15 +1534,15 @@
       if (tab === 'overview') {
         var tasks = [];
         if (canUsage(org)) {
-          tasks.push(api.getUsage(id).then(function (u) { E.usage = u; }, function () {}));
+          tasks.push(api.getUsage(id).then(function (u) { E.usage = u; }, noted));
         }
         if (isAdmin(org)) {
           tasks.push(api.listDomains(id).then(function (r) {
             E.domains = Array.isArray(r) ? r : (r && r.domains) || [];
-          }, function () {}));
+          }, noted));
           tasks.push(api.listRequests(id).then(function (r) {
             E.requests = (r && r.requests) || [];
-          }, function () {}));
+          }, noted));
         }
         return Promise.all(tasks).then(function () { ctx.render(); });
       }
@@ -1521,7 +1563,7 @@
         return Promise.all([
           api.listDomains(id).then(function (r) {
             E.domains = Array.isArray(r) ? r : (r && r.domains) || [];
-          }, function () { E.domains = []; }),
+          }, function (err) { noted(err); E.domains = []; }),
           api.getSso(id).then(function (s) {
             var cfg = (s && s.sso) ? s.sso : s;
             E.ssoConfig = cfg || null;
@@ -1535,7 +1577,7 @@
 
       if (tab === 'billing' && canBilling(org)) {
         if (canUsage(org)) {
-          return api.getUsage(id).then(function (u) { E.usage = u; ctx.render(); }, function () { ctx.render(); });
+          return api.getUsage(id).then(function (u) { E.usage = u; ctx.render(); }, function (err) { noted(err); ctx.render(); });
         }
         return Promise.resolve();
       }
@@ -1563,6 +1605,8 @@
     function selectOrg(orgId) {
       if (orgId === E.selectedOrgId) return;
       E.selectedOrgId = orgId;
+      E.needsSso = null;
+      E.ssoSecretError = null;
       E.org = null;
       E.members = null;
       E.invites = null;
@@ -1688,6 +1732,12 @@
       var org = E.org;
       var me = ctx.state.summary && ctx.state.summary.account;
       if (!org || !me) return;
+      var ways = ctx.state.summary.sign_ins || [];
+      if (ways.length && ways.every(function (w) { return w.provider === 'oidc:' + org.id; })) {
+        E.flash = t('ent_leave_only_way', { org: org.name });
+        ctx.render();
+        return;
+      }
       ctx.dialog({
         title: t('ent_leave_confirm_t', { org: org.name }),
         text: t('ent_leave_confirm_d'),
@@ -1992,6 +2042,15 @@
     }
 
     function deleteDomainAction(d) {
+      // Who came in by it is signed out: said before, when somebody can be.
+      if (!d.verified_at || !(E.ssoConfig && E.ssoConfig.enabled)) return deleteDomain(d);
+      ctx.dialog({
+        title: t('dom_remove_confirm_t', { domain: d.domain }), text: t('dom_remove_confirm_d'),
+        confirm: t('dom_remove_btn'), cancel: t('cancel'), danger: true
+      }).then(function (yes) { if (yes) deleteDomain(d); });
+    }
+
+    function deleteDomain(d) {
       var key = 'domd:' + d.id;
       E.busy[key] = true;
       ctx.render();
@@ -2029,6 +2088,16 @@
         jit_assign_seat: !!f.jit_assign_seat
       };
       if (String(f.client_secret || '').trim()) body.client_secret = String(f.client_secret).trim();
+      // A secret is for the provider it was given for: another one asks for its own.
+      var kept = E.ssoConfig;
+      var moved = kept && (issuer.replace(/\/+$/, '') !== String(kept.issuer || '') || clientId !== kept.client_id);
+      E.ssoSecretError = null;
+      if (moved && !body.client_secret && kept.has_client_secret !== false) {
+        E.ssoSecretError = t('sso_secret_again');
+        ctx.focus('#sso-secret');
+        ctx.render();
+        return;
+      }
       E.busy.ssoSave = true;
       E.flash = null;
       ctx.render();
@@ -2042,6 +2111,11 @@
         ctx.render();
       }, function (err) {
         delete E.busy.ssoSave;
+        if (err && err.code === 'wrong_state') {
+          E.flash = t('sso_domain_first');
+          loadSubtabData('security', { fresh: true });
+          return;
+        }
         handleErr(err, true);
       });
     }
@@ -2065,6 +2139,13 @@
     }
 
     function deleteSsoAction() {
+      ctx.dialog({
+        title: t('sso_remove_confirm_t'), text: t('sso_remove_confirm_d'),
+        confirm: t('sso_remove_btn'), cancel: t('cancel'), danger: true
+      }).then(function (yes) { if (yes) deleteSso(); });
+    }
+
+    function deleteSso() {
       E.busy.ssoDel = true;
       ctx.render();
       entApi().deleteSso(E.org.id).then(function () {
@@ -2742,6 +2823,7 @@
       var allowed = p.allowed_agents; // null = all, or string[]
       var allowedCount = allowed === null || allowed === undefined ? AGENTS.length : allowed.length;
       var domains = E.domains || [];
+      var proven = domains.some(function (d) { return !!d.verified_at; });
       var sf = E.ssoForm || {
         preset: 'okta', issuer: '', client_id: '', client_secret: '',
         scopes: 'openid email profile', enabled: false, enforced: false, jit_provisioning: true, jit_assign_seat: false
@@ -2902,7 +2984,7 @@
                     h('span.pill.' + (verified ? 'pill--ok' : 'pill--waiting'), t(verified ? 'dom_verified' : 'dom_pending'))
                   ),
                   h('div.ent-acts',
-                    !verified ? ctx.button(t('dom_verify_btn'), { primary: true, small: true, busy: busyV, onclick: function () { verifyDomainAction(d); } }) : null,
+                    !verified ? ctx.button(t('dom_verify_btn'), { id: 'dom-' + d.id, primary: true, small: true, busy: busyV, onclick: function () { verifyDomainAction(d); } }) : null,
                     ctx.button(t('dom_remove_btn'), { small: true, quiet: true, busy: E.busy['domd:' + d.id], onclick: function () { deleteDomainAction(d); } })
                   )
                 ),
@@ -2951,6 +3033,8 @@
               : h('span.pill.pill--muted', t('ov_pill_sso_off'))
           ),
           h('p.panel__fine', { style: 'margin-top:6px' }, t('sso_lede')),
+          E.domains && !proven ? domainFirst(domains, sf) : null,
+          ssoAddress(org),
 
           /* Presets */
           h('div.ent-presets', { role: 'group', 'aria-label': t('sso_preset') },
@@ -2975,7 +3059,8 @@
                 h('input#sso-issuer', {
                   type: 'url', placeholder: presetMeta.placeholder, value: sf.issuer,
                   oninput: function (ev) { sf.issuer = ev.target.value; }
-                })
+                }),
+                E.ssoConfig ? h('span.ent-field__hint', t('sso_issuer_change')) : null
               ),
               h('div.ent-field',
                 h('label', { 'for': 'sso-client-id' }, t('sso_client_id')),
@@ -2990,9 +3075,12 @@
                   type: 'password', autocomplete: 'new-password',
                   placeholder: E.ssoConfig ? '••••••••••••' : '',
                   value: sf.client_secret,
+                  'aria-invalid': E.ssoSecretError ? 'true' : null,
+                  'aria-describedby': 'sso-secret-hint',
                   oninput: function (ev) { sf.client_secret = ev.target.value; }
                 }),
-                E.ssoConfig ? h('span.ent-field__hint', t('sso_secret_keep')) : null
+                E.ssoSecretError ? h('p.sso-box__error#sso-secret-hint', { role: 'alert' }, E.ssoSecretError)
+                  : E.ssoConfig ? h('span.ent-field__hint#sso-secret-hint', t('sso_secret_keep')) : null
               ),
               h('div.ent-field',
                 h('label', { 'for': 'sso-scopes' }, t('sso_scopes')),
@@ -3006,7 +3094,7 @@
             h('div.ent-list',
               h('div.ent-row',
                 h('div.ent-row__text', h('p.ent-row__title', t('sso_enable')), h('p.ent-row__desc', t('sso_enable_d'))),
-                toggleSwitch('sso-en', sf.enabled, false, false, t('sso_enable'), function () { sf.enabled = !sf.enabled; ctx.render(); })
+                toggleSwitch('sso-en', sf.enabled, false, !proven && !sf.enabled, t('sso_enable'), function () { sf.enabled = !sf.enabled; ctx.render(); })
               ),
               h('div.ent-row',
                 h('div.ent-row__text', h('p.ent-row__title', t('sso_enforce')), h('p.ent-row__desc', t('sso_enforce_d'))),
@@ -3040,6 +3128,35 @@
             )
           )
         )
+      );
+    }
+
+    // What the organization registers at its provider, there before anything
+    // is saved: the provider asks for it to give a client ID.
+    function ssoAddress(org) {
+      var address = (E.ssoConfig && E.ssoConfig.redirect_uri)
+        || entApi().server + '/v1/auth/sso/' + encodeURIComponent(org.id) + '/callback';
+      return h('div.ent-dns', { style: 'margin-top:14px' },
+        h('div.ent-dns__row',
+          h('span.ent-dns__label', t('sso_address')),
+          h('code.ent-dns__code#sso-address', address),
+          ctx.button(t('copy'), { small: true, onclick: function () { copyText(address).then(function () { ctx.toast(t('sso_address_copied')); }); } })
+        ),
+        h('span.ent-field__hint', t('sso_address_hint'))
+      );
+    }
+
+    // Without a proven domain nobody signs in: what to do, and the way there.
+    function domainFirst(domains, sf) {
+      var waiting = domains[0];
+      return h('div.notice.notice--warn.ent-lead', { role: 'status' },
+        h('p', t(sf.enabled ? 'sso_domain_none' : 'sso_domain_first')),
+        ctx.button(waiting ? t('sso_domain_finish', { domain: waiting.domain }) : t('sso_domain_add'), {
+          small: true, onclick: function () {
+            ctx.focus(waiting ? '#dom-' + waiting.id : '#dom-input');
+            ctx.render();
+          }
+        })
       );
     }
 
@@ -3447,6 +3564,13 @@
 
     /* ── 5. Drawers & Modals ─────────────────────────────────── */
 
+    // The way a device was signed in. The ones from before it was written
+    // down came by GitHub, the only way there was.
+    function signedInWith(method) {
+      if (method === 'sso' || method === 'oidc') return t('dev_auth_sso');
+      return { google: 'Google', apple: 'Apple', github: 'GitHub' }[method || 'github'] || null;
+    }
+
     function devicesDrawerOverlay() {
       var d = E.devicesDrawer;
       if (!d) return null;
@@ -3468,10 +3592,10 @@
                 : !d.devices.length ? h('p.ledger-empty', t('dev_empty'))
                   : d.devices.map(function (dev) {
                     var revoked = !!dev.revoked_at;
-                    var auth = dev.auth_method === 'sso' ? t('dev_auth_sso') : t('dev_auth_github');
+                    var auth = signedInWith(dev.auth_method);
                     return h('div.ent-device' + (revoked ? '.ent-device--revoked' : ''),
                       h('div',
-                        h('p.ent-device__name', dev.name, ' ', h('span.chip', auth)),
+                        h('p.ent-device__name', dev.name, ' ', auth ? h('span.chip', auth) : null),
                         h('p.ent-device__meta', [
                           dev.os || null,
                           revoked ? t('dev_revoked', { when: ctx.ago(dev.revoked_at) }) : t('seen', { when: ctx.ago(dev.last_seen_at) })
@@ -3699,9 +3823,12 @@
         content = viewOverview(org);
       }
 
+      var gated = E.needsSso === org.id;
+      if (gated && E.subtab !== 'overview') content = null;
       return h('div.ent',
         topBar(org),
         subNav(org),
+        gated ? ssoGate(org) : null,
         !E.modal && E.flash ? h('div.notice.notice--error', { role: 'alert' }, h('p', E.flash)) : null,
         content,
         devicesDrawerOverlay(),
@@ -3709,7 +3836,21 @@
       );
     }
 
+    function ssoGate(org) {
+      return h('section.panel',
+        h('h3.panel__title', t('ent_sso_gate_t', { org: org.name })),
+        h('p.panel__fine', { style: 'margin-top:6px' }, t('ent_sso_gate_d')),
+        E.ssoError ? h('p.sso-box__error', { role: 'alert' }, E.ssoError) : null,
+        h('div.ent-quick', ctx.button(t('ent_sso_gate_btn', { org: org.name }), {
+          primary: true, busy: E.ssoBusy,
+          onclick: function () { E.ssoInput = org.slug; startSsoSignIn(); }
+        }))
+      );
+    }
+
     function reset() {
+      E.needsSso = null;
+      E.ssoSecretError = null;
       E.orgs = null;
       E.org = null;
       E.selectedOrgId = null;

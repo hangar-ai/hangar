@@ -39,9 +39,10 @@ Hangar finds `agy` on your `PATH` and in the installers' folders (`~/.local/bin`
 `%LOCALAPPDATA%\agy\bin`). Antigravity updates itself (every 15 minutes, or `brew upgrade
 --cask` under Homebrew): Hangar never updates it and never turns that off.
 
-**Sign in** opens a pane running `agy acp --login`: it shows a Google link, you sign in in
-your browser and paste the code back; the command ends by itself once you are signed in.
-That works over SSH too, on a node. **Use an API key** opens a plain shell where you set
+**Sign in** opens Google's page in your browser, and Antigravity is signed in when you come
+back: no code to type (Antigravity CLI 1.6). With an older one, for another account than your
+main one, or when Google gives you a choice of plans, it is `agy acp --login`: a Google link, and
+a code to paste back. That works over SSH too, on a node. **Use an API key** opens a plain shell where you set
 `GEMINI_API_KEY` yourself, with `"modelProvider": "gemini"` in Antigravity's
 `settings.json`: Hangar never sees the key.
 

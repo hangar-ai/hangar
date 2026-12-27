@@ -11,8 +11,9 @@ and rendering, or exactly the GPU, memory, threads and disk you ask for. It is b
 the second, in credits, kept a couple of minutes for your next run, then wiped and
 destroyed.
 
-It comes with HangarAI 3.0, for **Pro and Max** plans. The trial and the
-Free plan of installs of 2.5.1 and earlier cannot rent machines.
+It comes with HangarAI 3.0, for the **trial, Pro and Max**. The Free plan of installs
+of 2.5.1 and earlier cannot rent machines. When all the machines are taken, the paid
+plans go first.
 
 ## Run something
 
@@ -168,7 +169,7 @@ it, unless it fits in the workspace's daily budget ([Machines for agents](#machi
 
 **With a GPU.** A run of a GPU class or spec gets the machine's GPUs: their devices, and
 `CUDA_VISIBLE_DEVICES` set to them, for its command alone. A CPU run never reaches the
-GPU a machine may carry. GPU machines are for **Pro and Max** plans, like
+GPU a machine may carry. GPU machines are for the **trial, Pro and Max**, like
 every machine, and they count in your machines at once (3, or 5 with Max, your hosted nodes
 among them). There is no
 limit of hours, on a GPU or a CPU: a machine runs as long as your credits pay for it.
@@ -185,12 +186,17 @@ limit of hours, on a GPU or a CPU: a machine runs as long as your credits pay fo
 | Destroyed | The receipt: start, run, kept, cache, and what was refunded | |
 
 - **Your machine serves your next runs.** While it is up, a new run goes to one of its
-  four lanes at once, with no start to pay. Pro has up to 3 machines at
-  once, Max 5.
+  four lanes at once, with no start to pay. The trial and Pro have up to 3
+  machines at once, Max 5.
 - **The run lives with its connection.** Closing the terminal, or losing the network for
   good, stops the job.
 - **A machine that fails is not charged.** If the host fails or stops answering, what
-  the run used is refunded and it is tried once more on a new machine.
+  the run used is refunded and it is tried once more on a new machine. On a machine that
+  your own image or your own root access could have stopped, that holds, over 30 days, for the
+  most expensive failure, and for the others up to a quarter of what you paid for machines
+  (500 credits at least); past it, what the machine used is charged, and given back by itself
+  if the provider says within the hour that its host was down. A failure of the host itself is
+  never charged.
 - **Logs.** The Cloud space's row has Logs, Stop and Destroy; its receipt, beside the
   list, has **Forget cache** too, for the run's project. Your computer keeps the output of
   your last 50 runs (64 MB each at most) in the app's data folder, under `cloud-builds/`.
@@ -372,7 +378,8 @@ From HangarAI's credits configuration:
 - **A machine's rate is its own**: machines are rented on a marketplace where each has its
   price, so the rate is **its price in dollars an hour × 16.5 credits a minute**, and its
   traffic **its price in dollars a GB × 989 credits a GB**, for a GPU machine as for any.
-  It is fixed when the machine is rented, until it is destroyed. On 19 November 2026 the
+  It is fixed when the machine is rented, until it is destroyed. Traffic costs **20 credits a
+  GB at most**, whatever the machine. On 19 November 2026 the
   cheapest 32-thread machine in Europe cost 0.431 $ an hour: **7.1 credits a minute**,
   426 an hour, about 0.85 € at the 5,000 pack's price. An RTX 4090 machine at 0.50 $ an
   hour is 8.25 credits a minute; an H100 at 2.40 $ an hour, 39.6.
@@ -394,8 +401,13 @@ receipt says how much was not your runs.
 
 **What a run holds.** Before it starts, a run holds the most it can cost: your limit ×
 (its time limit + 3 minutes of start + its keep time), plus 30 credits of traffic. That
-is 467.5 credits for 30 minutes on 32 threads. It is charged what it used, never more,
-and the rest is given back when it ends. A run cancelled in the queue, one that found no
+is 467.5 credits for 30 minutes on 32 threads. It is charged what it used, and the rest is
+given back when it ends. One thing goes over it: **the traffic past those 30 credits**, all of
+it, as it comes. A run that downloads 100 GB pays up to 2,000 credits for it. In your own
+image, or on a VM of yours, the traffic our provider counts and the machine did not report is
+charged too, past 50 GB a machine and 500 GB over 30 days. To pay less of it, put what you
+download each time in your own image (its fetch is not charged, up to those 50 GB), or run
+again on a machine that is still kept. A run cancelled in the queue, one that found no
 machine, and one whose machine failed cost nothing.
 
 ## Limits
@@ -406,7 +418,7 @@ machine, and one whose machine failed cost nothing.
 | Full VMs | Linux 6.8; root only on the VM class or with `--root`; about 2 minutes to start, 10 at most before the machine is given up and the run tried again; no image of yours. |
 | Time limit | 30 minutes by default, 2 hours on a machine with a GPU; 1 minute to 24 hours. The cache's restore counts in it. |
 | Kept after a run | The project's setting: 2 minutes unless the sheet chose none, 5, 10 or 30 (5 for delivery checks); 30 at most, or less if HangarAI's server says so. |
-| At once | 4 runs side by side on a machine; Pro 3 machines, Max 5, GPU machines and [hosted nodes](hosted-nodes.md) among them: with 2 hosted nodes running, a Pro plan has 1 build machine. |
+| At once | 4 runs side by side on a machine; the trial and Pro 3 machines, Max 5, GPU machines and [hosted nodes](hosted-nodes.md) among them: with 2 hosted nodes running, a Pro plan has 1 build machine. |
 | The queue | Max first, then Pro, first come first served within each; a waiting run moves up a class every 10 minutes, so Pro never waits more than 10 minutes behind Max. |
 | Hours | No limit of hours a day, on a CPU or a GPU: your credits are the limit. A machine itself lives 29 h 20 at most: a run that would end less than an hour before that goes to a new machine instead, and a machine is never kept past it, so no run is ever cut, a day-long one included. |
 | Traffic | 20 GB out of the machine per run. |
@@ -417,8 +429,9 @@ machine, and one whose machine failed cost nothing.
   included, up to your limit), it does not start and nothing is charged. The sheet offers
   the longest time limit that fits, and Buy credits; the command says the same, with the
   `--time-limit` that fits.
-- **During a run**: never stopped for credits. What it can cost was held before it
-  started.
+- **During a run**: its time was held before it started, so it is not stopped for it. A run
+  that moves a lot of data can use up all your credits: it then ends, and its results are
+  kept.
 - **After a run**: the machine is kept only if its keep time fits in your credits
   without pay as you go; otherwise it is destroyed at once. The same for "Keep 10 min
   more". A machine is never kept on pay as you go.

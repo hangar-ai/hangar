@@ -72,7 +72,12 @@ HangarMock.create = options => {
   api.enterprise.deleteOrg = refuse(403, "forbidden");
   api.enterprise.createOrg = refuse(409, "conflict");
   api.enterprise.createInvite = refuse(0, "network");
-  api.checkout = () => Promise.reject(new HangarAccount.ApiError(409, new URLSearchParams(location.search).get("fault")));
+  const checkout = api.checkout;
+  api.checkout = body => {
+    sessionStorage.setItem("asked", JSON.stringify(body));
+    const fault = new URLSearchParams(location.search).get("fault");
+    return fault ? Promise.reject(new HangarAccount.ApiError(409, fault)) : checkout(body);
+  };
   api.referralVisit = async code => ({code, name: new URLSearchParams(location.search).get("name")});
   return api;
 };
@@ -147,6 +152,57 @@ test("Offline site", async (t) => {
         org ? "none" : "grid",
       );
     }
+  });
+
+  await t.test("Signed out, a purchase goes through every way to sign in, and comes back to its checkout", async () => {
+    const asked = () => run(`JSON.parse(sessionStorage.getItem("asked"))`);
+    const press = async (selector) => {
+      await until(`document.querySelector(${JSON.stringify(selector)})`);
+      await run(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    };
+    for (const way of ["google", "apple", "github"]) {
+      await visit("/buy/?mock=1&lang=en&product=pro_yearly");
+      await until("location.pathname === '/account/' && document.querySelector('.way')");
+      assert.equal(await run("document.querySelectorAll('.way').length"), 3);
+      assert.equal(await run("document.querySelector('.signin__title').textContent"), "Sign in to buy");
+      assert.match(await run("document.querySelector('.signin__what').textContent"), /Pro, yearly/);
+      await run("sessionStorage.removeItem('asked')");
+      await press(".way--" + way);
+      await until("sessionStorage.getItem('asked')");
+      assert.deepEqual(await asked(), { product: "pro_yearly", return: "buy" }, way);
+      await run("sessionStorage.clear()");
+    }
+    // An organization's keeps its seats and its name, and a refusal at the provider loses nothing.
+    await visit("/buy/?mock=1&lang=en&signin=denied&product=enterprise_cloud_monthly&seats=7&org_name=Acme");
+    await until("!document.querySelector('#v-enterprise').hidden");
+    await run("document.querySelector('#ent-form').requestSubmit()");
+    await until("location.hash === '#organization' && document.querySelector('.way--google')");
+    await press(".way--google");
+    await until("document.querySelector('.signin .notice') && document.querySelector('.way--apple')");
+    assert.equal(await run("document.querySelector('.signin__title').textContent"), "Sign in to buy");
+    await run("sessionStorage.removeItem('asked'); fixture.signIns.startUrl = (way, state, challenge) => { sessionStorage.setItem('kept', sessionStorage.getItem('hangar.signin')); return '#'; }");
+    await press(".way--apple");
+    await until("sessionStorage.getItem('kept')");
+    assert.deepEqual(await run("JSON.parse(sessionStorage.getItem('kept')).buy"), {
+      product: "enterprise_cloud_monthly",
+      extra: { quantity: 7, org_name: "Acme" },
+    });
+    await run("sessionStorage.clear()");
+  });
+
+  await t.test("An organization is shown only the devices its own sign-in opened", async () => {
+    await visit("/account/?mock=enterprise&lang=en#organization");
+    const devices = `Array.from(document.querySelectorAll('.ent button')).find((b) => b.innerText === "Devices (3)")`;
+    await until("document.querySelector('.ent-bar')");
+    await run(`Array.from(document.querySelectorAll('.ent-subnav__btn')).find((b) => /^Members/.test(b.innerText)).click()`);
+    await until(devices);
+    await run(devices + ".click()");
+    await until("document.querySelector('.ent-device .chip')");
+    assert.deepEqual(await run("Array.from(document.querySelectorAll('.ent-device .chip'), (c) => c.innerText)"), [
+      "SSO",
+      "SSO",
+      "SSO",
+    ]);
   });
 
   await t.test("Credits say what one buys in a unit people count, and name each feature", async () => {

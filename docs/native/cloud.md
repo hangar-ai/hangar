@@ -1,7 +1,7 @@
 # The HangarAI account
 
 A HangarAI account ("Compte HangarAI") is how HangarAI is used since 3.1
-([accounts-v2.md](accounts-v2.md)): sign in with GitHub on each computer, and
+([accounts-v2.md](accounts-v2.md)): sign in with Google, Apple or GitHub on each computer, and
 the account holds the **plan** (the trial, Free, Pro or Max), the
 subscription, the credits and the list of computers, the same on every one.
 The statistics of all of them can be read from any of them, when the person
@@ -67,12 +67,22 @@ one.
 
 ### What the server stores
 
-- **The account**: an id, and what GitHub said at the last sign-in: a
-  display name, an email address when GitHub gives a verified one (kept in
-  lower case), an avatar URL when it is an `https` one, and GitHub's own id
-  for the person. GitHub is asked for `read:user user:email`. Its access
-  token is used once, to read that profile, and is not kept. An address
-  GitHub does not vouch for is not stored at all.
+- **The account**: an id, and what the provider said at the last sign-in: a
+  display name, an email address when it gives a verified one (kept in lower
+  case), an avatar URL when it is an `https` one, and the provider's own id
+  for the person, one of each for every way the account has. GitHub is asked
+  for `read:user user:email`, Google for `openid email profile`, Apple for
+  `name email`. GitHub's access token is used once, to read that profile;
+  Google's and Apple's are not used at all, their signed identity token
+  saying it. None is kept. An address the provider does not vouch for is not
+  stored.
+- **What takes an Apple authorization back** (`identity_tokens`): Apple's
+  refresh token, sealed, for as long as the account has that way. Removing
+  the way or the account revokes it at Apple; what Apple did not answer waits,
+  naming nobody, in `token_revocations`, a month at most.
+- **A way in between** (`held_identities`): who a provider said somebody is,
+  while they are asked how to join it to the account they have, or while the
+  account page adds it. Fifteen minutes at most.
 - **The devices**: for each computer, the server's id, the install's id, name
   and operating system, the computer's hash, when it was linked and last seen,
   and the SHA-256 of its token. The token itself is sent once, at the
@@ -93,6 +103,11 @@ one.
   code's SHA-256, the SHA-256 of the terminal's secret, the computer asking
   (name, system, hash), the account once confirmed, until the code ends (ten
   minutes).
+- **The phones signed in to an account** (`account_phones`): an identifier the
+  app drew at random, its name, its system, the SHA-256 of its token, when it
+  signed in and was last seen; until it is signed out or the account deleted.
+  While the iPhone app signs in, the SHA-256 of a code (`phone_codes`), for a
+  few minutes ([relay.md](relay.md), "A phone of the account").
 - **The iPhones that asked for notifications** (`phone_push_phones`,
   `phone_push_addresses`): the device token Apple gave, sealed, its language
   (French or not), the public key of each computer that may ring it, and the
@@ -201,11 +216,21 @@ desktop                          browser                 server                 
 - **One account per identity.** An identity (a provider and its id for the
   person) belongs to one account. At each sign-in the server looks for the
   account this identity already belongs to (`account::resolve`): its name,
-  address and avatar become what GitHub says today, and an address GitHub no
-  longer vouches for is forgotten. Otherwise it creates a new account. An
-  address never finds an account: the same address at another GitHub
-  identity is another account. The address is the one of `/user/emails` that
-  is both primary and verified (never the public `email` of `/user`).
+  address and avatar become what the provider says today, and an address it no
+  longer vouches for is forgotten. What an identity never seen before does is
+  in [accounts-v2.md](accounts-v2.md), "The ways to sign in". The address is
+  GitHub's primary and verified one (`/user/emails`, never the public `email`
+  of `/user`), or the identity token's when it says `email_verified`.
+- **Google and Apple sign what they say** (`provider/openid.rs`). The identity
+  token's signature is checked against the provider's published keys, then who
+  made it (`iss`), for whom (`aud`, our client), that it is not over (`exp`),
+  and the **nonce** drawn for this very sign-in. Apple takes no PKCE; the
+  nonce does its work.
+- **Apple posts its answer** (`response_mode=form_post`, which it demands when
+  a name is asked for): `POST /v1/auth/callback/apple`, from its own site and
+  so without any cookie. Nothing of the sign-in depends on one. Its client
+  secret is a token the server signs for each call (ES256, five minutes). The
+  person's name comes beside the first answer and never again.
 
 ### Without a browser
 
@@ -262,10 +287,10 @@ the desktop words what it shows from `error`.
 | `too_large` | 413 | More than 5000 rows, or a body over 4 MiB. |
 | `rate_limited` | 429 | Too many requests; `Retry-After` says when to come back. |
 | `internal` | 500 | The server's fault. |
-| `provider_error` | 502 | GitHub refused, or answered nonsense. |
+| `provider_error` | 502 | The provider refused, or answered nonsense. |
 | `provider_unavailable` | 503 | This server has no OAuth client for the provider. |
 | `plan_required` | 402 | A route that needs a plan, and the account has none that opens it. |
-| `free_plan`, `trial_plan` | 402 | A route the Free plan, or the trial, does not include (`cloud`; `compute`: Cloud Builds, hosted nodes). |
+| `free_plan`, `trial_plan` | 402 | A route the Free plan does not include (`cloud`; `compute`: Cloud Builds, hosted nodes). `trial_plan` is no longer sent: since 2026-12-26 a trial has what Pro has. |
 | `account_suspended` | 403 | The owner suspended the account. |
 | `trial_used` | 403 | The account, a sign-in or mailbox of it, or the computer had its trial ([license.md](license.md), "Trials"). |
 | `claimed_elsewhere` | 409 | The old plan asked for is on another account. |
@@ -285,13 +310,25 @@ credential the request came with.
 The one route outside `/v1`, for the proxy and the deployment.
 `200 {"status": "ok", "api_version": 1, "version": "2.3.0"}`.
 
+#### `GET /v1/auth/ways`
+
+`200 {"ways": ["google", "apple", "github"]}`: the ways this server has keys
+for, in the order to show them. Every screen that signs in asks it, and shows
+those alone. A server from before it answers `404`, which reads as GitHub
+alone, and so does no answer.
+
+The account's own `providers` (`/v1/me`, the exchange) **only ever says
+`github`**: HangarAI 3.0 to 3.7 cannot read an account that names another. The
+whole list is the account page's (`sign_ins`,
+[portal.md](portal.md), "The ways to sign in").
+
 #### `GET /v1/auth/start`
 
 Opened in the system browser, not called by the desktop.
 
 | Query | |
 |---|---|
-| `provider` | `github` |
+| `provider` | `google`, `apple` or `github` |
 | `port` | The desktop's loopback port, 1024 to 65535 |
 | `state` | The desktop's state, 1 to 200 characters of `[A-Za-z0-9-._~]` |
 | `challenge` | `base64url(sha256(verifier))`, 43 characters |
@@ -314,10 +351,20 @@ nothing of the request, and are sent with a policy that allows their one style
 sheet by its hash and nothing else (`default-src 'none'; style-src
 'sha256-…'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).
 
+#### `GET /v1/auth/join`
+
+The links of the page « You already have a HangarAI account », shown in place
+of the way back when a new identity has the address of an account
+([accounts-v2.md](accounts-v2.md), "The ways to sign in"). `ticket` names what
+is held; `with=<provider>` starts a sign-in with a way of that account, and
+without it the account apart is made. The browser then goes back to the client
+that started, with a link code.
+
 #### `GET /v1/auth/callback/{provider}`
 
 Where the provider sends the browser back: the redirect URI registered with
-GitHub. Not called by the desktop. `302` to
+it. Apple's comes as a `POST` with the same fields in a form. Not called by
+the desktop. `302` to
 `http://127.0.0.1:<port>/callback` with
 
 - `?code=<link code>&state=<desktop state>` when the person is signed in;
@@ -333,8 +380,9 @@ with a `400` page and redirects nowhere: there is no desktop to send it to.
 The server's own failure after that is a `500` page.
 
 The desktop's listener checks `state` against its own. When it matches, it
-answers the browser with a page saying the window can be closed and stops
-listening; when it does not, it answers `400` and keeps waiting, for ten
+makes the exchange, answers the browser with a page of one line that says
+how it ended, in the language of Hangar, and Hangar's window comes to the
+front; when it does not, it answers `400` and keeps waiting, for ten
 minutes in all.
 
 #### `POST /v1/auth/exchange`
@@ -527,16 +575,19 @@ the server with a sentence naming it.
 | `HANGAR_CLOUD_BASE_URL` | `https://account.hangarai.dev` | The server's public origin (scheme and host, no path): the OAuth redirect URIs are built from it. |
 | `HANGAR_CLOUD_TRUSTED_PROXIES` | `1` | How many reverse proxies are in front of the server, 0 to 8. `1` is Cloudflare and nothing else; `2` when another proxy sits between Cloudflare and the container; `0` when the server is reached directly (development). See "Cloudflare" below. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | none | The GitHub OAuth app. Both or neither. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | none | Google's client. Both or neither ([sign-in-providers.md](sign-in-providers.md)). |
+| `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | none | Sign in with Apple. The four or none, and a key to seal with ([sign-in-providers.md](sign-in-providers.md)). |
 | `HANGAR_APNS_KEY`, `HANGAR_APNS_KEY_ID`, `HANGAR_APNS_TEAM_ID` | none | Apple's key, which rings the iPhone app. The three or none ([phone-push.md](phone-push.md), "Setting it up"). |
 | `HANGAR_APNS_TOPIC` | `com.hangarai.mobile` | The iPhone app's bundle identifier. |
 
-Without the two GitHub variables, sign-in is off: `/v1/auth/start` answers
-`503`. The redirect URI to register with GitHub is
+A way without its variables is off: it is not shown, and `/v1/auth/start`
+answers `503` for it. The redirect URI to register with GitHub is
 `<HANGAR_CLOUD_BASE_URL>/v1/auth/callback/github`; the server prints it at
 start, with the client's id and never its secret.
 
-GitHub's address is not configuration: the server calls `github.com` and
-`api.github.com` over HTTPS, follows no redirect from them, and no variable
+The providers' addresses are not configuration: the server calls `github.com`,
+`api.github.com`, `oauth2.googleapis.com`, `www.googleapis.com` and
+`appleid.apple.com` over HTTPS, follows no redirect from them, and no variable
 points it elsewhere. Only the tests stand something in for them
 (`crates/hangar-cloud/src/tests/fake.rs`).
 
@@ -580,6 +631,8 @@ secret `GITHUB_CLIENT_SECRET`; GitHub shows the secret once.
 The callback URL must match to the character: `https`, no trailing slash, no
 port. It is `HANGAR_CLOUD_BASE_URL` followed by the path, and the server
 prints it at start.
+
+Google and Apple, when wanted: [sign-in-providers.md](sign-in-providers.md).
 
 ### 2. The settings
 

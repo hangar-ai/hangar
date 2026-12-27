@@ -138,8 +138,8 @@
     </header>
 
     <div class="legal">
-      <p data-l="en" class="legal__date">Last updated: 25 December 2026.</p>
-      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 25 décembre 2026.</p>
+      <p data-l="en" class="legal__date">Last updated: 26 December 2026.</p>
+      <p data-l="fr" class="legal__date">Dernière mise à jour&nbsp;: 26 décembre 2026.</p>
 
       <div data-l="en" class="legal__short">
         <p><strong>In short.</strong></p>
@@ -152,14 +152,14 @@
           <li>Hosted nodes, when you keep a workspace running in the cloud, send the workspaces you move there over SSH, straight from your computer, to a server rented for you alone at Hetzner, in Germany or Finland, which is deleted at the end. Our server gets the session's record, never your code. When your computer is off at the end, the work waits in Cloudflare R2 sealed with a key only your computer has, and is deleted once restored or after 7 days.</li>
           <li>Image generation sends an agent's prompt, and the image to edit, through our server to fal, which is told not to store them; our server keeps neither. A share link stores the files you publish until it ends, and anyone with the link can see them.</li>
           <li>Hosted services use a few providers, each listed with what it receives and keeps: Stripe for payments, OpenRouter (with Microsoft, ElevenLabs or Mistral behind it) and Groq for dictation, Groq again for the agents’ steps in plain words, Vast.ai and Cloudflare R2 for Cloud Builds, Hetzner and R2 for hosted nodes, fal for image generation, and R2 again for share links.</li>
-          <li>Hangar Mobile from anywhere, when you turn it on, passes your devices' traffic through our server, encrypted end to end: the relay cannot read it, and stores nothing.</li>
+          <li>Hangar Mobile from anywhere, on until you turn it off, passes your devices' traffic through our server, encrypted end to end: the relay cannot read it, and stores nothing. Our server keeps the list of the phones signed in to your account, until you sign them out.</li>
           <li>The iPhone app's notifications, when you turn them on, go through our server and then Apple, encrypted by your computer for your iPhone alone: neither can read them. Our server keeps the address Apple gives your iPhone, without your name or your account.</li>
-          <li>Your computers, on by default with a paid plan, shows each of your computers to the others through the same relay: it sees each computer's name and system and when it is connected, passes what one computer says to another encrypted end to end, and keeps none of it. You can turn it off on each computer.</li>
+          <li>Your computers, on by default, shows each of your computers to the others through the same relay: it sees each computer's name and system and when it is connected, passes what one computer says to another encrypted end to end, and keeps none of it. You can turn it off on each computer.</li>
           <li>A bug report, when you send one from the app, carries what you write and, if you leave them ticked, a capture of the window and the app's recent logs, with secrets, other people's email addresses and your folders masked first. It is kept 90 days: <a href="#bug-reports">Bug reports</a>.</li>
-          <li>The HangarAI account is how you use the app: you sign in with GitHub. The server stores who signed in, your plan and credits, the computers you signed in on, and, only if you turn the statistics sync on, usage totals per computer, day, model and project name. No limit on computers, and no automated decision about them: an account seen on many computers only raises a flag that a person reads.</li>
+          <li>The HangarAI account is how you use the app: you sign in with an account you already have: GitHub, Google or Apple, among those the sign-in screen offers. The server stores who signed in (your name, your email address, your picture), your plan and credits, the computers you signed in on, and, only if you turn the statistics sync on, usage totals per computer, day, model and project name. No limit on computers, and no automated decision about them: an account seen on many computers only raises a flag that a person reads.</li>
           <li>Our servers never receive a conversation with your agents, an answer or a line of your code. Only what you ask for leaves your computer: an image's prompt, passed on to fal and not kept; the files of a share link you publish; and, for a Cloud Build or a hosted node you start, your project's files, sent only to the machine rented for it.</li>
           <li>This website sets two cookies, and only when you use what needs them: the code of a referral link you followed, only if you say yes when the link asks, and the session of your customer account. No analytics, no tracker.</li>
-          <li><strong>Delete my account</strong>, in Settings › Account, cancels a subscription first, then deletes everything: the plan, the credits and the computers.</li>
+          <li><strong>Delete my account</strong>, in Settings › Account, cancels a subscription first, then deletes everything: the plan, the credits, the computers and your cloud data. Your cloud machines stop at once.</li>
           <li>The controller is Simon Gay EI, in France. You can get a copy of your data, have it corrected or erased, object, and complain to the CNIL: <a href="#rights">Your rights</a>.</li>
         </ul>
       </div>
@@ -174,14 +174,14 @@
           <li>Les nœuds hébergés, quand vous gardez un workspace en marche dans le cloud, envoient les workspaces que vous y déplacez par SSH, directement depuis votre ordinateur, vers un serveur loué pour vous seul chez Hetzner, en Allemagne ou en Finlande, supprimé à la fin. Notre serveur reçoit l’enregistrement de la session, jamais votre code. Si votre ordinateur est éteint à la fin, le travail attend dans Cloudflare R2, scellé avec une clé que seul votre ordinateur possède, et il est supprimé une fois rapatrié ou au bout de 7 jours.</li>
           <li>La génération d’images envoie le prompt d’un agent, et l’image à retoucher, à fal en passant par notre serveur&nbsp;; fal a pour consigne de ne pas les stocker, et notre serveur ne garde ni l’un ni l’autre. Un lien de partage stocke les fichiers que vous publiez jusqu’à son terme, et toute personne qui a le lien peut les voir.</li>
           <li>Les services hébergés font appel à quelques prestataires, chacun listé avec ce qu’il reçoit et ce qu’il garde&nbsp;: Stripe pour les paiements, OpenRouter (avec Microsoft, ElevenLabs ou Mistral derrière lui) et Groq pour la dictée, Groq encore pour les étapes des agents dites en clair, Vast.ai et Cloudflare R2 pour Cloud Builds, Hetzner et R2 pour les nœuds hébergés, fal pour la génération d’images, et R2 encore pour les liens de partage.</li>
-          <li>Hangar Mobile de partout, quand vous l’activez, fait passer le trafic de vos appareils par notre serveur, chiffré de bout en bout&nbsp;: le relais ne peut pas le lire, et ne stocke rien.</li>
+          <li>Hangar Mobile de partout, activé tant que vous ne le désactivez pas, fait passer le trafic de vos appareils par notre serveur, chiffré de bout en bout&nbsp;: le relais ne peut pas le lire, et ne stocke rien. Notre serveur garde la liste des téléphones connectés à votre compte, jusqu’à ce que vous les déconnectiez.</li>
           <li>Les notifications de l’app iPhone, quand vous les activez, passent par notre serveur puis par Apple, chiffrées par votre ordinateur pour votre iPhone seulement&nbsp;: ni l’un ni l’autre ne peut les lire. Notre serveur garde l’adresse qu’Apple donne à votre iPhone, sans votre nom ni votre compte.</li>
-          <li>Tes ordinateurs, activé par défaut avec une offre payante, montre chacun de vos ordinateurs aux autres par le même relais&nbsp;: il voit le nom et le système de chaque ordinateur et quand il est connecté, fait passer ce qu’un ordinateur dit à l’autre chiffré de bout en bout, et n’en garde rien. Vous pouvez le désactiver sur chaque ordinateur.</li>
+          <li>Tes ordinateurs, activé par défaut, montre chacun de vos ordinateurs aux autres par le même relais&nbsp;: il voit le nom et le système de chaque ordinateur et quand il est connecté, fait passer ce qu’un ordinateur dit à l’autre chiffré de bout en bout, et n’en garde rien. Vous pouvez le désactiver sur chaque ordinateur.</li>
           <li>Un signalement de bug, quand vous en envoyez un depuis l’app, contient ce que vous écrivez et, si vous les laissez cochés, une capture de la fenêtre et les journaux récents de l’app, les secrets, les adresses e-mail des autres et vos dossiers masqués d’abord. Il est conservé 90 jours&nbsp;: <a href="#bug-reports">Signalements de bugs</a>.</li>
-          <li>Le compte HangarAI, c’est ce avec quoi vous utilisez l’app&nbsp;: vous vous connectez avec GitHub. Le serveur stocke qui s’est connecté, votre offre et vos crédits, les ordinateurs où vous vous êtes connecté, et, seulement si vous activez la synchronisation des statistiques, des totaux d’usage par ordinateur, jour, modèle et nom de projet. Pas de limite d’ordinateurs, et aucune décision automatisée à leur sujet&nbsp;: un compte vu sur beaucoup d’ordinateurs lève seulement un signalement qu’une personne lit.</li>
+          <li>Le compte HangarAI, c’est ce avec quoi vous utilisez l’app&nbsp;: vous vous connectez avec un compte que vous avez déjà&nbsp;: GitHub, Google ou Apple, parmi ceux que propose l’écran de connexion. Le serveur stocke qui s’est connecté (votre nom, votre adresse e-mail, votre photo), votre offre et vos crédits, les ordinateurs où vous vous êtes connecté, et, seulement si vous activez la synchronisation des statistiques, des totaux d’usage par ordinateur, jour, modèle et nom de projet. Pas de limite d’ordinateurs, et aucune décision automatisée à leur sujet&nbsp;: un compte vu sur beaucoup d’ordinateurs lève seulement un signalement qu’une personne lit.</li>
           <li>Nos serveurs ne reçoivent jamais une conversation avec vos agents, une réponse ni une ligne de votre code. Seul ce que vous demandez quitte votre ordinateur&nbsp;: le prompt d’une image, transmis à fal et non conservé&nbsp;; les fichiers d’un lien de partage que vous publiez&nbsp;; et, pour un Cloud Build ou un nœud hébergé que vous lancez, les fichiers de votre projet, envoyés uniquement à la machine louée pour cela.</li>
           <li>Ce site dépose deux cookies, et seulement quand vous utilisez ce qui en a besoin&nbsp;: le code d’un lien de parrainage que vous avez suivi, seulement si vous dites oui quand le lien vous le demande, et la session de votre compte client. Pas d’analytics, pas de traceur.</li>
-          <li><strong>Supprimer mon compte</strong>, dans Réglages › Compte, résilie d’abord un abonnement, puis supprime tout&nbsp;: l’offre, les crédits et les ordinateurs.</li>
+          <li><strong>Supprimer mon compte</strong>, dans Réglages › Compte, résilie d’abord un abonnement, puis supprime tout&nbsp;: l’offre, les crédits, les ordinateurs et vos données cloud. Vos machines cloud s’arrêtent tout de suite.</li>
           <li>Le responsable des traitements est Simon Gay EI, en France. Vous pouvez obtenir une copie de vos données, les faire rectifier ou effacer, vous opposer, et saisir la CNIL&nbsp;: <a href="#rights">Vos droits</a>.</li>
         </ul>
       </div>
@@ -200,14 +200,14 @@
       <p data-l="en">
         It does not cover the coding agents HangarAI runs on your computer under your own accounts,
         Claude Code, Codex, OpenCode and Antigravity: what each sends to its provider (Claude Code to Anthropic, Codex to OpenAI, Antigravity to Google, OpenCode to the one you chose) is between you
-        and them. Nor does it cover GitHub, which you use to sign in, or Stripe, which handles
-        payments: each has a privacy policy of its own.
+        and them. Nor does it cover GitHub, Google or Apple, whichever you sign in with, or Stripe, which
+        handles payments: each has a privacy policy of its own.
       </p>
       <p data-l="fr">
         Elle ne couvre pas les agents de code que HangarAI fait tourner sur votre ordinateur avec vos
         propres comptes, Claude Code, Codex, OpenCode et Antigravity&nbsp;: ce que chacun envoie à son fournisseur (Claude Code à Anthropic, Codex à OpenAI, Antigravity à Google, OpenCode à celui que vous avez choisi)
-        se passe entre eux et vous. Elle ne couvre pas non plus GitHub, que vous utilisez pour vous
-        connecter, ni Stripe, qui gère les paiements&nbsp;: chacun a sa propre politique de confidentialité.
+        se passe entre eux et vous. Elle ne couvre pas non plus GitHub, Google ou Apple, selon celui avec lequel
+        vous vous connectez, ni Stripe, qui gère les paiements&nbsp;: chacun a sa propre politique de confidentialité.
       </p>
 
       <h2 id="controller"><span data-l="en">Who is responsible</span><span data-l="fr">Qui est responsable</span></h2>
@@ -237,8 +237,8 @@
       <h2 id="plan"><span data-l="en">Your plan and your computers</span><span data-l="fr">Votre offre et vos ordinateurs</span></h2>
       <p data-l="en">
         HangarAI is paid from version 3.0, after a free trial of 14 days. Installs of 2.5.1 and
-        earlier get a free plan. What you have is your HangarAI account, opened by signing in with
-        GitHub: it holds your plan (the trial, the free plan, Pro or Max), your credits, and the
+        earlier get a free plan. What you have is your HangarAI account, opened by signing
+        in: it holds your plan (the trial, the free plan, Pro or Max), your credits, and the
         computers you signed in on, with no limit on their number. The trial and the free plan are
         given to an account, one of each per account, so that each is given once; the trial is also
         given once per computer. The app asks our server what your account is on, and the server
@@ -249,7 +249,7 @@
       <p data-l="fr">
         HangarAI est payant à partir de la version 3.0, après un essai gratuit de 14 jours. Les installations
         de la 2.5.1 et antérieures reçoivent une offre gratuite. Ce que vous avez, c’est votre compte HangarAI,
-        ouvert en vous connectant avec GitHub&nbsp;: il porte votre offre (l’essai, l’offre gratuite, Pro ou
+        ouvert en vous connectant&nbsp;: il porte votre offre (l’essai, l’offre gratuite, Pro ou
         Max), vos crédits, et les ordinateurs où vous vous êtes connecté, sans limite à leur nombre. L’essai et
         l’offre gratuite sont donnés à un compte, un de chaque par compte, pour que chacun ne soit donné
         qu’une fois&nbsp;; l’essai n’est aussi donné qu’une fois par ordinateur. L’app demande à notre serveur
@@ -294,7 +294,9 @@
           <strong>When you sign in without a browser</strong> (<code>hangar-ai account sign-in</code>,
           for a server or a build machine): the computer's name, its system and its hash, and a hash of
           a secret that the terminal keeps to itself, which later proves that the terminal that asked
-          is the one that gets the token. The short code it prints works once, for ten minutes.
+          is the one that gets the token. The link it shows, as a QR code too, works once, for ten
+          minutes. The page that asks you to connect it says the IP address it asks from, which our
+          server keeps in memory for those ten minutes and writes nowhere.
         </li>
         <li>
           <strong>When the answer or the app on your computer fails its checks</strong> (an answer
@@ -342,8 +344,9 @@
           <strong>Quand vous vous connectez sans navigateur</strong> (<code>hangar-ai account sign-in</code>,
           pour un serveur ou une machine de build)&nbsp;: le nom de l’ordinateur, son système et son hash, et
           un hash d’un secret que le terminal garde pour lui, qui prouve ensuite que le terminal qui a
-          demandé est bien celui qui reçoit le jeton. Le code court qu’il affiche ne marche qu’une fois,
-          pendant dix minutes.
+          demandé est bien celui qui reçoit le jeton. Le lien qu’il affiche, aussi en QR code, ne marche
+          qu’une fois, pendant dix minutes. La page qui vous demande de le connecter dit l’adresse IP
+          d’où il le demande&nbsp;: notre serveur la garde en mémoire ces dix minutes et ne l’écrit nulle part.
         </li>
         <li>
           <strong>Quand la réponse ou l’app de votre ordinateur échoue à ses vérifications</strong> (une
@@ -387,7 +390,7 @@
         de crédits elle a utilisés&nbsp;: jamais ce qu’elle a traité.
       </p>
       <p data-l="en">
-        To buy, you sign in with GitHub, and the app or the site asks the server for a checkout (your account's id, the offer, and a referral code when you typed one) and opens it in your browser. The payment is
+        To buy, you sign in, and the app or the site asks the server for a checkout (your account's id, the offer, and a referral code when you typed one) and opens it in your browser. The payment is
         handled by <a href="https://stripe.com">Stripe</a> Managed Payments: Stripe’s affiliate Sold
         through Link, LLC (“Link”) is the merchant of record, and Stripe collects your payment details
         and invoices you under <a href="https://stripe.com/privacy">its own privacy policy</a>, as an
@@ -395,7 +398,7 @@
         your card.
       </p>
       <p data-l="fr">
-        Pour acheter, vous vous connectez avec GitHub, et l’app ou le site demande un paiement au serveur (l’id de votre compte, l’offre, et un code de parrainage si vous en avez saisi un) et l’ouvre dans votre navigateur. Le
+        Pour acheter, vous vous connectez, et l’app ou le site demande un paiement au serveur (l’id de votre compte, l’offre, et un code de parrainage si vous en avez saisi un) et l’ouvre dans votre navigateur. Le
         paiement est géré par <a href="https://stripe.com">Stripe</a> Managed Payments&nbsp;: la société du groupe
         Stripe Sold through Link, LLC («&nbsp;Link&nbsp;») est le marchand officiel, et Stripe recueille vos
         informations de paiement et vous facture selon <a href="https://stripe.com/privacy">sa propre politique
@@ -406,14 +409,14 @@
 
       <h2 id="customer-account"><span data-l="en">The customer account</span><span data-l="fr">Le compte client</span></h2>
       <p data-l="en">
-        At <code>hangarai.dev/account</code> you can sign in with your HangarAI account, through GitHub, to see your plan, your computers and your credits, buy, manage your subscription, and connect a computer that has no browser. Signing in there keeps a session in a cookie,
+        At <code>hangarai.dev/account</code> you can sign in to your HangarAI account, the way you do in the app, to see your plan, your computers and your credits, buy, manage your subscription, and connect a computer that has no browser. Signing in there keeps a session in a cookie,
         <code>__Host-hangar_session</code>: it belongs to <code>account.hangarai.dev</code> alone, the
         page's scripts cannot read it, it is never sent along with what another site starts, and it
         ends after 30 days, or at once when you sign out. The server keeps a hash of it, from which it
         cannot be recovered.
       </p>
       <p data-l="fr">
-        À <code>hangarai.dev/account</code>, vous pouvez vous connecter avec votre compte HangarAI, via GitHub, pour voir votre offre, vos ordinateurs et vos crédits, acheter, gérer votre abonnement, et connecter un ordinateur qui n’a pas de navigateur. Se connecter ici garde une session dans un cookie,
+        À <code>hangarai.dev/account</code>, vous pouvez vous connecter à votre compte HangarAI, comme dans l’app, pour voir votre offre, vos ordinateurs et vos crédits, acheter, gérer votre abonnement, et connecter un ordinateur qui n’a pas de navigateur. Se connecter ici garde une session dans un cookie,
         <code>__Host-hangar_session</code>&nbsp;: il appartient à <code>account.hangarai.dev</code> seul, les
         scripts de la page ne peuvent pas le lire, il n’est jamais envoyé avec ce qu’un autre site
         déclenche, et il prend fin au bout de 30 jours, ou tout de suite quand vous vous déconnectez. Le
@@ -941,13 +944,13 @@
 
       <h2 id="steps"><span data-l="en">Agents’ steps in plain words</span><span data-l="fr">Les étapes des agents dites en clair</span></h2>
       <p data-l="en">
-        This is off until you turn it on, in Settings › General, and comes with the paid plans. HangarAI
+        This is off until you turn it on, in Settings › General, and comes with the trial and the paid plans. HangarAI
         then has a light model at <a href="https://groq.com">Groq</a> write, in one sentence, what your
         agents are doing.
       </p>
       <p data-l="fr">
-        C’est désactivé tant que vous ne l’activez pas, dans Réglages › Général, et compris dans les offres
-        payantes. HangarAI fait alors écrire à un modèle léger, chez <a href="https://groq.com">Groq</a>, ce
+        C’est désactivé tant que vous ne l’activez pas, dans Réglages › Général, et compris dans l’essai
+        comme dans les offres payantes. HangarAI fait alors écrire à un modèle léger, chez <a href="https://groq.com">Groq</a>, ce
         que font vos agents, en une phrase.
       </p>
       <ul data-l="en">
@@ -988,35 +991,47 @@
 
       <h2 id="mobile-relay"><span data-l="en">Hangar Mobile from anywhere</span><span data-l="fr">Hangar Mobile de partout</span></h2>
       <p data-l="en">
-        With a paid plan or the trial, and only once you turn it on, your PC and your phones can
-        connect through a relay on the account server, which passes their traffic along. That traffic
+        Your PC and your phones connect through a relay on the account server, which passes their
+        traffic along, on every plan. It is on from the first launch, and Settings › Mobile turns it off. That traffic
         is encrypted end to end between your devices, with keys the server never has: the relay cannot
         read your projects, messages or files.
       </p>
       <p data-l="fr">
-        Avec une offre payante ou l’essai, et seulement une fois que vous l’activez, votre PC et vos
-        téléphones peuvent se connecter par un relais sur le serveur de comptes, qui fait passer leur trafic.
+        Votre PC et vos téléphones se connectent par un relais sur le serveur de comptes, qui fait passer
+        leur trafic, avec toutes les offres. Il est activé dès le premier lancement, et Réglages › Mobile le désactive.
         Ce trafic est chiffré de bout en bout entre vos appareils, avec des clés que le serveur n’a jamais&nbsp;:
         le relais ne peut pas lire vos projets, vos messages ni vos fichiers.
       </p>
       <p data-l="en">
         It sees when your devices connect and disconnect, the size and timing of what they exchange,
-        the IP addresses they connect from, and the account your PC uses. It stores none of this:
-        nothing is written to disk or to a log, and it is gone when the connection closes.
+        the IP addresses they connect from, the account your PC uses, and which phone asks for which
+        of your computers. It stores none of this: nothing is written to disk or to a log, and it is
+        gone when the connection closes.
       </p>
       <p data-l="fr">
         Il voit quand vos appareils se connectent et se déconnectent, la taille et le rythme de ce qu’ils
-        échangent, les adresses IP d’où ils se connectent, et le compte qu’utilise votre PC. Il ne stocke rien
+        échangent, les adresses IP d’où ils se connectent, le compte qu’utilise votre PC, et quel téléphone
+        demande lequel de vos ordinateurs. Il ne stocke rien
         de tout cela&nbsp;: rien n’est écrit sur disque ni dans un journal, et tout disparaît à la fermeture de la
         connexion.
       </p>
       <p data-l="en">
-        A phone paired through the relay without Tailscale runs the Hangar Mobile web app the server
+        A phone you sign in to your account reaches your computers without a code. Our server says which
+        phones are yours, and a phone that joins is told once on your computers and your other phones,
+        with «&nbsp;It’s not me&nbsp;», which signs it out at once.
+      </p>
+      <p data-l="fr">
+        Un téléphone que vous connectez à votre compte atteint vos ordinateurs sans code. C’est notre serveur
+        qui dit quels téléphones sont les vôtres, et un téléphone qui arrive est annoncé une fois sur vos
+        ordinateurs et vos autres téléphones, avec «&nbsp;Ce n’est pas moi&nbsp;», qui le déconnecte aussitôt.
+      </p>
+      <p data-l="en">
+        A phone that uses the relay without Tailscale runs the Hangar Mobile web app the server
         serves: the encryption protects your data from the relay, but you rely on that app being the
         published one. To keep the server out of the picture entirely, pair over Tailscale.
       </p>
       <p data-l="fr">
-        Un téléphone appairé par le relais sans Tailscale exécute l’app web Hangar Mobile que sert le serveur&nbsp;:
+        Un téléphone qui passe par le relais sans Tailscale exécute l’app web Hangar Mobile que sert le serveur&nbsp;:
         le chiffrement protège vos données du relais, mais vous comptez sur le fait que cette app soit celle qui
         est publiée. Pour tenir complètement le serveur à l’écart, appairez par Tailscale.
       </p>
@@ -1074,15 +1089,21 @@
       <p data-l="en">
         To list your computers to each other, the relay sees each computer's name and system (the name you
         gave it, or its own) and when it is connected, and tells them to the other computers of the same account, and to nobody else. What two computers say to each other (your workspaces, terminals,
-        conversations and files) is encrypted end to end with keys they agree on when you pair them with a
-        six-digit code: the relay sees only its size and timing, and the IP addresses they connect from.
+        conversations and files) is encrypted end to end with keys they agree on by themselves, because they
+        are signed in to the same account: the relay sees only its size and timing, and the IP addresses they
+        connect from. The account server is what says which computers are yours. With no code to type between
+        them, it could introduce a computer of its own: we do not, and every computer that joins your account
+        is announced on your other computers and on your phone, where one press signs it out.
       </p>
       <p data-l="fr">
         Pour lister vos ordinateurs les uns aux autres, le relais voit le nom et le système de chaque ordinateur
         (le nom que vous lui avez donné, ou le sien) et quand il est connecté, et les dit aux autres ordinateurs du même compte, et à personne d’autre. Ce que deux ordinateurs se disent (vos workspaces, terminaux,
-        conversations et fichiers) est chiffré de bout en bout avec des clés qu’ils conviennent quand vous les
-        appairez avec un code à six chiffres&nbsp;: le relais n’en voit que la taille et le rythme, et les adresses
-        IP d’où ils se connectent.
+        conversations et fichiers) est chiffré de bout en bout avec des clés dont ils conviennent tout seuls,
+        parce qu’ils sont connectés au même compte&nbsp;: le relais n’en voit que la taille et le rythme, et les
+        adresses IP d’où ils se connectent. C’est le serveur de comptes qui dit quels ordinateurs sont les
+        vôtres. Sans code à taper entre eux, il pourrait en présenter un à lui&nbsp;: nous ne le faisons pas, et
+        chaque ordinateur qui rejoint votre compte est annoncé sur vos autres ordinateurs et sur votre
+        téléphone, où un geste suffit à le déconnecter.
       </p>
       <p data-l="en">
         It keeps none of it: no name, date, frame or key is written to disk or to a log, the account
@@ -1421,7 +1442,7 @@
       </div>
       <p data-l="en">
         A check, a build or a training run of your project runs on a machine rented for you alone,
-        with a Pro or Max plan (a trial or the free plan rents none), then the machine is destroyed. The machine is one of the classes HangarAI offers, CPU threads or a GPU (an RTX
+        with the trial, Pro or Max (the free plan rents none), then the machine is destroyed. The machine is one of the classes HangarAI offers, CPU threads or a GPU (an RTX
         4090, an A100 or an H100, or several), or the one you describe under Advanced. An agent of
         yours can start a run too (<code>cloud_run</code>): it is the same run, with the same files
         going to the same kind of machine, and you are asked first past the budget you set. Running
@@ -1430,7 +1451,7 @@
       </p>
       <p data-l="fr">
         Une vérification, un build ou un entraînement de votre projet tourne sur une machine louée pour vous
-        seul, avec une offre Pro ou Max (un essai ou l’offre gratuite n’en loue aucune), puis la machine
+        seul, avec l’essai, Pro ou Max (l’offre gratuite n’en loue aucune), puis la machine
         est détruite. La machine est l’une des classes que propose HangarAI, des threads CPU ou un GPU (une RTX
         4090, une A100 ou une H100, ou plusieurs), ou celle que vous décrivez sous Avancé. Un de vos agents peut
         aussi lancer un run (<code>cloud_run</code>)&nbsp;: c’est le même run, avec les mêmes fichiers envoyés au
@@ -1592,13 +1613,13 @@
       </div>
       <p data-l="en">
         <strong>Keep running in the cloud…</strong>, in a workspace’s menu, keeps your workspaces
-        running while your computer is off, on a server rented for you alone, with a Pro or Max plan (a trial or the free plan rents none); the server is deleted at the end of the
+        running while your computer is off, on a server rented for you alone, with the trial, Pro or Max (the free plan rents none); the server is deleted at the end of the
         session. Nothing here happens unless you start a hosted node. Running on your own computer,
         or on your own nodes, stays the default.
       </p>
       <p data-l="fr">
         <strong>Continuer dans le cloud…</strong>, dans le menu d’un workspace, garde vos workspaces en marche
-        pendant que votre ordinateur est éteint, sur un serveur loué pour vous seul, avec une offre Pro ou Max (un essai ou l’offre gratuite n’en loue aucun)&nbsp;; le serveur est supprimé à la fin de la
+        pendant que votre ordinateur est éteint, sur un serveur loué pour vous seul, avec l’essai, Pro ou Max (l’offre gratuite n’en loue aucun)&nbsp;; le serveur est supprimé à la fin de la
         session. Rien de tout cela n’arrive sauf si vous démarrez un nœud hébergé. Travailler sur votre propre
         ordinateur, ou sur vos propres nœuds, reste le comportement par défaut.
       </p>
@@ -1730,24 +1751,29 @@
         Your HangarAI account is what you use the app with, on every computer you sign in on. It
         holds your plan and your credits (above), lists your computers, and, if you turn the
         statistics sync on, links their usage statistics so that all of them can be read from any of
-        them. You create it by signing in with GitHub, the only sign-in for now, in the app or at
+        them. You create it by signing in, in the app or at
         <code>hangarai.dev/account</code>.
       </p>
       <p data-l="fr">
         Votre compte HangarAI, c’est ce avec quoi vous utilisez l’app, sur chaque ordinateur où vous vous
         connectez. Il porte votre offre et vos crédits (ci-dessus), liste vos ordinateurs, et, si vous activez
         la synchronisation des statistiques, relie leurs statistiques d’usage pour que toutes puissent être
-        lues depuis n’importe lequel. Vous le créez en vous connectant avec GitHub, la seule connexion pour
-        l’instant, dans l’app ou sur <code>hangarai.dev/account</code>.
+        lues depuis n’importe lequel. Vous le créez en vous connectant, dans l’app ou sur <code>hangarai.dev/account</code>.
       </p>
       <h3 id="stores"><span data-l="en">What the server stores</span><span data-l="fr">Ce que le serveur stocke</span></h3>
       <ul data-l="en">
         <li>
-          <strong>Who signed in.</strong> What GitHub says about you when you sign in: its identifier
-          for you, your display name, your email address when it confirms it is verified, and the
-          address of your avatar. HangarAI asks GitHub for <code>read:user user:email</code>: your
-          profile and your email address, nothing else. It cannot read your repositories, your files
-          or your contacts.
+          <strong>Who signed in.</strong> What the service you chose says about you when you sign in,
+          one of each if you sign in with several, and nothing else:
+          <ul>
+            <li><b>Google</b>: its identifier for you, your name, your email address when Google confirms it is verified, and the address of your profile picture. HangarAI asks Google for <code>openid email profile</code>. It cannot read your mail, your files, your calendar or your contacts.</li>
+            <li><b>Apple</b>: its identifier for you, your name if you agree to give it, and your email address, or the relay address Apple makes when you hide yours. HangarAI asks Apple for <code>name email</code>. It also keeps, encrypted, the token that lets it end the authorization at Apple when you remove this way in or delete your account.</li>
+            <li><b>GitHub</b>: its identifier for you, your display name, your email address when GitHub confirms it is verified, and the address of your avatar. HangarAI asks GitHub for <code>read:user user:email</code>. It cannot read your repositories.</li>
+          </ul>
+          It serves to open your account, to recognize you the next time, to show you which account you
+          are in, and to write to you about it. It is never used for advertising, never sold, and given
+          to nobody but the companies that run our server for us (<a href="#recipients">below</a>). If
+          you join an organization, its administrators see your name and your address there.
         </li>
         <li>
           <strong>Your plan and your credits</strong>, as described under
@@ -1761,6 +1787,11 @@
           was last seen.
         </li>
         <li>
+          <strong>Your phones.</strong> For each phone you sign in from: its name, its system, an
+          identifier the app drew at random, a hash of its token, the date it was linked and the date it
+          was last seen. A phone you sign out is erased at once.
+        </li>
+        <li>
           <strong>Usage statistics</strong>, only while the statistics sync is on. It is a setting of
           its own, and signing in does not turn it on. For each computer, day, model and project name:
           the number of input, output and cache tokens, what the API would have charged for them, the
@@ -1768,20 +1799,28 @@
           (<code>hangar</code>), never its path.
         </li>
         <li>
-          <strong>Sign-ins in progress.</strong> While you are on GitHub's page: the
-          computer's name and what is needed to bring you back to HangarAI. Deleted when you come back,
-          and after ten minutes if you do not. The one-time code that ends a sign-in is deleted within
+          <strong>Sign-ins in progress.</strong> While you are on the page of GitHub, Google or
+          Apple: the computer's name and what is needed to bring you back to HangarAI. Deleted when you
+          come back, and after ten minutes if you do not. If your address already has an account, what
+          the service said of you waits for your choice, fifteen minutes at most. The one-time code that ends a sign-in is deleted within
           five minutes. For a sign-in without a browser: its short code, the computer's name and system,
           and the hash of the terminal's secret, deleted when its ten minutes are over, used or not.
         </li>
       </ul>
       <ul data-l="fr">
         <li>
-          <strong>Qui s’est connecté.</strong> Ce que GitHub dit de vous quand vous vous connectez&nbsp;: son
-          identifiant pour vous, votre nom affiché, votre adresse e-mail quand il confirme qu’elle est
-          vérifiée, et l’adresse de votre avatar. HangarAI demande à GitHub <code>read:user user:email</code>&nbsp;:
-          votre profil et votre adresse e-mail, rien d’autre. Il ne peut lire ni vos dépôts, ni vos fichiers,
-          ni vos contacts.
+          <strong>Qui s’est connecté.</strong> Ce que le service choisi dit de vous quand vous vous
+          connectez, un de chaque si vous en utilisez plusieurs, et rien d’autre&nbsp;:
+          <ul>
+            <li><b>Google</b>&nbsp;: son identifiant pour vous, votre nom, votre adresse e-mail quand Google confirme qu’elle est vérifiée, et l’adresse de votre photo de profil. HangarAI demande à Google <code>openid email profile</code>. Il ne peut lire ni vos e-mails, ni vos fichiers, ni votre agenda, ni vos contacts.</li>
+            <li><b>Apple</b>&nbsp;: son identifiant pour vous, votre nom si vous acceptez de le donner, et votre adresse e-mail, ou l’adresse relais qu’Apple crée quand vous masquez la vôtre. HangarAI demande à Apple <code>name email</code>. Il garde aussi, chiffré, le jeton qui lui permet de mettre fin à l’autorisation chez Apple quand vous retirez cette façon de vous connecter ou supprimez votre compte.</li>
+            <li><b>GitHub</b>&nbsp;: son identifiant pour vous, votre nom affiché, votre adresse e-mail quand GitHub confirme qu’elle est vérifiée, et l’adresse de votre avatar. HangarAI demande à GitHub <code>read:user user:email</code>. Il ne peut pas lire vos dépôts.</li>
+          </ul>
+          Cela sert à ouvrir votre compte, à vous reconnaître la fois suivante, à vous montrer dans quel
+          compte vous êtes et à vous écrire à son sujet. Ce n’est jamais utilisé pour de la publicité, jamais
+          vendu, et n’est transmis qu’aux entreprises qui font tourner notre serveur pour nous
+          (<a href="#recipients">plus bas</a>). Si vous rejoignez une organisation, ses administrateurs y
+          voient votre nom et votre adresse.
         </li>
         <li>
           <strong>Votre offre et vos crédits</strong>, comme décrits sous
@@ -1795,6 +1834,12 @@
           liaison et la date où il a été vu pour la dernière fois.
         </li>
         <li>
+          <strong>Vos téléphones.</strong> Pour chaque téléphone depuis lequel vous vous connectez&nbsp;: son
+          nom, son système, un identifiant que l’app a tiré au hasard, un hash de son jeton, la date de sa
+          liaison et la date où il a été vu pour la dernière fois. Un téléphone que vous déconnectez est effacé
+          aussitôt.
+        </li>
+        <li>
           <strong>Statistiques d’usage</strong>, seulement tant que la synchronisation des statistiques est
           activée. C’est un réglage à part, et se connecter ne l’active pas. Pour chaque ordinateur, jour, modèle
           et nom de projet&nbsp;: le nombre de tokens d’entrée, de sortie et de cache, ce que l’API aurait facturé
@@ -1802,9 +1847,10 @@
           (<code>hangar</code>), jamais son chemin.
         </li>
         <li>
-          <strong>Connexions en cours.</strong> Pendant que vous êtes sur la page de GitHub&nbsp;: le nom de
-          l’ordinateur et ce qu’il faut pour vous ramener dans HangarAI. Supprimé quand vous revenez, et au bout de
-          dix minutes si vous ne revenez pas. Le code à usage unique qui termine une connexion est supprimé en
+          <strong>Connexions en cours.</strong> Pendant que vous êtes sur la page de GitHub, Google ou
+          Apple&nbsp;: le nom de l’ordinateur et ce qu’il faut pour vous ramener dans HangarAI. Supprimé quand vous
+          revenez, et au bout de dix minutes si vous ne revenez pas. Si votre adresse a déjà un compte, ce que le
+          service a dit de vous attend votre choix, quinze minutes au plus. Le code à usage unique qui termine une connexion est supprimé en
           moins de cinq minutes. Pour une connexion sans navigateur&nbsp;: son code court, le nom et le système de
           l’ordinateur, et le hash du secret du terminal, supprimés quand ses dix minutes sont écoulées, utilisé ou non.
         </li>
@@ -1825,16 +1871,16 @@
         <li>The paths of your files or folders.</li>
         <li>Your conversations with your agents: no prompt, no answer, no transcript, no session title.</li>
         <li>Your code, your files, your diffs, your commits.</li>
-        <li>GitHub's access token. It is used once, to read your profile at sign-in, and is not kept.</li>
-        <li>Your GitHub password, which Hangar never sees.</li>
+        <li>The access token GitHub, Google or Apple gives at sign-in. GitHub's is used once, to read your profile; Google's and Apple's are not used at all.</li>
+        <li>Your GitHub, Google or Apple password, which HangarAI never sees.</li>
         <li>Your IP address. The server keeps no request log. To limit abuse it counts requests per address in memory, for about a minute, and writes none of it down.</li>
       </ul>
       <ul data-l="fr">
         <li>Les chemins de vos fichiers ou dossiers.</li>
         <li>Vos conversations avec vos agents&nbsp;: ni prompt, ni réponse, ni transcription, ni titre de session.</li>
         <li>Votre code, vos fichiers, vos diffs, vos commits.</li>
-        <li>Le jeton d’accès de GitHub. Il sert une fois, à lire votre profil à la connexion, et n’est pas conservé.</li>
-        <li>Votre mot de passe GitHub, que Hangar ne voit jamais.</li>
+        <li>Le jeton d’accès que donne GitHub, Google ou Apple à la connexion. Celui de GitHub sert une fois, à lire votre profil&nbsp;; ceux de Google et d’Apple ne servent pas du tout.</li>
+        <li>Votre mot de passe GitHub, Google ou Apple, que HangarAI ne voit jamais.</li>
         <li>Votre adresse IP. Le serveur ne garde aucun journal de requêtes. Pour limiter les abus, il compte les requêtes par adresse en mémoire, pendant environ une minute, et n’en écrit rien.</li>
       </ul>
       <p data-l="en">
@@ -1917,7 +1963,7 @@
             <td><span class="subp__k">How long</span>10 years (French Commercial Code, article L123-22).</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">The HangarAI account</span><span class="subp__for">Who signed in, your computers</span></th>
+            <th scope="row"><span class="subp__name">The HangarAI account</span><span class="subp__for">Who signed in, your computers, your phones</span></th>
             <td><span class="subp__k">Legal basis</span>The contract: the account is what the app and its plan run on, under the <a href="legal/terms-app.html">app terms</a>.</td>
             <td><span class="subp__k">How long</span>Until you delete it.</td>
           </tr>
@@ -1994,7 +2040,7 @@
             <td><span class="subp__k">Combien de temps</span>10 ans (Code de commerce, article L123-22).</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Le compte HangarAI</span><span class="subp__for">Qui s’est connecté, vos ordinateurs</span></th>
+            <th scope="row"><span class="subp__name">Le compte HangarAI</span><span class="subp__for">Qui s’est connecté, vos ordinateurs, vos téléphones</span></th>
             <td><span class="subp__k">Base légale</span>Le contrat&nbsp;: le compte est ce sur quoi tournent l’app et son offre, selon les <a href="legal/terms-app.html">conditions de l’app</a>.</td>
             <td><span class="subp__k">Combien de temps</span>Jusqu’à ce que vous le supprimiez.</td>
           </tr>
@@ -2044,13 +2090,13 @@
       <h2 id="recipients"><span data-l="en">Who receives it, and transfers outside the EU</span><span data-l="fr">Qui la reçoit, et les transferts hors de l’UE</span></h2>
       <p data-l="en">
         Only the companies below, each for what its line says. Those that work for us (processors)
-        act on our instructions; Stripe, GitHub and Apple act on their own account, under their own
+        act on our instructions; Stripe, GitHub, Google and Apple act on their own account, under their own
         privacy policies. None receives your data to advertise or to sell it. An authority may also
         receive it when the law requires us to hand it over.
       </p>
       <p data-l="fr">
         Seulement les entreprises ci-dessous, chacune pour ce que dit sa ligne. Celles qui travaillent pour nous
-        (sous-traitants) agissent sur nos instructions&nbsp;; Stripe, GitHub et Apple agissent pour leur propre compte, selon
+        (sous-traitants) agissent sur nos instructions&nbsp;; Stripe, GitHub, Google et Apple agissent pour leur propre compte, selon
         leurs propres politiques de confidentialité. Aucune ne reçoit vos données pour faire de la publicité ni pour
         les vendre. Une autorité peut aussi les recevoir quand la loi nous oblige à les lui transmettre.
       </p>
@@ -2105,12 +2151,17 @@
             <td><span class="subp__k">Transfer outside the EU</span>None.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Rings your iPhone, only if you turn the iPhone app’s notifications on (on its own account)</span></th>
+            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Signs you in, only if you choose it; rings your iPhone, only if you turn the iPhone app’s notifications on (on its own account)</span></th>
             <td><span class="subp__k">Where</span>Ireland (Apple Distribution International Limited) and the United States (Apple Inc.)</td>
-            <td><span class="subp__k">Transfer outside the EU</span>Apple receives the address it gave your iPhone and a message it cannot read, with nothing that says who you are. What it does with them is in <a href="https://www.apple.com/legal/privacy/">its privacy policy</a>.</td>
+            <td><span class="subp__k">Transfer outside the EU</span>To sign you in, Apple learns that you use HangarAI, and when you sign in. To ring your iPhone, it receives the address it gave it and a message it cannot read, with nothing that says who you are. What it does with them is in <a href="https://www.apple.com/legal/privacy/">its privacy policy</a>.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">Signing in to the HangarAI account, downloading the app, serving the live data file (on its own account)</span></th>
+            <th scope="row"><span class="subp__name">Google</span><span class="subp__for">Signs you in, only if you choose it (on its own account)</span></th>
+            <td><span class="subp__k">Where</span>Ireland (Google Ireland Limited) and the United States (Google LLC)</td>
+            <td><span class="subp__k">Transfer outside the EU</span>EU-U.S. Data Privacy Framework, to which Google is certified. Google learns that you use HangarAI, and when you sign in; we send it nothing about you. What it does with it is in <a href="https://policies.google.com/privacy">its privacy policy</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">Signs you in, only if you choose it; downloading the app, serving the live data file (on its own account)</span></th>
             <td><span class="subp__k">Where</span>United States</td>
             <td><span class="subp__k">Transfer outside the EU</span>EU-U.S. Data Privacy Framework, to which GitHub is certified, and the Commission’s standard contractual clauses.</td>
           </tr>
@@ -2172,12 +2223,17 @@
             <td><span class="subp__k">Transfert hors de l’UE</span>Aucun.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Fait sonner votre iPhone, seulement si vous activez les notifications de l’app iPhone (pour son propre compte)</span></th>
+            <th scope="row"><span class="subp__name">Apple</span><span class="subp__for">Vous connecte, seulement si vous le choisissez&nbsp;; fait sonner votre iPhone, seulement si vous activez les notifications de l’app iPhone (pour son propre compte)</span></th>
             <td><span class="subp__k">Où</span>Irlande (Apple Distribution International Limited) et États-Unis (Apple Inc.)</td>
-            <td><span class="subp__k">Transfert hors de l’UE</span>Apple reçoit l’adresse qu’elle a donnée à votre iPhone et un message qu’elle ne peut pas lire, sans rien qui dise qui vous êtes. Ce qu’elle en fait est dans <a href="https://www.apple.com/legal/privacy/">sa politique de confidentialité</a>.</td>
+            <td><span class="subp__k">Transfert hors de l’UE</span>Pour vous connecter, Apple apprend que vous utilisez HangarAI, et quand vous vous connectez. Pour faire sonner votre iPhone, elle reçoit l’adresse qu’elle lui a donnée et un message qu’elle ne peut pas lire, sans rien qui dise qui vous êtes. Ce qu’elle en fait est dans <a href="https://www.apple.com/legal/privacy/">sa politique de confidentialité</a>.</td>
           </tr>
           <tr>
-            <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">La connexion au compte HangarAI, le téléchargement de l’app, le service du fichier de données en direct (pour son propre compte)</span></th>
+            <th scope="row"><span class="subp__name">Google</span><span class="subp__for">Vous connecte, seulement si vous le choisissez (pour son propre compte)</span></th>
+            <td><span class="subp__k">Où</span>Irlande (Google Ireland Limited) et États-Unis (Google LLC)</td>
+            <td><span class="subp__k">Transfert hors de l’UE</span>Cadre de protection des données UE–États-Unis, auquel Google est certifié. Google apprend que vous utilisez HangarAI, et quand vous vous connectez&nbsp;; nous ne lui envoyons rien sur vous. Ce qu’il en fait est dans <a href="https://policies.google.com/privacy">sa politique de confidentialité</a>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="subp__name">GitHub, Inc.</span><span class="subp__for">Vous connecte, seulement si vous le choisissez&nbsp;; le téléchargement de l’app, le service du fichier de données en direct (pour son propre compte)</span></th>
             <td><span class="subp__k">Où</span>États-Unis</td>
             <td><span class="subp__k">Transfert hors de l’UE</span>Cadre de protection des données UE–États-Unis, auquel GitHub est certifié, et les clauses contractuelles types de la Commission.</td>
           </tr>
@@ -2191,7 +2247,8 @@
 
       <h2 id="retention"><span data-l="en">How long it is kept</span><span data-l="fr">Combien de temps c’est conservé</span></h2>
       <ul data-l="en">
-        <li>Your account, your computers and your statistics are kept until you delete them. Nothing expires on its own.</li>
+        <li>Your account, your computers and your statistics are kept until you delete them. They do not expire on their own.</li>
+        <li><strong>After a free trial</strong>, your cloud data (project data, build caches, results, a hosted node’s parked work) are kept 30 days, then deleted, unless you bought a plan or a pack of credits before then. The app and your account’s page say the date. What has a shorter term of its own keeps it. For a trial that ended before this rule, the 30 days start when it takes effect.</li>
         <li>A plan and its credits are kept as long as the account exists: they are the record of what you are entitled to. The integrity reports are deleted after 180 days. The record of who had a trial or a free plan is made of hashes and is kept after the account is deleted, so that none is given twice.</li>
         <li>Backups of the database are kept for 14 days at most. What you delete disappears from them as they are replaced.</li>
         <li>A bug report is deleted 90 days after it arrived, its capture and logs with it.</li>
@@ -2199,7 +2256,8 @@
         <li>What each hosted service keeps, and for how long, is in its own section above.</li>
       </ul>
       <ul data-l="fr">
-        <li>Votre compte, vos ordinateurs et vos statistiques sont conservés jusqu’à ce que vous les supprimiez. Rien n’expire de lui-même.</li>
+        <li>Votre compte, vos ordinateurs et vos statistiques sont conservés jusqu’à ce que vous les supprimiez. Ils n’expirent pas d’eux-mêmes.</li>
+        <li><strong>Après un essai gratuit</strong>, vos données cloud (données de projet, caches de build, résultats, travail mis de côté d’un nœud hébergé) sont conservées 30 jours, puis supprimées, sauf si vous avez acheté une offre ou un pack de crédits d’ici là. L’app et la page de votre compte disent la date. Ce qui a un terme plus court garde le sien. Pour un essai terminé avant cette règle, les 30 jours commencent quand elle entre en vigueur.</li>
         <li>Une offre et ses crédits sont conservés tant que le compte existe&nbsp;: ils sont la trace de ce à quoi vous avez droit. Les rapports d’intégrité sont supprimés après 180 jours. La trace de qui a eu un essai ou une offre gratuite est faite de hashs et est conservée après la suppression du compte, pour qu’aucun ne soit donné deux fois.</li>
         <li>Les sauvegardes de la base sont conservées 14 jours au plus. Ce que vous supprimez en disparaît à mesure qu’elles sont remplacées.</li>
         <li>Un signalement de bug est supprimé 90 jours après son arrivée, avec sa capture et ses journaux.</li>
@@ -2213,12 +2271,12 @@
       <ul data-l="en">
         <li><strong>Sign out</strong> destroys this computer's token. Its statistics stay on your account, so that signing in again finds them.</li>
         <li><strong>Sign a computer out</strong>, from the list of your computers (here or at <code>hangarai.dev/account</code>), destroys its token from afar: it shows its sign-in screen the next time it asks the server.</li>
-        <li><strong>Delete my account</strong> cancels your subscription at the payment provider first, then deletes everything: the account, what GitHub said about you, your plan and your credits, every computer and its token, every statistic. The confirmation says what you lose (the plan's remaining days, the credits); if the payment provider does not answer, nothing is deleted and you are asked to try again. Once it goes through, nothing is kept aside, except the accounting records the law makes us keep and the hashes that say a trial or a free plan was given (above).</li>
+        <li><strong>Delete my account</strong> cancels your subscription at the payment provider first, then deletes everything: the account, what GitHub, Google or Apple said about you, your plan and your credits, every computer and its token, every statistic, and your cloud data (project data, build caches, results, a hosted node’s parked work, share links). Your cloud machines are stopped at once. The confirmation says what you lose (the plan's remaining days, the credits); if the payment provider does not answer, nothing is deleted and you are asked to try again. Once it goes through, nothing is kept aside, except the accounting records the law makes us keep and the hashes that say a trial or a free plan was given (above).</li>
       </ul>
       <ul data-l="fr">
         <li><strong>Se déconnecter</strong> détruit le jeton de cet ordinateur. Ses statistiques restent sur votre compte, pour qu’une nouvelle connexion les retrouve.</li>
         <li><strong>Déconnecter un ordinateur</strong>, depuis la liste de vos ordinateurs (ici ou sur <code>hangarai.dev/account</code>), détruit son jeton à distance&nbsp;: il affiche son écran de connexion à sa prochaine question au serveur.</li>
-        <li><strong>Supprimer mon compte</strong> résilie d’abord votre abonnement auprès du prestataire de paiement, puis supprime tout&nbsp;: le compte, ce que GitHub a dit de vous, votre offre et vos crédits, chaque ordinateur et son jeton, chaque statistique. La confirmation dit ce que vous perdez (les jours restants de l’offre, les crédits)&nbsp;; si le prestataire de paiement ne répond pas, rien n’est supprimé et il vous est demandé de réessayer. Une fois passé, rien n’est mis de côté, sauf les pièces comptables que la loi nous oblige à garder et les hashs qui disent qu’un essai ou une offre gratuite a été donné (ci-dessus).</li>
+        <li><strong>Supprimer mon compte</strong> résilie d’abord votre abonnement auprès du prestataire de paiement, puis supprime tout&nbsp;: le compte, ce que GitHub, Google ou Apple a dit de vous, votre offre et vos crédits, chaque ordinateur et son jeton, chaque statistique, et vos données cloud (données de projet, caches de build, résultats, travail mis de côté d’un nœud hébergé, liens de partage). Vos machines cloud s’arrêtent tout de suite. La confirmation dit ce que vous perdez (les jours restants de l’offre, les crédits)&nbsp;; si le prestataire de paiement ne répond pas, rien n’est supprimé et il vous est demandé de réessayer. Une fois passé, rien n’est mis de côté, sauf les pièces comptables que la loi nous oblige à garder et les hashs qui disent qu’un essai ou une offre gratuite a été donné (ci-dessus).</li>
       </ul>
       <p data-l="en">
         Turning the statistics sync off stops sending new totals; deleting the account removes the ones already sent.
@@ -2233,12 +2291,16 @@
         Votre offre fait partie du compte&nbsp;: supprimer le compte supprime l’offre et les crédits, et résilie l’abonnement. Pour faire supprimer quelque chose sans supprimer le compte, écrivez-nous (ci-dessous).
       </p>
       <p data-l="en">
-        To also withdraw the access you gave Hangar on GitHub, remove it from
-        <a href="https://github.com/settings/applications">your GitHub applications</a>.
+        To also withdraw the access you gave HangarAI, remove it from
+        <a href="https://github.com/settings/applications">your GitHub applications</a> or from
+        <a href="https://myaccount.google.com/connections">your Google connections</a>. At Apple,
+        deleting the account does it for you.
       </p>
       <p data-l="fr">
-        Pour retirer aussi l’accès que vous avez donné à Hangar sur GitHub, supprimez-le de
-        <a href="https://github.com/settings/applications">vos applications GitHub</a>.
+        Pour retirer aussi l’accès que vous avez donné à HangarAI, supprimez-le de
+        <a href="https://github.com/settings/applications">vos applications GitHub</a> ou de
+        <a href="https://myaccount.google.com/connections">vos associations Google</a>. Chez Apple,
+        supprimer le compte le fait pour vous.
       </p>
 
       <h2 id="rights"><span data-l="en">Your rights</span><span data-l="fr">Vos droits</span></h2>
@@ -2420,7 +2482,7 @@
           </tr>
           <tr>
             <th scope="row"><span class="subp__name"><code>hangar.signin</code></span><span class="subp__for">Browser storage, this tab only</span></th>
-            <td><span class="subp__k">What for</span>The one-time values of a sign-in through GitHub, to bring you back to it safely.</td>
+            <td><span class="subp__k">What for</span>The one-time values of a sign-in through GitHub, Google or Apple, and what you were buying, to bring you back to it safely.</td>
             <td><span class="subp__k">How long</span>Until you are back, or the tab closes; refused after 10 minutes.</td>
           </tr>
           <tr>
@@ -2477,7 +2539,7 @@
           </tr>
           <tr>
             <th scope="row"><span class="subp__name"><code>hangar.signin</code></span><span class="subp__for">Stockage du navigateur, cet onglet seulement</span></th>
-            <td><span class="subp__k">Pour quoi</span>Les valeurs à usage unique d’une connexion via GitHub, pour vous y ramener en sécurité.</td>
+            <td><span class="subp__k">Pour quoi</span>Les valeurs à usage unique d’une connexion via GitHub, Google ou Apple, et ce que vous achetiez, pour vous y ramener en sécurité.</td>
             <td><span class="subp__k">Combien de temps</span>Jusqu’à votre retour, ou la fermeture de l’onglet&nbsp;; refusées au bout de 10 minutes.</td>
           </tr>
           <tr>

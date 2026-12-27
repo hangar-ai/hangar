@@ -10,9 +10,8 @@ terminals, agents, board and memory keep working, workers keep delivering, and y
 follows them as it follows any [node](features.md#nodes). Close the laptop. When the session
 ends, the work comes back to this computer, and the server is deleted.
 
-It comes with HangarAI 3.0, for **Pro and Max** plans, paid with your credits by the
-started hour. The trial and the Free plan of installs of 2.5.1 and earlier cannot rent
-servers. A hosted node is a node like the ones you add yourself: the same row in Settings ›
+It comes with HangarAI 3.0, for the **trial, Pro and Max**, paid with your credits by the
+started hour. The Free plan of installs of 2.5.1 and earlier cannot rent servers. A hosted node is a node like the ones you add yourself: the same row in Settings ›
 Nodes, under a cloud icon and the name **HangarAI Cloud · Falkenstein**, the same marks in
 the navigator, the same way to move a workspace.
 
@@ -65,14 +64,15 @@ minutes are 11 hours. The shortest session is 30 minutes, which is billed one ho
   of a Standard, 88 of a Small.
 - **Nothing is charged** when the session never had a server: no server free, the provider
   refusing it, or the server not set up. A server that is lost is replaced once, and the
-  hour it lost is refunded. Not enough credits stops the session at the sheet, with the
+  hour it lost is refunded; one that was turned off, or whose node was stopped, within
+  [the measure of Cloud Builds](cloud.md). Not enough credits stops the session at the sheet, with the
   longest session that fits.
 - **No hours a day or a month.** Your credits are the only limit.
 
 ## Several at once, as long as the credits last
 
-An account runs as many hosted nodes at once as its plan runs machines: **3 with Pro, 5 with
-Max**. They are the same machines as [Cloud Builds](cloud.md#limits)': a build machine
+An account runs as many hosted nodes at once as its plan runs machines: **3 with the trial or Pro,
+5 with Max**. They are the same machines as [Cloud Builds](cloud.md#limits)': a build machine
 counts, and a build waits for a lane of one of its machines when the plan's are all taken.
 The sheet shows the count before **Start**; past it, it says what runs ("3 machines already
 run: 2 builds and 1 node") and **Start** is greyed until you end one.

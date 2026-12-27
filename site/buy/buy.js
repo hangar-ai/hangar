@@ -4,8 +4,8 @@
    Asks the account server for the product's Stripe checkout and
    replaces itself with it (docs/native/accounts-v2.md): the checkout
    is the signed-in account's, by its session cookie. Signed out, it
-   asks to sign in first (Continue with GitHub), which comes back to
-   the account area and goes on to the checkout from there.
+   goes to the account area, which signs in by any of its ways and
+   goes on to the checkout from there.
 
    Enterprise products (`enterprise_software_monthly`,
    `enterprise_software_yearly`, `enterprise_cloud_monthly`,
@@ -30,18 +30,7 @@
 
   var ALL_PRODUCTS = A.PRODUCTS.concat(Object.keys(ENTERPRISE_PRODUCTS));
 
-  var NAMES = {
-    pro_monthly: { en: 'HangarAI Pro, monthly · €20 a month', fr: 'HangarAI Pro, mensuel · 20\u00a0€ par mois' },
-    pro_yearly: { en: 'HangarAI Pro, yearly · €192 a year', fr: 'HangarAI Pro, annuel · 192\u00a0€ par an' },
-    max_monthly: { en: 'HangarAI Max, monthly · €39 a month', fr: 'HangarAI Max, mensuel · 39\u00a0€ par mois' },
-    max_yearly: { en: 'HangarAI Max, yearly · €374 a year', fr: 'HangarAI Max, annuel · 374\u00a0€ par an' },
-    credits_1000: { en: '1,000 credits · €3', fr: '1\u00a0000 crédits · 3\u00a0€' },
-    credits_5000: { en: '5,000 credits · €10', fr: '5\u00a0000 crédits · 10\u00a0€' },
-    enterprise_software_monthly: { en: 'HangarAI Enterprise · Software only (monthly · €18/seat/mo)', fr: 'HangarAI Enterprise · Logiciel seul (mensuel · 18\u00a0€/siège/mois)' },
-    enterprise_software_yearly: { en: 'HangarAI Enterprise · Software only (yearly · €14.40/seat/mo)', fr: 'HangarAI Enterprise · Logiciel seul (annuel · 14,40\u00a0€/siège/mois)' },
-    enterprise_cloud_monthly: { en: 'HangarAI Enterprise · Team credit pool (monthly · €32/seat/mo)', fr: 'HangarAI Enterprise · Cagnotte d’équipe (mensuel · 32\u00a0€/siège/mois)' },
-    enterprise_cloud_yearly: { en: 'HangarAI Enterprise · Team credit pool (yearly · €25.60/seat/mo)', fr: 'HangarAI Enterprise · Cagnotte d’équipe (annuel · 25,60\u00a0€/siège/mois)' }
-  };
+  var NAMES = A.PRODUCT_NAMES;
 
   var product = params.get('product');
   if (ALL_PRODUCTS.indexOf(product) < 0) product = null;
@@ -159,10 +148,7 @@
 
   function fail(err) {
     var code = err && err.code;
-    if (code === 'unauthorized') {
-      fillProduct(product);
-      return show('v-signin', true);
-    }
+    if (code === 'unauthorized') return signIn();
     var known = ['billing_unavailable', 'network', 'already_subscribed', 'rate_limited', 'account_suspended'];
     var shown = known.indexOf(code) >= 0 ? code : 'other';
     Array.prototype.forEach.call(document.querySelectorAll('[data-error]'), function (p) {
@@ -198,31 +184,25 @@
     }, fail);
   }
 
+  // Signed out: the account area's card has every way to sign in, says what
+  // is being bought, and goes on to the checkout from there.
   function signIn() {
-    var button = $('signin-go');
-    button.setAttribute('aria-busy', 'true');
-    A.pkce().then(function (p) {
-      try {
-        sessionStorage.setItem('hangar.signin', JSON.stringify({
-          state: p.state,
-          verifier: p.verifier,
-          at: Date.now(),
-          buy: product,
-          buyQty: isEnt ? entState.seats : null,
-          buyOrgName: isEnt && !entOrgId ? entState.orgName : null,
-          buyOrgId: isEnt ? entOrgId : null,
-          back: isEnt ? 'account' : 'buy',
-          connect: null,
-          tab: isEnt ? 'organization' : 'plan'
-        }));
-      } catch (e) { /* without storage the return is refused as expired, and says so */ }
-      location.assign(api.startUrl(p.state, p.challenge));
-    }, function () {
-      button.removeAttribute('aria-busy');
-      var line = $('signin-error');
-      line.hidden = false;
-      line.textContent = lang() === 'fr' ? 'Ça n’a pas marché. Réessaie dans un instant.' : 'That didn’t work. Try again in a moment.';
+    var to = new URL('../account/', location.href);
+    var q = to.searchParams;
+    q.set('buy', product);
+    if (isEnt) {
+      q.set('seats', entState.seats);
+      if (entOrgId) q.set('org_id', entOrgId);
+      else if (entState.orgName) q.set('org_name', entState.orgName);
+    } else {
+      q.set('from', 'buy'); // Back from Stripe, this page says thank you
+    }
+    ['lang', 'mock', 'as', 'slow', 'signin', 'ways'].forEach(function (k) {
+      if (params.get(k) !== null) q.set(k, params.get(k));
     });
+    to.hash = isEnt ? 'organization' : 'plan';
+    // Replaced: « back » leads to where the purchase was chosen, not here.
+    location.replace(to.toString());
   }
 
   function wireEnterpriseForm() {
@@ -293,7 +273,7 @@
   }
 
   function start() {
-    api = MOCK ? window.HangarMock.create({ as: params.get('as') || (params.get('mock') === 'enterprise' ? 'enterprise' : null), autoSignIn: params.get('mock') === 'enterprise', slow: params.get('slow') === '1', signin: params.get('signin') }) : A.create();
+    api = MOCK ? window.HangarMock.create({ as: params.get('as') || (params.get('mock') === 'enterprise' ? 'enterprise' : null), autoSignIn: params.get('mock') === 'enterprise', slow: params.get('slow') === '1' }) : A.create();
     if (MOCK) {
       $('mock').hidden = false;
       Array.prototype.forEach.call(document.querySelectorAll('.choose__item'), function (a) {
@@ -302,7 +282,6 @@
       });
     }
     $('retry').addEventListener('click', go);
-    $('signin-go').addEventListener('click', signIn);
     wireEnterpriseForm();
 
     if (done !== null) {

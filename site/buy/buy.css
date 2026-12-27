@@ -115,9 +115,8 @@ html[data-buy="enterprise"] #v-enterprise {
   margin-bottom: 4px;
 }
 
-/* the marks over a card: a tick for thanks, a person for the sign-in, a ring for an error */
+/* the marks over a card: a tick for thanks, a ring for an error */
 .buy__check,
-.buy__lock,
 .buy__warn {
   position: relative;
   width: 48px;
@@ -252,43 +251,11 @@ html[data-buy="enterprise"] #v-enterprise {
   }
 }
 
-/* sign in first: a person */
-.buy__lock {
-  background: var(--accent-soft);
-}
-
-.buy__lock::before,
-.buy__lock::after {
-  content: "";
-  position: absolute;
-  background: var(--accent-hi);
-}
-
-.buy__lock::before {
-  top: 11px;
-  left: 18.5px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-}
-
-.buy__lock::after {
-  top: 26px;
-  left: 14px;
-  width: 20px;
-  height: 10px;
-  border-radius: 10px 10px 3px 3px;
-}
-
 /* what the checkout comes back with */
 .buy__text--lead {
   color: var(--fg-hi);
   font-size: 18px;
   font-weight: 560;
-}
-
-.buy__fine--warn {
-  color: var(--danger);
 }
 
 /* Enterprise checkout configurator card */

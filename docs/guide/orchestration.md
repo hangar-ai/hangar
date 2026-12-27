@@ -213,7 +213,9 @@ workers to carry it out. You follow everything from one window.
    has nothing of its own running in its pane: one waiting on a build, a benchmark or a
    CI watch it started in the background is not idle until that ends (on this machine;
    for a pane on a node HangarAI cannot look). It is called idle once, and again only after
-   it did something (a comment, progress, a commit, a delivery) or 30 minutes later.
+   it did something (a comment, progress, a commit, a delivery) or 30 minutes later. What
+   still runs an hour after the turn ended is told once, as what it is: the worker has not
+   stopped, but its command may hang.
 5. **Needs you.** One list, across workspaces, shows what waits for you:
    - agents asking for a permission or an answer, with what the dialog asks on the card;
    - questions the orchestrator handed back to you;
@@ -245,6 +247,34 @@ Codex.
     <td align="center"><sub>Orchestration settings of a workspace</sub></td>
   </tr>
 </table>
+
+## What the orchestrator suggests
+
+Your orchestrator can suggest something HangarAI knows how to do: looking for security
+holes, in the whole project or in one part of it, or refreshing the workspace. It is a card
+in the conversation, with why in one sentence. **It waits for nobody**: the orchestrator
+goes on, nothing starts and nothing is spent before you click. There is no sound, no
+notification and nothing in « Needs you ».
+
+- **Start** has an agent apart look for the holes, on a copy: the quick search, for about
+  the time and tokens the card says. It is in the agents' column while it works, the card
+  says how far it is, and **View** opens the window that follows it. When it is over, one
+  line says what was found, in the part that was searched when it was one. If there is something to decide, a task in « Needs you » says
+  so, and closes by itself once you chose.
+- **View**, for a refresh, opens the window that says what would change. You choose there.
+- **Later** puts it off until the work is over, or until tomorrow. **Don't suggest it
+  here again** is for good, for that kind, in that project.
+
+HangarAI says when it is a good moment, from what is so in the project: sign-in, payment,
+permissions or data code that changed since the last search, or a project full of things
+that are over. A suggestion with nothing behind it is refused. There is one at a time, and
+one you started or refused does not come back for the same reason. The card is still there,
+as it was, after a restart.
+
+For a project another computer runs, the card is the same and its buttons act there, but
+for **View**: its window reads the project's files, so open it on that computer. On your
+phone, the web app and the iPhone app show the suggestion as a sentence, without buttons;
+you start it from a computer.
 
 ## Night shift
 
@@ -294,16 +324,27 @@ like any other question. [Codex (beta)](codex.md#delegate) has the details.
 
 ## Project manager
 
-One agent to talk to instead of every project's agents (new in 1.0.3). Open it from the top
-of the sidebar or the command palette: HangarAI creates an HQ workspace with its own folder and
-one agent, the one new orchestrators run (Claude Code on Opus by default), that follows every
-workspace, with or without an orchestrator. In V4, the HQ card is always at the top of the
-sidebar, and the title bar's workspace menu and the welcome screen open it too. No agent starts
-before you ask for it.
+One agent to talk to instead of every project's agents (new in 1.0.3). It follows every
+workspace, with or without an orchestrator, and runs on the agent new orchestrators get (Claude
+Code on Opus by default).
 
-There is one HQ and one manager. If you close the manager's pane, a click on the card puts a new
-one in the same HQ. To let the HQ go, right-click its card: your projects and their agents go on
-as they are, and the card stays, to make a new one.
+**In V4, you write to it from Home**, at the top of the left column (Ctrl+Shift+H, or ⇧⌘H on a
+Mac; the title bar's menu and the command palette open it too). Home shows the last picture your
+agents made, what waits for you, answered there, your projects, and what was finished day by
+day. HangarAI opens on it when no project was on screen. The box at the bottom speaks to the
+manager, about all your projects; the button beside its « + » picks one project instead, whose
+orchestrator then hears you. Your first message starts the manager and opens its conversation;
+nothing starts before it. Click **Home** to come back to the page.
+
+- **The pictures** are the ones your agents showed in their answers and their deliveries, never
+  the ones you pasted. Right-click a project's cover to choose another one, or to show none.
+- **The manager's settings** (its agent, its model, what it may do) are behind a right-click on
+  **Home**, as is **Remove the manager…**: your projects and their agents go on as they are, and
+  the next message you write there makes a new one.
+
+In the classic window, the manager is in the HQ: open it from the top of the sidebar or the
+command palette. There is one HQ and one manager. If you close the manager's pane, a click on
+the button puts a new one in the same HQ.
 
 - **Ask it where your projects stand:** agents, boards, what waits for you, deliveries ready
   to land, each plan's status.

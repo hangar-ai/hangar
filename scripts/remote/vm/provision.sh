@@ -37,18 +37,23 @@ done
 [ "$ok" = 1 ] || { tail -25 "$hb/state/apt.log"; exit 1; }
 say "system packages in $(( $(date +%s) - t0 )) s"
 
+# To a file, never straight into a pipe: one that stalls (under 10 kB/s for 30 s) starts again whole, where it once
+# held a rented machine for 28 minutes (26 Dec 2026).
+fetch() { curl --proto '=https' --tlsv1.2 -fsSL --connect-timeout 20 --speed-limit 10000 --speed-time 30 \
+               --retry 5 --retry-delay 2 --retry-all-errors -o "$2" "$1"; }
 if ! /usr/local/bin/mold --version 2>/dev/null | grep -q "mold $MOLD_VERSION "; then
-  curl -fsSL --retry 3 "https://github.com/rui314/mold/releases/download/v$MOLD_VERSION/mold-$MOLD_VERSION-x86_64-linux.tar.gz" |
-    tar -xz -C /usr/local --strip-components=1
+  fetch "https://github.com/rui314/mold/releases/download/v$MOLD_VERSION/mold-$MOLD_VERSION-x86_64-linux.tar.gz" /tmp/mold.tgz
+  tar -xzf /tmp/mold.tgz -C /usr/local --strip-components=1
+  rm -f /tmp/mold.tgz
 fi
 ld_real=$(realpath /usr/bin/ld)
 [ "$ld_real" = /usr/local/bin/mold ] || ln -sf /usr/local/bin/mold "$ld_real"
 
 export CARGO_HOME=/root/.cargo RUSTUP_HOME=/root/.rustup PATH=/root/.cargo/bin:$PATH
 if [ ! -x /root/.cargo/bin/rustup ]; then
-  curl --proto '=https' --tlsv1.2 -fsSL --retry 3 https://sh.rustup.rs |
-    sh -s -- -y -q --no-modify-path --profile minimal --default-toolchain "$RUST_VERSION" \
-      --component rustfmt,clippy --target wasm32-unknown-unknown >"$hb/state/rustup.log" 2>&1 ||
+  fetch https://sh.rustup.rs /tmp/rustup-init.sh
+  sh /tmp/rustup-init.sh -y -q --no-modify-path --profile minimal --default-toolchain "$RUST_VERSION" \
+      --component rustfmt,clippy --target wasm32-unknown-unknown </dev/null >"$hb/state/rustup.log" 2>&1 ||
     { tail -25 "$hb/state/rustup.log"; exit 1; }
 else
   rustup toolchain install "$RUST_VERSION" --no-self-update --profile minimal --component rustfmt,clippy \

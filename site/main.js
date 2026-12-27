@@ -153,7 +153,7 @@
     status.setAttribute('role', 'status');
     get.after(status);
     function started() {
-      both(status, 'Your download starts. Open the file, then sign in with GitHub.', 'Ton téléchargement démarre. Ouvre le fichier, puis connecte-toi avec GitHub.');
+      both(status, 'Your download starts. Open the file, then sign in: that is all.', 'Ton téléchargement démarre. Ouvre le fichier, puis connecte-toi : c’est tout.');
     }
     get.addEventListener('click', started);
     each(document.querySelectorAll('[data-trial]'), function (a) {

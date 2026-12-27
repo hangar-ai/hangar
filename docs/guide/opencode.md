@@ -30,8 +30,9 @@ it prints:
 - macOS and Linux: `curl -fsSL https://opencode.ai/v2/install | bash`
 
 `npm install -g @opencode/cli` and `brew install anomalyco/tap/opencode-v2` work too (they show
-on the card when `npm` or Homebrew is on the machine). On Windows OpenCode documents no command
-Hangar can run: the card links to OpenCode's install page. Hangar finds `opencode` on your `PATH`
+on the card when `npm` or Homebrew is on the machine). On Windows OpenCode gives a program to
+download and no command: Hangar downloads it from OpenCode's own address and puts it in
+`.opencode\bin`, in your user folder. Hangar finds `opencode` on your `PATH`
 and in the installer's folder, and never updates OpenCode itself.
 
 Hangar needs **OpenCode 2.4.3 or newer**. With OpenCode 1 or an older 2.x, the card says which

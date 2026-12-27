@@ -11,31 +11,35 @@ no credit cost. On Enterprise, your organization can disable the relay.
 
 Nothing to install and nothing to open: both computers connect out to HangarAI's relay,
 which puts them through to each other, and everything they say is encrypted end to end
-with keys only they have.
+with keys only they have. When the two are on the same network (at home, at the office, on
+the same Tailscale), they [talk directly](#side-by-side-directly), by themselves.
 
-## Connect a computer, once
+## Sign in on both, that is all
 
-1. **Open HangarAI on both**, signed in to the same account. Each one lists the other under
-   **Your computers**, by its name and its system, as soon as both are open. It is on by
-   default; nothing to turn on.
-2. **On the laptop, click Connect** beside the PC. A sheet shows six digits, big: « Type
-   this code on PC-Salon or in Hangar Mobile ».
-3. **On the PC**, a request opens by itself, with a notification: « MacBook Air wants to
-   drive this PC ». Type the six digits and click **Allow**. Away from the PC? The same
-   request is first in **For you** in [Hangar Mobile](mobile.md), on your paired phone:
-   type the code there.
-4. **Back on the laptop**: « PC-Salon accepted. Did you type the code on PC-Salon? »
-   Click **Yes, open**. The PC's workspaces are listed under it, and open like any other.
+1. **Open HangarAI on both computers**, signed in to the same account.
+2. Within seconds each one has the other under **Your computers**, by its name and its
+   system, **Ready**. There is nothing to connect and no code to type. It is on by default.
+3. **Click it**: its workspaces are listed under it, and open like any other. From then on
+   it connects by itself whenever both are open.
 
-That is once per computer. From then on the laptop connects by itself whenever both are
-open.
+The computers you had there already, and your paired [phone](mobile.md), each say it once:
+**« MacBook Air is linked to your account »**. **OK** puts it away. Nothing waits for you.
+
+### It's not me
+
+If you do not know that computer, someone else is signed in to your account. Click **It's
+not me**, on any of your computers or on your phone:
+
+- it is signed out of your account, and what it was doing on your computers ends at once;
+- it cannot come back with the sign-in it had.
+
+Then look at how it got in: **your GitHub or your SSO sign-in** is the way into your
+account. Change its password, turn on its second factor, and look at the list of your
+computers on [your account's page](https://hangarai.dev/account).
 
 > [!NOTE]
-> The code is typed on the PC, not compared. A request to drive a computer is a request
-> for a shell on it: whoever raised it would need you to type six digits that are on
-> **their** screen. A request you did not start is the sign that someone holds your
-> account: refuse it, with **Refuse and don't ask again** if it comes
-> back, and check your account's computers.
+> « … is linked to your account **again** » is a computer you know that signed in again, or
+> where HangarAI was reinstalled. If you did neither, treat it as one you do not know.
 
 ## Working on the PC from the laptop
 
@@ -62,13 +66,13 @@ has all of this as well.
 The project comes on your screen once it is made. A computer without a project says **No
 project yet**, with a button to make the first.
 
-**The PC's HQ** is in the same menu: **Open its HQ**, or **Make its HQ** when it has none.
-There is one per computer, with that computer's agent.
+**The PC's project manager** is in the same menu: **Open its project manager**, or **Make its
+project manager** when it has none. There is one per computer, with that computer's agent.
 
 | You see | What to do |
 |---|---|
 | **PC-Salon is slow to answer** | nothing: it is still being asked; **Try again** comes if it stays silent |
-| **The HangarAI on PC-Salon is too old** | update HangarAI on that computer; for a server, disconnect it and connect it again, which updates it |
+| **The HangarAI on PC-Salon is too old** | [update it from here](#update-a-computer-from-another-one) |
 | **shop already holds something else** | clone into another folder, or open that one as it is; nothing was changed in it |
 | the PC's ssh key, its access to a private repository | the line under it says what to run, in a terminal of the PC |
 | **The link with PC-Salon was cut** | it may be made there all the same: once it is connected, **Look again** finds it, and nothing is made twice |
@@ -96,12 +100,12 @@ In V4, a project of the PC has what one of the laptop has:
 version of HangarAI and what to do when it is behind, which coding agents it has with their
 accounts and what is left of their limits, and its projects. **Install** puts an agent on
 the PC with its maker's own installer, **Sign in** opens its sign-in in a pane there, and
-**Disconnect** or **Forget** are there too. A server over SSH has the same page.
+**Disconnect** or **Remove** are there too. A server over SSH has the same page.
 
 > [!NOTE]
 > A PC whose HangarAI is older does all it did before. What this version added (its Git
 > page, its files, its accounts, installing an agent) says that HangarAI must be updated
-> there, and changes nothing until then.
+> there, and changes nothing until then. [One button does it](#update-a-computer-from-another-one).
 
 **Your agents can make a project there too.** Tell the
 [project manager](orchestration.md#project-manager), or any agent on the laptop: « make a
@@ -128,6 +132,51 @@ to take it back.
 go when the last one leaves. **Settings › Computers › Keep awake while driven** turns it
 off.
 
+## Side by side: directly
+
+When your two computers can reach each other, by cable, by Wi-Fi or through a VPN like
+Tailscale, what they say no longer goes through the internet: it goes from one to the other.
+A key you type comes back at once, and a big file takes as long as your own network needs.
+
+There is nothing to do or to choose. The PC's page says it in one quiet word beside its
+delay: **Direct** or **Over the internet**. Pull the cable, change Wi-Fi, take the train:
+the relay carries on in the same terminals and conversations, with what you were typing,
+and they go direct again when they can.
+
+- **You need the internet all the same**: the relay is what knows that both computers are
+  still yours. A computer signed out of your account is cut off at once, directly too.
+- **A public Wi-Fi** usually keeps its computers apart: it stays over the internet, and
+  nothing is asked of you.
+- **Between two Windows PCs, or two Macs on the same Wi-Fi**, it stays over the internet for
+  now: their systems would ask you to open the firewall or the local network, and HangarAI
+  does not ask that. Every other pair goes direct.
+- **Your phone** goes through the relay, or Tailscale, as before.
+
+## Update a computer from another one
+
+A computer that runs HangarAI never updates by itself while it works: it waits for your click, and
+that click can come from another computer. Nobody has to be in front of it.
+
+In V4, open the PC, then its own page (click its line in the navigator), or **Settings ›
+Computers**. When a version waits, its line says **HangarAI 3.8.0 is available** with **Update**.
+Click it, and the rest is done over there: the download, the check of its signature, the install,
+the restart. You see each step from here. While it restarts, it says **Restarting…**, not
+« offline », then **Up to date · 3.8.0**. With several computers behind, **Update all** does them
+together.
+
+- **Agents at work there** are named before you choose. **Now** cuts their turn, and they pick it
+  up again once HangarAI is back; **When they're done** waits for them.
+- **If the new version does not start there**, the one before comes back by itself, with your
+  projects, and the line says so. You can try again, or wait for the next version.
+- **Somebody has to be there** in a few cases, said before you click: a Linux computer where nobody
+  is logged in on the screen, whose system then asks for an administrator's password, or a copy in a
+  folder HangarAI may not write to.
+- **openSUSE** and the other systems that take the `.rpm` have not been tried, apart from Fedora.
+- **An older HangarAI** cannot be updated from afar yet: its line says to update it on the spot,
+  this once.
+- **A server over SSH** takes the version of the HangarAI that drives it. It is updated as it
+  connects when nothing runs there; otherwise it is used as it is, with the same **Update** button.
+
 ## When the link drops
 
 The laptop changed network, the train went through a tunnel, the relay restarted: the
@@ -140,13 +189,17 @@ What the laptop shows of the PC:
 | You see | It means |
 |---|---|
 | its workspaces, live | connected |
+| **Ready** | linked, and never opened from here: click it |
+| **Linking…** | it just appeared; a few seconds |
+| **Update HangarAI on PC-Salon** | its HangarAI is too old to be linked by itself: update it there, this once |
+| **Restarting…** | it is being updated, and comes back by itself |
 | **Connecting…** | the link is being made |
 | **PC-Salon does not answer**, **Try again** | it is listed but did not answer; the reason is in the tooltip |
 | **PC-Salon is offline** · Off, asleep, or HangarAI closed · seen 3 h ago | it left the list; « seen » is when this laptop last saw it |
 | **No connection to the relay** | this laptop cannot reach the relay: the PC may well be there |
 | **PC-Salon went to sleep**, **HangarAI closed on PC-Salon** | the PC said goodbye; it is driven again once it is back |
 | **PC-Salon ended the session**, **Reconnect** | someone clicked Disconnect on the PC: nothing comes back by itself |
-| **PC-Salon no longer recognises this computer** | the laptop was removed on the PC; asking again takes a new code |
+| **Removed on PC-Salon** | this computer was removed there: **Take back**, in Settings › Computers of the PC, links them again |
 
 A sleeping PC cannot be woken through the relay: nothing of it is awake to hear.
 
@@ -157,28 +210,38 @@ On each computer:
 - **Name**: what your other computers list it as; the system's name until you give one.
 - **Show to my other computers**: on by default. Off, the others do not see this computer
   at all, as if it were switched off, and it does not see them.
-- **Let them ask to drive this one**: off, this computer only drives the others.
+- **Let them drive this one**: off, this computer only drives the others.
 - **Keep awake while driven**.
-- **Allowed to drive this one**: each computer you allowed, with its last use and
-  **Remove**. Removed, its key opens nothing any more and its sessions end at once.
-- **Driven from this one**: the computers this one drives, online or « seen … », with
-  **Forget**.
+- **Your other computers**: each one, ready, connected or « seen … », with **Open**,
+  **It's not me** and **Remove**. Removed, it opens nothing here any more, its sessions end at
+  once, and it is not linked again by itself.
+- **Removed**: the computers you removed, with **Take back**.
 
 ## Privacy and security
 
-- Both computers connect **out** to the relay on HangarAI's account server; nothing
-  listens on either. On the laptop, the PC is reached through a port of its own on
+- Both computers connect **out** to the relay on HangarAI's account server. While one
+  drives the other, and only then, each may also listen on your own network for the other
+  one, on a port drawn for the occasion. Whoever else knocks there gets no answer. Your
+  computers' addresses are told to each other, encrypted, and never to us. On the laptop, the PC is reached through a port of its own on
   `127.0.0.1`, and every request on it needs the session's ticket: another program on the
   laptop, or a web page, gets nothing.
+- **What protects your computers is your account.** Whoever signs in to it can open them:
+  their files, their terminals, their agents. Turn on the second factor of your GitHub or
+  your SSO. Every computer that joins is told on all the others and on your phone.
+- Each pair of computers has keys of its own, which it agrees on by itself. **The account
+  server is what tells your computers which others are yours**: with no code between them,
+  it could introduce one of its own, and nothing but the news on your screens would show it. We
+  do not do it, and we would rather say it than tell you that it is impossible. It cannot
+  slip in later between two computers already linked without both of them telling you.
 - The relay sees each computer's name and system, so that the others can list it, and when
   it is connected; it tells them to the other computers of your account and nobody else.
   Of what two computers say to each other (workspaces, terminals, conversations, files) it
   sees only the size and timing. It keeps none of it. See the
   [privacy page](https://hangarai.dev/privacy.html#your-computers).
-- The agents of a computer you allowed go no further on the PC than the PC's own: with
+- The agents of another of your computers go no further on the PC than the PC's own: with
   **Let agents manage the panes** off there, they are refused.
-- A computer you allowed can do everything you can on the PC: that is why it is allowed
-  there, once, with a code; why the PC says who drives it for as long as it is driven; and
-  why **Remove** takes effect at once.
+- A computer of your account can do everything you can on the PC: that is why each new one
+  is told, why the PC says who drives it for as long as it is driven, and why **It's not
+  me** and **Remove** take effect at once.
 
 The design and its reasons are in [docs/native/computers.md](../native/computers.md).

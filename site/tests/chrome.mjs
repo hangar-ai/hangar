@@ -97,7 +97,16 @@ export async function browser(t, respond) {
     if (exceptionDetails) throw new Error(exceptionDetails.exception?.description || exceptionDetails.text);
     return result.value;
   }
-  async function until(expression) {
+  // A page may lead to another while it is waited on: the wait goes on there.
+  async function until(expression, turns = 5) {
+    try {
+      await look(expression);
+    } catch (error) {
+      if (!turns || !/navigated|context was destroyed/i.test(error.message)) throw error;
+      await until(expression, turns - 1);
+    }
+  }
+  async function look(expression) {
     await run(`new Promise((resolve,reject) => {
       const end = performance.now() + 5000;
       function check() {

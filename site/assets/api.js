@@ -21,6 +21,20 @@
   var API_KEY = 'hangar.api';
   // What buy/ and the account sell. Pay as you go's checkout (`payg`, a
   // card saved on a 0 € subscription) is started from the account only.
+  // What each is called where it is bought, prices with VAT.
+  var PRODUCT_NAMES = {
+    pro_monthly: { en: 'HangarAI Pro, monthly · €20 a month', fr: 'HangarAI Pro, mensuel · 20\u00a0€ par mois' },
+    pro_yearly: { en: 'HangarAI Pro, yearly · €192 a year', fr: 'HangarAI Pro, annuel · 192\u00a0€ par an' },
+    max_monthly: { en: 'HangarAI Max, monthly · €39 a month', fr: 'HangarAI Max, mensuel · 39\u00a0€ par mois' },
+    max_yearly: { en: 'HangarAI Max, yearly · €374 a year', fr: 'HangarAI Max, annuel · 374\u00a0€ par an' },
+    credits_1000: { en: '1,000 credits · €3', fr: '1\u00a0000 crédits · 3\u00a0€' },
+    credits_5000: { en: '5,000 credits · €10', fr: '5\u00a0000 crédits · 10\u00a0€' },
+    enterprise_software_monthly: { en: 'HangarAI Enterprise · Software only (monthly · €18/seat/mo)', fr: 'HangarAI Enterprise · Logiciel seul (mensuel · 18\u00a0€/siège/mois)' },
+    enterprise_software_yearly: { en: 'HangarAI Enterprise · Software only (yearly · €14.40/seat/mo)', fr: 'HangarAI Enterprise · Logiciel seul (annuel · 14,40\u00a0€/siège/mois)' },
+    enterprise_cloud_monthly: { en: 'HangarAI Enterprise · Team credit pool (monthly · €32/seat/mo)', fr: 'HangarAI Enterprise · Cagnotte d’équipe (mensuel · 32\u00a0€/siège/mois)' },
+    enterprise_cloud_yearly: { en: 'HangarAI Enterprise · Team credit pool (yearly · €25.60/seat/mo)', fr: 'HangarAI Enterprise · Cagnotte d’équipe (annuel · 25,60\u00a0€/siège/mois)' }
+  };
+
   var PRODUCTS = ['pro_monthly', 'pro_yearly', 'max_monthly', 'max_yearly', 'credits_1000', 'credits_5000'];
 
   /* ── the referral code a visitor came with ─────────────────────
@@ -160,9 +174,6 @@
     return {
       mock: false,
       server: base,
-      startUrl: function (state, challenge) {
-        return base + '/v1/auth/start?provider=github&client=web&state=' + q(state) + '&challenge=' + q(challenge);
-      },
       session: function (code, verifier) { return call('POST', '/v1/portal/session', { code: code, verifier: verifier }); },
       signOut: function () { return call('DELETE', '/v1/portal/session'); },
       // What the account area draws: the account, its plan, its credits, its
@@ -183,6 +194,10 @@
       // `400 invalid_code` for a code that is unknown, expired or used.
       asking: function (code) { return call('GET', '/v1/portal/computers/connect?code=' + q(code)); },
       connect: function (code) { return call('POST', '/v1/portal/computers/connect', { code: code }); },
+      // The phones of the account: one signed out, cut at once; and the code
+      // the iPhone app exchanges for its place there (`challenge`: its own).
+      signOutPhone: function (id) { return call('DELETE', '/v1/portal/phones/' + q(id)); },
+      phoneCode: function (challenge) { return call('POST', '/v1/portal/phones/code', { challenge: challenge }); },
       // An old HANGAR- key typed once more: `400 invalid_key`, `409
       // claimed_elsewhere`; the answer is the account, as `account()` says it.
       claimKey: function (key) { return call('POST', '/v1/portal/claim', { key: key }); },
@@ -257,6 +272,7 @@
     server: server,
     ApiError: ApiError,
     PRODUCTS: PRODUCTS,
+    PRODUCT_NAMES: PRODUCT_NAMES,
     pkce: pkce,
     challengeOf: challengeOf,
     random: random,

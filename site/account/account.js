@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    HangarAI account: hangarai.dev/account
 
-   Signs in with the HangarAI account (GitHub, through the account
-   server) and shows what it holds: its plan and credits (and their
+   Signs in with the HangarAI account (Google, Apple or GitHub, through
+   the account server: account/signin.js) and shows what it holds: its plan and credits (and their
    history), its computers (rename, sign out, connect one that has no
    browser), and the downloads; subscribes to Pro or Max, buys
    credits, opens Stripe's customer portal for the subscription (Pro
@@ -11,9 +11,13 @@
    beside the tab's page.
    The tabs are the address's hash: Plan & credits (the default);
    #referral, "Invite & earn", drawn by account/referral.js;
-   #computers. ?connect=<code> is the address `hangar-ai account
-   sign-in` prints: it fills the code of Connect a computer after the
-   sign-in. The server's side of it is docs/native/accounts-v2.md;
+   #computers; #account, the ways to sign in and the account's deletion
+   (#delete too, where the iPhone app leads). ?connect=<code> is the address `hangar-ai account
+   sign-in` prints, and its QR code: a page of its own, which says which
+   computer asks and from where, with one button; opening it links
+   nothing. ?phone=web|app is where the phone's app comes to sign in: the
+   page signs in as usual, then goes back to the phone; the iPhone app is
+   given nothing of a session open before without a press. The server's side of it is docs/native/accounts-v2.md;
    ?mock=1 runs it against account/mock.js.
 
    Everything is drawn from `state` by render(), with DOM calls and
@@ -60,14 +64,22 @@
     en: {
       signin_title: 'Your HangarAI account',
       signin_lede: 'Sign in to see your plan, your credits and your computers, and to manage your subscription and invoices.',
-      signin_lede_connect: 'Sign in to connect the computer that is asking for it.',
-      signin_button: 'Sign in with GitHub',
-      signin_fine: 'The account you sign in to from Settings › Account in the app. GitHub tells us your name and email address, nothing else.',
+      signin_title_buy: 'Sign in to buy',
+      signin_lede_buy: 'What you buy goes on your HangarAI account. Sign in, and the checkout opens.',
+      signin_lede_connect: 'Sign in to see which computer is asking to be connected.',
+      signin_lede_phone: 'Sign in, and your computers open on this phone.',
+      phone_back: 'Back to HangarAI…',
+      phone_ask: 'Open your computers on this iPhone?',
+      phone_ask_as: 'The HangarAI app signs in to the account of {name}, and opens all its computers.',
+      phone_ask_go: 'Sign in as {name}',
+      phone_ask_not: 'You did not ask for this? Close this page: nothing is signed in.',
+      phone_open: 'Open HangarAI',
+      signin_fine: 'We only receive your name, email address and picture.',
       signin_privacy: 'Privacy',
       signin_new: 'No account yet? It is made the first time you sign in.',
       signing_in: 'Signing you in…',
-      err_denied: 'The sign-in was cancelled at GitHub.',
-      err_provider: 'GitHub did not complete the sign-in. Try again in a moment.',
+      err_denied: 'The sign-in was cancelled. Start again whenever you like.',
+      err_provider: 'The sign-in did not go through. Try again in a moment.',
       err_expired: 'That sign-in expired or was already used. Sign in again.',
       err_session: 'Your session ended. Sign in again.',
       err_signed_out: 'You are signed out.',
@@ -112,6 +124,7 @@
       trial_today: 'Ends today',
       trial_day: 'Day {n} of 14',
       trial_ended: 'Your trial ended on {date}.',
+      trial_data: 'Your cloud data is kept until {date}. Take a plan or a pack of credits before then and it stays.',
       ended_text: 'Ended on {date}. HangarAI is locked until you subscribe again; your purchased credits are kept.',
       lifetime_text: 'The app and every update, forever.',
       free_text: 'Thank you for using HangarAI before it was paid. Your free plan works on every computer you sign in on: the app and 30 credits a month. The statistics synced across your computers come with a paid plan.',
@@ -210,17 +223,31 @@
       signed_out_toast: '{name} is signed out.',
 
       connect_title: 'Connect a computer',
-      connect_lede: 'For a server, a build machine or any computer without a browser: run {cmd} there, then type the code it shows.',
-      connect_label: 'Code',
+      connect_lede: 'For a server, a build machine or any computer without a browser: run {cmd} there, then scan the QR code it shows, or open its link.',
+      connect_manual: 'It shows neither?',
+      connect_label: 'Type its code',
       connect_look: 'Continue',
-      connect_asks_title: '{name} asks to sign in',
-      connect_asks_text: 'This computer is asking to join your account. Connect it only if you started this sign-in.',
+      connect_asks_title: 'Connect {name} to your account?',
+      connect_asks_text: 'Connect it only if you are the one setting it up right now. It will open your other computers, and use your plan.',
+      connect_from_here: 'Asked from the same network as you',
+      connect_from: 'Asked from {address}, not the network you are on',
+      connect_from_unknown: 'Where it asks from is not known any more',
+      connect_code: 'Its code: {code}',
+      connect_as: 'Your account: {name}',
+      connect_looking: 'Looking for the computer…',
+      connect_over: 'This link no longer works',
+      connect_see: 'Your computers',
       connect_go: 'Connect',
-      connect_refuse: 'Refuse',
+      connect_refuse: 'It’s not me',
       connect_done_title: '{name} is connected',
-      connect_done_text: 'Back in its terminal, it signs in by itself in a few seconds.',
+      connect_done_text: 'It signs in by itself in a few seconds.',
       connect_another: 'Connect another',
-      connect_refused_title: 'Refused',
+      connect_refused_title: 'Nothing was connected',
+
+      phones_title: 'Your phones',
+      phones_empty: 'Open account.hangarai.dev/mobile on your phone and sign in: your computers are there.',
+      phones_fine: 'A phone opens every computer of your account. Signed out here, it is cut at once.',
+      phone_out: '{name} is signed out.',
       connect_refused_text: '{name} stays signed out, and its code stops working by itself.',
       connect_invalid: 'That code isn’t valid any more. It works once, for ten minutes: run hangar-ai account sign-in again for a new one.',
       connect_format: 'A code is 8 letters and digits, like K7QD-M2XP.',
@@ -253,7 +280,7 @@
       nav_billing_where: '(at Stripe)',
       page_plan: 'Your plan, your credits and their history.',
       page_referral: '30 % of what each friend pays, for as long as they pay.',
-      page_computers: 'The computers signed in to your account, and HangarAI for the next one.',
+      page_computers: 'The computers and phones signed in to your account, and HangarAI for the next one.',
 
       downloads: 'Download HangarAI',
       version: 'Version {v}',
@@ -307,14 +334,22 @@
     fr: {
       signin_title: 'Ton compte HangarAI',
       signin_lede: 'Connecte-toi pour voir ton offre, tes crédits et tes ordinateurs, et gérer ton abonnement et tes factures.',
-      signin_lede_connect: 'Connecte-toi pour connecter l’ordinateur qui le demande.',
-      signin_button: 'Se connecter avec GitHub',
-      signin_fine: 'Le compte auquel tu te connectes depuis Réglages › Compte dans l’app. GitHub nous donne ton nom et ton adresse e-mail, rien d’autre.',
+      signin_title_buy: 'Connecte‑toi pour acheter',
+      signin_lede_buy: 'Ce que tu achètes va sur ton compte HangarAI. Connecte-toi, et le paiement s’ouvre.',
+      signin_lede_connect: 'Connecte-toi pour voir quel ordinateur demande à être connecté.',
+      signin_lede_phone: 'Connecte-toi, et tes ordinateurs s’ouvrent sur ce téléphone.',
+      phone_back: 'Retour à HangarAI…',
+      phone_ask: 'Ouvrir tes ordinateurs sur cet iPhone ?',
+      phone_ask_as: 'L’app HangarAI se connecte au compte de {name} et ouvre tous ses ordinateurs.',
+      phone_ask_go: 'Se connecter comme {name}',
+      phone_ask_not: 'Tu n’as rien demandé ? Ferme cette page : rien n’est connecté.',
+      phone_open: 'Ouvrir HangarAI',
+      signin_fine: 'On ne reçoit que ton nom, ton adresse mail et ta photo.',
       signin_privacy: 'Confidentialité',
       signin_new: 'Pas encore de compte ? Il est créé à ta première connexion.',
       signing_in: 'Connexion…',
-      err_denied: 'La connexion a été annulée sur GitHub.',
-      err_provider: 'GitHub n’a pas terminé la connexion. Réessaie dans un instant.',
+      err_denied: 'La connexion a été annulée. Recommence quand tu veux.',
+      err_provider: 'La connexion n’a pas abouti. Réessaie dans un instant.',
       err_expired: 'Cette connexion a expiré ou a déjà servi. Connecte-toi à nouveau.',
       err_session: 'Ta session a pris fin. Connecte-toi à nouveau.',
       err_signed_out: 'Tu es déconnecté.',
@@ -359,6 +394,7 @@
       trial_today: 'Se termine aujourd’hui',
       trial_day: 'Jour {n} sur 14',
       trial_ended: 'Ton essai s’est terminé le {date}.',
+      trial_data: 'Tes données cloud sont gardées jusqu’au {date}. Prends une offre ou un pack de crédits d’ici là, et elles restent.',
       ended_text: 'Terminée le {date}. HangarAI est verrouillé jusqu’à un nouvel abonnement ; tes crédits achetés sont conservés.',
       lifetime_text: 'L’app et toutes ses mises à jour, pour toujours.',
       free_text: 'Merci d’avoir utilisé HangarAI avant qu’il soit payant. Ton offre gratuite fonctionne sur tous les ordinateurs où tu te connectes : l’app et 30 crédits par mois. Les statistiques synchronisées entre tes ordinateurs viennent avec une offre payante.',
@@ -455,17 +491,31 @@
       signed_out_toast: '{name} est déconnecté.',
 
       connect_title: 'Connecter un ordinateur',
-      connect_lede: 'Pour un serveur, une machine de build ou tout ordinateur sans navigateur : lance {cmd} dessus, puis saisis le code qu’il affiche.',
-      connect_label: 'Code',
+      connect_lede: 'Pour un serveur, une machine de build ou tout ordinateur sans navigateur : lance {cmd} dessus, puis scanne le QR code qu’il affiche, ou ouvre son lien.',
+      connect_manual: 'Il n’affiche ni l’un ni l’autre ?',
+      connect_label: 'Saisis son code',
       connect_look: 'Continuer',
-      connect_asks_title: '{name} demande à se connecter',
-      connect_asks_text: 'Cet ordinateur demande à rejoindre ton compte. Ne le connecte que si c’est toi qui as lancé cette connexion.',
+      connect_asks_title: 'Connecter {name} à ton compte ?',
+      connect_asks_text: 'Ne le connecte que si c’est toi qui es en train de l’installer. Il ouvrira tes autres ordinateurs et utilisera ton offre.',
+      connect_from_here: 'Demandé depuis le même réseau que toi',
+      connect_from: 'Demandé depuis {address}, qui n’est pas ton réseau',
+      connect_from_unknown: 'On ne sait plus d’où il le demande',
+      connect_code: 'Son code : {code}',
+      connect_as: 'Ton compte : {name}',
+      connect_looking: 'Recherche de l’ordinateur…',
+      connect_over: 'Ce lien ne marche plus',
+      connect_see: 'Tes ordinateurs',
       connect_go: 'Connecter',
-      connect_refuse: 'Refuser',
+      connect_refuse: 'Ce n’est pas moi',
       connect_done_title: '{name} est connecté',
-      connect_done_text: 'De retour dans son terminal, il se connecte tout seul en quelques secondes.',
+      connect_done_text: 'Il se connecte tout seul en quelques secondes.',
       connect_another: 'En connecter un autre',
-      connect_refused_title: 'Refusé',
+      connect_refused_title: 'Rien n’a été connecté',
+
+      phones_title: 'Tes téléphones',
+      phones_empty: 'Ouvre account.hangarai.dev/mobile sur ton téléphone et connecte-toi : tes ordinateurs sont là.',
+      phones_fine: 'Un téléphone ouvre tous les ordinateurs de ton compte. Déconnecté ici, il est coupé tout de suite.',
+      phone_out: '{name} est déconnecté.',
       connect_refused_text: '{name} reste déconnecté, et son code cesse de fonctionner tout seul.',
       connect_invalid: 'Ce code n’est plus valable. Il sert une fois, pendant dix minutes : relance hangar-ai account sign-in pour en avoir un nouveau.',
       connect_format: 'Un code fait 8 lettres et chiffres, comme K7QD-M2XP.',
@@ -498,7 +548,7 @@
       nav_billing_where: '(chez Stripe)',
       page_plan: 'Ton offre, tes crédits et leur historique.',
       page_referral: '30 % de ce que paie chaque filleul, tant qu’il paie.',
-      page_computers: 'Les ordinateurs connectés à ton compte, et HangarAI pour le suivant.',
+      page_computers: 'Les ordinateurs et les téléphones connectés à ton compte, et HangarAI pour le suivant.',
 
       downloads: 'Télécharger HangarAI',
       version: 'Version {v}',
@@ -563,6 +613,11 @@
     Object.assign(STR.en, ENT_MOD.STR.en);
     Object.assign(STR.fr, ENT_MOD.STR.fr);
   }
+
+  // The ways to sign in bring theirs (account/signin.js).
+  var SI_MOD = window.HangarSignIn;
+  Object.assign(STR.en, SI_MOD.STR.en);
+  Object.assign(STR.fr, SI_MOD.STR.fr);
 
   function lang() {
     return Lang ? Lang.get() : 'en';
@@ -669,7 +724,7 @@
   /* ── 3. state ──────────────────────────────────────────────── */
 
   var api = null;
-  var TABS = ['plan', 'organization', 'referral', 'computers'];
+  var TABS = ['plan', 'organization', 'referral', 'computers', 'account'];
 
   // The tab is the address's hash: #organization / #org is the Enterprise
   // console; #referral is "Invite & earn" (the app's Settings › Account
@@ -678,6 +733,7 @@
   function tabOf(hash) {
     if (ENT_MOD && /^#(organization|org)$/.test(hash || '')) return 'organization';
     if (RF_MOD && /^#referral$/.test(hash || '')) return 'referral';
+    if (/^#(account|delete)$/.test(hash || '')) return 'account';
     return /^#(computers|machines)$/.test(hash || '') ? 'computers' : 'plan';
   }
 
@@ -695,9 +751,21 @@
   // ?connect=<code>: the address the terminal printed.
   var asked = cleanCode(params.get('connect'));
 
+  // ?phone=web, the phone's web app; ?phone=app&state=…&challenge=…, the
+  // iPhone app, whose sheet opened this page: nothing else is taken.
+  function phoneOf(p) {
+    if (!p) return null;
+    if (p.to === 'web') return { to: 'web' };
+    var ok = p.to === 'app' && /^[A-Za-z0-9_-]{43}$/.test(p.challenge || '') && /^[A-Za-z0-9_-]{16,128}$/.test(p.state || '');
+    return ok ? { to: 'app', state: p.state, challenge: p.challenge } : null;
+  }
+
   var state = {
+    // #delete: the iPhone app's « Delete my account ».
+    erase: location.hash === '#delete',
+    phone: phoneOf({ to: params.get('phone'), state: params.get('state'), challenge: params.get('challenge') }),
     tab: asked ? 'computers' : (MOCK_ENT && !location.hash ? 'organization' : tabOf(location.hash)),
-    view: 'loading',      // loading | signedout | signingin | down | suspended | ready
+    view: 'loading',      // loading | signedout | signingin | phoneask | phone | down | suspended | ready
     notice: null,         // { tone, key } over the sign-in card
     summary: null,        // GET /v1/portal/account
     history: null,        // { entries, next, loading, error, done } once asked
@@ -709,7 +777,7 @@
     rename: null,         // { id, value, error, busy }: the computer being renamed
     // Connect a computer: idle (the field), looking, asking (the computer
     // that asks, with « Connect »), connecting, done, refused. `lead`: the
-    // code came in the address, so the panel comes first.
+    // code came in the address, and the page is about nothing else.
     connect: { phase: 'idle', value: asked ? showCode(asked) : '', code: null, computer: null, error: null, lead: !!asked, auto: !!asked }
   };
   var after = null;       // a selector to focus once drawn
@@ -739,43 +807,79 @@
     history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
   }
 
-  function savePendingSignIn(p) {
-    var next = params.get('buy');
-    var seats = parseInt(params.get('seats') || params.get('quantity') || '', 10);
+  // What the address asks to buy (?buy=<product>, from buy/ or a link):
+  // `product`, and what its checkout is asked with. Null without one.
+  function purchase() {
+    var product = params.get('buy');
+    if (ALL_PRODUCTS.indexOf(product) < 0) return null;
+    var extra = {};
+    if (ENTERPRISE_PRODUCTS.indexOf(product) >= 0) {
+      var seats = parseInt(params.get('seats') || params.get('quantity') || '', 10);
+      if (seats >= 3) extra.quantity = seats;
+      if (params.get('org_id')) extra.org_id = params.get('org_id');
+      else if (params.get('org_name')) extra.org_name = params.get('org_name');
+    }
+    // From buy/, the way back from Stripe is buy/'s too.
+    if (params.get('from') === 'buy') extra['return'] = 'buy';
+    return { product: product, extra: extra };
+  }
+
+  // The same, back from a provider, whose way back drops the address: kept
+  // for the checkout, or for another try when the sign-in did not finish.
+  function keepPurchase(kept) {
+    params.set('buy', kept.product);
+    var extra = kept.extra || {};
+    if (extra.quantity) params.set('seats', extra.quantity);
+    if (extra.org_id) params.set('org_id', extra.org_id);
+    if (extra.org_name) params.set('org_name', extra.org_name);
+    if (extra['return']) params.set('from', extra['return']);
+  }
+
+  // `add`: the way being added to the account, rather than a sign-in.
+  function savePendingSignIn(p, add) {
     try {
       sessionStorage.setItem(PENDING, JSON.stringify({
         state: p.state, verifier: p.verifier, at: Date.now(),
-        buy: ALL_PRODUCTS.indexOf(next) >= 0 ? next : null,
-        buyQty: seats >= 3 ? seats : null,
-        buyOrgName: params.get('org_name') || null,
-        buyOrgId: params.get('org_id') || null,
+        buy: purchase(),
         connect: state.connect.lead ? cleanCode(state.connect.value) : null,
-        tab: state.tab
+        phone: state.phone,
+        add: add || null,
+        tab: state.tab,
+        erase: state.erase || false
       }));
     } catch (e) { /* without storage the return is refused as expired, and says so */ }
   }
 
-  function signIn() {
-    state.busy.signin = true;
+  function signIn(provider) {
+    SI.started(provider);
     render();
     A.pkce().then(function (p) {
       savePendingSignIn(p);
-      location.assign(api.startUrl(p.state, p.challenge));
+      location.assign(SI.startUrl(provider, p));
     }, function () {
-      state.busy.signin = false;
+      SI.stopped();
       state.notice = { tone: 'error', key: 'err_generic' };
       render();
     });
   }
 
-  function finishSignIn(code, returnedState, error) {
+  function finishSignIn(code, returnedState, error, added) {
     var pending = readPending();
-    cleanUrl(['code', 'state', 'error']);
-    // GitHub's way back drops the hash and the query: the tab, the code
+    cleanUrl(['code', 'state', 'error', 'added']);
+    // The provider's way back drops the hash and the query: the tab, the code
     // of the computer that asks and the product to buy come from the sign-in.
     if (pending && TABS.indexOf(pending.tab) > 0) {
       state.tab = pending.tab;
       history.replaceState(null, '', location.pathname + location.search + '#' + pending.tab);
+    }
+    if (pending) state.phone = phoneOf(pending.phone);
+    if (pending) state.erase = !!pending.erase;
+    if (pending && pending.buy) keepPurchase(pending.buy);
+    // A way added to the account, not a sign-in.
+    if (added || (pending && pending.add)) {
+      var ours = pending && pending.add && pending.state === returnedState && Date.now() - pending.at <= SIGN_IN_TTL;
+      state.tab = 'account';
+      return ours ? SI.finish(pending, added, error) : SI.expired();
     }
     var back = pending && cleanCode(pending.connect);
     if (back) {
@@ -784,6 +888,7 @@
     }
     if (error) {
       state.view = 'signedout';
+      SI.ready().then(render);
       state.notice = { tone: error === 'access_denied' ? 'warn' : 'error', key: error === 'access_denied' ? 'err_denied' : 'err_provider' };
       return render();
     }
@@ -795,15 +900,8 @@
     state.view = 'signingin';
     render();
     api.session(code, pending.verifier).then(function () {
-      if (pending.buy) {
-        params.set('buy', pending.buy);
-        // From buy/, the way back from Stripe is buy/'s too.
-        state.buyBack = pending.back === 'buy';
-        state.buyExtra = {};
-        if (pending.buyQty) state.buyExtra.quantity = pending.buyQty;
-        if (pending.buyOrgName) state.buyExtra.org_name = pending.buyOrgName;
-        if (pending.buyOrgId) state.buyExtra.org_id = pending.buyOrgId;
-      }
+      // Signed in a moment ago, for this: nothing more to press.
+      state.phoneAsked = !!state.phone;
       load({ focus: '#acct-title' });
     }, function (err) {
       state.view = err.code === 'network' ? 'down' : 'signedout';
@@ -838,6 +936,7 @@
     return api.account().then(function (summary) {
       seen(true);
       state.summary = summary;
+      if (state.phone) return toPhone();
       // The first page of the history before the page is drawn, the first
       // time: it comes in whole rather than growing under the reader.
       var first = state.view !== 'ready' && !state.history;
@@ -848,6 +947,12 @@
         render();
         if (state.tab === 'referral' && RF) RF.load();
         if (state.tab === 'organization' && ENT) ENT.load();
+        if (state.tab === 'account') SI.ready().then(function () {
+          // Come to delete the account (the iPhone app's button): there.
+          if (state.erase) after = '#delete-title';
+          state.erase = false;
+          render();
+        });
         resume();
       });
     }, function (err) {
@@ -855,8 +960,12 @@
         seen(false);
         var was = state.view === 'ready';
         state.summary = null;
-        state.view = 'signedout';
-        state.notice = was || opts.focus ? { tone: 'warn', key: 'err_session' } : state.notice;
+        // The card comes whole, with its ways.
+        return SI.ready().then(function () {
+          state.view = 'signedout';
+          state.notice = was || opts.focus ? { tone: 'warn', key: 'err_session' } : state.notice;
+          render();
+        });
       } else if (err.code === 'account_suspended') {
         seen(true);
         state.summary = null;
@@ -866,6 +975,38 @@
       }
       render();
     });
+  }
+
+  // Signed in for the phone: back to it. Its web app is served by the
+  // account server, which gives it its place there (nothing of the session
+  // goes with it); the iPhone app is given a code that is of use to it alone.
+  // Any app can open this page and take what it answers, and a phone opens
+  // every computer: with a session open before, the person is asked once.
+  function toPhone() {
+    var phone = state.phone;
+    if (phone.to !== 'web' && !state.phoneAsked) {
+      state.view = 'phoneask';
+      after = '#phone-ask-title';
+      return render();
+    }
+    state.view = 'phone';
+    render();
+    if (phone.to === 'web') return leaveFor(api.server + '/mobile/');
+    return api.phoneCode(phone.challenge).then(function (drawn) {
+      leaveFor('hangarai://signed-in?code=' + encodeURIComponent(drawn.code) + '&state=' + encodeURIComponent(phone.state));
+    }, function (err) {
+      state.phone = null;
+      if (gone(err)) return;
+      state.view = 'down';
+      render();
+    });
+  }
+
+  function leaveFor(url) {
+    // What the link of the page is, for a browser that goes nowhere by itself.
+    state.phone.url = url;
+    render();
+    if (!api.mock) location.replace(url);
   }
 
   // The first page holds a dozen lines; each "Show more" thirty.
@@ -967,20 +1108,15 @@
     setPayg({ enabled: true, limit: { amount: amount, currency: (p.limit && p.limit.currency) || 'EUR' } }, 'payg_limit_toast');
   }
 
-  // What the address brought: ?buy=<product> (a link of the old buy
-  // page), once signed in, goes to its checkout; ?connect=<code> looks the
+  // What the address brought: ?buy=<product> (from buy/, signed out), once signed in, goes to its checkout; ?connect=<code> looks the
   // code up, so that « Connect » is one click.
   function resume() {
-    var product = params.get('buy');
-    if (product !== null) {
-      params.delete('buy');
-      cleanUrl(['buy', 'seats', 'quantity', 'org_name', 'org_id']);
-      if (ALL_PRODUCTS.indexOf(product) >= 0) {
-        var extra = Object.assign({}, state.buyExtra || {});
-        if (state.buyBack) extra['return'] = 'buy';
-        state.buyExtra = null;
-        buy(product, Object.keys(extra).length ? extra : null);
-      }
+    if (params.get('buy') !== null) {
+      var asked = purchase();
+      var keys = ['buy', 'seats', 'quantity', 'org_name', 'org_id', 'from'];
+      keys.forEach(function (k) { params.delete(k); });
+      cleanUrl(keys);
+      if (asked) buy(asked.product, asked.extra);
     }
     if (params.get('connect') !== null) {
       params.delete('connect');
@@ -1105,7 +1241,8 @@
     api.asking(code).then(function (who) {
       c.phase = 'asking';
       c.computer = who;
-      after = '#connect-go';
+      // On its own page, a key pressed out of habit must not connect it.
+      after = c.lead ? '#ask-title' : '#connect-go';
       render();
     }, function (err) {
       if (gone(err)) return;
@@ -1124,8 +1261,7 @@
     api.connect(c.code).then(function (who) {
       c.phase = 'done';
       c.computer = who;
-      c.lead = false;
-      after = '#connect-again';
+      after = c.lead ? '#ask-title' : '#connect-again';
       render();
       // It is on the list now.
       load();
@@ -1141,14 +1277,37 @@
   function connectRefuse() {
     var c = state.connect;
     c.phase = 'refused';
-    after = '#connect-again';
+    after = c.lead ? '#ask-title' : '#connect-again';
     render();
   }
 
   function connectAgain() {
-    state.connect = { phase: 'idle', value: '', code: null, computer: null, error: null, lead: false, auto: false };
-    after = '#connect-input';
+    var led = state.connect.lead;
+    state.connect = { phase: 'idle', value: '', code: null, computer: null, error: null, lead: false, auto: false, manual: !led };
+    after = led ? '#computers-title' : '#connect-input';
     render();
+  }
+
+  /* the phones ------------------------------------------------------ */
+
+  function signOutPhone(p) {
+    var key = 'phone:' + p.id;
+    if (state.busy[key]) return;
+    state.busy[key] = true;
+    render();
+    api.signOutPhone(p.id).then(null, function (err) {
+      // Gone already: signed out from elsewhere.
+      if (err.status !== 404) throw err;
+    }).then(function () {
+      delete state.busy[key];
+      toast(t('phone_out', { name: p.name }));
+      load({ focus: '#phones-title' });
+    }, function (err) {
+      delete state.busy[key];
+      if (gone(err)) return;
+      toast(t(errorKey(err)));
+      render();
+    });
   }
 
   /* an old key ------------------------------------------------------ */
@@ -1242,6 +1401,7 @@
 
   var ICON = {
     github: '<path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/>',
+    phone: '<rect x="4.25" y="1.75" width="7.5" height="12.5" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.25 12h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     computer: '<rect x="1.75" y="2.75" width="12.5" height="8.5" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 13.75h5M8 11.25v2.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     offline: '<circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.75v3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".85" fill="currentColor"/>',
     external: '<path d="M6.5 3.25h-3a1 1 0 0 0-1 1v8.25a1 1 0 0 0 1 1h8.25a1 1 0 0 0 1-1v-3M9.25 2.5h4.25v4.25M13.25 2.75 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1252,6 +1412,7 @@
     receipt: '<path d="M3.5 1.75h9v12.5l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1V1.75Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75H8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     signout: '<path d="M6.25 2.75h-2.5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h2.5M10.25 5l3 3-3 3M13 8H6.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     org: '<path d="M2.5 13.75h11M3.75 13.75V3.25a1 1 0 0 1 1-1h4.5a1 1 0 0 1 1 1v10.5M9.25 6.25h2a1 1 0 0 1 1 1v6.5M6 5.25h1.5M6 7.75h1.5M6 10.25h1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+    person: '<circle cx="8" cy="5.25" r="2.75" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.75 13.5c.6-2.5 2.7-3.75 5.25-3.75s4.65 1.25 5.25 3.75" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     plus: '<path d="M8 3.25v9.5M3.25 8h9.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
   };
 
@@ -1262,9 +1423,7 @@
     el.setAttribute('height', size);
     el.setAttribute('viewBox', '200 200 624 624');
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<rect x="200" y="200" width="260" height="624" fill="var(--accent)"></rect>' +
-      '<rect x="538" y="200" width="286" height="260" fill="var(--fg-hi)"></rect>' +
-      '<rect x="538" y="538" width="286" height="286" fill="var(--fg-hi)"></rect>';
+    el.innerHTML = '<path fill="var(--fg-hi)" d="M200 200h260v624H200zM538 200h286v260H538zM538 538h286v286H538z"/>';
     return el;
   }
 
@@ -1290,23 +1449,24 @@
   /* the views of the page: one of them at a time ------------------ */
 
   function viewSignIn() {
-    var busy = !!state.busy.signin || state.view === 'signingin';
     var notice = state.notice;
     var invite = state.tab === 'referral';
     var connect = state.connect.lead;
+    var buying = purchase();
+    var what = buying && A.PRODUCT_NAMES[buying.product];
     var inviteBanner = ENT ? ENT.inviteCardView(false) : null;
     return h('section.signin', { 'aria-labelledby': 'signin-title' },
       inviteBanner ? h('div', { style: 'width:min(440px,100%)' }, inviteBanner) : null,
       h('div.signin__card' + (invite ? '.signin__card--invite' : ''),
         h('div.signin__mark', brandMark(36)),
-        h('h1.signin__title#signin-title', { tabindex: '-1' }, t(invite ? 'rf_signin_title' : 'signin_title')),
-        h('p.signin__lede', t(invite ? 'rf_signin_lede' : connect ? 'signin_lede_connect' : 'signin_lede')),
-        connect ? h('p.signin__code', h('code', state.connect.value)) : null,
+        h('h1.signin__title#signin-title', { tabindex: '-1' }, t(buying ? 'signin_title_buy' : invite ? 'rf_signin_title' : 'signin_title')),
+        what ? h('p.signin__what', what[lang()]) : null,
+        h('p.signin__lede', t(buying ? 'signin_lede_buy' : invite ? 'rf_signin_lede' : connect ? 'signin_lede_connect' : state.phone ? 'signin_lede_phone' : 'signin_lede')),
         notice ? h('div.notice.notice--' + notice.tone, { role: notice.tone === 'error' ? 'alert' : 'status' }, h('p', t(notice.key))) : null,
         state.view === 'signingin'
           ? h('p.signin__wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), t('signing_in'))
           : [
-            button(t('signin_button'), { primary: true, block: true, icon: 'github', busy: busy, cls: 'btn--lg', onclick: signIn }),
+            SI.buttons(),
             ENT ? ENT.ssoSignInView() : null
           ],
         h('p.signin__fine', t('signin_fine'), ' ', h('a', { href: '../privacy.html' }, t('signin_privacy')), '.')
@@ -1315,6 +1475,70 @@
         h('li', t('signin_new'))
       )
     );
+  }
+
+  // The iPhone app asks, and the account was signed in here already.
+  function viewPhoneAsk() {
+    var acct = state.summary.account || {};
+    var name = acct.display_name || acct.email || '';
+    return h('section.signin', { 'aria-labelledby': 'phone-ask-title' },
+      h('div.signin__card',
+        h('div.signin__mark', brandMark(36)),
+        h('h1.signin__title#phone-ask-title', { tabindex: '-1' }, t('phone_ask')),
+        h('p.signin__lede', t('phone_ask_as', { name: name })),
+        button(t('phone_ask_go', { name: name }), { primary: true, block: true, cls: 'btn--lg', onclick: function () { state.phoneAsked = true; toPhone(); } }),
+        h('p.signin__fine', t('phone_ask_not'))));
+  }
+
+  // Signed in, and on the way back to the phone's app.
+  function viewPhone() {
+    var url = state.phone && state.phone.url;
+    return h('section.signin',
+      h('div.signin__card.signin__card--wait',
+        h('div.signin__mark', brandMark(36)),
+        h('p.signin__wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), t('phone_back')),
+        url ? h('a.btn.btn--block', { href: url }, t('phone_open')) : null));
+  }
+
+  // The address a computer without a browser shows: which one asks, its
+  // system, where from, and one button. Anybody can send such a link: it
+  // links nothing by being opened, and what tells a stranger's computer is
+  // said before the button.
+  function viewAsk() {
+    var c = state.connect;
+    var who = c.computer || {};
+    // Whole on its line: build-01 is not two words.
+    var name = (who.name || '').replace(/-/g, '\u2011');
+    var acct = state.summary.account || {};
+    var over = c.phase === 'idle' && c.error;
+    var card;
+    if (c.phase === 'asking' || c.phase === 'connecting') {
+      var busy = c.phase === 'connecting';
+      var from = who.from;
+      card = [
+        h('div.signin__mark', svg(ICON.computer, 28)),
+        h('h1.signin__title#ask-title', { tabindex: '-1' }, t('connect_asks_title', { name: name })),
+        h('ul.asks',
+          h('li', osName(who.os)),
+          h('li' + (from && !from.here ? '.asks__away' : ''), !from ? t('connect_from_unknown') : from.here ? t('connect_from_here') : t('connect_from', { address: from.address })),
+          h('li', t('connect_as', { name: acct.display_name || acct.email || '' }))),
+        h('p.signin__lede', t('connect_asks_text')),
+        button(t('connect_go'), { primary: true, block: true, cls: 'btn--lg', id: 'connect-go', busy: busy, onclick: connectGo }),
+        button(t('connect_refuse'), { quiet: true, block: true, onclick: busy ? null : connectRefuse }),
+        h('p.signin__fine', t('connect_code', { code: showCode(c.code) }))
+      ];
+    } else if (c.phase === 'done' || c.phase === 'refused' || over) {
+      var done = c.phase === 'done';
+      card = [
+        h('div.signin__mark' + (done ? '.signin__mark--ok' : ''), svg(done ? ICON.check : ICON.computer, 28)),
+        h('h1.signin__title#ask-title', { tabindex: '-1' }, over ? t('connect_over') : done ? t('connect_done_title', { name: name }) : t('connect_refused_title')),
+        h('p.signin__lede', { role: over ? 'alert' : 'status' }, over ? t(c.error) : done ? t('connect_done_text') : t('connect_refused_text', { name: name })),
+        button(t('connect_see'), { block: true, onclick: connectAgain })
+      ];
+    } else {
+      card = h('p.signin__wait', { role: 'status' }, h('span.spinner', { 'aria-hidden': 'true' }), t('connect_looking'));
+    }
+    return h('section.signin', { 'aria-labelledby': 'ask-title' }, h('div.signin__card', card));
   }
 
   function viewDown() {
@@ -1411,18 +1635,16 @@
   function pageBody(s) {
     var tab = pageTab();
     var inviteBanner = ENT ? ENT.inviteCardView(true) : null;
-    var titleKey = tab === 'organization' ? 'nav_org' : tab === 'referral' ? 'tab_referral' : tab === 'computers' ? 'computers' : 'nav_plan';
+    var titleKey = tab === 'organization' ? 'nav_org' : tab === 'referral' ? 'tab_referral' : tab === 'computers' ? 'computers' : tab === 'account' ? 'si_nav' : 'nav_plan';
     var head = h('header.acct-page__head',
       h('h1.acct-page__title#acct-title', { tabindex: '-1' }, t(titleKey)),
-      h('p.acct-page__lede', t('page_' + tab)));
+      h('p.acct-page__lede', t(tab === 'account' ? 'si_lede' : 'page_' + tab)));
     if (tab === 'organization') return [head, inviteBanner, ENT.view()];
     if (tab === 'referral') return [head, inviteBanner, RF.view()];
+    if (tab === 'account') return [head, inviteBanner, SI.view(s)];
     if (tab === 'computers') {
-      // A code that came in the address comes first: it is what the visit
-      // is for.
-      var lead = state.connect.lead;
       return [head, inviteBanner, h('div.acct-stack',
-        lead ? connectPanel() : null, computersPanel(s), lead ? null : connectPanel(), downloadsPanel())];
+        computersPanel(s), phonesPanel(s), connectPanel(), downloadsPanel())];
     }
     // Wide, the plan with an old key to type, its credits and their
     // history side by side; narrower, the plan over the two others; on a
@@ -1480,6 +1702,7 @@
             h('span.acct-nav__rate', { 'aria-hidden': 'true' }, '30 %')) : null,
           // (No count: a computer is never one of so many.)
           navTab('computers', ICON.computer, 'computers', 'nav_computers'),
+          navTab('account', ICON.person, 'si_nav', 'si_nav_short'),
           // Invoices and the subscription live at Stripe, the merchant of
           // record: this one leaves the page, and says so.
           s.billing && s.billing.portal ? [
@@ -1609,7 +1832,9 @@
     }
     if (s.trial && s.trial.ends_at && !s.trial.available) {
       return { id: 'trial_ended', name: t('plan_ended'), pill: pill(t('st_ended'), 'muted'),
-        text: t('trial_ended', { date: date(s.trial.ends_at) }), offers: 'offers_trial' };
+        text: [t('trial_ended', { date: date(s.trial.ends_at) }),
+          s.trial.data_until > Date.now() ? t('trial_data', { date: date(s.trial.data_until) }) : null].filter(Boolean).join(' '),
+        offers: 'offers_trial' };
     }
     return { id: 'none', name: t('plan_none'), pill: pill(t('st_none'), 'muted'), text: t('none_text'),
       offers: 'offers_none', lede: 'offers_none_lede' };
@@ -1973,10 +2198,38 @@
     );
   }
 
+  /* the phones ---------------------------------------------------- */
+
+  function phonesPanel(s) {
+    // An older account server says nothing of phones.
+    if (!s.phones) return null;
+    var phones = s.phones;
+    return h('section.panel.machines', { 'aria-labelledby': 'phones-title' },
+      h('div.panel__head',
+        h('h2.panel__title#phones-title', { tabindex: '-1' }, t('phones_title') + (phones.length ? ' · ' + num(phones.length) : ''))),
+      phones.length ? h('ul.machines__list', phones.map(phoneRow)) : null,
+      h('p.panel__fine', t(phones.length ? 'phones_fine' : 'phones_empty')));
+  }
+
+  function phoneRow(p) {
+    return h('li.machine', { 'data-phone': p.id },
+      h('span.machine__icon', svg(ICON.phone, 18)),
+      h('div.machine__text',
+        h('p.machine__name', p.name),
+        h('p.machine__meta', t('seen', { when: ago(p.last_seen_at) })),
+        h('p.machine__meta', t('added', { date: date(p.created_at) }))),
+      h('div.machine__acts',
+        button(t('sign_out_computer'), {
+          small: true, label: t('sign_out_label', { name: p.name }),
+          busy: state.busy['phone:' + p.id], onclick: function () { signOutPhone(p); }
+        })));
+  }
+
   /* connect a computer -------------------------------------------- */
 
   // The sign-in of a computer without a browser (`hangar-ai account
-  // sign-in`): the code, the computer that asks, « Connect ».
+  // sign-in`): what it shows is enough (viewAsk). Its code is typed here
+  // only from a terminal that can show neither a QR code nor a link.
   function connectPanel() {
     var c = state.connect;
     var parts = t('connect_lede', {}).split('{cmd}');
@@ -1989,6 +2242,7 @@
         h('div.ask__text',
           h('h3.ask__title#ask-title', t('connect_asks_title', { name: who.name })),
           h('p.ask__meta', [osName(who.os), showCode(c.code)].filter(Boolean).join(' · ')),
+          who.from ? h('p.ask__fine', who.from.here ? t('connect_from_here') : t('connect_from', { address: who.from.address })) : null,
           h('p.ask__fine', t('connect_asks_text'))),
         h('div.ask__acts',
           button(t('connect_go'), { primary: true, id: 'connect-go', busy: busy, onclick: connectGo }),
@@ -2009,7 +2263,8 @@
         h('div.ask__acts', button(t('connect_another'), { id: 'connect-again', onclick: connectAgain })));
     } else {
       var looking = c.phase === 'looking';
-      body = h('form.connect__form', {
+      body = h('details.connect__manual', { open: c.manual || c.error || looking ? true : null, ontoggle: function (ev) { c.manual = ev.target.open; } },
+        h('summary', t('connect_manual')), h('form.connect__form', {
         novalidate: true,
         onsubmit: function (ev) {
           ev.preventDefault();
@@ -2025,9 +2280,9 @@
             oninput: function (ev) { c.value = ev.target.value; }
           }),
           button(t('connect_look'), { submit: true, primary: true, busy: looking })),
-        c.error ? h('p.connect__error#connect-error', { role: 'alert' }, t(c.error)) : null);
+        c.error ? h('p.connect__error#connect-error', { role: 'alert' }, t(c.error)) : null));
     }
-    return h('section.panel.connect' + (c.lead ? '.connect--lead' : ''), { 'aria-labelledby': 'connect-title' },
+    return h('section.panel.connect', { 'aria-labelledby': 'connect-title' },
       h('div.panel__head', h('h2.panel__title#connect-title', t('connect_title'))),
       h('p.connect__lede', parts[0], h('code', 'hangar-ai account sign-in'), parts[1] || ''),
       body
@@ -2287,7 +2542,9 @@
   function render() {
     var app = document.getElementById('app');
     if (!app) return;
-    var view = state.view === 'ready' && state.summary ? viewReady()
+    var view = state.view === 'ready' && state.summary ? (state.connect.lead ? viewAsk() : viewReady())
+      : state.view === 'phone' ? viewPhone()
+      : state.view === 'phoneask' ? viewPhoneAsk()
       : state.view === 'down' ? viewDown()
         : state.view === 'suspended' ? viewSuspended()
           : state.view === 'loading' ? (seen() ? viewLoading() : viewWait())
@@ -2349,6 +2606,27 @@
     }
   }) : null;
 
+  var SI = SI_MOD.create({
+    h: h, t: t, date: date, button: button, dialog: dialog, state: state, render: render, errorKey: errorKey, gone: gone,
+    api: function () { return api; },
+    load: load, signIn: signIn, savePending: savePendingSignIn,
+    focus: function (selector) { after = selector; },
+    // The account is gone, and its session with it.
+    deleted: function () {
+      seen(false);
+      state.summary = null;
+      state.history = null;
+      state.phone = null;
+      state.erase = false;
+      state.tab = 'plan';
+      state.view = 'signedout';
+      state.notice = { tone: 'ok', key: 'si_deleted' };
+      history.replaceState(null, '', location.pathname + location.search);
+      after = '#signin-title';
+      SI.ready().then(render);
+    }
+  });
+
   var ENT = ENT_MOD ? ENT_MOD.create({
     h: h, t: t, num: num, featureName: featureName, nbsp: nbsp, date: date, shortDate: shortDate, ago: ago, button: button, initialsOf: initialsOf,
     dialog: dialog, state: state, render: render, errorKey: errorKey, toast: toast, lang: lang,
@@ -2384,6 +2662,7 @@
         ref: params.get('ref'),
         slow: params.get('slow') === '1',
         signin: params.get('signin'),
+        ways: params.get('ways'),
         keys: params.get('keys')
       })
       : A.create();
@@ -2393,8 +2672,12 @@
 
     var code = params.get('code');
     var error = params.get('error');
-    if ((code || error) && params.get('state') !== null) {
-      return finishSignIn(code, params.get('state'), error);
+    var added = params.get('added');
+    // Asked at once, beside the account: the card needs them if nobody is
+    // signed in, the account's page if somebody is.
+    SI.ready();
+    if ((code || error || added) && params.get('state') !== null) {
+      return finishSignIn(code, params.get('state'), error, added);
     }
     if (params.get('checkout') === 'done') {
       // (A purchase from here lands on this account.)
