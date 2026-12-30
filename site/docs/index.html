@@ -113,6 +113,7 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li><a href="./guides/tabs/"><span data-l="en">Tabs</span><span data-l="fr">Onglets</span></a></li>
 <li><a href="./guides/native-tabs/"><span data-l="en">Native tabs</span><span data-l="fr">Onglets natifs</span></a></li>
 <li><a href="./guides/agents/"><span data-l="en">Skills, hooks, servers</span><span data-l="fr">Skills, hooks, serveurs</span></a></li>
+<li><a href="./guides/mcp-servers/"><span data-l="en">MCP servers</span><span data-l="fr">Serveurs MCP</span></a></li>
 <li><a href="./guides/permissions/">Permissions</a></li>
 <li><a href="./guides/publish/"><span data-l="en">Publish</span><span data-l="fr">Publier</span></a></li>
 </ul>
@@ -151,11 +152,11 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
           <h1><span data-l="en">Build a kit for Hangar</span><span data-l="fr">Écrire un kit pour Hangar</span></h1>
           <div class="d-mode js-only" role="group" aria-label="Show this page" data-fr="Afficher cette page"><button type="button" data-mode="read" aria-pressed="true"><span data-l="en">Read</span><span data-l="fr">Lecture</span></button><button type="button" data-mode="llm" aria-pressed="false" aria-controls="docs-llm">LLM</button></div>
         </div>
-        <p class="d-lede"><span data-l="en">A kit adds to Hangar what your project needs. It is a folder with a manifest and your code.</span><span data-l="fr">Un kit ajoute à Hangar ce dont ton projet a besoin. C’est un dossier avec un manifeste et ton code.</span></p>
+        <p class="d-lede"><span data-l="en">Kits are like the extensions of VS Code, for HangarAI. Each one adds what a project needs.</span><span data-l="fr">Les kits sont comme les extensions de VS Code, pour HangarAI. Chacun ajoute ce dont un projet a besoin.</span></p>
         <div class="d-meta"><p class="d-md"><button type="button" class="d-md__copy js-only" data-copy-page><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy page as Markdown</span><span data-l="fr">Copier la page en Markdown</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><a href="./index.md" data-l="en">Open as Markdown</a><a href="./fr/index.md" data-l="fr">Ouvrir en Markdown</a></p></div>
       </header>
       <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
-        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 950 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 100 tokens.</span></p>
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,300 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 500 tokens.</span></p>
         <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
         <div class="d-llm__ask">
           <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
@@ -165,10 +166,12 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
         <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="./index.md">https://hangarai.dev/docs/index.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
       </section>
       <div class="d-body">
-<figure class="d-shot"><a href="../docs/img/home.webp?v=652036f2f6"><picture><source type="image/avif" srcset="../docs/img/home.avif?v=fe3ad267e2"><img src="../docs/img/home.webp?v=652036f2f6" width="1440" height="900" alt="Hangar with a kit at work: its panel lists the tasks in progress beside the terminals of three agents" aria-label="Hangar with a kit at work: its panel lists the tasks in progress beside the terminals of three agents" data-fr="Hangar avec un kit au travail : son panneau liste les tâches en cours à côté des terminaux de trois agents" decoding="async" fetchpriority="high"></picture></a><figcaption><span data-l="en">The Standup kit in the inspector, on the right. Its code is one file.</span><span data-l="fr">Le kit Standup dans l’inspecteur, à droite. Son code tient dans un fichier.</span></figcaption></figure>
+<figure class="d-shot"><a href="../docs/img/home.webp?v=a3d0e6d820"><picture><source type="image/avif" srcset="../docs/img/home.avif?v=52e49a860a"><img src="../docs/img/home.webp?v=a3d0e6d820" width="1440" height="900" alt="Hangar with a kit at work: its panel lists the tasks in progress beside the terminals of three agents" aria-label="Hangar with a kit at work: its panel lists the tasks in progress beside the terminals of three agents" data-fr="Hangar avec un kit au travail : son panneau liste les tâches en cours à côté des terminaux de trois agents" decoding="async" fetchpriority="high"></picture></a><figcaption><span data-l="en">The Standup kit in the inspector, on the right. Its code is one file.</span><span data-l="fr">Le kit Standup dans l’inspecteur, à droite. Son code tient dans un fichier.</span></figcaption></figure>
+<p data-l="en">Say your agents drown in the output of your tests. Turn on <a href="./recipes/project-tests/">Project tests</a>: they get one tool that runs them and gives back only what failed, and you see the state in the status bar. That is a kit: a folder with a manifest and some code. You install one from the Library, or write your own.</p>
+<p data-l="fr">Disons que tes agents se noient dans la sortie de tes tests. Active <a href="./recipes/project-tests/">Project tests</a> : ils reçoivent un outil qui les lance et ne rend que ce qui a échoué, et tu vois l’état dans la barre d’état. C’est ça, un kit : un dossier avec un manifeste et un peu de code. Tu en installes un depuis la bibliothèque, ou tu écris le tien.</p>
 <h2 id="start-here"><a class="d-h" href="#start-here"><span data-l="en">Start here</span><span data-l="fr">Commence ici</span></a></h2>
-<p data-l="en">New to this? The <a href="./quickstart/">quickstart</a> goes from an empty folder to a command, a view and an MCP tool in five minutes. You need Node.js 18 or later and the <a href="./quickstart/#before-you-start">V4 preview</a>.</p>
-<p data-l="fr">Tu débutes ? Le <a href="./quickstart/">démarrage rapide</a> part d’un dossier vide et arrive à une commande, une vue et un outil MCP en cinq minutes. Il te faut Node.js 18 ou plus récent et l’<a href="./quickstart/#before-you-start">aperçu V4</a>.</p>
+<p data-l="en">New to this? The <a href="./quickstart/">quickstart</a> goes from an empty folder to a command, a view and an MCP tool in five minutes. You need Node.js 18 or later and <a href="./quickstart/#before-you-start">Hangar V4</a>.</p>
+<p data-l="fr">Tu débutes ? Le <a href="./quickstart/">démarrage rapide</a> part d’un dossier vide et arrive à une commande, une vue et un outil MCP en cinq minutes. Il te faut Node.js 18 ou plus récent et <a href="./quickstart/#before-you-start">Hangar V4</a>.</p>
 <h2 id="choose-what-to-write"><a class="d-h" href="#choose-what-to-write"><span data-l="en">Choose what to write</span><span data-l="fr">Choisis quoi écrire</span></a></h2>
 <p data-l="en">A kit can hold one of these, or all of them.</p>
 <p data-l="fr">Un kit peut contenir l’un des trois, ou les trois.</p>
@@ -203,6 +206,25 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li><a href="./guides/panes-board-memory/">Panneaux, tableau et mémoire</a> : ouvre des terminaux, envoie-leur du texte, crée des tâches, garde des faits.</li>
 <li><a href="./guides/events/">Événements</a> : sache quand une tâche bouge, quand un agent finit ou quand un autre kit parle.</li>
 </ul>
+<h2 id="where-a-kit-runs"><a class="d-h" href="#where-a-kit-runs"><span data-l="en">Where a kit runs</span><span data-l="fr">Où tourne un kit</span></a></h2>
+<p data-l="en">A kit runs on the computer that has the project. You enable it project by project, in <b>Settings › Kits</b>, and its next agents get it. The classic window can also enable one for all your projects.</p>
+<p data-l="fr">Un kit tourne sur l’ordinateur qui a le projet. Tu l’actives projet par projet, dans <b>Réglages › Kits</b>, et ses prochains agents l’ont. La fenêtre classique peut aussi en activer un pour tous tes projets.</p>
+<div class="d-table" data-l="en" data-cols="2"><table>
+<thead><tr><th>The project is on</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td>This computer</td><td>Everything a kit brings works. An extension asks for your trust in each project.</td></tr>
+<tr><td>Another of your computers</td><td>Its own kits are used. With Hangar V4 up to date on both, <b>Settings › Kits</b> shows them by the name of that computer: you install, enable and disable them from here, after reading what its copy runs. An extension is trusted on that computer, and tabs open there.</td></tr>
+<tr><td>A server</td><td>Kits do not run there. Its agents start without them, and the page says so.</td></tr>
+</tbody></table></div>
+<div class="d-table" data-l="fr" data-cols="2"><table>
+<thead><tr><th>Le projet est sur</th><th>Ce qui se passe</th></tr></thead>
+<tbody>
+<tr><td>Cet ordinateur</td><td>Tout ce qu’un kit apporte marche. Une extension demande ta confiance dans chaque projet.</td></tr>
+<tr><td>Un autre de tes ordinateurs</td><td>Ce sont ses propres kits qui servent. Avec Hangar V4 à jour des deux côtés, <b>Réglages › Kits</b> les montre au nom de cet ordinateur : tu les installes, les actives et les désactives d’ici, après avoir lu ce que sa copie lance. La confiance dans une extension se donne sur cet ordinateur, et les onglets s’ouvrent là-bas.</td></tr>
+<tr><td>Un serveur</td><td>Les kits n’y tournent pas. Ses agents démarrent sans eux, et la page le dit.</td></tr>
+</tbody></table></div>
+<p data-l="en">A kit linked from a folder stays on the computer that has the folder. To use it on another one, copy the folder there and add it there.</p>
+<p data-l="fr">Un kit lié à un dossier reste sur l’ordinateur qui a ce dossier. Pour t’en servir sur un autre, copie le dossier là-bas et ajoute-le là-bas.</p>
 <h2 id="look-it-up"><a class="d-h" href="#look-it-up"><span data-l="en">Look it up</span><span data-l="fr">Cherche un détail</span></a></h2>
 <div class="d-table" data-l="en" data-cols="2"><table>
 <thead><tr><th>For</th><th>Pages</th></tr></thead>

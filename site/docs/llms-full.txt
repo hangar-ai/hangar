@@ -2,7 +2,7 @@
 
 > HangarAI is a desktop app that runs coding agents side by side in terminals, with a shared board, memory and MCP tools. A kit adds to it. This one file is enough to write one: you need no other page. An extension needs nothing to install either.
 
-Extensions need the V4 preview of Hangar 3.4.11 or later. Read parts 1 to 3 whole, then look up what you use in part 4. In this file:
+Extensions need Hangar V4, 3.4.11 or later. Read parts 1 to 3 whole, then look up what you use in part 4. In this file:
 
 1. Rules: follow them all. Most kits that fail break one of them.
 2. Types: the whole API of `hangar`, the object `activate` receives.
@@ -3432,7 +3432,7 @@ The person has to trust it again when any of these changes:
 
 A kit linked from a folder is read live. Trust covers the edits to come, which is what you want for your own kit, and what to think about before you trust the folder of someone else.
 
-Extensions run in the projects of this computer only, not in those of a server.
+An extension runs on the computer that has the project, and is trusted on that computer. For a project of another of your computers, **Settings › Kits** says whether it is trusted there. A server runs no kit.
 
 ### When it runs
 
@@ -3562,6 +3562,40 @@ for line in sys.stdin:
 
 The protocol reference has every method and event. The Todo finder recipe is a complete kit in Python, with a view and a tool.
 
+## Give your agents an MCP server
+
+An MCP server gives agents more tools: your issues, a database, a browser. Add it once in Hangar’s settings, and every agent Hangar starts has it, whichever agent it is.
+
+### Add one
+
+Open **Settings › MCP servers**.
+
+1. Press **Add a server** and paste what the server’s page gives. An address, a command, a `claude mcp add` line or its JSON all work.
+2. Read what will run, and type the keys it asks for. Choose every project, or only this one.
+3. Press **Add and try it**. Hangar starts it once and says « Works · 12 tools », or why it does not work and what to do.
+
+Nothing is started before you press the button.
+
+### When it wants a sign-in
+
+Linear, Notion or Sentry want you to sign in. Press **Sign in** on the server’s row: your browser opens, and every agent then uses that one sign-in. It needs [Node.js](https://nodejs.org) on your computer.
+
+### Who has it, and when
+
+| Agent | Has the server |
+| --- | --- |
+| Hangar Harness | From its next message |
+| Claude Code, Codex, OpenCode | When it restarts. One button on the page restarts those that miss it |
+| Antigravity CLI | Never: it only reads its own settings. Hangar Harness on the same account has it |
+
+When an agent cannot take a server, its row says so. An address of the old kind (SSE) works with Claude Code alone.
+
+### The ones Claude Code has already
+
+They are listed below yours. **Give it to every agent** adds one to Hangar’s list.
+
+> **Note.** Your keys stay on your computer, in a file only you can read. Hangar does not change the settings of your agents.
+
 # 6. Tabs, plugins, sharing
 
 Only for a kit that shows an HTML page, brings skills, hooks or MCP servers, or is given to others.
@@ -3570,7 +3604,7 @@ Only for a kit that shows an HTML page, brings skills, hooks or MCP servers, or 
 
 A tab is a page of your kit, beside the terminals. It is isolated from the computer, and reaches Hangar through a few methods, each with its permission.
 
-> **Note.** A tab is an HTML page. It opens in Hangar v3, the default app. The V4 preview does not show HTML tabs. From Hangar 3.4.14, its **Kits** menu says so beside them. To draw in V4, write a view or a native tab.
+> **Note.** A tab is an HTML page. It opens in the classic window, Hangar v3. Hangar V4 does not show HTML tabs. From Hangar 3.4.14, its **Kits** menu says so beside them. To draw in V4, write a view or a native tab.
 
 ### A first tab
 
@@ -4674,7 +4708,7 @@ Only for a tab written in Rust, which Hangar draws with the widgets of part 4.
 
 A native tab is Rust compiled to WebAssembly. It describes its page, and Hangar draws it with its own widgets, in the person’s theme. No browser runs for it.
 
-Choose it for a tab that opens at once and looks like Hangar without any CSS. Permissions, params, methods and limits are those of an HTML tab. It opens in v3 and in the V4 preview.
+Choose it for a tab that opens at once and looks like Hangar without any CSS. Permissions, params, methods and limits are those of an HTML tab. It opens in Hangar V4 and in the classic window, v3.
 
 ### A first native tab
 
@@ -4828,7 +4862,7 @@ cp target/wasm32-unknown-unknown/release/team_native_tab.wasm ../team.wasm
 Then open **Settings › Kits**, add the folder and enable the kit. How the tab opens depends on the version:
 
 - In v3, the person opens it from the **Kits** menu of the project or with **Open the kit tab Team** in the palette. After each build, reload the tab from its bar.
-- In the V4 preview, from Hangar 3.4.14, the person opens it from the **Kits** button of the title bar, from the kit’s card in **Settings › Kits**, or with **Open the kit tab Team** in the palette. In an earlier version, ask your agent for “the Team tab”. After each build, close the tab and open it again.
+- In Hangar V4, from Hangar 3.4.14, the person opens it from the **Kits** button of the title bar, from the kit’s card in **Settings › Kits**, or with **Open the kit tab Team** in the palette. In an earlier version, ask your agent for “the Team tab”. After each build, close the tab and open it again.
 - In both, an agent opens it with `kit_tab_open`, or a hook does. In V4, an extension can too, from Hangar 3.4.14.
 
 > **Warning.** Build for `wasm32-unknown-unknown`, without `wasm-bindgen`. Hangar refuses a module made for WASI or for a browser.

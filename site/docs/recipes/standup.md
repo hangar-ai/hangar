@@ -2,7 +2,7 @@
 
 What is on hold, in progress, to review and done since yesterday. You see it in the inspector, and your agents can ask for it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![The Standup panel: one task on hold with its reason, tasks in progress with who holds them, and what was done since yesterday](https://hangarai.dev/docs/img/recipes/standup.webp)
 

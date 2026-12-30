@@ -2,7 +2,7 @@
 
 Tu décris un arbre de widgets. Hangar le dessine avec les siens, dans le thème de la personne.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Dessine un panneau
 

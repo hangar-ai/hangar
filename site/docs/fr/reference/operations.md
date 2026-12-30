@@ -2,7 +2,7 @@
 
 Une opération est ce que fait l’outil d’un agent, lancé par ton kit. `hangar.control(operation, args)` en lance une et donne sa réponse.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ```js
 await hangar.commands.register('restart', 'Dev · Restart the server', () =>

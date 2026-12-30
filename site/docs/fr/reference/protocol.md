@@ -2,7 +2,7 @@
 
 Un objet JSON par ligne, en UTF-8, sur l’entrée et la sortie standard. L’API Node.js est bâtie dessus, et `hangar.request` y donne accès.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 Le guide : [Une extension dans un autre langage](https://hangarai.dev/docs/fr/guides/any-language.md).
 

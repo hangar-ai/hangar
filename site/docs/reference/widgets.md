@@ -2,7 +2,7 @@
 
 What a [view](https://hangarai.dev/docs/guides/views.md) is made of. You give a tree of plain objects, and Hangar draws it with its own controls, in the person’s theme.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 Each picture below is the example under it, drawn by Hangar.
 

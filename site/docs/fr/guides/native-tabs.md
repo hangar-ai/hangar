@@ -2,7 +2,7 @@
 
 Un onglet natif est du Rust compilé en WebAssembly. Il décrit sa page, et Hangar la dessine avec ses propres widgets, dans le thème de la personne. Aucun navigateur ne tourne pour lui.
 
-Choisis-le pour un onglet qui s’ouvre tout de suite et ressemble à Hangar sans aucun CSS. Les permissions, les paramètres, les méthodes et les limites sont ceux d’un [onglet HTML](https://hangarai.dev/docs/fr/guides/tabs.md). Il s’ouvre dans v3 et dans l’aperçu V4.
+Choisis-le pour un onglet qui s’ouvre tout de suite et ressemble à Hangar sans aucun CSS. Les permissions, les paramètres, les méthodes et les limites sont ceux d’un [onglet HTML](https://hangarai.dev/docs/fr/guides/tabs.md). Il s’ouvre dans Hangar V4 et dans la fenêtre classique, v3.
 
 ## Un premier onglet natif
 
@@ -156,7 +156,7 @@ cp target/wasm32-unknown-unknown/release/team_native_tab.wasm ../team.wasm
 Ouvre ensuite **Réglages › Kits**, ajoute le dossier et active le kit. La façon d’ouvrir l’onglet dépend de la version :
 
 - Dans v3, la personne l’ouvre depuis le menu **Kits** du projet ou avec **Ouvrir l’onglet de kit Team** dans la palette. Après chaque compilation, recharge l’onglet depuis sa barre.
-- Dans l’aperçu V4, depuis Hangar 3.4.14, la personne l’ouvre depuis le bouton **Kits** de la barre de titre, depuis la carte du kit dans **Réglages › Kits**, ou avec **Ouvrir l’onglet de kit Team** dans la palette. Dans une version plus ancienne, demande « l’onglet Team » à ton agent. Après chaque compilation, ferme l’onglet et rouvre-le.
+- Dans Hangar V4, depuis Hangar 3.4.14, la personne l’ouvre depuis le bouton **Kits** de la barre de titre, depuis la carte du kit dans **Réglages › Kits**, ou avec **Ouvrir l’onglet de kit Team** dans la palette. Dans une version plus ancienne, demande « l’onglet Team » à ton agent. Après chaque compilation, ferme l’onglet et rouvre-le.
 - Dans les deux, un agent l’ouvre avec `kit_tab_open`, ou un [hook](https://hangarai.dev/docs/fr/guides/agents.md#open-a-tab-from-a-hook) le fait. Dans V4, une [extension](https://hangarai.dev/docs/fr/reference/operations.md) le peut aussi, depuis Hangar 3.4.14.
 
 > **Attention.** Compile pour `wasm32-unknown-unknown`, sans `wasm-bindgen`. Hangar refuse un module fait pour WASI ou pour un navigateur.

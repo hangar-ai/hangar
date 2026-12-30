@@ -92,7 +92,7 @@
         + `<div class="f-budget f-r"><p><span>${t('Credits spent today', 'Crédits dépensés aujourd’hui')}</span><span>${t('38 out of 100', '38 sur 100')}</span></p>${gauge(38, 'f-is-go')}</div>`, 'f-tests'),
     },
     'other-models': {
-      a: () => head('Hangar Harness', t('V4 preview', 'Aperçu V4'), '') + main(rows(
+      a: () => head('Hangar Harness', 'Hangar V4', '') + main(rows(
         ...[['OpenAI', t('With your key', 'Avec ta clé')], ['Google Gemini', t('With your key', 'Avec ta clé')], ['OpenRouter', t('With your key', 'Avec ta clé')], ['Groq', t('With your key', 'Avec ta clé')]].map(([x, end]) => row({ x: `<span class="f-hi">${x}</span>`, end })),
         row({ b: 'Ollama', x: t('Nothing leaves your computer', 'Rien ne sort de ton ordinateur'), end: t('On this computer', 'Sur cet ordinateur'), ok: 'f-ok', cls: 'f-tall' })), 'f-tight') + bar(),
     },

@@ -2,7 +2,7 @@
 
 Hangar says what just changed. Listen, then read what you need.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Listen
 

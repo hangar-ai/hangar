@@ -44,6 +44,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VM_DIR = os.path.join(HERE, "vm")
 
 
+def own_settings(environ, home=None):
+    """This computer's own settings, for the calls that name no machine: the `HANGAR_RBUILD_…=value` lines of
+    ~/.local/state/hangar-rbuild/env. A computer that builds in a container of its own says it there once, and a call
+    that forgets it rents nothing. A call that names its machine, its state or its label takes none of them."""
+    if any(environ.get("HANGAR_RBUILD_" + name) for name in ("VASTAI", "STATE", "LABEL")):
+        return {}
+    home = home or os.path.expanduser("~")
+    try:
+        with open(os.path.join(home, ".local", "state", "hangar-rbuild", "env"), encoding="utf-8") as f:
+            lines = [line.strip().partition("=") for line in f]
+    except OSError:
+        return {}
+    return {name: value.replace("$HOME", home) for name, equals, value in lines
+            if equals and name.startswith("HANGAR_RBUILD_") and not environ.get(name)}
+
+
+if __name__ == "__main__":
+    os.environ.update(own_settings(os.environ))
+
+
 def _pool_size():
     """How many build machines work side by side (HANGAR_RBUILD_POOL, else ~/.config/hangar-rbuild/pool, else 1):
     each worktree always goes to the same one (its lanes' caches stay there), chosen from its path."""
@@ -160,6 +180,9 @@ CHECK_STEPS = [
      "unset": ["ICED_TEST_BACKEND"], "only": "hangar-core"},
     {"name": "clippy webview engine", "argv": ["cargo", "clippy", "-p", "hangar-webview", "--all-targets", "--features", "engine",
                                                "--locked", "--", "-D", "warnings"], "only": "hangar-webview"},
+    # As people get it: what only a test build has (the interface library's `test-support`) is not there. On 30 December
+    # 2026 the app did not compile any more, for any system, and every check was green.
+    {"name": "without tests", "argv": ["cargo", "check", "--workspace", "--locked"]},
     {"name": "test", "argv": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"]},
 ]
 # With a pool of machines, a check runs in two parts at the same time, on two of them (check_in_parts): the workspace's
@@ -885,7 +908,11 @@ def seed_size():
 
 def seed_stale(key, rustc):
     """Worth a pull: no mirror, another rustc (the mirror would be useless), or other dependencies and a mirror over
-    12 hours old. Branches with different Cargo.lock files would otherwise make it follow each check back and forth."""
+    12 hours old. Branches with different Cargo.lock files would otherwise make it follow each check back and forth.
+    HANGAR_RBUILD_MIRROR=0 keeps none: a build machine that stays, a container of this computer, starts from its own seed,
+    and the mirror would only be 30 GB of it a second time."""
+    if os.environ.get("HANGAR_RBUILD_MIRROR") == "0":
+        return False
     info = seed_info()
     if not info:
         return True
@@ -936,6 +963,8 @@ class SeedPush(threading.Thread):
 def seed_pull(m, lane):
     """The mirror follows the box: the dependency artifacts of a lane that ran the whole check, and the registry.
     Once pulled, the box's /root/hb/seed-out becomes its seed (in place of the older one): one copy on its disk."""
+    if os.environ.get("HANGAR_RBUILD_MIRROR") == "0":
+        return say("no seed mirror on this computer (HANGAR_RBUILD_MIRROR=0): nothing pulled")
     with Flock("seed.lock", "another seed pull"):
         t0 = time.time()
         r = ssh(m, f"python3 /root/hb/bin/remote.py seed-out {int(lane)} {MIN_FREE_GB:g} {MIN_FREE_PCT:g}", timeout=1800)

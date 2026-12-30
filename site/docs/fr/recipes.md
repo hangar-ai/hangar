@@ -2,7 +2,7 @@
 
 Huit kits complets. Installe-les tels quels, ou pars du plus proche pour écrire le tien.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 | Kit | Ce qu’il fait | Ce qu’il montre |
 | --- | --- | --- |

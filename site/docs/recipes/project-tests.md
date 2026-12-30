@@ -2,7 +2,7 @@
 
 Your agents get one tool, `run_tests`. They read the end of what failed, not thousands of lines, and you see the state in the status bar.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![An agent calls run_tests, reads the test that failed and says what to fix. The status bar shows Tests failed](https://hangarai.dev/docs/img/recipes/project-tests.webp)
 

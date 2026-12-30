@@ -2,13 +2,13 @@
 
 You will write Focus, a kit that holds one line: what matters today. You type it, your agents can read it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Before you start
 
 - **Node.js 18 or later**, on your `PATH`. Hangar starts your code with it.
-- **The V4 preview.** Extensions run in Hangar V4. In Hangar, open **Settings › Experimental** and choose **Restart in Hangar V4 Preview**. Your projects, tasks and settings are the same there, and you come back from the same place.
-- **A project on this computer**, open in Hangar. Extensions do not run in the projects of a server.
+- **Hangar V4**, the version we recommend and the one a new install opens. If you are in the classic window, open **Settings › Hangar version** and choose **Restart in Hangar V4**. Your projects, tasks and settings are the same there, and the classic window stays one click away.
+- **A project on this computer**, open in Hangar. An extension runs on the computer that has the project, and not on a server.
 
 ## 1. A command
 

@@ -2,7 +2,7 @@
 
 A command is a line of the palette. It can have a shortcut, take arguments, give an answer, and take the place of one of Hangar’s.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Add a command
 

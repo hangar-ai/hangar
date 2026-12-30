@@ -2,7 +2,7 @@
 
 25 minutes dans la barre d’état, puis une carte qui dit que c’est l’heure de la pause.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![La barre d’état avec le minuteur en marche](https://hangarai.dev/docs/img/recipes/focus-timer-bar.webp)
 

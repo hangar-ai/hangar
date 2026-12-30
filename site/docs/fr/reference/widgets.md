@@ -2,7 +2,7 @@
 
 De quoi est faite une [vue](https://hangarai.dev/docs/fr/guides/views.md). Tu donnes un arbre d’objets simples, et Hangar le dessine avec ses propres contrôles, dans le thème de la personne.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 Chaque image ci-dessous est l’exemple qui la suit, dessiné par Hangar.
 

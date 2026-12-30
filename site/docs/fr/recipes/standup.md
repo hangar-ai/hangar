@@ -2,7 +2,7 @@
 
 Ce qui est en attente, en cours, à relire et fini depuis hier. Tu le vois dans l’inspecteur, et tes agents peuvent le demander.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![Le panneau Standup : une tâche en attente avec sa raison, les tâches en cours avec qui les tient, et ce qui est fini depuis hier](https://hangarai.dev/docs/img/recipes/standup.webp)
 

@@ -2,7 +2,7 @@
 
 An extension is a program that runs on the person’s computer with all of their rights. Nothing holds it back. Say so, and deserve it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## What it can do
 
@@ -24,7 +24,7 @@ The person has to trust it again when any of these changes:
 
 A kit [linked from a folder](https://hangarai.dev/docs/guides/publish.md#from-a-folder) is read live. Trust covers the edits to come, which is what you want for your own kit, and what to think about before you trust the folder of someone else.
 
-Extensions run in the projects of this computer only, not in those of a server.
+An extension runs on the computer that has the project, and is trusted on that computer. For a project of another of your computers, **Settings › Kits** says whether it is trusted there. A server runs no kit.
 
 ## When it runs
 

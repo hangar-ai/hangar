@@ -2,7 +2,7 @@
 
 Donne une adresse à ton agent de code et dis ce que tu veux. Un seul fichier contient tout ce qu’il lui faut.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Demande un kit
 

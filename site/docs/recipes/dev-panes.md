@@ -2,7 +2,7 @@
 
 One shortcut opens a terminal for each script you always start by hand, and runs it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![Three shell panes opened by the kit beside an agent, each running one script of the project](https://hangarai.dev/docs/img/recipes/dev-panes.webp)
 

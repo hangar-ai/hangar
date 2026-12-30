@@ -2,7 +2,7 @@
 
 25 minutes in the status bar, then a card that says it is time for a break.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![The status bar with the timer at work](https://hangarai.dev/docs/img/recipes/focus-timer-bar.webp)
 

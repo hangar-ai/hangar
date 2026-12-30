@@ -2,7 +2,7 @@
 
 Your agents can no longer close the pane of another one at work, nor delete a task. You still can.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![An agent is refused when it tries to close a pane whose agent is at work, reads why, and leaves it open](https://hangarai.dev/docs/img/recipes/careful-agents.webp)
 

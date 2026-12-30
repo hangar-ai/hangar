@@ -2,7 +2,7 @@
 
 What Hangar itself brings, by its ID. Your kit can run it, replace it, wrap it or hide it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 An ID stays the same in every language. A title follows the person’s. Ask Hangar itself for what this very version has: `commands.list()`, `window.listNativeViews()` and `mcp.listTools()`.
 

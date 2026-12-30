@@ -31,6 +31,9 @@ Codex has nothing to register: each Codex pane gets the server at every launch, 
 workspace's choice of servers and its kits' servers. Hangar never writes
 `~/.codex/config.toml`.
 
+The servers *you* add for your agents (GitHub, Linear, a database) are
+[at the end of this page](#add-a-server-for-your-agents).
+
 | Tools | What agents do with them |
 |---|---|
 | `board_list_tasks`, `board_get_task`, `board_next_task`, `board_claim_task`, `board_create_task`, `board_update_task`, `board_comment_task`, `board_delete_task`, `board_report_progress` | Read the board, take the highest-priority free task whose dependencies are done, claim it (this fails if another agent holds it), split work into new tasks, move tasks between columns, and leave notes for each other. An agent says how far along its task in doing is with `board_report_progress`: a percentage and a short note, which you see on the board. To spare the agents' tokens, `board_list_tasks` gives a summary of each task, the most recently updated first and 50 at most (`limit`): its column, assignee, labels, dependencies, files, progress, how many comments and the start of the last one; tasks in done only when asked (`include_done`, or `column: "done"`), and those finished long ago that were moved off the board with `column: "archived"`. `board_get_task {id}` gives one task whole, its description and every comment. The writes answer with a short receipt (the task's id, title, column, assignee, labels, dependencies, progress and comment count) rather than the whole task. The board in HangarAI shows everything, as before. |
@@ -111,3 +114,36 @@ What leaves the computer: for an image, the prompt (and, for an edit, the image)
 HangarAI's server and to fal.ai (United States), which keep neither. A share link's files go
 to HangarAI's server and to Cloudflare R2 in the EU, and are deleted when the link ends;
 its visitors are not tracked.
+
+## Add a server for your agents
+
+In V4, **Settings › MCP servers** keeps a list of your own. A server added there once is given
+to every agent Hangar starts, on every account: Claude Code, Codex, OpenCode and Hangar Harness.
+
+![Settings, MCP servers: two servers that work and one that wants a sign-in](../../site/docs/img/guides/mcp-servers.webp)
+
+1. Press **Add a server** and paste what the server's page gives: an address, a command, a
+   `claude mcp add` or `codex mcp add` line, or its JSON, one server or several.
+2. Read what will run, give the keys it asks for, and choose every project or this one.
+3. **Add and try it** starts it once. It says « Works · 12 tools », or why it does not and what to
+   do. Nothing is started before that click, nor when you open the page again.
+
+**A server that wants a sign-in** (Linear, Notion, Sentry) offers **Sign in**: your browser opens,
+and Hangar then runs `npx -y mcp-remote <address>` in place of the address, so that every agent
+uses that one sign-in. It needs Node.js.
+
+**When agents have it.** Hangar Harness from its next message; the others when they restart. The
+page counts those that started before the change, and one button restarts them: now for the ones
+at rest, after their turn for the ones at work.
+
+**The servers Claude Code has already**, yours and the project's `.mcp.json`, are listed under.
+**Give it to every agent** copies one into Hangar's list. Of two servers with the same name, the
+agent gets the one of Hangar's list, once.
+
+**What an agent cannot take is said on the server's row.** An address of the old kind (SSE) works
+with Claude Code alone. The Antigravity CLI takes no server at its launch: add yours in its own
+settings, or use Hangar Harness on the same account.
+
+The list and its keys are in one file of Hangar's data folder that only you can read
+(`mcp-servers.json`). Keys are never put on a command line, and your agents' own configuration
+files are not changed. A project on another computer uses that computer's list.

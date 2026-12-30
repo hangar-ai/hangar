@@ -2,7 +2,7 @@
 
 Un seul raccourci ouvre un terminal pour chaque script que tu lances toujours à la main, et le lance.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![Trois panneaux de shell ouverts par le kit à côté d’un agent, chacun avec un script du projet](https://hangarai.dev/docs/img/recipes/dev-panes.webp)
 

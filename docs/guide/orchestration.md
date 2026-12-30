@@ -107,6 +107,11 @@ workers to carry it out. You follow everything from one window.
      It runs only your workspace's check command and the narrower ones declared beside it
      (one package, one test): the orchestrator declares them with `workspace_set_check`,
      and a worker gives names, never a command.
+   - **A worker is there from your click.** Its row comes at once, « Preparing its folder… »,
+     then the command that sets its folder up and since when. That command has no time
+     limit either. If the start fails, the row goes and HangarAI says why.
+   - **Messages arrive whole.** What an agent writes to another one reaches it in full,
+     whatever its length; only the record kept beside the board is shortened.
    - **How many workers help.** When today's checks took so much longer side by side that
      one more worker gets nothing checked sooner, or when a new worktree's first check
      takes much longer than the next ones, the orchestrator reads it in its briefing.
@@ -145,6 +150,16 @@ workers to carry it out. You follow everything from one window.
    - **The merge train.** Deliveries that touch the same files land in the order they
      came. When two of them only add lines at the same place, both additions are kept; any
      other conflict goes back to its worker.
+   - **A check takes the time it takes.** There is no time limit: a big project can build
+     for hours. What is stopped is a check that is stuck: for 30 minutes it wrote nothing,
+     and neither it nor anything it started used a processor. Its worker and you are told
+     so in those words. The delivery's row, on the worker's card and in the team's panel,
+     says how long it has been going, beside the time the last one took. A click opens its
+     last lines, live, with **Stop the check**. A stopped check blames nobody: a merge or a
+     landing under way always ends first, what had landed stays, and the delivery waits for
+     **Check again**. The orchestrator does the same with `delivery_check {task, do}`
+     (`read`, `stop` or `again`); a worker can only read its own. For a workspace on
+     another computer the row says the time, and the rest is done from that computer.
    - **A flaky check** is run once more when it fails: if it then passes, the delivery
      lands and its card says the check was retried. A test the change itself touched is
      never given a second run.
@@ -195,8 +210,11 @@ workers to carry it out. You follow everything from one window.
    ones. The delivery's card follows it (queued, looking for a machine, starting, running),
    and the task keeps its receipt. When HangarAI Cloud cannot take a check, it runs on this
    computer and the task's card says why, once; when the credits run out, **When the
-   credits run out** chooses between checking here and waiting for credits, up to the
-   check's time limit.
+   credits run out** chooses between checking here and waiting for credits, 30 minutes
+   at most. A check there can be read, stopped and run again like one here. Its machine
+   is held for 4 hours, or four times what the last check took if that is more, because
+   its credits are; and only 30 minutes of silence tell that it is stuck, as HangarAI does
+   not see that machine's processors.
 4. **Wake on events.** The orchestrator does not poll. When it is between turns, HangarAI
    sends it one batched message: a worker commented, is waiting, idle or exited; a delivery
    landed or failed. Only what is urgent comes within seconds: deliveries, a worker
@@ -349,7 +367,8 @@ the button puts a new one in the same HQ.
 - **Ask it where your projects stand:** agents, boards, what waits for you, deliveries ready
   to land, each plan's status.
 - **Ask it to pass an instruction on.** It is queued for that project's orchestrator, and a
-  sleeping workspace wakes up.
+  sleeping workspace wakes up. It counts there as if you had typed it yourself, approvals
+  included, with your own words quoted under it: nobody asks you to say it a second time.
 - **Ask it for a project on another machine:** « make a workspace on PC-Salon », « clone
   acme/shop on my VPS ». It knows [your computers](computers.md) and your servers, which are
   connected and which agents each has, and works with their projects as with the ones here.

@@ -2,7 +2,7 @@
 
 Ce que Hangar apporte lui-même, par son identifiant. Ton kit peut le lancer, le remplacer, l’envelopper ou le cacher.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 Un identifiant est le même dans toutes les langues. Un titre suit celle de la personne. Demande à Hangar lui-même ce qu’a cette version précise : `commands.list()`, `window.listNativeViews()` et `mcp.listTools()`.
 

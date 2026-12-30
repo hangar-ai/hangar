@@ -183,6 +183,27 @@ class Step(unittest.TestCase):
         self.assertEqual(said, ["-p a --lib: failed in the check; running it once more, alone", "flaky under load: -p a --lib — x::slow"])
         self.assertEqual((self.times("a", "test", "fine"), self.calls()), (1, 1), "nothing else runs again, nor builds")
 
+    def test_one_that_will_not_end_is_stopped_named_and_not_run_again(self):
+        long = "has been running for over 60 seconds"
+        self.program("a", "lib", "a", f'echo "test m::slow {long}"; echo "test m::stuck {long}"; echo "test m::slow ... ok"; exec sleep 60')
+        self.program("b", "lib", "b", OK.format("b"))
+        t0 = time.time()
+        code, found, again, said = self.step(HANGAR_TEST_QUIET_S="1")
+        self.assertLess(time.time() - t0, 30)
+        self.assertEqual((code, found, again), (101, [], ["-p a --lib"]))
+        self.assertEqual((self.times("a", "lib", "a"), self.times("b", "lib", "b")), (1, 1))
+        self.assertIn("stopped: it said nothing for 1 s. Not ended: m::stuck\n", self.shown)
+        self.assertEqual(said, ["stopped, and not run again: -p a --lib"])
+
+    def test_the_only_program_of_a_step_is_stopped_too(self):
+        self.program("a", "lib", "a", "exec sleep 60")
+        code, _, again, _ = self.step("-p", "a", "--lib", "--no-fail-fast", HANGAR_TEST_QUIET_S="1")
+        self.assertEqual((code, again, self.times("a", "lib", "a")), (101, ["-p a --lib"], 1))
+
+    def test_one_that_goes_on_talking_is_left_to_its_end(self):
+        self.program("a", "lib", "a", "for i in 1 2 3 4 5 6; do echo $i; sleep 0.4; done; " + OK.format("a"))
+        self.assertEqual(self.step(HANGAR_TEST_QUIET_S="1")[0], 0)
+
     def test_a_program_that_crashes_says_how(self):
         self.program("a", "lib", "a", "kill -SEGV $$")
         self.program("a", "test", "fine", OK.format("fine"))
@@ -402,20 +423,20 @@ class Started(unittest.TestCase):
                 (self.dir / "seen").touch()
 
         with mock.patch.object(flaky, "pass_on", pass_on):  # it goes on only once its half line was shown
-            code, said, _ = self.run_it("printf half; for i in $(seq 200); do [ -e seen ] && break; sleep 0.05; done; [ -e seen ] || exit 1; echo ' whole'", True)
+            code, said, _, _ = self.run_it("printf half; for i in $(seq 200); do [ -e seen ] && break; sleep 0.05; done; [ -e seen ] || exit 1; echo ' whole'", True)
         self.assertEqual((code, said, b"".join(shown)), (0, b"half whole\n", b"half whole\n"))
 
     def test_a_process_left_behind_that_keeps_the_output_open_holds_nothing(self):
         for left in ("sleep 60 & ", "while :; do echo more; done & "):  # silent, or talking without end
             t0 = time.time()
-            code, said, _ = self.run_it(left + 'echo $! > left; head -c 300000 /dev/zero | tr "\\0" x; echo; echo last; exit 3')
+            code, said, _, _ = self.run_it(left + 'echo $! > left; head -c 300000 /dev/zero | tr "\\0" x; echo; echo last; exit 3')
             with contextlib.suppress(ProcessLookupError):  # one that still talks ends by itself, its output closed
                 os.kill(int((self.dir / "left").read_text()), 9)
             self.assertLess(time.time() - t0, 30)
             self.assertEqual((code, said.count(b"x"), b"last\n" in said), (3, 300000, True))
 
     def test_one_that_closes_its_output_is_waited_for(self):
-        self.assertEqual(self.run_it("echo said; exec >&- 2>&-; sleep 0.3; exit 4"), (4, b"said\n", ""))
+        self.assertEqual(self.run_it("echo said; exec >&- 2>&-; sleep 0.3; exit 4"), (4, b"said\n", "", False))
 
 
 class Order(unittest.TestCase):

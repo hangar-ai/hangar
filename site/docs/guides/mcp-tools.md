@@ -2,7 +2,7 @@
 
 Every agent in Hangar talks to the same MCP server. An extension adds tools to it, wraps the ones it has, and hides those you do not want.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Add a tool
 

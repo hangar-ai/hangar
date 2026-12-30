@@ -65,7 +65,7 @@ approvals. An orchestrator or worker role needs the attached mode, and says so w
 
 **Settings › Accounts** has an **OpenCode accounts** section.
 
-![Settings, OpenCode accounts: two accounts, each with its providers: an API key with the money spent, a sign-in with its plan and its 5-hour, 7-day and monthly windows, a sign-in to renew, a provider limited until a time; a field to add an account; the switch « Switch accounts before a limit ».](../images/opencode/accounts-en.png)
+![Settings, OpenCode accounts: two accounts, each with its providers: an API key with the money spent, a sign-in with its plan and its 5-hour, 7-day and monthly windows, a sign-in to renew, a provider limited until a time; a field to add an account; the switch « Change account by itself ».](../images/opencode/accounts-en.png)
 
 **An OpenCode account in Hangar is separate from your own OpenCode.** It is a small OpenCode
 data folder of Hangar's own (`~/.hangar/accounts/opencode/<id>/`), with its own logins and its own
@@ -173,10 +173,11 @@ Each provider says its limits its own way, and Hangar shows what the provider sa
   free models' daily allowance): the login shows **Limited until** the time the provider gives,
   in the account's row, the pane's header and the inspector. The next turn that works ends it.
 
-With **Switch accounts before a limit** on, a new pane or workspace start passes over a limited
+With **Change account by itself** on, a new pane or workspace start passes over a limited
 account (or one past its threshold) for the one with the most room **that is connected to the
-launch's provider**; an account on the free models, with no login, counts. A running agent is
-never moved. To change account yourself, restart the pane on another one: its conversation goes
+launch's provider**; an account on the free models, with no login, counts. An agent
+at work that its provider's limit stops goes on by itself on that account too. To change account
+yourself, restart the pane on another one: its conversation goes
 with it (below).
 
 ## Kits

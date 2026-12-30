@@ -2,7 +2,7 @@
 
 Tes agents ne peuvent plus fermer le panneau d’un autre au travail, ni supprimer une tâche. Toi, si.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![Un agent se voit refuser la fermeture d’un panneau dont l’agent travaille, lit pourquoi, et le laisse ouvert](https://hangarai.dev/docs/img/recipes/careful-agents.webp)
 

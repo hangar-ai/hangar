@@ -2,7 +2,7 @@
 
 Ce que Hangar permet, et les mots qu’il emploie quand tu dépasses.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Temps
 

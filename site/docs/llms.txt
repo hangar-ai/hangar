@@ -25,6 +25,7 @@ Each page below is Markdown. The French pages are under https://hangarai.dev/doc
 - [Tabs](https://hangarai.dev/docs/guides/tabs.md): Show a page of your own as a pane of Hangar, isolated, with only the rights the person accepted.
 - [Native tabs](https://hangarai.dev/docs/guides/native-tabs.md): Write a tab in Rust. Hangar runs it as WebAssembly and draws it with its own widgets.
 - [Skills, hooks and MCP servers](https://hangarai.dev/docs/guides/agents.md): Bring skills, slash commands, hooks and MCP servers to Claude Code, Codex, OpenCode and Antigravity with one plugin in your kit.
+- [Give your agents an MCP server](https://hangarai.dev/docs/guides/mcp-servers.md): Add GitHub, Linear, a database or any MCP server once in Hangar, and every agent has its tools.
 - [Permissions and consent](https://hangarai.dev/docs/guides/permissions.md): What a kit may do, what the person sees before they accept it, and when Hangar asks again.
 - [Share a kit](https://hangarai.dev/docs/guides/publish.md): Give a kit to your team from a folder or a GitHub link, and list it in Hangar’s Library.
 

@@ -10,7 +10,7 @@ The details behind the [README](../../README.md):
 - [Look for security holes](security.md): agents that read a project the way an attacker would, holes tried on a copy of the app, corrected by the project's own agents and tried again.
 - [Orchestration and the project manager](orchestration.md): how workers, deliveries, checks and risk-based reviews work; landing together, checks in the cloud, the night shift.
 - [Agent CLI updates](cli-updates.md) covers startup checks, manual and automatic updates, active sessions and troubleshooting in both interfaces.
-- [Hangar Harness](harness.md) explains how to continue a conversation after a model is retired.
+- [Hangar Harness](harness.md) says what it is and what you gain, which account a conversation uses, and how to go on after a model is retired.
 - [Codex (beta)](codex.md): installing and signing in, attached or not, accounts, models, images, `delegate`, what each agent can do, known limits.
 - [OpenCode](opencode.md): installing OpenCode 2, how a pane works, accounts apart from your own OpenCode (one login per provider, « Import from my OpenCode »), picking a model and an effort, permissions, limits, kits, sessions and what follows them to another account, nodes, what Hangar never does, troubleshooting.
 - [Antigravity (beta)](antigravity.md): installing Google's Antigravity CLI and signing in, « Connect HangarAI to Antigravity », approvals answered by keys, orchestrators and workers, several Google accounts and Google's terms, what it can and cannot do, known limits.

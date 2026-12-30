@@ -437,7 +437,7 @@ machine, and one whose machine failed cost nothing.
   more". A machine is never kept on pay as you go.
 - **Delivery checks in the cloud**: under the setting, **When the credits run out** says
   *Check here* (the default: the check runs on this computer, and HangarAI says so once)
-  or *Wait for credits* (deliveries wait, up to their check's time limit, and nothing is
+  or *Wait for credits* (deliveries wait, 30 minutes at most, and nothing is
   checked here).
 
 One other reason a run cannot start, said with its date and costing nothing: HangarAI's

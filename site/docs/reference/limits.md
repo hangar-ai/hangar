@@ -2,7 +2,7 @@
 
 What Hangar allows, and the words it uses when you go past it.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Time
 

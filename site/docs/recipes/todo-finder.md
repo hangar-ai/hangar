@@ -2,7 +2,7 @@
 
 Every TODO and FIXME of the code, in a panel and as a tool for your agents. Written in Python, with nothing to install.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![A panel at the bottom of the window lists the TODO and FIXME lines of the project with their files](https://hangarai.dev/docs/img/recipes/todo-finder.webp)
 

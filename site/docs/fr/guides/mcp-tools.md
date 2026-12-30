@@ -2,7 +2,7 @@
 
 Tous les agents de Hangar parlent au même serveur MCP. Une extension lui ajoute des outils, enveloppe ceux qu’il a et cache ceux dont tu ne veux pas.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Ajoute un outil
 

@@ -2,7 +2,7 @@
 
 Ce qu’une personne fait dans Hangar, un kit peut le faire aussi. Il travaille toujours sur son projet, à l’écran ou non.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Panneaux
 

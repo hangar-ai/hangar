@@ -1,12 +1,14 @@
 # Écrire un kit pour Hangar
 
-Un kit ajoute à Hangar ce dont ton projet a besoin. C’est un dossier avec un manifeste et ton code.
+Les kits sont comme les extensions de VS Code, pour HangarAI. Chacun ajoute ce dont un projet a besoin.
 
 ![Hangar avec un kit au travail : son panneau liste les tâches en cours à côté des terminaux de trois agents](https://hangarai.dev/docs/img/home.webp)
 
+Disons que tes agents se noient dans la sortie de tes tests. Active [Project tests](https://hangarai.dev/docs/fr/recipes/project-tests.md) : ils reçoivent un outil qui les lance et ne rend que ce qui a échoué, et tu vois l’état dans la barre d’état. C’est ça, un kit : un dossier avec un manifeste et un peu de code. Tu en installes un depuis la bibliothèque, ou tu écris le tien.
+
 ## Commence ici
 
-Tu débutes ? Le [démarrage rapide](https://hangarai.dev/docs/fr/quickstart.md) part d’un dossier vide et arrive à une commande, une vue et un outil MCP en cinq minutes. Il te faut Node.js 18 ou plus récent et l’[aperçu V4](https://hangarai.dev/docs/fr/quickstart.md#before-you-start).
+Tu débutes ? Le [démarrage rapide](https://hangarai.dev/docs/fr/quickstart.md) part d’un dossier vide et arrive à une commande, une vue et un outil MCP en cinq minutes. Il te faut Node.js 18 ou plus récent et [Hangar V4](https://hangarai.dev/docs/fr/quickstart.md#before-you-start).
 
 ## Choisis quoi écrire
 
@@ -27,6 +29,18 @@ Tu hésites ? Prends une extension. C’est elle qui fait le plus, et la plupart
 - [Outils MCP](https://hangarai.dev/docs/fr/guides/mcp-tools.md) : ajoute un outil pour tes agents, enveloppe un outil de Hangar, ou cache-le.
 - [Panneaux, tableau et mémoire](https://hangarai.dev/docs/fr/guides/panes-board-memory.md) : ouvre des terminaux, envoie-leur du texte, crée des tâches, garde des faits.
 - [Événements](https://hangarai.dev/docs/fr/guides/events.md) : sache quand une tâche bouge, quand un agent finit ou quand un autre kit parle.
+
+## Où tourne un kit
+
+Un kit tourne sur l’ordinateur qui a le projet. Tu l’actives projet par projet, dans **Réglages › Kits**, et ses prochains agents l’ont. La fenêtre classique peut aussi en activer un pour tous tes projets.
+
+| Le projet est sur | Ce qui se passe |
+| --- | --- |
+| Cet ordinateur | Tout ce qu’un kit apporte marche. Une extension demande ta confiance dans chaque projet. |
+| Un autre de tes ordinateurs | Ce sont ses propres kits qui servent. Avec Hangar V4 à jour des deux côtés, **Réglages › Kits** les montre au nom de cet ordinateur : tu les installes, les actives et les désactives d’ici, après avoir lu ce que sa copie lance. La confiance dans une extension se donne sur cet ordinateur, et les onglets s’ouvrent là-bas. |
+| Un serveur | Les kits n’y tournent pas. Ses agents démarrent sans eux, et la page le dit. |
+
+Un kit lié à un dossier reste sur l’ordinateur qui a ce dossier. Pour t’en servir sur un autre, copie le dossier là-bas et ajoute-le là-bas.
 
 ## Cherche un détail
 

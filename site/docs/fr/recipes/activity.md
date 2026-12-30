@@ -2,7 +2,7 @@
 
 Ce que chacun de tes agents vient de faire, dans un tableau en bas de la fenêtre. Un clic ne garde que ce qui t’attend.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![Un tableau d’heures, d’agents et d’actions en bas de la fenêtre, avec une ligne orange là où un agent demande une permission](https://hangarai.dev/docs/img/recipes/activity.webp)
 

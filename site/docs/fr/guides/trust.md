@@ -2,7 +2,7 @@
 
 Une extension est un programme qui tourne sur l’ordinateur de la personne avec tous ses droits. Rien ne la retient. Dis-le, et mérite-le.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Ce qu’elle peut faire
 
@@ -24,7 +24,7 @@ La personne doit refaire confiance quand l’un de ces points change :
 
 Un kit [lié depuis un dossier](https://hangarai.dev/docs/fr/guides/publish.md#from-a-folder) est lu en direct. La confiance couvre les modifications à venir : c’est ce que tu veux pour ton propre kit, et ce à quoi il faut penser avant de faire confiance au dossier de quelqu’un d’autre.
 
-Les extensions tournent seulement dans les projets de cet ordinateur, pas dans ceux d’un serveur.
+Une extension tourne sur l’ordinateur qui a le projet, et la confiance se donne sur cet ordinateur. Pour un projet d’un autre de tes ordinateurs, **Réglages › Kits** dit si elle y a ta confiance. Un serveur ne fait tourner aucun kit.
 
 ## Quand elle tourne
 

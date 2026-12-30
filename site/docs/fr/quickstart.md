@@ -2,13 +2,13 @@
 
 Tu vas écrire Focus, un kit qui tient une ligne : ce qui compte aujourd’hui. Tu la tapes, tes agents peuvent la lire.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Avant de commencer
 
 - **Node.js 18 ou plus récent**, dans ton `PATH`. Hangar lance ton code avec.
-- **L’aperçu V4.** Les extensions tournent dans Hangar V4. Dans Hangar, ouvre **Réglages › Expérimental** et choisis **Redémarrer dans l’aperçu Hangar V4**. Tes projets, tes tâches et tes réglages y sont les mêmes, et tu reviens depuis le même endroit.
-- **Un projet sur cet ordinateur**, ouvert dans Hangar. Les extensions ne tournent pas dans les projets d’un serveur.
+- **Hangar V4**, la version qu’on te recommande et celle qu’ouvre une nouvelle installation. Si tu es dans la fenêtre classique, ouvre **Réglages › Version de Hangar** et choisis **Redémarrer dans Hangar V4**. Tes projets, tes tâches et tes réglages y sont les mêmes, et la fenêtre classique reste à un clic.
+- **Un projet sur cet ordinateur**, ouvert dans Hangar. Une extension tourne sur l’ordinateur qui a le projet, et pas sur un serveur.
 
 ## 1. Une commande
 

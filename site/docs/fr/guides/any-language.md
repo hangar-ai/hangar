@@ -2,7 +2,7 @@
 
 L’API Node.js est une couche mince par-dessus des lignes de JSON. Tout programme qui sait les lire et les écrire peut être une extension.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Le manifeste
 

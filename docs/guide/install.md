@@ -181,7 +181,7 @@ A new install opens on Hangar V4 and asks one thing at a time.
    picks another one for every new project. The projects you already have keep theirs.
 
    If you had HangarAI before, you keep your window, and Hangar v3, the classic one, is one
-   click away in **Settings → Experimental**. In the classic window, a **Set up your coding
+   click away in **Settings → Hangar version**. In the classic window, a **Set up your coding
    agents** sheet installs the agents, with a card for each, and the new-workspace dialog
    offers Claude Code or Codex.
 2. **Connect your agents to Hangar.** Codex panes get Hangar's MCP server at every launch,

@@ -2,7 +2,7 @@
 
 `hangar.on(name, listener)` t’appelle avec les données de l’événement. Le guide : [Événements](https://hangarai.dev/docs/fr/guides/events.md).
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Tous les événements
 

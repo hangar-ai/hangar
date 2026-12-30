@@ -2,7 +2,7 @@
 
 Give your coding agent one address and say what you want. One file holds all it needs.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ## Ask for a kit
 

@@ -2,7 +2,7 @@
 
 Tes agents reçoivent un outil, `run_tests`. Ils lisent la fin de ce qui a échoué, pas des milliers de lignes, et tu vois l’état dans la barre d’état.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![Un agent appelle run_tests, lit le test qui a échoué et dit quoi corriger. La barre d’état montre Tests failed](https://hangarai.dev/docs/img/recipes/project-tests.webp)
 

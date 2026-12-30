@@ -2,7 +2,7 @@
 
 What each of your agents just did, in one table at the bottom of the window. One click keeps only what waits for you.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![A table of times, agents and actions at the bottom of the window, with one line in orange where an agent asks for a permission](https://hangarai.dev/docs/img/recipes/activity.webp)
 

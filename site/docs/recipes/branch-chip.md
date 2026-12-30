@@ -2,7 +2,7 @@
 
 The branch you are on and how many files changed, always in sight in the title bar.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ![The title bar with the branch checkout and its number of changed files](https://hangarai.dev/docs/img/recipes/branch-chip.webp)
 

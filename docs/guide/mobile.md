@@ -36,12 +36,15 @@ link on the iPhone) and **[Android](https://hangarai.dev/mobile/)**. The Android
 [HangarAI's relay](#from-anywhere-without-tailscale), or through your own Tailscale network.
 
 **Attach a photo or file.** In an agent's chat or console, tap the paperclip on iPhone
-or **+** on Android, then choose **Photo** or **File**. Each selection copies up to
-25 MiB to `.hangar/uploads/` in that workspace on your PC. You can add more files.
-Tap **×** to remove a file from the draft. The copy stays on your PC. Tap **Send**
-to give the agent the file paths, with or without a message. The web app puts each
-path directly in the text field. For the project manager, update Hangar on the PC
-if the attachment button is missing.
+or **+** on Android, then choose **Photo** or **File**. The web app and the iPhone app send a file of any
+size, a video included, straight to the disk of the computer that runs the agent: your
+PC (`.hangar/uploads/` in the project), or the server or other computer the project
+lives on (`.hangar/dropped/`). You see how much has gone, and it goes on from there
+after a lost connection. Your message does not wait for it: a file still on its way goes
+with the next one. Tap **×** to stop it, and nothing of it stays there; on a file that
+has arrived, **×** takes it out of the message and leaves the copy. The Android app, and
+a computer whose HangarAI is older, take files up to 25 MB. For the project manager,
+update Hangar on the PC if the attachment button is missing.
 
 **Use your own Tailscale network** instead (once, about a minute):
 
@@ -160,7 +163,9 @@ in 1.1, with a real chat since 1.2):
 - **Permissions** show the tool and what it will do (the command, the file), with Allow and
   Deny.
 - **Files and notifications.** Agents share images and files with you through
-  `phone_share`, and notifications reach the phone even with the app closed.
+  `phone_share`, and notifications reach the phone even with the app closed. The last 20
+  files are always kept; older ones, up to 200, as long as they fit in 2 GB together. An
+  agent on a server has no `phone_share`: it puts its pictures in its answer.
 - **A notification answered elsewhere**, on the PC or from another phone, goes away with
   the next notification, or when you open Hangar Mobile. Phones do not let an app take one
   back on its own.

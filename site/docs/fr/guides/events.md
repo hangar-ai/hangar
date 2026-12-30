@@ -2,7 +2,7 @@
 
 Hangar dit ce qui vient de changer. Écoute, puis lis ce dont tu as besoin.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Écoute
 

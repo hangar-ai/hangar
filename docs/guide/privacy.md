@@ -2,7 +2,8 @@
 
 [← Hangar](../../README.md) · [Guide](README.md)
 
-Hangar sends no usage statistics unless you accept them (see **Usage statistics** below).
+Hangar sends no usage statistics and no error report unless you accept them, each on its own
+(see **Usage statistics** and **Automatic error reports** below).
 Your workspaces, the board, the memory and the statistics stay on your machine:
 
 - each workspace's board is in `.hangar/board.json` in the project. Hangar keeps it out of
@@ -20,14 +21,20 @@ Your workspaces, the board, the memory and the statistics stay on your machine:
 
 HangarAI itself only goes online in these cases:
 
-- **Usage statistics, only if you accept them.** At the first launch a card asks « Help
-  improve HangarAI », with Accept and Decline. Until you accept, nothing is sent; if you
+- **Usage statistics, only if you accept them.** One line at the foot of the
+  first screen, or, if you leave it there, one card after your first agent's first answer,
+  asks for both the errors and the features you use: « Accept » for both, « No thanks »
+  for neither, « Choose » to set each one. (The classic window asks at the first launch, with
+  Accept and Decline.) If you already answered about the errors, you are not asked again and
+  your statistics stay as they were. Until you accept, nothing is sent; if you
   decline, nothing is sent at all, not even that you declined. You can change your answer
   at any time in Settings › Privacy. With your yes, the app sends to
   [PostHog](https://posthog.com) Cloud, in the European Union, which features you open
   and use (the views, the tiles, orchestration, Cloud Builds, dictation, images, kits,
   Mobile pairing, the sheets), which kinds of agents you launch (Claude Code, Codex,
-  OpenCode, Antigravity) and in which role, the app's version, system, processor and
+  OpenCode, Antigravity, Hangar Harness) and in which role, which first steps you got through
+  (signed in, an AI ready, a first project, a first message, a first answer), that Hangar was
+  used on a given day, the app's version, system, processor and
   language at each start, the update applied, and errors by their code. Each of these is
   a fixed word or a version number ([the event plan](../native/analytics.md)): your code, prompts,
   messages, file and project names, paths, URLs, window titles, account, email and
@@ -38,6 +45,19 @@ HangarAI itself only goes online in these cases:
   discards the address. Events go in small batches in the background; offline, they are
   dropped, never kept for later. Setting `DO_NOT_TRACK=1` or `HANGAR_ANALYTICS=off`
   turns them off whatever you answered.
+
+- **Automatic error reports, only if you accept them.** The app asks once « Tell us when something
+  breaks? », with No thanks and Send the errors. With your yes, an error it meets (a crash, an agent
+  that did not start, a problem shown in red, an update that failed) reaches HangarAI's own server
+  (`account.hangarai.dev`) by itself: its message, with paths, addresses, emails, keys and the names
+  of your projects and accounts taken out, its place in our source or, for a crash, the name of the
+  program or library file it happened in (never its folder), how many times it happened, the
+  app's version, your system and the kinds of shell and agent ([the full list](../native/error-reports.md)).
+  Never your code, prompts, messages or what your files hold. It goes under a random number drawn at
+  your yes and forgotten at your no, tied to neither your account nor your computer, and is deleted
+  after 90 days. While you have not answered, the card of an agent that did not start can send that
+  one error. Settings › Privacy shows the last reports word for word and turns them off;
+  `DO_NOT_TRACK=1` does too, whatever you answered.
 
 - **Your account and its plan.** HangarAI is paid from 3.0, after a 14-day trial; installs of
   2.5.1 and earlier get a free plan. You use it with a HangarAI account, opened by signing in

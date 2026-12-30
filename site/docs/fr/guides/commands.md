@@ -2,7 +2,7 @@
 
 Une commande est une ligne de la palette. Elle peut avoir un raccourci, prendre des arguments, donner une réponse et remplacer une commande de Hangar.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ## Ajoute une commande
 

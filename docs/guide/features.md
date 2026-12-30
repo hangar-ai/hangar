@@ -13,7 +13,7 @@ plain shells, and gives them a shared place to coordinate.
 **The classic desktop** uses Rust and [iced](https://iced.rs). In the 2.0
 benchmarks, sixteen busy terminals took a few hundred megabytes
 ([Performance](#performance)). Hangar 2.0 reads Hangar 1.x data directly and
-1.x installations update automatically. The [V4 preview](#hangar-v4-preview) uses GPUI.
+1.x installations update automatically. [Hangar V4](#hangar-v4), the version we recommend, uses GPUI.
 
 HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode or several, with your
 accounts and your settings. Any one alone is enough. It is not a model provider: your
@@ -22,13 +22,14 @@ an **Install** button (the same installer as the **Set up your coding agents** s
 command palette opens with **Coding agents…**). See [HangarAI Cloud](#hangarai-cloud)
 for the services included in each plan and which ones use credits.
 
-## Hangar V4 preview
+## Hangar V4
 
-In classic Hangar (V3), open **Settings › Experimental** and choose **Restart in
-Hangar V4 Preview**. This turns on the experimental GPUI desktop, Hangar Harness
-and V4 orchestration. V3 and V4 share your workspaces, tasks and settings.
-To return, open **Settings › Experimental** in V4 and choose **Switch back to
-Hangar v3 (classic)**.
+Hangar V4 is the version we recommend, and the one a new install opens. From the
+classic window (V3), open **Settings › Hangar version** and choose **Restart in
+Hangar V4**. It brings the GPUI desktop, [Hangar Harness](harness.md) and V4
+orchestration. V3 and V4 share your projects, tasks and settings, and the classic
+window stays one click away: in V4, open **Settings › Hangar version** and choose
+**Switch to the classic window (Hangar v3)**.
 
 For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
 `hangar-ai --classic` for V3. V4 needs `hangar-ai-gpui` beside `hangar-ai`
@@ -75,10 +76,14 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
 - **Several accounts.** Claude Code, Codex and OpenCode accounts sit side by side (**Settings →
   Accounts**), chosen per pane, workspace or folder. With more than one in use, the status
   bar shows a chip for each, with how many panes run on it; click one to see where its
-  agents are and to switch. **Switch accounts before a limit** (off by default) starts a new
+  agents are and to switch. **Change account by itself** (off by default) starts a new
   pane or worker on the account with the most room once its own has passed 80, 90 or 95 % of
-  its window, and an agent stopped at its limit gets a card in Needs you to restart on
-  another account, on the same conversation.
+  its window. An agent already at work that reaches its limit, or whose plan ends, goes on by
+  itself on that account, on the same conversation, and a line there says so. With no account
+  left, it says which one has room first and goes on then. Turned off, nothing moves: a card in
+  Needs you offers the restart in one click. An account whose plan ended is never chosen for
+  you; **Settings → Accounts** says so and leads to where it is renewed, and it is used again
+  as soon as it works.
 - **A side channel per agent.** For Claude Code, a small mod (hangar-bridge); for Codex and OpenCode,
   Hangar attaches to the server the agent's own terminal runs on. Each reports turns,
   permission prompts, context fill and plan usage, so pane states are exact rather than
@@ -127,6 +132,10 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   An OpenCode or Antigravity agent that has worked keeps its workspace awake: Hangar cannot
   see what it left in the background. Put a workspace to sleep yourself and Hangar tells you
   when something may be lost, with **Put to sleep anyway**.
+- **Your MCP servers, added once** (V4). In **Settings › MCP servers**, paste what a
+  server's page gives: an address, a command, a `claude mcp add` line or its JSON. Hangar
+  tries it, says how many tools it has or why it does not work, and every agent it starts has
+  it. [Details](mcp.md#add-a-server-for-your-agents).
 - **MCP servers per workspace.** Choose which MCP servers a workspace's agent panes start,
   instead of starting every configured server in every pane.
 - **Git worktrees and diffs.** Create, lock and remove worktrees, open one in a pane or in
@@ -179,7 +188,8 @@ used, go on with Pro or a pack of credits, and all that needs no credits still w
   sentence in your language for each group of steps: their commands go to Groq through
   HangarAI, passwords and keys taken out first ([what is sent](privacy.md)). Included with
   every plan, the trial too, without credits.
-- **Dictation.** Hold a key, speak, let go, and the text is typed into the focused pane. The
+- **Dictation.** On from the start: hold Ctrl+Alt+V (⌘⌥V on a Mac) or the microphone of the writing box, speak,
+  let go, and the text is typed where you are. Nothing listens before you press. The
   recording goes to HangarAI's server, which has Groq transcribe it on HangarAI's own key;
   neither keeps the audio or the text. About 0.66 credit a minute (Settings → Dictation shows
   the rate); a dictation holds two minutes at most, silence is never sent, and one that

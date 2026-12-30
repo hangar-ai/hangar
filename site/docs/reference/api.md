@@ -2,7 +2,7 @@
 
 The object your `activate` receives. We call it `hangar`. Every method is asynchronous and rejects with an `Error` whose message says what went wrong.
 
-Needs the V4 preview, Hangar 3.4.11 or later.
+Needs Hangar V4, 3.4.11 or later.
 
 ```ts
 export async function activate(hangar: ExtensionContext): Promise<void>

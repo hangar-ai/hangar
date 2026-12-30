@@ -2,7 +2,7 @@
 
 La branche où tu es et le nombre de fichiers changés, toujours sous les yeux dans la barre de titre.
 
-Demande l’aperçu V4, Hangar 3.4.11 ou plus récent.
+Demande Hangar V4, 3.4.11 ou plus récent.
 
 ![La barre de titre avec la branche checkout et son nombre de fichiers changés](https://hangarai.dev/docs/img/recipes/branch-chip.webp)
 

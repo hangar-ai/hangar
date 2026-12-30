@@ -59,6 +59,9 @@ CARGOS_OWN = ("--no-run", "--target", "--message-format", "--help", "-h", "--con
 ALONE = {}
 # A program that still runs after this long is named: its output only comes at its end.
 SLOW_S = 60
+# A program that says nothing for this long will not end (a wait nobody ends, a window drawn over and over): it is stopped and
+# red, its tests that had not ended named, and does not run again. The longest whole program takes two minutes and a half.
+QUIET_S = 600
 # What a program left behind may still say this long after its end, when it keeps its output open: no more is read then.
 REST_S = 1
 # A program that takes longer than this is run in parts of about this long, PARTS at most.
@@ -67,6 +70,8 @@ PART_S, PARTS = 10, 8
 SHARE_S = 1
 # What a test takes in a program never timed on this machine: only to tell which ones are long.
 TEST_S = 0.02
+OVER = re.compile(r"^test (\S+) has been running for over \d+ seconds$")
+ENDED = re.compile(r"^test (\S+) \.\.\. ")
 RESULT = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored; (\d+) measured;")
 
 
@@ -281,11 +286,16 @@ def side_by_side(argv, say, on_proc=None, **kw):
         parts.setdefault(r["target"], []).append(r["program"])
         names.setdefault(r["target"], []).extend(r["tests"])
 
+    stuck = [t for t in parts if any(r.get("stuck") for r in red if r["target"] == t)]
+    if stuck:
+        say("stopped, and not run again: {}".format(", ".join(stuck)))
+
     def alone(target):
         second = run_programs(parts[target], folder, fail_fast, True, on_proc, **kw)
         return next((r["code"] for r in second if r["code"]), 0 if len(second) == len(parts[target]) else 101)
 
-    return once_more(list(parts), names, 101, alone, say)
+    code, found, again = once_more([t for t in parts if t not in stuck], names, 101, alone, say)
+    return (101 if stuck else code), found, stuck + again
 
 
 def built_with(options):
@@ -373,7 +383,7 @@ def noted(folder, headers, artifacts, cwd):
         args, i = words[i + 3:i + 3 + count], i + 3 + count
         end = words.index("", i)
         env, i = dict(w.split("=", 1) for w in words[i:end]), end + 1
-        for ours in ("HANGAR_TESTS_AT_ONCE", "HANGAR_TEST_TIMES"):
+        for ours in ("HANGAR_TESTS_AT_ONCE", "HANGAR_TEST_TIMES", "HANGAR_TEST_QUIET_S"):
             env.pop(ours, None)
         programs.append({"kind": kind, "cwd": where, "argv": args, "env": env})
     if len(programs) != len(headers):
@@ -594,7 +604,7 @@ class Programs:
         else:
             slow.start()
         try:
-            code, said, why = started(p, env, self.live)
+            code, said, why, stuck = started(p, env, self.live)
         finally:
             slow.cancel()
             for folder in own:
@@ -609,6 +619,8 @@ class Programs:
             self.results[p["n"]] = {"target": p["target"], "code": 101 if code else 0, "s": round(time.time() - t0, 2)}
             if code:
                 self.results[p["n"]].update(tests=names_of_failures(text), program=p)
+            if stuck:
+                self.results[p["n"]]["stuck"] = True
 
     def close(self, results, took):
         red = list(dict.fromkeys(r["target"] for r in results if r["code"] != 0))
@@ -637,14 +649,15 @@ class Programs:
 
 
 def started(p, env, show):
-    """Runs a program to its end: (its code, all it said, why it could not be started). `show`: what it says also goes on as it
+    """Runs a program to its end: (its code, all it said, why it has none of its own, whether it was stopped). `show`: what it says also goes on as it
     comes, in the pieces it comes in. Its output is a pipe, as behind cargo's `tee`: a file would be emptied by a test that opens
     /dev/stderr. A process it leaves behind may keep that pipe open: once the program is over, what is there is read, no more."""
     try:
         proc = subprocess.Popen(p["argv"], cwd=p["cwd"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     except OSError as e:
-        return 101, b"", "could not execute process: {}\n".format(e)
-    kept, until = [], None
+        return 101, b"", "could not execute process: {}\n".format(e), False
+    quiet = float(os.environ.get("HANGAR_TEST_QUIET_S") or QUIET_S)
+    kept, until, stuck, heard = [], None, False, time.monotonic()
     with proc.stdout as pipe:
         while until is None or time.time() < until:
             if select.select([pipe], [], [], 0.05 if until is None else 0)[0]:
@@ -652,13 +665,35 @@ def started(p, env, show):
                 if not raw:
                     break
                 kept.append(raw)
+                heard = time.monotonic()
                 if show:
                     pass_on(sys.stdout, raw)
             elif until is not None:
                 break
             if until is None and proc.poll() is not None:
                 until = time.time() + REST_S
-    return proc.wait(), b"".join(kept), ""
+            elif until is None and time.monotonic() - heard > quiet:
+                proc.kill()
+                stuck, until = True, time.time() + REST_S
+    said = b"".join(kept)
+    if stuck:
+        proc.wait()
+        names = not_ended(said.decode("utf-8", "replace"))
+        return 101, said, "[rbuild-box] stopped: it said nothing for {:g} s. {}\n".format(
+            quiet, "Not ended: " + ", ".join(names) if names else "It did not say which test was running"), True
+    return proc.wait(), said, "", False
+
+
+def not_ended(text):
+    """The tests libtest said were long, and that never ended."""
+    names = []
+    for line in plain(text):
+        over, ended = OVER.match(line), ENDED.match(line)
+        if over and over.group(1) not in names:
+            names.append(over.group(1))
+        elif ended and ended.group(1) in names:
+            names.remove(ended.group(1))
+    return names
 
 
 def timed(p):
