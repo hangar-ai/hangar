@@ -15,6 +15,9 @@ environment cargo gave it and returns at once. Then those same commands run for 
   names in every program, and so have the folder Hangar checks them in, and their sockets;
 - each one's output kept apart and printed whole when it ends, under the line cargo prints for it.
 
+**As soon as each is built** (HANGAR_TESTS_AS_BUILT=1, the check's own step): a program does not wait for the rest of the build.
+See AsBuilt and Early, at the end of this file.
+
 What cargo said it ran and what was noted must be the same programs, one for one. When they are not, or anything else is not as
 expected, the step runs cargo's way, one program after the other, and says so.
 
@@ -29,12 +32,15 @@ stays red, with the second run's output last. As with cargo, a step without --no
 No machine and no cargo needed: python3 -B -m unittest discover -s scripts/remote/tests. Python 3.8 syntax (the box's).
 """
 import concurrent.futures
+import contextlib
 import datetime
 import json
 import os
+import queue
 import re
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import threading
@@ -57,6 +63,25 @@ DOCTESTS = re.compile(r"^\s+Doc-tests (\S+)\s*$")
 CARGOS_OWN = ("--no-run", "--target", "--message-format", "--help", "-h", "--config", "--quiet", "-q", "--verbose", "-v", "-vv")
 # The programs that run by themselves, after the others: {cargo's selector: why}.
 ALONE = {}
+# The tests known to fail while a machine is busy (~/.local/state/hangar-rbuild/flaky.jsonl, 8 to 31 December 2026): of a program
+# started as soon as it is built, they run only once nothing compiles any more. {cargo's selector: their modules, () for all}.
+AT_THE_END = {
+    "-p hangar-app --bin hangar-ai": (),
+    "-p hangar-box --lib": (),
+    "-p hangar-cloud-api --lib": (),
+    "-p hangar-core --lib": (
+        "agent::antigravity_plugin::tests", "agent::opencode_attach::tests", "delivery::review_antigravity::tests",
+        "delivery::review_opencode::tests", "delivery::tests::train", "install::cli_updates::local::tests", "opencode_api::client_tests",
+        "pty::kept::tests", "remote::apps::tests", "remote::peer::driver::tests", "remote::proxy::tests", "sessions::opencode::tests"),
+    "-p hangar-engine --lib": ("control::receipts::tests", "host::stream::tests", "host::tests", "state::store::tests"),
+    "-p hangar-gpui-app --lib": (),
+    "-p hangar-gpui-settings --lib": ("tests::found",),
+    "-p hangar-harness --lib": ("provider::cli_adapter::tests",),
+    "-p hangar-harness --test cli": (),
+    "-p hangar-keeper --test keeper": (),
+    "-p hangar-node --test node": (),
+    "-p hangar-update --lib": (),
+}
 # A program that still runs after this long is named: its output only comes at its end.
 SLOW_S = 60
 # A program that says nothing for this long will not end (a wait nobody ends, a window drawn over and over): it is stopped and
@@ -68,6 +93,12 @@ REST_S = 1
 PART_S, PARTS = 10, 8
 # A place left to the other runs looks this often whether it may be used again.
 SHARE_S = 1
+# The crates whose programs may not start now (Built.hold), in the step's folder.
+HELD = "held.json"
+# What cargo gave each program the last time, in the step's folder (AsBuilt).
+KNOWN = "known.json"
+# This file's own variables: no program is given them.
+OURS = ("HANGAR_TESTS_AT_ONCE", "HANGAR_TEST_TIMES", "HANGAR_TEST_QUIET_S", "HANGAR_TESTS_AS_BUILT")
 # What a test takes in a program never timed on this machine: only to tell which ones are long.
 TEST_S = 0.02
 OVER = re.compile(r"^test (\S+) has been running for over \d+ seconds$")
@@ -202,11 +233,22 @@ def flaky_line(target, tests):
 def run_test_step(argv, say, on_proc=None, **kw):
     """Runs a `cargo test` step. Returns (code, flaky, again): the step's code (0 when every failed target passed alone),
     [{"target", "tests"}] for the targets that failed under load and passed alone, and the targets that failed twice."""
+    step = built(argv, say, on_proc, **kw)
+    return step.run(say, on_proc, **kw) if step.result is None else step.result
+
+
+def built(argv, say, on_proc=None, **kw):
+    """The step's build: a Built, whose programs are still to run, or whose `result` is there when nothing is left to do."""
     try:
-        return side_by_side(argv, say, on_proc, **kw)
+        return side_by_side(argv, on_proc, **kw)
     except Unsure as e:
         if str(e):
             say("the test programs run one after the other, as cargo does: {}".format(e))
+    return Built(cargos_way(argv, say, on_proc, **kw))
+
+
+def cargos_way(argv, say, on_proc=None, **kw):
+    """run_test_step, build and programs together, as cargo does them."""
     code, out, err = tee(argv, on_proc, **kw)
     if code == 0:
         return 0, [], []
@@ -247,8 +289,8 @@ NOTE = """#!/bin/sh
 """
 
 
-def side_by_side(argv, say, on_proc=None, **kw):
-    """run_test_step, several programs at a time. Unsure before any program has run, when it cannot."""
+def side_by_side(argv, on_proc=None, **kw):
+    """The step's Built, for several programs at a time. Unsure before any program has run, when it cannot."""
     env = kw.get("env") or os.environ
     cwd = os.path.realpath(kw.get("cwd") or ".")
     options = argv[:argv.index("--")] if "--" in argv else argv
@@ -257,24 +299,69 @@ def side_by_side(argv, say, on_proc=None, **kw):
     if not os.path.exists("/proc/self/environ") or env.get("RUSTDOC"):
         raise Unsure("it is not a Linux machine with cargo's own rustdoc")
     folder = os.path.join(os.path.join(cwd, env.get("CARGO_TARGET_DIR") or "target"), "test-programs")
+    flags, fail_fast = built_with(options), "--no-fail-fast" not in options
+    as_built = env.get("HANGAR_TESTS_AS_BUILT") == "1" and not fail_fast and "--" not in argv
+    early = AsBuilt(folder, flags, on_proc, **kw) if as_built else None
+    ready = False
     try:
-        code, headers, artifacts, ran = build(argv, folder, on_proc, **kw)
+        code, headers, artifacts, ran = build(argv, folder, early.with_cargo if early else on_proc, early and early.built, **kw)
         if ran:
             raise ValueError("cargo ran them itself")
         if code != 0:
-            return code, [], []  # nothing cargo starts can fail here: the build did, and it said why
+            return Built((code, [], []))  # nothing cargo starts can fail here: the build did, and it said why
         programs = noted(folder, headers, artifacts, cwd)
         if artifacts and not programs:
             raise ValueError("it built tests and started none")
+        ready = bool(programs)
     except (OSError, ValueError, KeyError, IndexError) as e:
         raise Unsure("cargo's programs could not be listed: {}".format(e if type(e) is ValueError else repr(e)))
+    finally:
+        if early and not ready:
+            early.stop()
     if not programs:
-        return 0, [], []
-    fail_fast = "--no-fail-fast" not in options
-    built = built_with(options)
+        return Built((0, [], []))
     for p in programs:
-        p["timed"] = " ".join([p["target"]] + built)
-    results = run_programs(programs, folder, fail_fast, False, on_proc, **kw)
+        p["timed"] = " ".join([p["target"]] + flags)
+    if early:
+        early.learn(programs)
+    return Built(None, programs, folder, fail_fast, early)
+
+
+class Built:
+    """A `cargo test` step whose programs are built. `result`: run_test_step's, when none is to run."""
+
+    def __init__(self, result, programs=(), folder=None, fail_fast=False, early=None):
+        self.result, self.programs, self.folder, self.fail_fast, self.early = result, programs, folder, fail_fast, early
+        self.held, self.beside = [], False  # beside: other steps compile while its programs run
+
+    def of(self, crates):
+        """Whether some of its programs are these crates' own."""
+        return any(package(p) in crates for p in self.programs)
+
+    def only(self, crates):
+        return all(package(p) in crates for p in self.programs)
+
+    def hold(self, crates):
+        """The programs of these crates do not start while this lasts: read before each one."""
+        if self.folder:  # always: a run that was killed left its own there
+            write_json(os.path.join(self.folder, HELD), crates)
+        self.held = crates
+
+    def run(self, say, on_proc=None, by_itself=contextlib.nullcontext, **kw):
+        """Runs them: as run_test_step. `by_itself`: what makes the second run of the ones that failed theirs alone."""
+        results = self.early.finish(self.programs, self.beside, on_proc, **kw) if self.early else None
+        if results is None:
+            results = run_programs(self.programs, self.folder, self.fail_fast, False, on_proc, self.beside, **kw)
+        return verdict(results, self.programs, self.folder, self.fail_fast, say, on_proc, by_itself, **kw)
+
+
+def package(p):
+    """Its crate: a target is `-p <crate> <selector>`."""
+    return (p["target"].split() + ["", ""])[1]
+
+
+def verdict(results, programs, folder, fail_fast, say, on_proc, by_itself, **kw):
+    """What the programs' results say of the step, once those that failed ran again alone: as run_test_step."""
     red = [r for r in results if r["code"] != 0]
     if not red:
         # A program left without a result is not a green one.
@@ -294,7 +381,8 @@ def side_by_side(argv, say, on_proc=None, **kw):
         second = run_programs(parts[target], folder, fail_fast, True, on_proc, **kw)
         return next((r["code"] for r in second if r["code"]), 0 if len(second) == len(parts[target]) else 101)
 
-    code, found, again = once_more([t for t in parts if t not in stuck], names, 101, alone, say)
+    with by_itself():
+        code, found, again = once_more([t for t in parts if t not in stuck], names, 101, alone, say)
     return (101 if stuck else code), found, stuck + again
 
 
@@ -309,9 +397,10 @@ def built_with(options):
     return out
 
 
-def build(argv, folder, on_proc, **kw):
+def build(argv, folder, on_proc, built_one=None, **kw):
     """Cargo's own run of the step, whose programs are only noted: (its code, its `Running` and `Doc-tests` lines, {program:
-    (kind, name)}, whether one ran and failed all the same). All else it says goes on as it comes."""
+    (kind, name)}, whether one ran and failed all the same). All else it says goes on as it comes.
+    `built_one(path)`: told of each program once it is there."""
     os.makedirs(folder, exist_ok=True)
     notes = os.path.join(folder, "notes")
     if "'" in notes or '"' in notes:
@@ -337,7 +426,10 @@ def build(argv, folder, on_proc, **kw):
             try:
                 said = json.loads(raw)
                 if said.get("executable") and said["profile"]["test"]:
-                    artifacts[os.path.realpath(said["executable"])] = (said["target"]["kind"][0], said["target"]["name"])
+                    path = os.path.realpath(said["executable"])
+                    artifacts[path] = (said["target"]["kind"][0], said["target"]["name"])
+                    if built_one:
+                        built_one(path)
             except (ValueError, KeyError, TypeError, AttributeError):
                 pass_on(sys.stdout, raw)
 
@@ -383,9 +475,7 @@ def noted(folder, headers, artifacts, cwd):
         args, i = words[i + 3:i + 3 + count], i + 3 + count
         end = words.index("", i)
         env, i = dict(w.split("=", 1) for w in words[i:end]), end + 1
-        for ours in ("HANGAR_TESTS_AT_ONCE", "HANGAR_TEST_TIMES", "HANGAR_TEST_QUIET_S"):
-            env.pop(ours, None)
-        programs.append({"kind": kind, "cwd": where, "argv": args, "env": env})
+        programs.append({"kind": kind, "cwd": where, "argv": args, "env": without_ours(env)})
     if len(programs) != len(headers):
         raise ValueError("cargo ran {} programs, {} were noted".format(len(headers), len(programs)))
     for p, header in zip(programs, headers):
@@ -407,6 +497,10 @@ def noted(folder, headers, artifacts, cwd):
     return programs
 
 
+def without_ours(env):
+    return {name: value for name, value in env.items() if name not in OURS}
+
+
 def without_runner(args):
     """rustdoc's arguments without cargo's `runner`, which was only there to note."""
     out, i = [], 0
@@ -419,7 +513,7 @@ def without_runner(args):
     return out
 
 
-def run_programs(programs, folder, fail_fast, alone, on_proc, **kw):
+def run_programs(programs, folder, fail_fast, alone, on_proc, beside=False, **kw):
     """Runs them by this file in a process of its own, so that what stops a step stops them all: [{"target", "code", "tests"}],
     in the order they were given, a program run in parts once for each. `alone`: one after the other, as they are."""
     plan, done, mine = (os.path.join(folder, name) for name in ("plan.json", "done.json", "flaky.py"))
@@ -427,7 +521,7 @@ def run_programs(programs, folder, fail_fast, alone, on_proc, **kw):
         if os.path.exists(done):
             os.remove(done)
         with open(plan, "w", encoding="utf-8") as f:
-            json.dump({"programs": programs, "fail_fast": fail_fast, "alone": alone}, f)
+            json.dump({"programs": programs, "fail_fast": fail_fast, "alone": alone, "beside": beside}, f)
         with open(mine, "w", encoding="utf-8") as f:
             f.write(SOURCE)
         proc = subprocess.Popen([sys.executable, "-B", mine, "programs", folder], **kw)
@@ -439,6 +533,10 @@ def run_programs(programs, folder, fail_fast, alone, on_proc, **kw):
     proc.wait()
     if on_proc:
         on_proc(None)
+    return results_in(done)
+
+
+def results_in(done):
     try:
         with open(done, encoding="utf-8") as f:
             return json.load(f)
@@ -486,15 +584,17 @@ def read_word(path):
 # What one program takes at most, in processors kept busy and in memory: how many run at once comes from it (measured, see
 # docs/native/remote-build.md).
 PROCESSORS_EACH, MEMORY_EACH = 4, 1 << 30
+# What the compilers of the steps beside a run may still take of the memory (hangar-core's take 5 to 7 GB).
+COMPILERS = 7 << 30
 # The tests of one program that run at once beside other programs: this share of the processors, where libtest takes them all.
 THREADS_SHARE = 4
 
 
-def at_once():
+def at_once(beside=False):
     asked = os.environ.get("HANGAR_TESTS_AT_ONCE", "")
     if asked.isdigit() and int(asked):
         return int(asked)
-    return max(1, min(processors() // PROCESSORS_EACH, memory_left() // MEMORY_EACH))
+    return max(1, min(processors() // PROCESSORS_EACH, (memory_left() - (COMPILERS if beside else 0)) // MEMORY_EACH))
 
 
 def runs_here(proc="/proc"):
@@ -506,7 +606,7 @@ def runs_here(proc="/proc"):
                 words = f.read().split(b"\0")
         except OSError:
             continue
-        if words[1:2] == [b"-B"] and words[3:4] == [b"programs"] and words[2].endswith(b"/flaky.py"):
+        if words[1:2] == [b"-B"] and words[3:4] in ([b"programs"], [b"early"]) and words[2].endswith((b"/flaky.py", b"/early.py")):
             folders.add(words[4])
     return max(1, len(folders))
 
@@ -514,10 +614,12 @@ def runs_here(proc="/proc"):
 class Programs:
     """The programs of a plan, run several at a time in this process's group."""
 
-    def __init__(self, folder):
-        with open(os.path.join(folder, "plan.json"), encoding="utf-8") as f:
-            plan = json.load(f)
+    def __init__(self, folder, plan=None):
+        if plan is None:
+            with open(os.path.join(folder, "plan.json"), encoding="utf-8") as f:
+                plan = json.load(f)
         self.folder, self.programs, self.fail_fast, self.alone = folder, plan["programs"], plan["fail_fast"], plan["alone"]
+        self.beside = plan.get("beside", False)
         self.times_file = os.environ.get("HANGAR_TEST_TIMES") or os.path.join(folder, "times.json")
         self.times = read_times(self.times_file)
         self.results, self.lock, self.stopped = {}, threading.Lock(), False
@@ -537,7 +639,7 @@ class Programs:
 
     def run(self):
         t0 = time.time()
-        lanes = 1 if self.alone or self.live else at_once()
+        lanes = 1 if self.alone or self.live else at_once(self.beside)
         if lanes > 1:
             self.threads = max(4, processors() // THREADS_SHARE)
             with concurrent.futures.ThreadPoolExecutor(lanes) as pool:
@@ -549,10 +651,7 @@ class Programs:
         beside, alone = [p for p in order if p["target"] not in ALONE], [p for p in order if p["target"] in ALONE]
         self.lanes = lanes = min(lanes, len(beside))
         if not self.live and not self.alone:
-            split = sorted({"{} in {} parts".format(p["target"], p["parts"]) for p in order if "parts" in p})
-            note("{} test programs, {} at a time{}{}".format(
-                len({p["target"] for p in order}), lanes, "; " + ", ".join(split) if split else "",
-                "; by themselves after them: " + ", ".join(p["target"] for p in alone) if alone else ""))
+            self.announce(order, alone)
         workers = [threading.Thread(target=self.work, args=(beside, n)) for n in range(lanes)]
         for w in workers:
             w.start()
@@ -563,6 +662,16 @@ class Programs:
             if p["n"] not in self.results and not (self.stopped and self.fail_fast):
                 self.lost(p, "no result")
         self.close([self.results[n] for n in sorted(self.results)], time.time() - t0)
+
+    def announce(self, order, alone):
+        split = sorted({"{} in {} parts".format(p["target"], p["parts"]) for p in order if "parts" in p})
+        note("{} test programs, {} at a time{}{}".format(
+            len({p["target"] for p in order}), self.lanes, "; " + ", ".join(split) if split else "",
+            "; by themselves after them: " + ", ".join(p["target"] for p in alone) if alone else ""))
+
+    def tell(self, _p, *parts):
+        """What is said of a program that ended."""
+        say_out(*parts)
 
     def share(self):
         """How many of its places this run may use now: all of them by itself, else its part, so that three runs keep the
@@ -579,16 +688,29 @@ class Programs:
             with self.lock:
                 if not queue or (self.stopped and self.fail_fast):
                     return
-                p = queue.pop(0)
+                held = self.held()
+                at = next((k for k, p in enumerate(queue) if package(p) not in held), None)
+                p = None if at is None else queue.pop(at)
+            if p is None:
+                time.sleep(SHARE_S)
+                continue
             try:
                 self.one(p, n)
             except Exception as e:  # a full disk, say: it did not run, or nobody knows how it went
                 self.lost(p, repr(e))
 
+    def held(self):
+        """The crates whose programs wait: what is compiled beside this run is theirs (Built.hold)."""
+        try:
+            with open(os.path.join(self.folder, HELD), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return []
+
     def lost(self, p, why):
         """A program without a verdict is red: it runs again, alone, as any red one."""
         with self.lock:
-            say_out(p["header"], "\n[rbuild-box] could not be run: {}\n".format(why), failure(p, 101))
+            self.tell(p, p["header"], "\n[rbuild-box] could not be run: {}\n".format(why), failure(p, 101))
             self.stopped = True
             self.results[p["n"]] = {"target": p["target"], "code": 101, "s": 0, "tests": [], "program": p}
 
@@ -614,7 +736,7 @@ class Programs:
             code, why = 101, "[rbuild-box] {} tests were asked of this part, {} ran\n".format(p["tests"], (tests_run(text) or [0])[-1])
         end = ("\n" if said and not said.endswith(b"\n") else "") + (failure(p, code) + why if code else "")
         with self.lock:
-            say_out(*((end,) if self.live else (header, said, end)))
+            self.tell(p, *((end,) if self.live else (header, said, end)))
             self.stopped = self.stopped or code != 0
             self.results[p["n"]] = {"target": p["target"], "code": 101 if code else 0, "s": round(time.time() - t0, 2)}
             if code:
@@ -733,8 +855,9 @@ def own_folders(env, folder, n):
     return env, (home, runtime)
 
 
-def in_parts(p, took, lanes):
-    """The program as it is, or its parts when it takes long: each a share of its modules. `took`: its last time, if any."""
+def in_parts(p, took, lanes, late=()):
+    """The program as it is, or its parts when it takes long: each a share of its modules. `took`: its last time, if any.
+    `late`: the modules kept for a part of their own, said "late"."""
     if p["kind"] != "program" or len(p["argv"]) > 1 or (took is not None and took < PART_S):
         return [p]
     try:
@@ -749,13 +872,17 @@ def in_parts(p, took, lanes):
     modules = {}
     for name, _, _ in names:
         modules.setdefault(name.rpartition("::")[0], []).append(name)
+    apart = [module for module in sorted(modules) if any(module == m or module.startswith(m + "::") for m in late)]
+    kept = [name for module in apart for name in modules.pop(module)]
     shares = [[] for _ in range(min(count, len(modules)))]
     for module in sorted(modules.values(), key=len, reverse=True):
         min(shares, key=len).extend(module)
+    if kept:
+        shares.append(kept)
     if len(shares) < 2:
         return [p]
-    return [{**p, "argv": p["argv"] + ["--exact"] + share, "tests": len(share), "part": n + 1, "parts": len(shares)}
-            for n, share in enumerate(shares)]
+    return [{**p, "argv": p["argv"] + ["--exact"] + share, "tests": len(share), "part": n + 1, "parts": len(shares),
+             **({"late": True} if share is kept else {})} for n, share in enumerate(shares)]
 
 
 def tests_run(text):
@@ -833,5 +960,307 @@ def log_flaky(path, worktree, steps, now=None):
     return lines
 
 
+# ------------------------------------------------------------------------------------------------ each as soon as it is built
+class AsBuilt:
+    """The step's side of the programs that start while cargo still builds the others (Early is the process that runs them).
+
+    Cargo tells what it starts, and with which environment, only once all is built. So what it gave each program is kept
+    (KNOWN), and given again to the same file, whose name changes with its version, its features and the compiler. Nothing is
+    taken on trust: once all is built, cargo's own notes are compared, and a program that ran with anything else runs again.
+    One that is not known yet, and the doc tests, wait for the end of the build, as before."""
+
+    def __init__(self, folder, flags, on_proc, **kw):
+        self.folder, self.flags, self.on_proc, self.kw = folder, flags, on_proc or (lambda *procs: None), kw
+        self.base = without_ours(kw.get("env") or os.environ)
+        self.cargo = self.proc = None
+        self.pumps, self.to, self.broken = [], None, False
+        try:
+            with open(os.path.join(folder, KNOWN), encoding="utf-8") as f:
+                self.known = json.load(f)
+        except (OSError, ValueError):
+            self.known = {}
+
+    def with_cargo(self, proc):
+        """Cargo's process, then None at its end: what runs of the step is told as one."""
+        self.cargo = proc
+        self.on_proc(*(p for p in (self.cargo, self.proc) if p))
+
+    def built(self, path):
+        """A program is there: it may start, when cargo's words for it are known."""
+        k = self.known.get(path)
+        if self.broken or not k:
+            return
+        env = {name: value for name, value in self.base.items() if name not in k["unset"]}
+        p = {"kind": "program", "cwd": k["cwd"], "argv": [path], "env": {**env, **k["set"]}, "header": k["header"], "target": k["target"],
+             "timed": " ".join([k["target"]] + self.flags)}
+        try:
+            if not self.proc:
+                self.start()
+            self.send(p)
+        except (OSError, ValueError) as e:
+            self.broken = True
+            note("no test program starts before the end of the build: {!r}".format(e))
+
+    def start(self):
+        mine, done = os.path.join(self.folder, "early.py"), os.path.join(self.folder, "done.json")
+        for old in (done, os.path.join(self.folder, HELD)):  # a run that was killed left its own there
+            if os.path.exists(old):
+                os.remove(old)
+        with open(mine, "w", encoding="utf-8") as f:
+            f.write(SOURCE)
+        # A group of its own, to be stopped whole. It ends by itself when its stdin does (this process was killed).
+        self.proc = subprocess.Popen([sys.executable, "-B", mine, "early", self.folder], **{
+            **self.kw, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "start_new_session": True})
+        self.pumps = [threading.Thread(target=self.pump, args=(getattr(self.proc, name), name), daemon=True)
+                      for name in ("stdout", "stderr")]
+        for t in self.pumps:
+            t.start()
+        self.with_cargo(self.cargo)
+
+    def send(self, what):
+        self.proc.stdin.write(json.dumps(what).encode() + b"\n")
+        self.proc.stdin.flush()
+
+    def pump(self, pipe, name):
+        """What it says, to where the step's own words go just then (finish)."""
+        for raw in iter(pipe.readline, b""):
+            to = (self.to or {}).get(name)
+            if to is None:
+                pass_on(getattr(sys, name), raw)
+                continue
+            try:
+                while raw:
+                    raw = raw[os.write(to, raw):]
+            except OSError:
+                pass
+
+    def learn(self, programs):
+        """Keeps what cargo gave each program, for the next build of the same file."""
+        known = {path: k for path, k in self.known.items() if os.path.exists(path)}
+        for p in programs:
+            if p["kind"] == "program" and len(p["argv"]) == 1:
+                known[os.path.realpath(p["argv"][0])] = {
+                    "target": p["target"], "header": p["header"], "cwd": p["cwd"],
+                    "set": {name: value for name, value in p["env"].items() if self.base.get(name) != value},
+                    "unset": [name for name in self.base if name not in p["env"]]}
+        try:
+            write_json(os.path.join(self.folder, KNOWN), known)
+        except OSError as e:  # the next run waits for the end of its build
+            note("what cargo gives the test programs could not be kept: {!r}".format(e))
+
+    def finish(self, programs, beside, on_proc, **kw):
+        """All is built: the others run, in the same process. As run_programs; None when they are still all to run."""
+        if not self.proc:
+            return None
+        self.to = {name: kw[name] for name in ("stdout", "stderr") if kw.get(name) is not None}
+        (on_proc or (lambda *procs: None))(self.proc)
+        try:
+            if self.broken:
+                raise OSError("it was given up")
+            self.send({"programs": programs, "beside": beside})
+            self.proc.stdin.close()
+        except (OSError, ValueError):
+            self.stop()
+            note("the test programs start again, all of them: what ran them during the build is gone")
+            return None
+        self.proc.wait()
+        self.close()
+        if on_proc:
+            on_proc(None)
+        return results_in(os.path.join(self.folder, "done.json"))
+
+    def close(self):
+        for t in self.pumps:
+            t.join()
+
+    def stop(self):
+        """Nothing of it is wanted any more: the build failed, or cargo runs the programs itself."""
+        if not self.proc:
+            return
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(self.proc.pid, signal.SIGKILL)
+        self.proc.wait()
+        with contextlib.suppress(OSError):
+            self.proc.stdin.close()
+        self.close()
+        self.proc = None
+        self.with_cargo(None)
+
+
+class Early(Programs):
+    """The programs of a step whose build goes on: one JSON line each on stdin as they are built, then a line with all of them.
+
+    - Until then as many run as there would be places for, and one only starts when it leaves the compilers their memory
+      (COMPILERS). The tests of AT_THE_END wait, for the step beside too when it compiles (HELD). So do, until cargo is done, the
+      crates whose tests run cargo themselves: a lane never compiles twice at once.
+    - Then all that is left runs, as Programs does.
+    - What they say is kept until cargo's own notes were compared."""
+
+    def __init__(self, folder):
+        super().__init__(folder, {"programs": [], "fail_fast": False, "alone": False})
+        self.live, self.building, self.todo, self.going, self.kept, self.count = False, True, [], 0, {}, 0
+        self.changed = threading.Condition(self.lock)  # a place that waits looks again
+        self.parts, self.cargos = {}, {}  # {target: (the program, its parts)}; {folder of a crate: whether its tests run cargo}
+        self.places = self.lanes = at_once()
+        self.threads = max(4, processors() // THREADS_SHARE) if self.lanes > 1 else 0
+
+    def run(self):
+        came, last = queue.Queue(), None
+        threading.Thread(target=self.read, args=(came,), daemon=True).start()
+        workers = [threading.Thread(target=self.work_early, args=(n,), daemon=True) for n in range(self.places)]
+        for w in workers:
+            w.start()
+        while last is None:
+            said = came.get()
+            if said is None:  # nobody waits for these any more
+                os.killpg(0, signal.SIGKILL)
+            if "programs" in said:
+                last = said
+            else:
+                self.add(said)
+        t0 = time.time()
+        alone = self.all_built(last)
+        for w in workers:
+            w.join()
+        self.work(alone, 0)
+        for p in self.programs:
+            if p["n"] not in self.results:
+                self.lost(p, "no result")
+        self.close([self.results[p["n"]] for p in self.programs], time.time() - t0)
+
+    @staticmethod
+    def read(came):
+        """Read at once, whatever is being done here: cargo's own output waits behind this pipe."""
+        for raw in iter(sys.stdin.buffer.readline, b""):
+            came.put(json.loads(raw))
+        came.put(None)
+
+    def numbered(self, parts):
+        for p in parts:
+            p["n"], self.count = self.count, self.count + 1
+        return parts
+
+    def add(self, p):
+        """A program just built. One that has nothing to run yet comes with all of them."""
+        if p["target"] in ALONE or AT_THE_END.get(p["target"]) == () or self.runs_cargo(p):
+            return
+        parts = self.split(p, self.places)
+        if all(part.get("late") for part in parts):
+            return
+        with self.lock:
+            self.parts[p["target"]] = (p, self.numbered(parts))
+            self.todo = sorted(self.todo + parts, key=self.weight, reverse=True)
+            self.changed.notify_all()
+
+    def split(self, p, places):
+        """Its parts, those of AT_THE_END said "late"."""
+        if p["target"] in ALONE:
+            return [p]
+        modules = AT_THE_END.get(p["target"])
+        parts = in_parts(p, self.times.get(timed(p)), places, modules or ())
+        return [{**part, "late": True} for part in parts] if modules == () or modules and len(parts) == 1 else parts
+
+    def runs_cargo(self, p):
+        """Whether a test of its crate starts cargo ($CARGO)."""
+        folder = p["env"].get("CARGO_MANIFEST_DIR", "")
+        if folder not in self.cargos:
+            self.cargos[folder] = any(b'"CARGO"' in contents(os.path.join(where, name)) for where, _, names in os.walk(folder)
+                                      for name in names if name.endswith(".rs"))
+        return self.cargos[folder]
+
+    def all_built(self, last):
+        """Cargo's own list: the programs that are left join those that wait. Returns those that run by themselves."""
+        same = ("argv", "cwd", "env", "header", "target")
+        rest, again, ran = [], [], {}
+        for p in last["programs"]:
+            was, parts = self.parts.get(p["target"], (None, []))
+            if was and all(was[k] == p[k] for k in same):
+                ran[p["target"]] = parts
+            else:
+                rest.append(p)
+                if was:
+                    again.append(p["target"])
+        self.beside = last["beside"]
+        places = min(self.places, at_once(self.beside) + self.going)
+        with concurrent.futures.ThreadPoolExecutor(places) as pool:
+            for p, parts in zip(rest, pool.map(lambda p: self.split(p, places), rest)):
+                ran[p["target"]] = self.numbered(parts)
+        with self.lock:
+            before = [p for parts in ran.values() for p in parts if p["n"] in self.results]
+            self.programs = [part for p in last["programs"] for part in ran[p["target"]]]
+            waiting = {p["n"] for p in self.todo}
+            mine = {p["n"] for p in self.programs}
+            fresh = [part for p in rest for part in ran[p["target"]]]
+            alone = [p for p in fresh if p["target"] in ALONE]
+            self.todo = sorted([p for p in self.programs if p["n"] in waiting] + [p for p in fresh if p["target"] not in ALONE],
+                               key=self.weight, reverse=True)
+            self.lanes = places
+            self.announce(self.programs, alone)
+            note("{} of them ran while the others were built, {:.0f} s of tests{}".format(
+                len({p["target"] for p in before}), sum(self.results[p["n"]]["s"] for p in before),
+                "; again, as cargo starts them otherwise than the last time: " + ", ".join(again) if again else ""))
+            self.building = False
+            for n in sorted(self.kept):
+                if n in mine:
+                    say_out(*self.kept[n])
+            self.changed.notify_all()
+        return alone
+
+    def tell(self, p, *parts):
+        if self.building:
+            self.kept[p["n"]] = parts
+        elif any(p is mine for mine in self.programs):
+            say_out(*parts)
+
+    def room(self):
+        """While cargo builds: whether one more program leaves the compilers their memory. One that runs may not have taken its own yet."""
+        if os.environ.get("HANGAR_TESTS_AT_ONCE", "").isdigit():
+            return True
+        return memory_left() >= COMPILERS + MEMORY_EACH * (self.going + 1)
+
+    def next(self, n):
+        """What place `n` runs now: a program, None when it is over, False when it waits."""
+        shared = n < self.share()
+        with self.lock:
+            if not self.building and not self.todo:
+                return None
+            held = () if self.building else self.held()
+            if not shared or n >= self.lanes or self.building and not self.room():
+                return False
+            for k, p in enumerate(self.todo):
+                if not (p.get("late") and (self.building or held)) and package(p) not in held:
+                    self.going += 1
+                    return self.todo.pop(k)
+        return False
+
+    def work_early(self, n):
+        while True:
+            p = self.next(n)
+            if p is None:
+                return
+            if not p:
+                with self.changed:
+                    self.changed.wait(SHARE_S)
+                continue
+            try:
+                self.one(p, n)
+            except Exception as e:  # as Programs.work
+                self.lost(p, repr(e))
+            finally:
+                with self.lock:
+                    self.going -= 1
+                    self.changed.notify_all()
+
+
+def contents(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except OSError:
+        return b""
+
+
 if __name__ == "__main__" and sys.argv[1:2] == ["programs"]:
     Programs(sys.argv[2]).run()
+if __name__ == "__main__" and sys.argv[1:2] == ["early"]:
+    Early(sys.argv[2]).run()

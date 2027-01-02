@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""The app as Windows and the Mac compile it, checked from Linux: `cargo check` for both at once, nothing linked nor run.
+A step of `rbuild check` (CHECK_STEPS), run on the build machine from the sources under check:
+
+  scripts/remote/other-systems [--only windows|mac] --workspace        or -p <crate> …
+
+Code of one system is seen by no other's compiler: on 31 December 2026 the program of servers had not compiled for
+Windows for a day, behind twenty green checks, and only a release would have said so.
+
+What it needs, on the machine (docs/native/remote-build.md, « Windows and the Mac »): for Windows, what the release
+cross-compiles with (cargo-xwin, LLVM 22); for the Mac, Rust's library for it and zig, whose C compiler has the Mac's
+headers. Objective-C, Metal's shaders and what needs Apple's own headers become empty files: they are not checked, nor
+what the linker would refuse. A system whose tools are not there is passed over, and said.
+
+Red (exit 1) only for code of this repository that does not compile. Anything else that stops cargo (no network for
+Microsoft's headers, a full disk) is said and leaves the step green: it says nothing of the change."""
+import glob, os, re, subprocess, sys, tempfile, time
+
+LLVM = os.environ.get("HANGAR_LLVM") or "/usr/lib/llvm-22/bin"
+MAC = os.environ.get("HANGAR_MAC_TOOLS") or "/root/hb/mac"  # zig/zig is in it
+SHADERS = "crates/hangar-gpui-app/packaging/windows/gpui-d3d11-shaders"
+SERVERS_ONLY = {"hangar-cloud"}  # runs on our server, Linux, and nowhere else
+TRIPLES = {"windows": "x86_64-pc-windows-msvc", "mac": "aarch64-apple-darwin"}
+NAMES = {"windows": "Windows", "mac": "the Mac"}
+OURS = re.compile(r"^(crates/\S+: error|error: could not compile `hangar-)", re.M)
+# cc for the Mac through zig: what Apple's tools alone take is dropped, and Objective-C gives an empty object
+CC = '''#!/usr/bin/env python3
+import os, sys
+out, skip = [], False
+for a in sys.argv[1:]:
+    if skip:
+        skip = False
+    elif a in ("-arch", "-isysroot", "-target"):
+        skip = True
+    elif not a.startswith(("--target=", "-mmacosx-version-min=", "-mmacos-version-min=", "-isysroot")):
+        out.append(a)
+here = os.path.dirname(os.path.abspath(sys.argv[0]))
+if any(a.endswith((".m", ".mm")) for a in out) and "-o" in out:
+    out = ["-c", here + "/empty.c", "-o", out[out.index("-o") + 1]]
+mode = "c++" if sys.argv[0].endswith("++") else "cc"
+os.execv(ZIG, ["zig", mode, "-target", "aarch64-macos.13.0", *out])
+'''
+
+
+def crates(args):
+    """What cargo is asked for: the workspace without our server, or the named crates without it ([]: nothing left)."""
+    if "--workspace" in args:
+        return ["--workspace"] + [x for n in sorted(SERVERS_ONLY) for x in ("--exclude", n)], True
+    named = [n for flag, n in zip(args, args[1:]) if flag == "-p" and n not in SERVERS_ONLY]
+    return [x for n in named for x in ("-p", n)], "hangar-webview" in named
+
+
+def write(path, text, mode):
+    """A file cargo's build scripts read, left alone when it already says this: its date is part of their fingerprint."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == text:
+                return
+    except OSError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(path, mode)
+
+
+def missing(system):
+    """Why this machine cannot check it, or None."""
+    if system == "windows":
+        if not os.path.exists(f"{LLVM}/clang-cl"):
+            return f"no {LLVM}/clang-cl"
+        if subprocess.run(["cargo", "xwin", "--version"], capture_output=True).returncode:
+            return "no cargo-xwin"
+    elif not os.access(f"{MAC}/zig/zig", os.X_OK):
+        return f"no {MAC}/zig/zig"
+    libs = subprocess.run(["rustc", "--print", "target-libdir", "--target", TRIPLES[system]], capture_output=True, text=True).stdout.strip()
+    return None if libs and glob.glob(libs + "/libstd-*") else f"no Rust library for {TRIPLES[system]}"
+
+
+def command(system, asked, webview, target):
+    triple = TRIPLES[system]
+    argv = ["cargo", *(["xwin"] if system == "windows" else []), "check", "--locked", "--keep-going", "--message-format", "short",
+            "--target", triple, "--target-dir", target, *asked]
+    if webview:  # as `clippy webview engine`: the engine is what the app is made with
+        argv += ["--features", "hangar-webview/engine"]
+    if system == "windows":
+        path = f"{LLVM}:{os.environ.get('PATH', '')}"
+        settings = {f"target.{triple}.linker": f"{LLVM}/lld-link", "env.GPUI_SHADERS_DIR.value": SHADERS}
+        argv += ["--config", "env.GPUI_SHADERS_DIR.relative=true", "--config", "env.PATH.force=true", "--config", f"env.PATH.value='{path}'"]
+    else:
+        os.makedirs(f"{target}/tools/sdk", exist_ok=True)
+        write(f"{target}/tools/cc", CC.replace("ZIG", repr(f"{MAC}/zig/zig")), 0o755)
+        write(f"{target}/tools/c++", CC.replace("ZIG", repr(f"{MAC}/zig/zig")), 0o755)
+        write(f"{target}/tools/ar", f'#!/bin/sh\nexec {MAC}/zig/zig ar "$@"\n', 0o755)
+        write(f"{target}/tools/empty.c", "int hangar_nothing_here;\n", 0o644)
+        under = triple.replace("-", "_")
+        settings = {f"env.CC_{under}": f"{target}/tools/cc", f"env.CXX_{under}": f"{target}/tools/c++", f"env.AR_{under}": f"{target}/tools/ar",
+                    "env.SDKROOT": f"{target}/tools/sdk", "env.MACOSX_DEPLOYMENT_TARGET": "13.0"}
+    return argv + [x for k, v in settings.items() for x in ("--config", f"{k}='{v}'")]
+
+
+def without_shaders(target):
+    """Metal's shaders, which only a Mac compiles, as empty files where gpui reads them -> how many were not there."""
+    made = 0
+    for out in glob.glob(f"{target}/{TRIPLES['mac']}/debug/build/gpui-pre-apple*/**/out", recursive=True):
+        if not os.path.exists(f"{out}/shaders.metallib"):
+            open(f"{out}/shaders.metallib", "w").close()
+            made += 1
+    return made
+
+
+def main(args):
+    systems = [args[args.index("--only") + 1]] if "--only" in args else list(TRIPLES)
+    asked, webview = crates(args)
+    if not asked:
+        print("only our own server is touched: it runs on Linux alone, nothing to check", flush=True)
+        return 0
+    root = os.path.join(os.environ.get("CARGO_TARGET_DIR") or os.path.abspath("target"), "other-systems")
+    running, red, t0 = {}, False, time.time()
+    for system in systems:
+        why = missing(system)
+        if why:
+            print(f"{NAMES[system]}: not checked, this machine has {why} (docs/native/remote-build.md)", flush=True)
+            continue
+        log = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+        argv = command(system, asked, webview, f"{root}/{system}")
+        running[system] = (subprocess.Popen(argv, stdout=log, stderr=log, stdin=subprocess.DEVNULL), log, argv)
+    while running:
+        time.sleep(0.2)
+        for system, (proc, log, argv) in list(running.items()):
+            code = proc.poll()
+            if code is None:
+                continue
+            log.seek(0)
+            said = log.read()
+            log.close()
+            if code and system == "mac" and "shaders.metallib" in said and without_shaders(f"{root}/{system}"):
+                log = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")
+                running[system] = (subprocess.Popen(argv, stdout=log, stderr=log, stdin=subprocess.DEVNULL), log, argv)
+                continue
+            del running[system]
+            took = f"{time.time() - t0:.0f} s"
+            errors = [line for line in said.splitlines() if "error" in line and "warning:" not in line]
+            if code == 0:
+                print(f"{NAMES[system]}: compiles ({took})", flush=True)
+            elif OURS.search(said):
+                red = True
+                print(f"{NAMES[system]}: does not compile ({took})\n  " + "\n  ".join(errors[:60]), flush=True)
+            else:
+                print(f"{NAMES[system]}: not checked, cargo stopped on something else than this code ({took})\n  "
+                      + "\n  ".join((errors or said.splitlines())[-12:]), flush=True)
+    return 1 if red else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

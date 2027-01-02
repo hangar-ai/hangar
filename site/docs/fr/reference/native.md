@@ -184,6 +184,13 @@ Change un outil avec [`mcp.modifyTool`](https://hangarai.dev/docs/fr/reference/a
 | `cloud_data` | Les données du projet gardées chez HangarAI. |
 | `phone_share` | Montre un fichier sur le téléphone de la personne. |
 
+### Tes machines
+
+| Outil | Ce qu’il fait |
+| --- | --- |
+| `machine_list` | Tes ordinateurs et serveurs où lancer une commande. Gratuit. |
+| `machine_run` | Lance une commande sur l’un d’eux, ou suit et arrête un lancement déjà commencé. Gratuit. |
+
 ### Entre agents
 
 | Outil | Ce qu’il fait |
@@ -195,6 +202,8 @@ Change un outil avec [`mcp.modifyTool`](https://hangarai.dev/docs/fr/reference/a
 | `task_ask` | Un worker pose une question qui bloque sa tâche. |
 | `task_reply` | Répond à cette question. |
 | `delivery_submit` | Un worker rend son travail. |
+| `check_run` | Lance la vérification du projet sur le dossier d’un worker, avant qu’il rende son travail. |
+| `delivery_check` | Lit la vérification d’une livraison, l’arrête ou la relance. |
 | `delivery_status` | Où en sont les livraisons. |
 | `delivery_approve` | Transmet le feu vert de la personne pour une livraison. |
 | `workspace_set_check` | Fixe la commande que chaque livraison doit passer. |

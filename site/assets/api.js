@@ -39,8 +39,9 @@
 
   /* ── the referral code a visitor came with ─────────────────────
      In localStorage ({code, at, consent}) for the pages, and in a
-     cookie on hangarai.dev for the account server, which may read it
-     at the checkout when the body has none. Only after the visitor's
+     cookie on hangarai.dev for the account server, which reads it when
+     the app starts a sign-in in this browser, for the account that
+     makes; never at a checkout. Only after the visitor's
      "Accept" on r/: the CNIL counts a tracker of affiliation among
      those that need consent. 60 days; the first code wins. */
 

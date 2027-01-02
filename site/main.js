@@ -143,8 +143,8 @@
     both(you, 'for this computer', 'pour cet ordinateur');
     card.querySelector('.plat__os').append(' ', you);
 
-    // The Mac's file is a click away, on the releases page: its trial links
-    // lead to the download, which says so.
+    // The Mac's file is an earlier version's: its trial links lead to the
+    // download, which says which one.
     if (!/\.(exe|AppImage)$/.test(get.href)) return;
 
     // The trial's buttons fetch the file, and show what comes next.

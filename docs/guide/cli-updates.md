@@ -3,14 +3,34 @@
 [← Hangar](../../README.md) · [Guide](README.md) · [Privacy](privacy.md)
 
 After the main window opens, Hangar checks the agent command-line tools (CLIs)
-on this computer in the background. If a newer compatible release is available or an
-installed version limits what Hangar can do, click **Settings › Sessions** in
-the notice. You can also dismiss it and open that page later. A missing tool
-or a failed connection does not raise an alert.
+on this computer in the background. When there is an update Hangar can install, a
+notice says so: click **Settings › Agents** in it, or dismiss it and open that
+page later. It also tells you when your version of a tool limits what Hangar can do
+with it. An update Hangar cannot install, a missing tool or a failed connection
+raises no notice.
+
+## What Hangar updates
+
+The programs Hangar installed itself, on Linux, macOS and Windows. It knows them by
+where their maker's installer puts them:
+
+| Agent | Linux and macOS | Windows |
+| --- | --- | --- |
+| Claude Code | `~/.local/bin/claude` | `%USERPROFILE%\.local\bin\claude.exe` |
+| Codex | `~/.local/bin/codex`, or `$CODEX_INSTALL_DIR` | `%LOCALAPPDATA%\Programs\OpenAI\Codex\bin\codex.exe`, or `%CODEX_INSTALL_DIR%` |
+| Antigravity | `~/.local/bin/agy` | `%LOCALAPPDATA%\agy\bin\agy.exe` |
+| OpenCode 2 | `~/.opencode/bin/opencode` | `%USERPROFILE%\.opencode\bin\opencode.exe` |
+
+Claude Code and Antigravity update themselves with their own command. For Codex and
+OpenCode, Hangar runs their maker's installer again, as it did the first time. On
+Linux and macOS it also updates a Codex installed with npm.
+
+A copy from winget, Homebrew, npm on Windows or a folder of your own is yours to
+update, the way you installed it. The page shows its version and offers no button.
 
 ## Check and update
 
-1. Open **Settings › Sessions** in V4 or **Settings › General › Sessions**
+1. Open **Settings › Agents** in V4 or **Settings › General › Sessions**
    in the classic window. In **Agent CLI updates**, compare **Active** with
    **Available**. The first is the version Hangar found locally. The second
    comes from the publisher for that channel, or from Hangar for Harness.
@@ -18,7 +38,7 @@ or a failed connection does not raise an alert.
 2. Choose **Update** beside one agent or **Update all** for every eligible
    tool currently free. Each button starts the operation immediately.
    Hangar checks the installation and session status again before updating.
-3. You can close Settings while the work runs. Reopen Sessions to see each
+3. You can close Settings while the work runs. Reopen that page to see each
    result. If one update fails, the others can still finish. Follow the
    message, check again and retry the affected tool. If the update succeeded
    but the models could not be refreshed, the CLI is already updated.
@@ -45,15 +65,10 @@ is independent of it.
   a missing CLI here. It skips custom commands. Use the launcher or package
   manager you chose, then check again. If a tool was installed several ways,
   check which copy comes first on your PATH.
-- **Manual update.** Hangar can update recognized native Claude Code and
-  Antigravity installations and supported npm installations of Codex on
-  Unix. For other installations use the original manager. For Codex, use
-  the Node installation that owns the active executable. For native
-  Claude Code, check the channel with `claude doctor` before using
-  `claude update`. For native Antigravity use `agy update`.
-  [OpenCode](opencode.md) stays manual because the native updater can run
-  a remote installer. Use `opencode upgrade` for a native installation
-  you trust. Moving from OpenCode 1 to 2 requires a separate migration.
+- **A copy Hangar did not install.** Use what installed it: winget, Homebrew,
+  npm. For a Codex from npm, use the Node installation that owns the active
+  executable.
+- **OpenCode 1.** Moving to [OpenCode](opencode.md) 2 is a separate migration.
 - **Hangar Harness.** Update Hangar itself. If the versions still differ,
   check which `hangar-harness` is first on your PATH.
   If the direct OpenAI API (`openai/…`) returns a 404 for a retired model,

@@ -10,9 +10,9 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const id = "a".repeat(22);
 
-test("Public index pages have both languages (the standalone replay uses JS)", () => {
+test("Public index pages have both languages", () => {
   for (const path of readdirSync(root, { recursive: true })) {
-    if (!path.endsWith("index.html") || path === "s/replay/index.html") continue;
+    if (!path.endsWith("index.html")) continue;
     if (path.startsWith("docs/fr/")) continue; // Only leads to the page, which has both (docs.test.mjs)
     const html = read(path);
     const count = (lang) => html.split('data-l="' + lang + '"').length - 1;
@@ -225,6 +225,47 @@ test("Offline site", async (t) => {
     }
   });
 
+  await t.test("An account whose trial was used is promised none, and shown the plans", async () => {
+    const panel = "document.querySelector('.lic')";
+    for (const [as, lang, says, never] of [
+      ["trial_used", "fr", /L’essai a déjà été utilisé/, /essai gratuit de 14 jours/],
+      ["trial_used", "en", /trial has already been used/, /14-day free trial/],
+      ["none", "en", /14-day free trial/, /already been used/],
+    ]) {
+      await visit("/account/?mock=1&as=" + as + "&lang=" + lang);
+      await run("sessionStorage.setItem('hangar.mock.session', '1')");
+      await visit("/account/?mock=1&as=" + as + "&lang=" + lang + "#plan");
+      await until(panel + "?.innerText");
+      const text = await run(panel + ".innerText");
+      assert.match(text, says);
+      assert.doesNotMatch(text, never);
+      assert.match(text, /Pro/, "the plans are there");
+    }
+    await run("sessionStorage.removeItem('hangar.mock.session')");
+  });
+
+  await t.test("A refused card is said, with one button and nothing to buy, as long as the subscription exists", async () => {
+    const panel = "document.querySelector('.lic')";
+    for (const [as, lang, title, button] of [
+      ["monthly", "en", "The payment was refused", "Update my card"],
+      ["refused", "en", "The payment was refused", "Update my card"],
+      ["refused_free", "en", "The payment was refused", "Update my card"],
+      ["refused", "fr", "Le paiement a été refusé", "Mettre ma carte à jour"],
+    ]) {
+      await visit("/account/?mock=1&as=" + as + "&lang=" + lang);
+      await run("sessionStorage.setItem('hangar.mock.session', '1')");
+      await visit("/account/?mock=1&as=" + as + "&lang=" + lang + "#plan");
+      await until(panel + "?.innerText");
+      assert.ok((await run(panel + ".innerText")).includes(title), as);
+      assert.deepEqual(
+        await run("[...document.querySelectorAll('.lic button')].map((b) => b.innerText.trim())"),
+        [button],
+        as,
+      );
+    }
+    await run("sessionStorage.removeItem('hangar.mock.session')");
+  });
+
   await t.test("R33-02 Enterprise refusals appear once inside the open form", async () => {
     await visit("/account/?mock=enterprise&lang=en#organization");
     await until("document.querySelector('.ent-bar')");
@@ -310,8 +351,8 @@ test("Offline site", async (t) => {
   await t.test("R33-06 mobile language, controls and installation steps", async () => {
     await visit("/mobile/?lang=fr");
     for (const [lang, action] of [
-      ["fr", "Télécharger l’APK"],
-      ["en", "Download Android APK"],
+      ["fr", "Ouvrir l’app web"],
+      ["en", "Open the web app"],
     ]) {
       if (lang === "en") {
         await run("document.querySelector('.bar__menu').click()");

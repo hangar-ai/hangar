@@ -51,7 +51,8 @@ a code to paste back. That works over SSH too, on a node. **Use an API key** ope
 Antigravity loads hooks and MCP servers from its own configuration only, never for one
 launch. So Hangar's side channel and its tools reach Antigravity as a plugin, which
 Antigravity installs with its own command when you ask: **Connect HangarAI to Antigravity**,
-on the setup card or in **Settings › General** (under Sessions).
+on the setup card, or in **Set up your coding agents** (**Coding agents…** in the command
+palette).
 
 - **Connect** runs `agy plugin install` on a folder Hangar builds,
   `~/.hangar/antigravity-plugin/`. The plugin is named `hangar`; you see it in Antigravity's
@@ -81,11 +82,10 @@ terminal:
 Before it starts an Antigravity worker, Hangar asks `agy plugin list` whether the plugin is
 there. When that question itself fails, the worker is refused with what `agy` said, rather
 than started without Hangar's tools: try again, and if it keeps failing, look at
-**Settings › Sessions**.
+**Set up your coding agents**.
 
-**Settings › General › OSC 7501 status**, on by default, is how Antigravity reports what it
-is doing (working, waiting, done). Turn it off only for a terminal reported broken: the
-pane's state is then read from the screen.
+OSC 7501 is how Antigravity reports what it is doing (working, waiting, done). Where a
+terminal does not pass it on, the pane's state is read from the screen.
 
 Hangar connects to Antigravity CLI 1.5.6 and later. An older release, or one listed as
 broken, runs on the plain terminal with a notice naming the version needed. Both values are

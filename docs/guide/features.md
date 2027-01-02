@@ -7,7 +7,7 @@
 <p align="center"><sub>Hangar 2.0's panes view on checkout-v2, a sample repository.</sub></p>
 
 HangarAI is a native desktop app for Windows, macOS and Linux. It runs coding agents,
-Claude Code, Codex (beta) and OpenCode, as many sessions as you need, each in a real terminal next to
+Claude Code, Codex (beta), OpenCode and Antigravity (beta), as many sessions as you need, each in a real terminal next to
 plain shells, and gives them a shared place to coordinate.
 
 **The classic desktop** uses Rust and [iced](https://iced.rs). In the 2.0
@@ -15,7 +15,7 @@ benchmarks, sixteen busy terminals took a few hundred megabytes
 ([Performance](#performance)). Hangar 2.0 reads Hangar 1.x data directly and
 1.x installations update automatically. [Hangar V4](#hangar-v4), the version we recommend, uses GPUI.
 
-HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode or several, with your
+HangarAI launches the agents installed on your machine, Claude Code, Codex, OpenCode, Antigravity or several, with your
 accounts and your settings. Any one alone is enough. It is not a model provider: your
 agents run on your own subscriptions. An agent that is missing shows in Settings › Accounts with
 an **Install** button (the same installer as the **Set up your coding agents** sheet, which the
@@ -28,8 +28,8 @@ Hangar V4 is the version we recommend, and the one a new install opens. From the
 classic window (V3), open **Settings › Hangar version** and choose **Restart in
 Hangar V4**. It brings the GPUI desktop, [Hangar Harness](harness.md) and V4
 orchestration. V3 and V4 share your projects, tasks and settings, and the classic
-window stays one click away: in V4, open **Settings › Hangar version** and choose
-**Switch to the classic window (Hangar v3)**.
+window stays one click away: in V4, open **Settings › General** and, under **About**,
+choose **Switch to it** beside **Classic window**.
 
 For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
 `hangar-ai --classic` for V3. V4 needs `hangar-ai-gpui` beside `hangar-ai`
@@ -55,10 +55,11 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
 
 ## Agents and terminals
 
-- **Claude Code, Codex, OpenCode and shells.** Each pane runs Claude Code, Codex (beta),
-  OpenCode or a plain shell: PowerShell, cmd, Git Bash, WSL, zsh, bash, fish, Nushell… A pane
+- **Claude Code, Codex, OpenCode, Antigravity and shells.** Each pane runs Claude Code, Codex
+  (beta), OpenCode, Antigravity (beta) or a plain shell: PowerShell, cmd, Git Bash, WSL, zsh, bash, fish, Nushell… A pane
   saved with Gemini CLI, which 2.0 dropped, opens as a shell in the same folder. What differs
-  with Codex: [Codex (beta)](codex.md); with OpenCode: [OpenCode](opencode.md).
+  with Codex: [Codex (beta)](codex.md); with OpenCode: [OpenCode](opencode.md);
+  with Antigravity: [Antigravity (beta)](antigravity.md).
 - **Terminals of its own.** Hangar draws its terminals itself, on alacritty_terminal: true
   colour, mouse modes, links, search, bracketed paste, and dead keys that compose.
 - **Clickable file paths.** A path a pane prints (`src/a.rs:12:5`, `a.ts(12,5)`, a Python
@@ -67,6 +68,9 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   the file manager; Alt-click (Option on macOS), or *Open with VS Code* in its right-click menu,
   opens it in VS Code at the line.
 - **Session resume.** Agent panes reopen on the conversation they were in.
+  An agent cut in its work goes on by itself when HangarAI was closed for less than an hour.
+  After longer, opening HangarAI uses nothing of your plan: a card says since when the
+  project is stopped, with *Continue*.
 - **Runs in the background, once.** Closing the window leaves HangarAI running: agents keep
   coding, deliveries land and Hangar Mobile stays connected. The dock, the tray icon (*Show
   HangarAI*, how many agents work or wait for you, *Quit HangarAI*) or opening HangarAI again
@@ -80,10 +84,19 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   pane or worker on the account with the most room once its own has passed 80, 90 or 95 % of
   its window. An agent already at work that reaches its limit, or whose plan ends, goes on by
   itself on that account, on the same conversation, and a line there says so. With no account
-  left, it says which one has room first and goes on then. Turned off, nothing moves: a card in
-  Needs you offers the restart in one click. An account whose plan ended is never chosen for
-  you; **Settings → Accounts** says so and leads to where it is renewed, and it is used again
+  left, it says which one has room first and goes on then; *Don't resume* has it wait for you
+  instead. Opened again over an hour after that time, HangarAI has nobody go on: *Continue* is
+  on the card. Turned off, nothing moves: a card in Needs you offers the restart in one click.
+  An account whose plan ended is never chosen for you; **Settings → Accounts** says so and leads to where it is renewed, and it is used again
   as soon as it works.
+- **Hand over to another agent.** Change from Claude Code to Codex, or back, in the middle of
+  the work: the new agent is given what you asked word for word, your decisions, the steps, the
+  files, the last commands, the pictures and the end of the conversation, and can read the rest.
+  It is taken from the transcript, with no paid call, and keys are hidden. One line in the
+  conversation says who took over; a click shows exactly what it was given. The task, the branch,
+  the folder and the permissions stay the same. Once you allow it (off by default; « Always » on
+  the card of a stopped agent, or **Settings → Accounts**), another agent takes over by itself
+  when one reaches its limit and no other account of yours can go on.
 - **A side channel per agent.** For Claude Code, a small mod (hangar-bridge); for Codex and OpenCode,
   Hangar attaches to the server the agent's own terminal runs on. Each reports turns,
   permission prompts, context fill and plan usage, so pane states are exact rather than
@@ -125,8 +138,9 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   free memory and spare CPU capacity before opening another local pane.
 - **A computer that stays awake.** While an agent works or a delivery is checked, the computer
   does not fall asleep by itself. The screen still turns off, closing the lid still suspends,
-  and it may sleep again within a minute of the last turn's end. **Settings › General › Keep
-  the computer awake while agents work** turns it off.
+  and it may sleep again within a minute of the last turn's end. It stays awake too while another
+  of your computers drives it. **Settings › General › Stay awake when it works or is driven**
+  turns both off.
 - **Sleep.** A workspace idle for 10 minutes is put to sleep to free memory. When you open
   it again, its agents resume their sessions. You can change the delay or turn this off.
   An OpenCode or Antigravity agent that has worked keeps its workspace awake: Hangar cannot
@@ -136,6 +150,10 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   server's page gives: an address, a command, a `claude mcp add` line or its JSON. Hangar
   tries it, says how many tools it has or why it does not work, and every agent it starts has
   it. [Details](mcp.md#add-a-server-for-your-agents).
+- **Your skills, in every agent** (V4). **Settings › Skills** shows every skill you have and
+  which of your agents have it. Give one you wrote for Claude Code to all the others, add one
+  from a GitHub address, a folder or a zip, turn one off for a project.
+  [Details](skills.md).
 - **MCP servers per workspace.** Choose which MCP servers a workspace's agent panes start,
   instead of starting every configured server in every pane.
 - **Git worktrees and diffs.** Create, lock and remove worktrees, open one in a pane or in
@@ -148,14 +166,14 @@ For one launch, quit Hangar and run `hangar-ai --gpui` for V4 or
   (`Ctrl`/`Cmd`+`Alt`+`B`) opens it over the grid, `Esc` goes back; `Ctrl`/`Cmd`+`Alt`+`Shift`+`B`
   pins one along the bottom of the layout. Stored in `.hangar/board.json` in the project.
 - **Global memory.** Agents search, write and update facts across projects. You can browse
-  and edit them in the Memory tile (`Ctrl`/`Cmd`+`Alt`+`K` over the grid).
+  and edit them in the Memory tile (`Ctrl`/`Cmd`+`Alt`+`K` over the grid). Each project's
+  memory, and the global one, holds up to 1,000 facts and says when it is nearly full. When
+  you change a project's folder, its memory goes with it.
 - **Usage statistics.** Tokens, active time and the equivalent cost at API prices, per
   project, model and agent. They are read from the transcripts Claude Code and Codex keep on
   disk and, for OpenCode, from the account's own OpenCode; the sessions of a project's worktrees count under the project, even once the
-  worktree is gone. On a subscription, the cost figure is an equivalent, not a bill. In the
+  worktree is gone, and the figures of a conversation the agent deleted stay. On a subscription, the cost figure is an equivalent, not a bill. In the
   Statistics tile, `Ctrl`/`Cmd`+`Alt`+`U` over the grid.
-- **Replays.** Show what your agents built: **Export replay…**, in a workspace's menu,
-  turns a period of its board into a page. See [Replays](#replays).
 
 ![The board of a workspace: one task to do, blocked until you pick the EU card provider; two in review, each labelled ready-to-land, with the worker that did it; and seven done](../../.github/assets/board.webp)
 
@@ -189,23 +207,33 @@ used, go on with Pro or a pack of credits, and all that needs no credits still w
   HangarAI, passwords and keys taken out first ([what is sent](privacy.md)). Included with
   every plan, the trial too, without credits.
 - **Dictation.** On from the start: hold Ctrl+Alt+V (⌘⌥V on a Mac) or the microphone of the writing box, speak,
-  let go, and the text is typed where you are. Nothing listens before you press. The
-  recording goes to HangarAI's server, which has Groq transcribe it on HangarAI's own key;
-  neither keeps the audio or the text. About 0.66 credit a minute (Settings → Dictation shows
-  the rate); a dictation holds two minutes at most, silence is never sent, and one that
-  failed on the way can be tried again.
+  let go, and the text is typed where you are. Nothing listens before you press, and one
+  switch in Settings → Voice turns it off, shortcuts included. The recording goes to
+  HangarAI's server, which has Microsoft's MAI-Transcribe 2.5 write it, through OpenRouter,
+  on HangarAI's own key; HangarAI keeps neither the audio nor the text. Settings → Voice also
+  offers ElevenLabs' Scribe, Mistral's Voxtral and Whisper (run by Groq), and shows each
+  one's rate: about 1.74 credits a minute with the default, 0.66 with Whisper. A dictation
+  holds two minutes at most, silence is never sent, and one that failed on the way can be
+  tried again.
+- **Meeting notes** (Hangar V4). Record a meeting, with your microphone and the computer's
+  sound: it is written as it goes, by the model chosen for dictation and at its rate, about
+  105 credits an hour with the default one. The price and what you have left are said before
+  you record. When you stop, Claude Code, if it is on the computer, writes the summary, the
+  decisions and the actions with your account; otherwise you get key sentences. Copy the
+  meeting, save it in the project's memory, put its actions on the board, or send it to
+  that project's orchestrator. A deletion can be undone for a few seconds.
 - **Image generation.** Ask an agent for an image: it draws or edits one with its
   `image_generate` and `image_edit` tools, in *Draft*, *Standard* or *Best*. The image opens in
   a preview pane while it is drawn and is saved in the workspace (`.hangar/images/`, never
   over a file already there), and the agent's answer gives its path and what it cost. An image
   the model refuses or the safety filter holds back costs nothing. The conversation shows it
   as a card. The prompt, and the image to edit, go to fal, which is told not to keep them.
-- **Share links.** **Share link**, in a preview pane's header, publishes what it shows (an
-  image, a page with its pictures, a PDF, a Markdown document, a 3D model), up to 100 MB, for
-  30 days. The sheet says what goes, until when and what it costs, then copies the link and
-  shows its QR code. Anyone with the link opens it at hangarai.dev/s/…, served from
-  share.hangarai.dev, a domain apart from everything else, with a *Report* button. The pane's
-  *Shared* chip and the Cloud space extend a link (up to a year), copy it or delete it. A page
+- **Share links.** Ask your agent for the link of what it made (an image, a page with its
+  pictures, a PDF, a Markdown document, a 3D model). It asks you first, with what it costs,
+  then publishes it, up to 100 MB, for 30 days, and gives you the link. Anyone with the link
+  opens it at hangarai.dev/s/…, served from share.hangarai.dev, a domain apart from everything
+  else, with a *Report* button. The Credits page extends a link (up to a year), copies it or
+  deletes it. A page
   with a password field, a card form or a form that posts is refused. Agents publish with `share_publish`, after your OK unless the
   workspace lets them, and list and delete the links they published.
 - **Cloud Builds.** A build, a test suite, a training run or a delivery's check on a machine
@@ -219,28 +247,10 @@ used, go on with Pro or a pack of credits, and all that needs no credits still w
   for you alone, in Germany or Finland, by the started hour; your workspaces move there and
   keep working while your computer is off, then come back, sealed to this computer, when the
   session ends. [Hosted nodes](hosted-nodes.md) has the details.
-- **Agents' spending.** Each workspace gives its agents a daily budget of credits (100 by
-  default). Past it, and before any share link, an agent asks you in **Needs you**: *Allow
-  once*, *Allow 200 more today* or *Deny*; it is told your answer and carries on.
-
-## Replays
-
-**Export replay…**, in a workspace's menu in the navigator, turns what its agents did over a
-period (the last session, 24 hours, 7 days or everything) into a page to share: the board
-moving as tasks start and land, each delivery with its summary, the agents and the time it
-took, with a timeline to scrub, in light and dark, on a phone too.
-
-- **You choose what goes.** Untick the tasks to leave out, and choose whether the delivery
-  summaries, the progress notes and the pictures the deliveries added to the repository go.
-- **What must not leave stays.** Secret-looking strings, e-mail addresses, share links, paths
-  outside the repository and names are taken out, and the sheet says how many. No file's
-  contents, task description or agent's own comment ever goes: of the agents, only their
-  names.
-- **Preview** opens the page on this computer first.
-
-The page is published as a [share link](#hangarai-cloud), for 30 days, and carries your
-referral code (from your HangarAI account, or typed in): its *Try it* leads to your invite
-link.
+- **Agents' spending.** Your agents have one daily budget of credits (200 by default), for
+  all your workspaces and computers. Past it, and before any share link, an agent asks you in
+  **Needs you**: *Allow once*, *Allow 200 more today* or *Deny*; it is told your answer and
+  carries on.
 
 ## Kits and previews
 
@@ -252,8 +262,14 @@ link.
 - **Previews.** Agents show you files as panes of the grid, beside their terminal: images
   (animated GIF and WebP too), code and text with highlighting, Markdown, PDFs, web pages,
   video and audio. A file can come from any folder of your computer, not only the
-  workspace's; the viewers are only ever served the files that were shown. **Share link**,
-  in a preview's header, publishes it ([HangarAI Cloud](#hangarai-cloud)).
+  workspace's; the viewers are only ever served the files that were shown. What an agent
+  shows never takes your keyboard. Text, Markdown, images, web pages and 3D models reload by
+  themselves, where you were in them, when their file changes; a PDF, a video or a sound says
+  it changed and waits for your click. Select the text and copy it. An agent can show the
+  site it has just started, at its `localhost` address. **Dev servers** finds the ones that
+  run on your workers' ports and on the ports you added for your phone, and starts those the
+  project lists in `.hangar/launch.json`. For a link to send to someone, ask an agent
+  ([HangarAI Cloud](#hangarai-cloud)).
 - **3D preview.** Agents show you a model (glTF/GLB, OBJ, STL, PLY, FBX) from any folder
   in a pane of the grid, its textures loaded from beside it, with its glTF animations, and
   render snapshots to check their own work.
@@ -345,14 +361,12 @@ node: see [Hosted nodes](hosted-nodes.md).
 
 ## HangarAI on Discord
 
-Your workspaces on a Discord server of your own, as on the phone: a channel per workspace
-(those on your nodes included) with what its orchestrator does and says, cards to allow,
-answer, approve and land, and a thread per worker. Set it up in **Settings › Discord**: the
-token of a bot you create at discord.com/developers and your server's ID, then invite the
-bot and send it the pairing code it gives. Only the account you pair is heard, and a server
-of your own is best: what is written there reaches your agents. The bot runs while HangarAI
-runs on this computer, window closed or not; once you are paired, your nodes answer in
-their own channels with the computer off.
+Your projects on a Discord server of your own: a home message that says what waits, what runs
+and what is finished, and a channel per project where you talk to the agent that leads it.
+What waits for you is answered in one tap. **Settings › Discord** links your server in three
+steps, and only your account is heard. The bot runs while HangarAI is open on this computer;
+your other computers and servers answer for their own projects with it off. See
+[HangarAI on Discord](discord.md).
 
 **Settings › Discord** also has **Discord Rich Presence**, off unless you turn it on.
 
@@ -360,9 +374,8 @@ their own channels with the computer off.
 
 Each pane runs in a systemd scope of its own, named after it, so when memory runs out the
 system stops the pane that uses it, a build for instance, rather than HangarAI and every
-agent with it. On by default where systemd's user manager runs; elsewhere the panes run as
-before, without a word. **Settings › General › Memory › One systemd scope per pane** turns it
-off for the panes started afterwards.
+agent with it. It is always on where systemd's user manager runs, with nothing to set;
+elsewhere the panes run without a scope.
 
 ## Kits
 

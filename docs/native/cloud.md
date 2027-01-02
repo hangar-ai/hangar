@@ -50,12 +50,14 @@ computer's hash and a second signal of it
 privacy page, « Your plan and your computers »).
 
 After that, **only while the statistics sync is on** (a setting of its own,
-which signing in does not turn on by itself), totals per machine, day, model
-and project name:
+which signing in does not turn on by itself: the person is asked once, and
+their answer is the account's, for all its computers; see
+`/v1/stats/sync`), totals per machine, day, model and project name:
 
 - the day (`YYYY-MM-DD`, in the machine's time zone), the model's id, and the
   project's **name**: the last component of its folder (`hangar` for
-  `C:\Users\ada\Projects\hangar`);
+  `C:\Users\ada\Projects\hangar`). A worker's worktree is its project's, and
+  a second project of the same name on the machine is `hangar (2)`;
 - input, output, cache-read and cache-write tokens;
 - what the API would have charged for them;
 - active seconds, and the number of sessions.
@@ -93,12 +95,16 @@ one.
   the payment provider's id ([accounts-v2.md](accounts-v2.md), "The data
   model"). Beside it, what the plan's credits and purchases are
   ([credits.md](credits.md), [billing.md](billing.md)).
-- **The statistics rows** each device sent.
+- **The statistics rows** each device sent, and the account's answer to the
+  statistics sync (yes, no, or never asked).
 - **Sign-ins in progress**: what `/v1/auth/start` was given (the port, the
   desktop's state and challenge, the machine's name) with the server's own
   state (as its SHA-256) and PKCE verifier, until the provider sends the
   browser back and for ten minutes at most; then the link code (as its
-  SHA-256), for five minutes at most.
+  SHA-256), for five minutes at most. When the browser holds an invitation
+  accepted on the site (the `hangar_ref` cookie), its code goes with them, and
+  with a way in between, for as long as they last
+  ([referral.md](referral.md), "An account made from the app").
 - **Sign-ins without a browser in progress** (`auth_device_codes`): the
   code's SHA-256, the SHA-256 of the terminal's secret, the computer asking
   (name, system, hash), the account once confirmed, until the code ends (ten
@@ -443,27 +449,38 @@ from the keychain. Signing out a device that already is changes nothing (`204`);
 #### `PUT /v1/stats`
 
 ```json
-{ "rows": [ { "day": "2026-11-16", "model": "claude-opus-5-5", "project": "hangar",
+{ "days": ["2026-11-16"],
+  "rows": [ { "day": "2026-11-16", "model": "claude-opus-5-5", "project": "hangar",
               "input_tokens": 1200, "output_tokens": 3400,
               "cache_read_tokens": 560000, "cache_write_tokens": 78000,
               "cost_usd_micros": 1234567, "active_seconds": 5400, "sessions": 3 } ] }
 ```
 
 The rows are those of the device whose token signs the request; a device
-cannot write another's. Each row **replaces** the device's row of the same
-(`day`, `model`, `project`): the values are totals, not increments, so sending
-the same rows twice changes nothing, and a day still in progress is simply
-sent again with its new totals. A key sent twice in one call keeps its last
-row. Rows that are not sent are left as they are.
+cannot write another's. **A day named in `days` is replaced whole**: every row
+the device had of it goes, and the call's rows take their place, in one
+transaction. A day whose busiest model changed, or a computer that moved to
+another time zone, is never counted twice. A day named without a row is
+emptied.
 
-The desktop never lowers a day it already pushed: Claude Code deletes old
-transcripts, so a total computed again later can come out smaller than the one
-the server has, and the sync then leaves that day alone.
+Each row also replaces the device's row of the same (`day`, `model`,
+`project`): the values are totals, not increments, so sending the same rows
+twice changes nothing. A key sent twice in one call keeps its last row. Rows
+that are neither sent nor of a day named are left as they are: an app from
+before 3.10 names no day, and its sendings are taken as they always were.
+
+The desktop compares what it counts with what the server holds for it (read
+back once a day, at the first sync of a run and after a sign-in), and sends
+the days that differ, each whole. It keeps the figures of the conversations
+Claude Code deletes (`usage-stats-kept.json`, in the app's data folder), so
+what it counts does not shrink. A day from before it kept them is left alone
+when the server knows more of it.
 
 `200 {"upserted": <number of distinct keys>}`. The call is all or nothing:
 
-- `413 too_large` over 5000 rows (the desktop sends more in several calls);
-- `400 bad_request`, naming the first row at fault, when a `day` is not a
+- `413 too_large` over 5000 rows or 5000 days (the desktop sends more in
+  several calls);
+- `400 bad_request`, naming the first row or day at fault, when a `day` is not a
   calendar day, a `model` is empty or over 100 characters, a `project` is over
   100 characters (it may be empty) or holds `/` or `\`, either holds a control
   character, or a counter is over 2^63 − 1.
@@ -477,13 +494,26 @@ Lengths are counted in characters, not bytes.
 
 ```json
 { "devices": [ { "id": "d1", "name": "Atelier", "os": "windows", "created_at": 1, "last_seen_at": 2 } ],
-  "rows": [ { "device_id": "d1", "day": "2026-11-16", "model": "…", "project": "hangar", "…": 0 } ] }
+  "rows": [ { "device_id": "d1", "day": "2026-11-16", "model": "…", "project": "hangar", "…": 0 } ],
+  "sent_at": { "d1": 1763300000000 } }
 ```
+
+`sent_at` says when each device's figures last arrived, whatever the range (ms;
+a device that sent nothing is not in it, nor is any from a server before 3.10).
 
 Every row of the account in the range, from all its devices, the asking one
 included, with the devices those rows name (signed-out ones too). A row is a
 `PUT` row with `device_id` beside its fields. `400 bad_request` for a `from` or
 a `to` that is not a day.
+
+#### `GET` and `PUT /v1/stats/sync`
+
+`{"on": true}`: the account's answer to the statistics sync, for all its
+computers; `{"on": null}` when it was never asked, and nothing is sent until it
+is. `PUT` takes `true` or `false` (`400` for `null`). An organization that does
+not allow the sync refuses the reading and the `true`; `false` is always taken.
+A server from before 3.10 answers `404`: the answer then holds on the computer
+where it was given, and is told once the server knows the route.
 
 #### `DELETE /v1/account`
 

@@ -34,7 +34,8 @@
   var LOCAL_SERVER = new RegExp('^http://' + LOCAL_HOST + ':\\d{2,5}$');
   var LOCAL_BASE = new RegExp('^(http://' + LOCAL_HOST + ':\\d{2,5})/([A-Za-z0-9_-]{22})/$');
   var KINDS = ['page', 'markdown', 'pdf', 'image', 'model'];
-  // A replay is a page the app made (s/replay/): its entry says so.
+  // A replay is a page the app made until 3.9: its entry says so. No new one
+  // is made; the links already shared open until they end.
   var REPLAY_ENTRY = /(^|\/)replay\.html$/;
   // A referral code, as a replay's link carries it (?ref=…): 3 to 20 of
   // [a-z0-9-], no dash at either end or twice (hangar-cloud-api's is_code).

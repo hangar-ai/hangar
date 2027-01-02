@@ -27,7 +27,8 @@
     { id: 'claude', name: 'Claude Code' },
     { id: 'codex', name: 'Codex' },
     { id: 'opencode', name: 'OpenCode' },
-    { id: 'antigravity', name: 'Antigravity' }
+    { id: 'antigravity', name: 'Antigravity' },
+    { id: 'harness', name: 'Hangar Harness' }
   ];
 
   var SSO_PRESETS = [
@@ -286,7 +287,7 @@
       pol_agents_title: 'Allowed AI agents',
       pol_agents_desc: 'Restrict which local coding agents members can launch in HangarAI. Leave all checked to allow every agent.',
       pol_agents_all: 'All agents permitted',
-      pol_agents_some: '{n} of 4 agents permitted',
+      pol_agents_some: '{n} of {all} agents permitted',
       pol_perm_title: 'Worker permission cap',
       pol_perm_desc: 'Maximum autonomy level permitted for coding agent workers on desktop.',
       pol_perm_unrestricted: 'Unrestricted',
@@ -698,7 +699,7 @@
       pol_agents_title: 'Agents IA autorisés',
       pol_agents_desc: 'Choisis quels agents locaux les membres peuvent lancer dans HangarAI. Laisse tout coché pour tout autoriser.',
       pol_agents_all: 'Tous les agents autorisés',
-      pol_agents_some: '{n} agents sur 4 autorisés',
+      pol_agents_some: '{n} agents sur {all} autorisés',
       pol_perm_title: 'Plafond de permissions des workers',
       pol_perm_desc: 'Niveau d’autonomie maximal autorisé pour les workers sur desktop.',
       pol_perm_unrestricted: 'Sans restriction',
@@ -1956,6 +1957,7 @@
         allow_mobile_relay: !!p.allow_mobile_relay,
         allow_stats_sync: !!p.allow_stats_sync,
         allowed_agents: p.allowed_agents === null ? null : p.allowed_agents.slice(),
+        agents_shown: AGENTS.map(function (a) { return a.id; }),
         max_worker_permission: p.max_worker_permission || 'unrestricted',
         require_worktree: !!p.require_worktree,
         min_app_version: p.min_app_version && String(p.min_app_version).trim() ? String(p.min_app_version).trim() : null
@@ -2887,7 +2889,7 @@
           h('div', { style: 'margin-top:22px' },
             h('div.panel__head',
               h('h4.panel__title', { style: 'font-size:15px' }, t('pol_agents_title')),
-              h('span.panel__aside', allowed === null || allowed === undefined ? t('pol_agents_all') : t('pol_agents_some', { n: allowedCount }))
+              h('span.panel__aside', allowed === null || allowed === undefined ? t('pol_agents_all') : t('pol_agents_some', { n: allowedCount, all: AGENTS.length }))
             ),
             h('p.ent-row__desc', { style: 'margin-top:4px' }, t('pol_agents_desc')),
             h('div.ent-agents', AGENTS.map(function (a) {

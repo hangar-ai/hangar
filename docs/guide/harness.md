@@ -22,6 +22,11 @@ Code, Codex and the others; **Settings › Hangar version** turns it off.
 | ChatGPT | Codex (`codex app-server`) |
 | Google | Antigravity (`agy acp`) |
 
+A Claude account used through Harness spends your plan's own limits, but it runs without
+Claude Code's terminal (`claude -p`), and several people measured that the 5-hour window
+fills faster that way for the same work. If you prefer the terminal's count, choose
+**Claude Code** instead of Harness: Hangar runs it in its own terminal, on the same account.
+
 ## Recover a conversation after a model refusal
 
 If Harness reports **Model unavailable**, check the provider before changing
@@ -74,7 +79,13 @@ the place of the one above it.
 | `config.json` in your `hangar-harness` settings folder | Yours, for every project | No |
 | `.mcp.json` at the project's root, then in the agent's folder | The project's | Yes |
 | `hangar-harness.json` in the same places | The project's | Yes |
+| What you added to Claude Code (`claude mcp add`), for every project or for this one | Yours, in Hangar | No |
+| The servers of the kits this workspace uses | Yours, in Hangar | No |
 | What `--mcp-config` or `HANGAR_HARNESS_MCP_CONFIG` gives | Whoever starts Harness | No |
+
+The two « in Hangar » lines hold on every provider, a Gemini account or a key too, unless
+the workspace chose its own list of servers. A server you turned off in Claude Code stays
+off.
 
 Your settings folder is `~/.config/hangar-harness` on Linux,
 `~/Library/Application Support/hangar-harness` on a Mac and
@@ -116,6 +127,9 @@ hangar-harness --mcp-check .mcp.json
 
 It really starts them, and prints one line of JSON for each.
 
+On an account it is the account's own agent that starts the servers. When one fails there,
+Harness tries it itself to find out why, and the conversation says it as with a key.
+
 **On an account.** In Hangar, Claude Code and Codex do not load the servers of their
 own settings: Harness hands them the ones above. Otherwise each agent would start all
 of them, with their memory, and use some you never see in Hangar. In a terminal,
@@ -124,6 +138,116 @@ own settings, and gets those of `--mcp-config` besides. The keys you give a serv
 are not put in the arguments of the CLI, which other programs of your computer can
 read. One exception: with Codex, a key written inside an address stays there. Put it
 in `headers` instead.
+
+## What it may do without asking
+
+The permission you choose in Hangar decides, for a project or for one conversation:
+
+- **Ask me**: Harness reads the project, and asks before it changes a file or runs a
+  command that does more than read, from its start.
+- **Accept edits**: it changes the project's files, and asks for the rest.
+- **Automatic**: it works by itself, and asks only for what a person should decide:
+  sending something out (`git push`, `npm publish`, a deployment), changing the computer
+  beyond the project, throwing away work (`git reset --hard`, deleting a folder that no
+  build makes again). Claude Code and Codex each use their own reviewer for it. With
+  Antigravity, a key or a local model, Harness follows its own rules. It also asks before
+  it changes what Git or your agents obey (`.git`, `.claude`, `.hangar`, `git config
+  --global`), and before it runs a script it has just written that sends something out.
+- **Allow everything**: it asks nothing.
+
+Reading a page asks nothing, unless a key of the project (its `.env` files, the
+environment) is in the address: then it asks, in every choice but « Allow everything ».
+The same holds for an MCP tool that says it only reads.
+
+**Your keys are asked for.** Reading, listing or searching in a folder of keys (`~/.ssh`,
+`~/.gnupg`, `~/.aws`, `~/.kube`, `~/.config/gh` and the like) asks you first, in every choice
+but « Allow everything », when it only plans too. The card names the folder. `git push`,
+`ssh` or `gpg --sign` use your keys without showing them, and ask nothing more. « Always
+allow » opens that folder to that tool, or that very command, and nothing else. The rest of
+your files outside the project can still be read without a question. On a ChatGPT account
+Codex reads files by itself and this does not hold; [what each agent does](../native/permissions.md).
+
+A change holds at once, in the middle of a conversation too.
+
+**Hangar's own tools** go ahead whatever you chose: the board, the notes, the team, the
+deliveries. A team does not stop at each of them. Three still ask, unless you allow
+everything, because what they delete does not come back: deleting a task, a note or a
+shared link. What spends or publishes keeps the question Hangar itself asks.
+
+**« Always allow »** holds for what the card showed and nothing wider: the same kind of
+command (`cargo test`, not all of `cargo`), the files of that folder, that site, that tool.
+It opens nothing in a conversation that only plans or reads. It is kept for the project, on
+every provider and after a restart, until you take it back:
+`/allowed` lists what you allowed, `/allowed remove 2` takes one back, `/allowed clear`
+all of them. A question that comes from a rule of yours (`permissions.ask`) stops only once
+you answer « Always allow » to that very question.
+
+## Your commands and kits
+
+**A line that starts with `/` acts.** It never goes to the model as words.
+
+- Harness's own: `/compact`, `/context`, `/usage`, `/mcp`, `/allowed`, `/undo`, `/doctor`;
+  `/help` lists them. The answer shows in the conversation and the model does not read it.
+  `/compact` summarizes on every account; on Antigravity, once its CLI offers it.
+- Yours and the project's: what you wrote for Claude Code in `~/.claude/commands` and
+  `.claude/commands`, with `$ARGUMENTS`, and your skills by their name. They work on
+  every provider.
+- A command that belongs to another agent, or that Hangar has a button for, is
+  answered by a line that says so.
+
+**The kits of the workspace** work on every provider too: their skills, their commands
+(`/kit:command`), their MCP servers and their hooks. Harness has no equivalent for the
+agents and output styles of a kit, and leaves out the plugins you installed in Claude Code
+yourself: each agent would load all of them.
+
+## Going on with a conversation
+
+« Resume a conversation » says which account each one is from: Claude, ChatGPT, Antigravity
+or a key. It opens on that account.
+
+Change provider, even just after a restart, and the next one knows what was said: Harness
+reads the conversation again where the first agent recorded it. If it cannot, the
+conversation says so, and the next model starts without it.
+
+When a conversation is summarized, by you or by the agent itself, an orchestrator or a
+worker is given its role again, on every provider.
+
+## Harness as the reviewer
+
+Choose Hangar Harness as the reviewer and it is the one that reads the deliveries, on the
+model chosen for that role. It only reads. What the branch under review declares for an
+agent, its settings, hooks and servers, is not loaded, and no MCP server starts. A model of
+the Google account is read by Antigravity directly, which does not review on Windows.
+
+From a script, `--untrusted` with `-p` does the same for any folder you do not trust.
+
+## Your rules and hooks on an account
+
+**What you set in Claude Code still holds.** On a Claude account, Harness keeps, from
+your `~/.claude/settings.json` and the project's `.claude/settings.local.json`:
+
+- what you forbid (`permissions.deny`) and what you want to be asked (`permissions.ask`),
+  with « Allow everything » too;
+- your hooks. The same hook written in two files runs once.
+
+Change them, and the next message takes them. The rest of these two files is left out:
+the model and the effort are the ones you see in Hangar, and your plugins, your
+`permissions.allow` and your variables stay with Claude Code. Each agent would otherwise
+load all of them, with their memory. A file that cannot be read is named in the
+conversation. The project's own `.claude/settings.json` is read as before.
+
+**The hooks written for Harness run there too.** Those of `hangar-harness.json` and of
+your `config.json` run on a Claude or ChatGPT account as they do with a key or a local
+model: before and after a tool, on a prompt, for a subagent, when the conversation is
+summarized, at the end of a turn. A hook that is also in Claude Code's settings runs
+once. When one cannot run on an account, a line at the start of the conversation names
+it. Three limits:
+
+- Antigravity runs the hooks of the session, of a prompt and of the end of a turn only.
+- What a `pre_compact` hook prints joins the summary you ask for with `/compact`, not
+  the one a CLI starts by itself.
+- The search for security holes in what the agent writes runs with a key or a local
+  model only.
 
 ## Which account a conversation uses
 

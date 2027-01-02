@@ -221,7 +221,7 @@
   max-width: 1040px;
 }
 
-/* A replay (s/replay/) draws its own page: it needs some height, and the
+/* A replay (made until 3.9) draws its own page: it needs some height, and the
    window scrolls when there is less. */
 .share__stage[data-kind="replay"] {
   min-height: 560px;

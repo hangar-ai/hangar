@@ -2609,6 +2609,11 @@ Change one with `mcp.modifyTool`, or hide it with `mcp.hideTool`. `mcp.listTools
 - `cloud_data`: The project’s data kept on HangarAI’s storage.
 - `phone_share`: Shows a file on the person’s phone.
 
+#### Your machines
+
+- `machine_list`: Your computers and servers a command can run on. Free.
+- `machine_run`: Runs a command on one of them, or follows and stops a run already started. Free.
+
 #### Between agents
 
 - `worker_spawn`: Starts a worker on a task of the board.
@@ -2618,6 +2623,8 @@ Change one with `mcp.modifyTool`, or hide it with `mcp.hideTool`. `mcp.listTools
 - `task_ask`: A worker asks a question that holds up its task.
 - `task_reply`: Answers that question.
 - `delivery_submit`: A worker hands in its work.
+- `check_run`: Runs the project’s check on a worker’s folder, before it hands in its work.
+- `delivery_check`: Reads the check of a delivery, stops it, or runs it again.
 - `delivery_status`: Where the deliveries stand.
 - `delivery_approve`: Passes on the person’s go for a delivery.
 - `workspace_set_check`: Sets the command every delivery has to pass.
@@ -2683,6 +2690,11 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 - `cloud_suggest` (`task`* `gpu` `gpus` `vram_gb` `cpus` `ram_gb` `disk_gb` `vm` `kernel` `root` `minutes` `any_region` `data` `caches` `results` `image` `group` `priority`): The machine a piece of work needs.
 - `cloud_run` (`command` `class` `gpu` `gpus` `vram_gb` `cpus` `ram_gb` `disk_gb` `vm` `kernel` `root` `time_limit` `folder` `any_region` `data` `caches` `results` `image` `group` `priority` `wait` `run` `since` `stop` `approval`): Runs a command on a Cloud machine. Paid in credits.
 - `cloud_data` (`folder`): The project’s data kept on HangarAI’s storage.
+
+#### Your machines
+
+- `machine_list` (–): Your computers and servers a command can run on. Free.
+- `machine_run` (`command` `machine` `folder` `files` `wait` `run` `since` `stop`): Runs a command on one of them, or follows and stops a run already started. Free.
 
 ### The others
 

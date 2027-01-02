@@ -43,7 +43,7 @@ is enough to start.
 | **Linux** | [**AppImage**](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_amd64.AppImage) · [.deb](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_amd64.deb) · [.rpm](https://github.com/hangar-ai/hangar/releases/latest/download/Hangar.AI_x86_64.rpm) · x86-64, distributions from 2022 on |
 | **Mac** | [**.dmg**](https://github.com/hangar-ai/hangar/releases/download/v3.3.1/Hangar.AI_3.3.1_aarch64.dmg) · Apple Silicon, macOS 11 or later · 3.3.1 is the latest version on the Mac for now |
 
-After that, HangarAI updates itself in one click. It is free for 14 days, no card asked, then 20 €
+After that, HangarAI is up to date each time you open it. It is free for 14 days, no card asked, then 20 €
 a month (Pro) or 39 € (Max), VAT included: [what each plan has](https://hangarai.dev/pricing/). Your
 AIs stay on your own plans or API keys. Installs of 2.5.1 and earlier keep HangarAI for free.
 
@@ -56,7 +56,9 @@ start. Then make a workspace (`Ctrl`/`Cmd`+`Shift`+`N`), and say what you want.
 ## Everything it does
 
 - **A team, of any agent.** An orchestrator and its workers, each with its own git worktree and
-  branch; up to 40 at once per project, 100 if you raise it. [Orchestration](docs/guide/orchestration.md)
+  branch. [Orchestration](docs/guide/orchestration.md)
+- **Room for all of them.** Up to 40 panes by default in each project; set the limit from 16 to 100
+  in orchestration settings. Layouts arrange up to 16 terminals.
 - **A shared board and memory.** What one learns, the others know. [MCP tools](docs/guide/mcp.md)
 - **Checked, then landed.** Your check runs on every delivery, a reviewer agent reads the risky ones,
   and it lands on your computer.
@@ -64,7 +66,8 @@ start. Then make a workspace (`Ctrl`/`Cmd`+`Shift`+`N`), and say what you want.
   end-to-end encrypted relay. [iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ) ·
   [Android](https://hangarai.dev/mobile/) · [How it works](docs/guide/mobile.md)
 - **From another computer.** On the sofa with the laptop, you drive the big one in the office.
-  [Your computers](docs/guide/computers.md)
+  The relay and the optional statistics sync come with any plan, including Free, and spend no
+  credits. [Your computers](docs/guide/computers.md)
 - **Several accounts.** When one gets close to its limit, the next piece of work starts on the one
   with the most room.
 - **See it, right there.** A page, an image, a PDF, a video or a 3D model opens beside the
@@ -76,7 +79,8 @@ start. Then make a workspace (`Ctrl`/`Cmd`+`Shift`+`N`), and say what you want.
 - **Kits.** Tabs, skills and tools for what you do. [The kits](https://github.com/hangar-ai), and
   [how to write yours](https://hangarai.dev/docs/), or have an agent write it.
 
-It is a native app, in Rust, with no usage telemetry: [what leaves your computer](docs/guide/privacy.md).
+It is a native app, in Rust. No usage statistics and no error report leave it unless you accept them:
+[what leaves your computer](docs/guide/privacy.md).
 
 <details>
 <summary><b>What works with which agent</b></summary>

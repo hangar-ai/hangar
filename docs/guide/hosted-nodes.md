@@ -10,9 +10,9 @@ terminals, agents, board and memory keep working, workers keep delivering, and y
 follows them as it follows any [node](features.md#nodes). Close the laptop. When the session
 ends, the work comes back to this computer, and the server is deleted.
 
-It comes with HangarAI 3.0, for the **trial, Pro and Max**, paid with your credits by the
-started hour. The Free plan of installs of 2.5.1 and earlier cannot rent servers. A hosted node is a node like the ones you add yourself: the same row in Settings ›
-Nodes, under a cloud icon and the name **HangarAI Cloud · Falkenstein**, the same marks in
+Hosted nodes are part of the **trial, Pro and Max**, paid with your credits by the started
+hour. The Free plan cannot rent servers. A hosted node is a node like the ones you add
+yourself: the same row in Settings › Nodes, under a cloud icon and the name **HangarAI Cloud · Falkenstein**, the same marks in
 the navigator, the same way to move a workspace.
 
 ## Start one

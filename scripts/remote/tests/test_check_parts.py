@@ -303,8 +303,9 @@ class LanesOfTheBox(unittest.TestCase):
         locks = [self.box.try_lock(i) for i in held]
         try:
             with mock.patch.multiple(self.box, STATE=self.home.name, SEED_OUT=self.home.name + "/none", prune_lane=prune,
+                                     measure_later=lambda *lanes: None,
                                      disk=lambda: (left[0] * gb, 160 * gb),
-                                     size=lambda path, exclude=(): sizes.get(int(path.split("/")[-2]), 0) * gb):
+                                     size=lambda path, exclude=(), within=None: sizes.get(int(path.split("/")[-2]), 0) * gb):
                 return self.box.ensure_space(0, 20, 15), whole
         finally:
             for lock in locks:
@@ -323,6 +324,59 @@ class LanesOfTheBox(unittest.TestCase):
         # short even for itself: its own lane goes, and it is refused when that is not enough
         self.assertEqual(self.guard(10, held=(1, 2, 3), sizes={0: 20})[1], [0])
         self.assertFalse(self.guard(1, held=(1, 2, 3), sizes={0: 5})[0]["ok"])
+
+    def test_a_run_reads_no_lane_whose_size_is_known(self):
+        self.lane(1)
+        with open(os.path.join(self.home.name, "1", "target", "lib"), "w", encoding="utf-8") as f:
+            f.write("l" * 300_000)
+        self.assertEqual(self.box.measure(1), 0)
+        with mock.patch.object(self.box, "size", side_effect=AssertionError("the lane is read")):
+            self.assertGreaterEqual(self.box.lane_size(1), 300_000)
+            self.assertEqual(self.box.lane_size(2), 0, "a lane with no target holds nothing")
+            with mock.patch.object(self.box, "disk", side_effect=[(5_000, 10_000), (5_000, 10_000)]):
+                self.assertGreaterEqual(self.box.prune_lane(1, whole=True), 300_000)
+        self.assertEqual(self.box.lane_size(1), 0)
+        self.assertFalse(os.path.exists(os.path.join(self.home.name, "1.size")))
+
+    def test_what_a_light_pruning_frees_is_taken_off_the_known_size(self):
+        self.lane(1)
+        os.makedirs(os.path.join(self.home.name, "1", "target", "debug", "incremental"))
+        self.box.keep_size(os.path.join(self.home.name, "1.size"), 9_000)
+        with mock.patch.object(self.box, "disk", side_effect=[(5_000, 10_000), (7_000, 10_000)]):
+            self.assertEqual(self.box.prune_lane(1, whole=False), 2_000)
+        self.assertEqual(self.box.lane_size(1), 7_000)
+
+    def test_a_size_is_measured_by_a_program_of_its_own_and_not_after_every_run(self):
+        self.lane(1)
+        with mock.patch.object(self.box.subprocess, "Popen") as started:
+            self.box.measure_later(1)
+            self.assertEqual(started.call_args[0][0][-2:], ["measure", "1"])
+            self.box.keep_size(os.path.join(self.home.name, "1.size"), 9_000)
+            self.box.measure_later(1)
+        self.assertEqual(started.call_count, 1)
+
+    def test_lanes_nobody_measured_are_waited_for_once_in_all_then_measured_in_the_background(self):
+        for i in range(5):
+            self.lane(i)
+        self.box.keep_size(os.path.join(self.home.name, "4.size"), self.box.BUILT_LANE)
+        now, asked = [100.0], []
+
+        def slow(_path, exclude=(), within=None):
+            asked.append(within)
+            now[0] += within  # none is read in time
+            return 0
+
+        locks = [self.box.try_lock(i) for i in (1, 2, 3, 4)]
+        try:
+            with mock.patch.object(self.box, "size", slow), mock.patch.object(self.box.time, "monotonic", lambda: now[0]), \
+                    mock.patch.object(self.box.subprocess, "Popen") as started:
+                self.assertEqual(self.box.growing(0), 3 * self.box.BUILT_LANE, "room for all they may write")
+        finally:
+            for lock in locks:
+                lock.close()
+        self.assertEqual(asked, [self.box.SIZE_WITHIN_S])
+        self.assertEqual(started.call_count, 1)
+        self.assertEqual(started.call_args[0][0][-4:], ["measure", "1", "2", "3"])
 
     def test_a_disk_full_for_a_moment_is_seen(self):
         gb = self.box.GB
@@ -345,6 +399,82 @@ class LanesOfTheBox(unittest.TestCase):
         second[1].close()
         self.assertEqual(self.box.acquire(2, "c", 0)[0], second[0])
         first[1].close()
+
+
+class SeedCopy(unittest.TestCase):
+    """An empty lane takes the seed whole, or not at all when the disk is too slow for it to be worth its time."""
+
+    def setUp(self):
+        with mock.patch.object(sys, "path", [str(HERE / "vm"), *sys.path]):
+            self.box = load("remote_box_copying", HERE / "vm" / "remote.py")
+        self.home = tempfile.TemporaryDirectory()
+        self.addCleanup(self.home.cleanup)
+        self.seed, self.target = os.path.join(self.home.name, "seed"), os.path.join(self.home.name, "0-target")
+        os.makedirs(self.seed)
+        with open(os.path.join(self.seed, "print"), "w", encoding="utf-8") as f:
+            f.write("seed")
+
+    def copy(self, program=None, total=1000, **box):
+        """copy_seed(), `program` (sh) standing for cp when given."""
+        path = os.environ["PATH"]
+        if program:
+            fake = os.path.join(self.home.name, "bin")
+            os.makedirs(fake)
+            with open(os.path.join(fake, "cp"), "w", encoding="utf-8") as f:
+                f.write(f"#!/bin/sh\n{program}\n")
+            os.chmod(os.path.join(fake, "cp"), 0o755)
+            path = f"{fake}:{path}"
+        with mock.patch.dict(os.environ, {"PATH": path}), mock.patch.multiple(self.box, **{"COPY_SEEN_S": 0.1, **box}):
+            return self.box.copy_seed(self.seed, self.target, total, every=0.02)
+
+    def nothing_left(self):
+        self.assertFalse(os.path.exists(self.target))
+        self.assertFalse(os.path.exists(self.target + ".coming"))
+
+    def test_a_copy_is_whole_and_a_build_in_it_leaves_the_seed_alone(self):
+        self.assertIsNone(self.copy())
+        with open(os.path.join(self.target, "print"), "r+", encoding="utf-8") as f:  # as cargo does: into the file
+            f.write("lane")
+        with open(os.path.join(self.seed, "print"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "seed")
+        self.assertFalse(os.path.exists(self.target + ".coming"))
+
+    # the last argument is where it copies to
+    PART = 'for to; do :; done; mkdir "$to"; echo half > "$to/print"; exec sleep 30'
+
+    def test_a_disk_too_slow_is_given_up_at_once(self):
+        t0 = time.time()
+        with mock.patch.object(self.box, "written", lambda _pid: int((time.time() - t0) * 100)):  # 100 B/s
+            why = self.copy(self.PART, total=100_000)  # 1000 s, for 200 saved
+        self.assertIn("longer than building them", why)
+        self.assertLess(time.time() - t0, 10)
+        self.nothing_left()
+
+    def test_a_disk_that_slows_down_after_a_fast_start_is_given_up_too(self):
+        t0 = time.time()
+        with mock.patch.object(self.box, "written", lambda _pid: min(50_000, int((time.time() - t0) * 500_000))):
+            why = self.copy(self.PART, total=100_000)
+        self.assertIn("longer than building them", why)
+        self.assertLess(time.time() - t0, 10)
+        self.nothing_left()
+
+    def test_a_copy_fast_enough_is_waited_for(self):
+        t0 = time.time()
+        with mock.patch.object(self.box, "written", lambda _pid: int((time.time() - t0) * 1000)):  # 100 s, for 200 saved
+            self.assertIsNone(self.copy('for to; do :; done; sleep 0.5; mkdir "$to"', total=100_000))
+        self.assertTrue(os.path.isdir(self.target))
+
+    def test_the_size_of_a_seed_is_read_once(self):
+        os.makedirs(os.path.join(self.seed, "target"))
+        with mock.patch.object(self.box, "size", return_value=0):
+            self.assertEqual(self.box.seed_bytes(self.seed), self.box.SEED_BYTES, "too slow to be read")
+        with mock.patch.object(self.box, "size", return_value=7_000) as read:
+            self.assertEqual([self.box.seed_bytes(self.seed), self.box.seed_bytes(self.seed)], [7_000, 7_000])
+        self.assertEqual(read.call_count, 1)
+
+    def test_a_copy_that_fails_says_why_and_leaves_nothing(self):
+        self.assertIn("No space left", self.copy('for to; do :; done; mkdir "$to"; echo "No space left on device" >&2; exit 1'))
+        self.nothing_left()
 
 
 class Keys(unittest.TestCase):

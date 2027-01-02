@@ -184,6 +184,13 @@ Change one with [`mcp.modifyTool`](https://hangarai.dev/docs/reference/api.md#mc
 | `cloud_data` | The project’s data kept on HangarAI’s storage. |
 | `phone_share` | Shows a file on the person’s phone. |
 
+### Your machines
+
+| Tool | What it does |
+| --- | --- |
+| `machine_list` | Your computers and servers a command can run on. Free. |
+| `machine_run` | Runs a command on one of them, or follows and stops a run already started. Free. |
+
 ### Between agents
 
 | Tool | What it does |
@@ -195,6 +202,8 @@ Change one with [`mcp.modifyTool`](https://hangarai.dev/docs/reference/api.md#mc
 | `task_ask` | A worker asks a question that holds up its task. |
 | `task_reply` | Answers that question. |
 | `delivery_submit` | A worker hands in its work. |
+| `check_run` | Runs the project’s check on a worker’s folder, before it hands in its work. |
+| `delivery_check` | Reads the check of a delivery, stops it, or runs it again. |
 | `delivery_status` | Where the deliveries stand. |
 | `delivery_approve` | Passes on the person’s go for a delivery. |
 | `workspace_set_check` | Sets the command every delivery has to pass. |

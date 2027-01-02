@@ -52,7 +52,7 @@ A kit linked from a folder stays on the computer that has the folder. To use it 
 
 ## Have your agent write it
 
-The whole documentation is also [one file](https://hangarai.dev/docs/llms-full.txt), about 57,000 tokens, written for a coding agent. Give it this:
+The whole documentation is also [one file](https://hangarai.dev/docs/llms-full.txt), about 58,000 tokens, written for a coding agent. Give it this:
 
 ```text
 Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that <what you want>.

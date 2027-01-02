@@ -44,8 +44,8 @@ computers on [your account's page](https://hangarai.dev/account).
 ## Working on the PC from the laptop
 
 Everything you do with a workspace on the laptop, you do with the PC's: type in its
-terminals, follow and answer its conversations, its board and memory, merge or send back
-its deliveries, make a workspace there, rename or delete one. The PC stays their owner:
+terminals, follow and answer its conversations, its board and memory, accept its deliveries or ask
+for a change, make a workspace there, rename or delete one. The PC stays their owner:
 its agents, its orchestration and its deliveries run there.
 
 ### Make a project on the PC
@@ -100,7 +100,13 @@ In V4, a project of the PC has what one of the laptop has:
 version of HangarAI and what to do when it is behind, which coding agents it has with their
 accounts and what is left of their limits, and its projects. **Install** puts an agent on
 the PC with its maker's own installer, **Sign in** opens its sign-in in a pane there, and
-**Disconnect** or **Remove** are there too. A server over SSH has the same page.
+**Disconnect** or **Remove** are there too. A server over SSH has the same page, and there it
+can be renamed and its address corrected. Removing one while agents work on it asks whether to
+stop them or let them finish.
+
+**A server rented from HangarAI Cloud** has **Extend** and **Stop** instead of **Remove**, with
+what it has cost and when it stops. While something rented runs, server or cloud build, the
+bottom of the window says so with its cost; a click opens its page.
 
 > [!NOTE]
 > A PC whose HangarAI is older does all it did before. What this version added (its Git
@@ -115,7 +121,8 @@ the workspace appears under it on the laptop. A repository that is not yours is 
 only after you click **Clone** on the card in **Needs you**, on the laptop, which says that
 it goes to PC-Salon. From then on the project manager reads, writes to, opens and closes
 the panes of the PC's workspaces and passes your instructions to their orchestrators, as
-it does here; their workers and deliveries stay their own orchestrator's. What it types
+it does here, and is told what waits for you there, with the machine's name; their workers
+and deliveries stay their own orchestrator's. What it types
 there is signed « Boss on MacBook Air ». The PC needs a HangarAI as recent as the
 laptop's: an older one is said to be, and nothing is done.
 
@@ -128,9 +135,26 @@ two keyboards on one shell. A terminal has one size, the size of the screen wher
 last typed in; the other screen draws it at that size, centred or cut, with **Take over**
 to take it back.
 
-**The PC stays awake** while a computer drives it (the system, not the screen), and is let
-go when the last one leaves. **Settings › Computers › Keep awake while driven** turns it
-off.
+**The PC stays awake** while somebody uses it from another computer (the system, not the
+screen), and for ten minutes after. A window left open on it does not hold it: with nobody
+at it and no agent at work, it goes to sleep as its own settings say. **Settings ›
+General › Stay awake when it works or is driven** turns it off, for this and for its
+agents' work.
+
+## What each one is used for
+
+In Hangar V4, the **Your computers** page says of each of your computers and servers what it is
+(its system, its processors, its memory), how busy it is now, and which agents and builds
+Hangar runs there. Those at work come first.
+
+Two switches say what Hangar may choose it for by itself: **Agents** and **Builds**. Both are on
+at first. Turned off, Hangar no longer picks that computer for it; you still can.
+
+A server that already runs something for others (containers, a web server) says so once, with
+**Give half** and **Give all of it**. Until you choose, nothing is held back.
+
+A computer whose HangarAI is too old to say how busy it is shows it, and Hangar sends it nothing
+until you [update it](#update-a-computer-from-another-one).
 
 ## Side by side: directly
 
@@ -176,6 +200,7 @@ together.
   this once.
 - **A server over SSH** takes the version of the HangarAI that drives it. It is updated as it
   connects when nothing runs there; otherwise it is used as it is, with the same **Update** button.
+  From 3.8.0 on, its agents stay at work while you update it.
 
 ## When the link drops
 
@@ -211,7 +236,6 @@ On each computer:
 - **Show to my other computers**: on by default. Off, the others do not see this computer
   at all, as if it were switched off, and it does not see them.
 - **Let them drive this one**: off, this computer only drives the others.
-- **Keep awake while driven**.
 - **Your other computers**: each one, ready, connected or « seen … », with **Open**,
   **It's not me** and **Remove**. Removed, it opens nothing here any more, its sessions end at
   once, and it is not linked again by itself.

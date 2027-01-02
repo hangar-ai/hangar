@@ -7,13 +7,14 @@
 </p>
 
 Hangar Mobile follows and steers your projects from your phone, while Hangar keeps running
-on your PC. **For you** lists what waits for you in every project: an agent asking for a
-permission, a question from an orchestrator, a delivery ready to land. You can read any
+on your PC. **For you** lists what waits for you in every project, on all your computers and
+servers at once: an agent asking for a permission, a question from an orchestrator, a
+delivery ready to accept. You can read any
 pane's screen as it updates, answer an agent, allow or deny a permission, press `Esc` or
 `Enter`, and attach a photo or a file. You can also talk to the project manager, open the
 images and files agents share with you, and see what happened since your last visit.
-Notifications reach the phone even with the app closed. Merging a delivery is still done
-on the PC.
+Notifications reach the phone even with the app closed. A delivery ready to accept shows what
+it changes, and you accept it or ask for a change from the phone.
 
 An agent pane, Claude Code or Codex, and the project manager open as a conversation rather
 than a copy of the terminal: your messages, the agent's answers, one line per action, and the
@@ -31,9 +32,29 @@ straight away.
 A phone that joins your account is told once on your computers and your other phones, with
 **It's not me**, which signs it out at once.
 
-It is a web app that you can add to your phone's Home Screen. There are native apps too: **[iPhone, in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ)** (open the
-link on the iPhone) and **[Android](https://hangarai.dev/mobile/)**. The Android app opens a computer by its QR code. The phone goes through
+It is a web app that you add to your phone's Home Screen, on an iPhone and on Android. There
+is a native iPhone app too, **[in beta on TestFlight](https://testflight.apple.com/join/zDSErGAQ)**
+(open the link on the iPhone): it gets what is new here at its next version. The phone goes through
 [HangarAI's relay](#from-anywhere-without-tailscale), or through your own Tailscale network.
+
+## All your computers at once
+
+In the web app, signed in to your account:
+
+- **For you is one list.** Each card says which computer it is on, and you answer it there and
+  then. Opening it takes you to that computer. A computer that is off or asleep is named at the
+  top, « Out of reach »: nothing of it is counted, and it comes back by itself.
+- **« Turn on notifications » is for all of them.** One tap; a computer that was asleep, or that
+  you add later, joins the next time you open the app while it is on. « Turn off » is for all of them too.
+- **Each notification says which computer it comes from.**
+- **Allow or deny on the notification itself**, on Android and on a computer's browser. The answer is
+  for that one request, once, never for the next. If it was already answered, or the agent asks
+  something else by now, nothing is sent and the notification says so. The buttons are there for a command, or a file to
+  read, that the notification shows whole. A change to a file, a longer request, or one from a
+  project on a server has none: tap it to read and answer.
+  An iPhone shows no buttons on a web app's notifications: a tap opens the request.
+- **An agent stopped by its limit** can go on with another of your accounts, or be told to wait, from its card.
+- **The project manager** opens from the phone: write to it in **Manager**.
 
 **Attach a photo or file.** In an agent's chat or console, tap the paperclip on iPhone
 or **+** on Android, then choose **Photo** or **File**. The web app and the iPhone app send a file of any
@@ -42,8 +63,8 @@ PC (`.hangar/uploads/` in the project), or the server or other computer the proj
 lives on (`.hangar/dropped/`). You see how much has gone, and it goes on from there
 after a lost connection. Your message does not wait for it: a file still on its way goes
 with the next one. Tap **×** to stop it, and nothing of it stays there; on a file that
-has arrived, **×** takes it out of the message and leaves the copy. The Android app, and
-a computer whose HangarAI is older, take files up to 25 MB. For the project manager,
+has arrived, **×** takes it out of the message and leaves the copy. A computer whose
+HangarAI is older takes files up to 25 MB. For the project manager,
 update Hangar on the PC if the attachment button is missing.
 
 **Use your own Tailscale network** instead (once, about a minute):
@@ -112,7 +133,7 @@ the restart. With several waiting, **Update all** does them together.
 - **A computer whose HangarAI is from before this** is to be updated there, just this once.
 - Once it is back, **what is new** shows on the phone you asked from, once.
 
-The app you add to the Home Screen has this now. The iPhone app of the App Store gets it at its next version.
+The app you add to the Home Screen has this now. The iPhone app on TestFlight gets it at its next version.
 
 ## From anywhere, without Tailscale
 
@@ -138,7 +159,12 @@ beside the PC's name says when it goes through the relay.
 
 > [!NOTE]
 > Reaching a computer through the relay needs a recent browser: **iOS 17 or later** on an iPhone.
-> The agents' apps (their dev servers) still open through Tailscale only.
+
+**See the app an agent builds.** Its dev server never goes through the relay: it comes straight from
+your computer, through Tailscale. In the web app of your account, **Open the app** opens it in the
+browser, with Tailscale on on both the phone and the computer; without it, the screen says what is
+missing. The button's address works once and for a minute, for your phone alone. In the app your
+PC serves over Tailscale, it shows inside HangarAI.
 
 **What the relay sees:** when your devices connect, and the size and timing of what they
 exchange; never what it is (your projects, your messages, your files). It stores nothing.
@@ -151,8 +177,8 @@ The design is in [the relay's document](../native/relay.md).
 Follow and steer your projects from your phone while Hangar keeps running on your PC (new
 in 1.1, with a real chat since 1.2):
 
-- **For you** lists what waits for you in every project: an agent asking for a permission,
-  a question from an orchestrator, a delivery ready to land.
+- **For you** lists what waits for you in every project, on all your computers: an agent asking for a permission,
+  a question from an orchestrator, a delivery ready to accept.
 - **A real chat.** An agent pane, Claude Code or Codex, and the project manager open as a
   conversation: your messages, the agent's answers with their formatting, and one line per
   action that opens its detail. Shells keep the terminal view.

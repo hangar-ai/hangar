@@ -1,12 +1,14 @@
 """A worktree's builds compile the workspace's crates with several threads each; a release's never do."""
 
 import os
+import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.dont_write_bytecode = True
 VM = Path(__file__).resolve().parents[1] / "vm"
@@ -18,8 +20,17 @@ class Threads(unittest.TestCase):
     def test_a_worktrees_runs_have_the_wrapper(self):
         for kind in ("cargo", "check", "check part"):
             with self.subTest(kind=kind):
-                self.assertEqual(remote.threads_env({"kind": kind}), {"RUSTC_WORKSPACE_WRAPPER": str(VM / "rustc-threads.sh")})
+                self.assertEqual(remote.threads_env({"kind": kind}), {"RUSTC_WORKSPACE_WRAPPER": remote.wrapper()})
                 self.assertEqual(remote.threads_env({"kind": kind, "threads": ""}), remote.threads_env({"kind": kind}))
+
+    def test_every_version_of_the_scripts_gives_the_same_path_while_the_wrapper_is_the_same(self):
+        with tempfile.TemporaryDirectory() as box, mock.patch.object(remote, "HB", box):
+            self.assertEqual(remote.wrapper(), str(VM / "rustc-threads.sh"), "none is shared yet")
+            os.mkdir(box + "/bin")
+            shared = Path(shutil.copy(VM / "rustc-threads.sh", box + "/bin"))
+            self.assertEqual(remote.wrapper(), str(shared))
+            shared.write_text("another version's")
+            self.assertEqual(remote.wrapper(), str(VM / "rustc-threads.sh"))
 
     def test_a_release_and_a_run_that_says_no_do_not(self):
         self.assertEqual(remote.threads_env({"kind": "release"}), {})

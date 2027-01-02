@@ -25,6 +25,9 @@ workers to carry it out. You follow everything from one window.
    servers and tests.
    There is no limit on how many workers run at once, or on how many times a task is
    tried: the orchestrator decides, and hands a task back to you when it needs you.
+   Names are unique across your projects: when the orchestrator gives a name another agent
+   already has, the worker takes the next free first name and the orchestrator is told. A
+   name you chose yourself is not changed: the orchestrator asks you.
    HangarAI still refuses, whatever the prompt says, a task whose files overlap a task
    already in progress.
    - **Shared files.** A file that every task adds to, a registry or a dictionary, can be
@@ -87,7 +90,7 @@ workers to carry it out. You follow everything from one window.
      names Hangar's tools, `call_mcp_tool` on the server `hangar_tools` (or
      `mcp_hangar_tools_<tool>`), and tells it to use them rather than look for a `hangar`
      command.
-     In the orchestration settings, **Workers** (the model) and **Workers' effort** are
+     In the orchestration settings, under « What the agents do », **Model** and **Effort** are
      *Auto (the orchestrator picks)* by default. A model or a level chosen there is fixed
      for every worker of the workspace and wins over the orchestrator's choice, which its
      briefing says, so it does not try. A workspace that had a workers' model other than
@@ -117,13 +120,16 @@ workers to carry it out. You follow everything from one window.
      takes much longer than the next ones, the orchestrator reads it in its briefing.
      Hangar limits nothing: the orchestrator decides.
 3. **Deliver.** A worker hands in its branch with `delivery_submit`. A delivery goes
-   through four steps:
-   - the branch is merged in a temporary worktree;
-   - the workspace's check command (`pnpm test`, `cargo test`…) runs there, if you set
-     one;
-   - a separate reviewer agent reads the change with a fresh context and read-only tools
-     (`claude -p`, or `codex exec` in a read-only sandbox);
-   - if all of that passes, the branch lands on the target branch by fast-forward.
+   through three steps:
+   - the branch is merged in a temporary worktree and lands on the target branch. Only a
+     risky change is read first, by a separate reviewer agent with a fresh context and
+     read-only tools (`claude -p`, or `codex exec` in a read-only sandbox);
+   - the workspace's check command (`pnpm test`, `cargo test`…) runs right after, on what
+     landed, if you set one;
+   - a red check takes the merge back out and sends its output to the worker.
+
+   With **Accept by itself** off, the order is the other one: each delivery is checked and
+   reviewed first, then waits for your go.
 
    A check that Hangar ran for the worker and that passed on exactly what lands is not run
    a second time: the delivery says "checked 3 minutes ago, nothing changed since". Anything
@@ -134,15 +140,14 @@ workers to carry it out. You follow everything from one window.
    and a landing that would overwrite your uncommitted changes is held back.
 
    **Finished work lands together.** HangarAI gathers compatible deliveries for up
-   to eight seconds. After two seconds without a new arrival, or as soon as the batch
-   fills, it starts. Up to 16 deliveries can share a check (**Deliveries checked
-   together** in the orchestration settings). Work already waiting through that
-   window starts as soon as the repository is free.
+   to eight seconds. After two seconds without a new arrival, it starts. Up to 16
+   deliveries share a check. Work already waiting through that window starts as soon as
+   the repository is free.
 
-   Each reviewer has a separate folder. In Safe mode the reviews and check run
-   together, and a worker gets review feedback and check failures in one message.
-   In Balanced mode a worker can usually start fixing a refused delivery while
-   other reviews are still running. The approved batch lands and shares one check.
+   Each reviewer has a separate folder. A worker can usually start fixing a refused
+   delivery while other reviews are still running. The approved batch lands and shares
+   one check. When deliveries wait for your go, the reviews and the check run together,
+   and a worker gets review feedback and check failures in one message.
 
    If the check fails, HangarAI uses file and test names in the output to choose
    which merges to check first. It verifies the failure on the merge itself and
@@ -178,7 +183,7 @@ workers to carry it out. You follow everything from one window.
      its own check" once per commit of the target, and the delivery is tried again every
      minute, until the target moves. A branch that adds a failure of its own is still told
      what it broke.
-   - **Waiting for your go.** With **Merge by itself** off, a delivery is checked and
+   - **Waiting for your go.** With **Accept by itself** off, a delivery is checked and
      reviewed with the others, never holding them back, then waits for you in Needs you; it
      lands on your go without a second review, and its check runs again only if the branch
      moved meanwhile.
@@ -196,13 +201,12 @@ workers to carry it out. You follow everything from one window.
      workflows, deleted files, or diffs over 400 lines. The task's card says why it was
      reviewed, or why not ("small change, no risky path").
 
-   Risky paths (one pattern per line, empty for HangarAI's list) and the line threshold live
-   under **Advanced** in the workspace's orchestration panel (`riskPaths`, `riskLines`). A
+   What counts as risky is the same in every workspace, with nothing to set. A
    delivery's chip and the chat view's cards show what happened: "Landed · checking…",
    "Reverted after a red check" (the check's output a click away), "Review skipped · low
    risk" and why.
 
-   **Checks on HangarAI Cloud.** Under **Run delivery checks on**, a workspace can send its
+   **Checks on HangarAI Cloud.** Under **Checks run on**, a workspace can send its
    checks to [Cloud Builds](cloud.md) instead of this computer: each delivery is still
    merged here, then checked on a 32-thread machine rented for you alone, billed by the
    second in HangarAI credits and kept up 5 minutes for the next check; deliveries checked
@@ -221,10 +225,11 @@ workers to carry it out. You follow everything from one window.
    waiting for you or gone, a task that needs you, is blocked, can start or is done, your
    own comments and the ones that ask a question or say blocked. A worker is *waiting for
    you* only while a real dialog is up in its pane (a permission, a question): the message
-   quotes what it asks, and when the dialog closes, a later message takes the wait back. One fact is one event: the same event of a batch is told once with its
+   quotes what it asks, and when the dialog closes, the next digest takes the wait back. One fact is one event: the same event of a batch is told once with its
    count, and nothing is said of a session that ended after its task moved on. The rest (plain comments,
-   idle workers) comes as one digest at most every 5 minutes, or with the next urgent
-   message, several comments on one task folded into one line. Nothing is dropped: the
+   idle workers, a worker whose provider or machine keeps it waiting) comes as one digest at most every 5 minutes, or with the next urgent
+   message, several comments on one task folded into one line. What asks nothing of it (a worker that went
+   on after a restart, an account that crosses a step) makes no message: it goes with the next one. Nothing is dropped: the
    board and the orchestrator's journal keep every event.
 
    A worker is called idle when it ended its turn 10 minutes ago without delivering and
@@ -237,8 +242,8 @@ workers to carry it out. You follow everything from one window.
 5. **Needs you.** One list, across workspaces, shows what waits for you:
    - agents asking for a permission or an answer, with what the dialog asks on the card;
    - questions the orchestrator handed back to you;
-   - deliveries ready to merge, when automatic merging is off;
-   - an agent that wants to spend HangarAI credits past its workspace's daily budget (100
+   - deliveries ready to accept, when **Accept by itself** is off;
+   - an agent that wants to spend HangarAI credits past your daily budget for agents (200
      credits by default) or to publish a share link: *Allow once*, *Allow 200 more today*
      or *Deny*, and the agent is told your answer. For a machine it wants to rent
      ([`cloud_run`](cloud.md#machines-for-agents)), the card shows the machine, the command
@@ -246,18 +251,27 @@ workers to carry it out. You follow everything from one window.
    - an agent stopped at its account's limit, with a button to restart it on another
      account, on the same conversation.
 
-You set the following per workspace: the models of the orchestrator, workers and reviewer
-(Opus, Auto and Sonnet by default for Claude Code; for Codex, a model id each, or Codex's
-own default, Auto for the workers), the workers' effort (Auto by default), the check command, the target branch, automatic merging (on by default), the
-permission mode, how many
-deliveries are checked together, where checks run, and how many panes the workspace holds.
+The **Settings** button of the Orchestration page holds a workspace's settings:
+
+- **What the agents do**: what they may do without asking, the agent the workers run,
+  their model, picked in the list of what their accounts run, and their effort (both Auto by
+  default: the orchestrator picks for each task), and the accounts they may run on, each
+  with what it has used and a priority: preferred, normal or reserve.
+- **What happens to a delivery**: whether it merges by itself (on by default) or waits for
+  your go, the target branch, the agent that reviews and its model, the check command, and
+  where checks run: this computer, your machines or HangarAI Cloud, with what to do there
+  when the credits run out and what a check costs.
+
+A model you chose that its accounts no longer list stays chosen, and the page says so. How
+many panes the workspace holds and the orchestrator's model are still set in the classic
+window.
 Which agent each role runs where a workspace chose none is in **Settings →
 General → Default agents**. Orchestration needs a git repository and an agent, Claude Code or
 Codex.
 
 <table>
   <tr>
-    <td width="50%"><img src="../../.github/assets/needs-you.webp" alt="The Needs you list: one question the orchestrator handed back to you, which provider takes EU cards, and three deliveries ready to merge, whose check and review passed"></td>
+    <td width="50%"><img src="../../.github/assets/needs-you.webp" alt="The Needs you list: one question the orchestrator handed back to you, which provider takes EU cards, and three deliveries ready to accept, whose check and review passed"></td>
     <td width="50%"><img src="../../.github/assets/orchestration-settings.webp" alt="A workspace's orchestration settings: permissions, automatic merging, here turned off, and the check command"></td>
   </tr>
   <tr>
@@ -265,6 +279,25 @@ Codex.
     <td align="center"><sub>Orchestration settings of a workspace</sub></td>
   </tr>
 </table>
+
+## Workers on another of your machines
+
+A worker can run on another of your machines (Hangar V4): a server you reach over SSH, or a
+[linked computer](computers.md) of your account. Its pane is in your project like the
+others, live, and its line says which machine it is on and why. When it delivers, its
+branch comes back to this computer, where it is checked and merged as usual.
+
+- **Ask for it**: « start this one on my VPS ». The orchestrator names the machine
+  (`worker_spawn {node}`).
+- **Or let HangarAI choose**: when this computer has no room for one more worker, or its
+  processors are saturated, the worker goes to a connected machine that can take it.
+  Without another machine, nothing changes.
+
+The machine needs git, and the worker's agent installed and signed in there: HangarAI
+copies no account to it and installs no agent there. When it goes away (asleep, cut,
+restarted), the worker's line says so and the orchestrator is told once; what you send
+waits, and the worker goes on when the machine is back. A linked computer must be on a
+version of HangarAI that takes workers, in Hangar V4: an older one says it must be updated.
 
 ## What the orchestrator suggests
 
@@ -303,7 +336,7 @@ sheet:
 - **Objectives**, one a line. The orchestrator gets them as its plan: it turns each into
   tasks on the board and starts workers on them, in parallel wherever their files allow.
 - **Deliveries tonight**: every delivery lands by itself during the night using HangarAI's
-  standard pipeline (automatic merging is on for the night, and your workspace's merging
+  standard pipeline (**Accept by itself** is on for the night, and your workspace's own
   setting is restored in the morning unless you changed it in the meantime). The
   orchestrator also receives live elapsed/remaining time and budget signals throughout the
   shift.
@@ -365,7 +398,7 @@ command palette. There is one HQ and one manager. If you close the manager's pan
 the button puts a new one in the same HQ.
 
 - **Ask it where your projects stand:** agents, boards, what waits for you, deliveries ready
-  to land, each plan's status.
+  to accept, each plan's status.
 - **Ask it to pass an instruction on.** It is queued for that project's orchestrator, and a
   sleeping workspace wakes up. It counts there as if you had typed it yourself, approvals
   included, with your own words quoted under it: nobody asks you to say it a second time.
@@ -373,7 +406,7 @@ the button puts a new one in the same HQ.
   acme/shop on my VPS ». It knows [your computers](computers.md) and your servers, which are
   connected and which agents each has, and works with their projects as with the ones here.
 - **It speaks up only for what waits for you:** an agent waiting for an answer or a
-  permission, a task marked needs-you, a delivery ready to land, a board whose tasks are all
+  permission, a task marked needs-you, a delivery ready to accept, a board whose tasks are all
   done.
 
 It keeps a tracker of what you want from each project, handed back after every compaction.

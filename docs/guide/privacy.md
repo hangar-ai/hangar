@@ -59,6 +59,17 @@ HangarAI itself only goes online in these cases:
   one error. Settings › Privacy shows the last reports word for word and turns them off;
   `DO_NOT_TRACK=1` does too, whatever you answered.
 
+- **Bug reports, when you press Send.** Settings › Report a bug sends HangarAI's own server
+  (`account.hangarai.dev`) what you wrote, the address you gave for a reply if you gave one, the
+  app's version, your system, the agent you work with, the window's size, the app's language and
+  the computer's hash described below. Two switches, off until you turn them on, add a picture
+  (the one you choose or paste; in the classic window, a capture of that window) and the last
+  lines the app logged since it started, 400 at most. Both are shown exactly as they leave.
+  Keys, tokens, passwords, email addresses and your folders are masked in your words and in the
+  log; nothing inside a picture is, so look at it first. Offline, the report waits on your
+  computer and leaves later. The server keeps it 90 days. In an organization with Zero-Cloud on,
+  nothing is sent: you copy the report for your own team instead.
+
 - **Your account and its plan.** HangarAI is paid from 3.0, after a 14-day trial; installs of
   2.5.1 and earlier get a free plan. You use it with a HangarAI account, opened by signing in
   with GitHub, which holds your plan, your credits and the computers you signed in on, with no
@@ -72,7 +83,8 @@ HangarAI itself only goes online in these cases:
     account's device token, a random number drawn for that question, the app's version, a hash
     of the computer and a second signal of it. For the free plan of an earlier install, the
     first question also carries what that version left in its data folder: each file's name,
-    size and dates, and a SHA-256 of the files' names and contents, never what they hold;
+    size and dates, the date that folder was created, and a SHA-256 of the files' names and
+    contents, never what they hold;
   - **the computer's hash** is an HMAC-SHA256 of the identifier your operating system keeps for
     the computer; the identifier itself never leaves the PC. It ties the computer your account
     lists to the one you signed in on, and keeps the trial to one per computer. **The second
@@ -110,12 +122,16 @@ HangarAI itself only goes online in these cases:
   handled by [Stripe](https://stripe.com), the merchant of record, under its own privacy
   policy. The server counts how many credits each hosted request used, never what it
   processed.
-- **Dictation.** The audio you record is sent to HangarAI's account server, which has
-  [Groq](https://groq.com) transcribe it and sends the text back. Groq receives the audio
-  only: nothing in it identifies your account, your computer or you, and the audio file's
-  metadata is removed first. Neither the server nor Hangar keeps the audio or the text; the
-  server writes down only the account's id, how many seconds were billed and whether it
-  worked.
+- **Dictation.** The audio you record, the language if you set one and your list of words are
+  sent to HangarAI's account server, which has the model chosen in Settings › Voice write them:
+  Microsoft's (the default), ElevenLabs' or Mistral's, through
+  [OpenRouter](https://openrouter.ai), or Whisper, at [Groq](https://groq.com), which also
+  writes when the chosen model does not answer. None of them receives your account, your
+  computer or your IP address, and the audio is rebuilt without its tags or file name first.
+  Neither the server nor Hangar keeps the audio or the text, and the providers used commit to
+  keeping neither; the server writes down only what billing needs. Meeting notes are written
+  the same way. Their summary is written by Claude Code, if it is on the computer, with your
+  account; otherwise key sentences are picked on your computer.
 - **Agents' steps in plain words** is off by default. When you turn on *Describe agents' steps
   in plain words* in Settings › General, the commands your agents run in a conversation you or
   your phone look at, and the agents' own notes about them, go through HangarAI's server to
@@ -133,8 +149,7 @@ HangarAI itself only goes online in these cases:
   that day.
 - **Share links**, when you or an agent publish one, after your OK: the files go to
   HangarAI's storage in the EU (Cloudflare R2) and stay there until the link expires, then
-  are deleted. Anyone with the link can open them. A replay is published the same way, once
-  you have seen what goes.
+  are deleted. Anyone with the link can open them.
 - **Cloud Builds**, when you run something in the cloud or a workspace checks its deliveries
   there: the project's files go to a machine rented in Europe for your job alone, a CPU one or
   one with a GPU (Vast.ai's Secure Cloud, certified datacenters), and are wiped with it;
@@ -175,12 +190,14 @@ HangarAI itself only goes online in these cases:
   between them, it could introduce one of its own: we do not, and any computer that joins is
   told on the others and on your phone
   ([Your computers](computers.md)).
-- **Updates.** It checks the GitHub release feed for a new version, and installs one only
-  when the feed and the build are signed with HangarAI's release key.
+- **Updates.** It checks the GitHub release feed for a new version, downloads it from there
+  while you work (not on a connection your system says is metered), and installs it the next
+  time you open HangarAI, or when you ask. Only when the feed and the build are signed with
+  HangarAI's release key.
 - **[Agent CLI version checks](cli-updates.md).** After the local window
   opens, both interfaces check installed tools in the background. Hangar reuses public
   release metadata cached locally for less than six hours. **Check again**
-  in the Sessions settings and update attempts (including an automatic retry
+  in the Agents settings and update attempts (including an automatic retry
   after sessions close) request fresh information. Hangar uses HTTPS to
   ask `downloads.claude.ai` for Claude Code’s latest or stable channel,
   `registry.npmjs.org` for the latest `@openai/codex` and `@opencode/cli`

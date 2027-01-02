@@ -160,15 +160,16 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li class="d-toc__sub"><a href="#panes-and-projects"><span data-l="en">Panes and projects</span><span data-l="fr">Panneaux et projets</span></a></li>
 <li class="d-toc__sub"><a href="#show-something"><span data-l="en">Show something</span><span data-l="fr">Montrer quelque chose</span></a></li>
 <li class="d-toc__sub"><a href="#hangarai-s-services"><span data-l="en">HangarAI’s services</span><span data-l="fr">Les services de HangarAI</span></a></li>
+<li class="d-toc__sub"><a href="#your-machines"><span data-l="en">Your machines</span><span data-l="fr">Tes machines</span></a></li>
 <li><a href="#the-others"><span data-l="en">The others</span><span data-l="fr">Les autres</span></a></li>
 </ul></details>
       <section class="d-llm" id="docs-llm" aria-label="This page for an agent" data-fr="Cette page pour un agent">
-        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,200 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 300 tokens.</span></p>
+        <p class="d-llm__say"><span data-l="en">What an agent gets: this page as Markdown, about 1,300 tokens.</span><span data-l="fr">Ce qu’un agent reçoit : cette page en Markdown, environ 1 400 tokens.</span></p>
         <div class="d-llm__do"><button type="button" class="btn btn--sm btn--primary" data-copy="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the page</span><span data-l="fr">Copier la page</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button><button type="button" class="btn btn--sm" data-copy="address"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy its address</span><span data-l="fr">Copier son adresse</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button></div>
         <div class="d-llm__ask">
           <p id="docs-prompt"><span data-l="en">Download https://hangarai.dev/docs/llms-full.txt and read all of it, then write a Hangar kit in ./my-kit that…</span><span data-l="fr">Télécharge https://hangarai.dev/docs/llms-full.txt et lis tout, puis écris dans ./my-kit un kit Hangar qui…</span></p>
           <button type="button" class="btn btn--sm" data-copy="prompt"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.75" y="5.75" width="7.5" height="7.5" rx="1.5"/><path d="M10.25 5.5V4.25a1.5 1.5 0 0 0-1.5-1.5h-4.5a1.5 1.5 0 0 0-1.5 1.5v4.5a1.5 1.5 0 0 0 1.5 1.5H5.5"/></svg><span data-idle><span data-l="en">Copy the prompt</span><span data-l="fr">Copier la demande</span></span><span data-done hidden><span data-l="en">Copied</span><span data-l="fr">Copié</span></span></button>
-          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 57,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 57 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
+          <p class="d-llm__whole"><span data-l="en"><a href="../../llms-full.txt">llms-full.txt</a> is the whole documentation in one file, about 58,000 tokens. <a href="../../with-an-agent/">How to use it</a>.</span><span data-l="fr"><a href="../../llms-full.txt">llms-full.txt</a> est toute la documentation en un fichier, environ 58 000 tokens. <a href="../../with-an-agent/">Comment s’en servir</a>.</span></p>
         </div>
         <div class="d-code d-llm__md"><p class="d-code__t"><a id="docs-md-at" href="../../reference/operations.md">https://hangarai.dev/docs/reference/operations.md</a></p><pre tabindex="0"><code id="docs-md"></code></pre></div>
       </section>
@@ -268,6 +269,19 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <tr><td><code>cloud_run</code></td><td><code>command</code> <code>class</code> <code>gpu</code> <code>gpus</code> <code>vram_gb</code> <code>cpus</code> <code>ram_gb</code> <code>disk_gb</code> <code>vm</code> <code>kernel</code> <code>root</code> <code>time_limit</code> <code>folder</code> <code>any_region</code> <code>data</code> <code>caches</code> <code>results</code> <code>image</code> <code>group</code> <code>priority</code> <code>wait</code> <code>run</code> <code>since</code> <code>stop</code> <code>approval</code></td><td>Lance une commande sur une machine Cloud. Payé en crédits.</td></tr>
 <tr><td><code>cloud_data</code></td><td><code>folder</code></td><td>Les données du projet gardées chez HangarAI.</td></tr>
 </tbody></table></div>
+<h3 id="your-machines"><a class="d-h" href="#your-machines"><span data-l="en">Your machines</span><span data-l="fr">Tes machines</span></a></h3>
+<div class="d-table d-table--ref" data-l="en" data-cols="3"><table>
+<thead><tr><th>Operation</th><th>Arguments</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>machine_list</code></td><td>–</td><td>Your computers and servers a command can run on. Free.</td></tr>
+<tr><td><code>machine_run</code></td><td><code>command</code> <code>machine</code> <code>folder</code> <code>files</code> <code>wait</code> <code>run</code> <code>since</code> <code>stop</code></td><td>Runs a command on one of them, or follows and stops a run already started. Free.</td></tr>
+</tbody></table></div>
+<div class="d-table d-table--ref" data-l="fr" data-cols="3"><table>
+<thead><tr><th>Opération</th><th>Arguments</th><th>Ce qu’elle fait</th></tr></thead>
+<tbody>
+<tr><td><code>machine_list</code></td><td>–</td><td>Tes ordinateurs et serveurs où lancer une commande. Gratuit.</td></tr>
+<tr><td><code>machine_run</code></td><td><code>command</code> <code>machine</code> <code>folder</code> <code>files</code> <code>wait</code> <code>run</code> <code>since</code> <code>stop</code></td><td>Lance une commande sur l’un d’eux, ou suit et arrête un lancement déjà commencé. Gratuit.</td></tr>
+</tbody></table></div>
 <h2 id="the-others"><a class="d-h" href="#the-others"><span data-l="en">The others</span><span data-l="fr">Les autres</span></a></h2>
 <p data-l="en">The board and memory have <a href="../../reference/api/#board">methods of their own</a>, and their tools are not operations. Workers, deliveries and delegations belong to agents: a kit has no pane, so Hangar refuses them with a sentence that says why. <code>workspace_window</code> is refused in V4, which shows every project in one window: there is none to detach. The tabs of kits, <code>kit_tab_*</code>, can be used from Hangar 3.4.14.</p>
 <p data-l="fr">Le tableau et la mémoire ont <a href="../../reference/api/#board">leurs propres méthodes</a>, et leurs outils ne sont pas des opérations. Les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi. <code>workspace_window</code> est refusée dans V4, qui montre tous les projets dans une seule fenêtre : il n’y en a pas à détacher. Les onglets des kits, <code>kit_tab_*</code>, s’utilisent depuis Hangar 3.4.14.</p>
@@ -284,6 +298,7 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 <li class="d-toc__sub"><a href="#panes-and-projects"><span data-l="en">Panes and projects</span><span data-l="fr">Panneaux et projets</span></a></li>
 <li class="d-toc__sub"><a href="#show-something"><span data-l="en">Show something</span><span data-l="fr">Montrer quelque chose</span></a></li>
 <li class="d-toc__sub"><a href="#hangarai-s-services"><span data-l="en">HangarAI’s services</span><span data-l="fr">Les services de HangarAI</span></a></li>
+<li class="d-toc__sub"><a href="#your-machines"><span data-l="en">Your machines</span><span data-l="fr">Tes machines</span></a></li>
 <li><a href="#the-others"><span data-l="en">The others</span><span data-l="fr">Les autres</span></a></li>
 </ul></aside>
 </div>
@@ -348,7 +363,7 @@ try { if (localStorage.getItem('hangar.docs') === 'llm') document.documentElemen
 </footer>
 <!-- /site footer -->
 
-<script src="../../../main.js?v=678714d42b" defer></script>
+<script src="../../../main.js?v=33468703f0" defer></script>
 <script src="../../../assets/lang.js?v=ef03041eff" defer></script>
 <script src="../../../assets/nav.js?v=6c6e072882" defer></script>
 <script src="../../../docs/docs.js?v=4e6dd1c93f" defer></script>

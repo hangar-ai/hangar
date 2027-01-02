@@ -59,6 +59,13 @@ await hangar.commands.register('restart', 'Dev · Restart the server', () =>
 | `cloud_run` | `command` `class` `gpu` `gpus` `vram_gb` `cpus` `ram_gb` `disk_gb` `vm` `kernel` `root` `time_limit` `folder` `any_region` `data` `caches` `results` `image` `group` `priority` `wait` `run` `since` `stop` `approval` | Lance une commande sur une machine Cloud. Payé en crédits. |
 | `cloud_data` | `folder` | Les données du projet gardées chez HangarAI. |
 
+### Tes machines
+
+| Opération | Arguments | Ce qu’elle fait |
+| --- | --- | --- |
+| `machine_list` | – | Tes ordinateurs et serveurs où lancer une commande. Gratuit. |
+| `machine_run` | `command` `machine` `folder` `files` `wait` `run` `since` `stop` | Lance une commande sur l’un d’eux, ou suit et arrête un lancement déjà commencé. Gratuit. |
+
 ## Les autres
 
 Le tableau et la mémoire ont [leurs propres méthodes](https://hangarai.dev/docs/fr/reference/api.md#board), et leurs outils ne sont pas des opérations. Les workers, les livraisons et les délégations sont aux agents : un kit n’a pas de panneau, donc Hangar les refuse avec une phrase qui dit pourquoi. `workspace_window` est refusée dans V4, qui montre tous les projets dans une seule fenêtre : il n’y en a pas à détacher. Les onglets des kits, `kit_tab_*`, s’utilisent depuis Hangar 3.4.14.

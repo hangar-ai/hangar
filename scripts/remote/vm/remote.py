@@ -10,6 +10,7 @@
   remote.py seed-pulled <created>
                                the PC has that seed-out: it becomes /root/hb/seed, in place of the older one
   remote.py seed-in            installs the mirror the PC pushed to /root/hb/seed-in as /root/hb/seed
+  remote.py measure <lane>     writes down what the lane's target holds (a run starts it as it ends)
   remote.py disk               free disk, and the size of each lane and seed (for `rbuild status`)
 
 Lanes: /root/hb/lanes/<n>/src (a copy of the caller's worktree) and /root/hb/lanes/<n>/target, one run at a time
@@ -24,6 +25,7 @@ incremental caches and examples of idle lanes (least recently used first), their
 lane. Still short, the run is refused (the PC exits with 75) before a byte is synced.
 """
 import base64
+import contextlib
 import fcntl
 import glob
 import hashlib
@@ -39,10 +41,13 @@ import time
 
 import affected
 import flaky
+import together
+import trim
 
 HB = "/root/hb"
 LANES = f"{HB}/lanes"
 STATE = f"{HB}/state"
+TOOLS, TOOLS_KEPT_S = f"{HB}/v", 24 * 3600  # each version of these scripts (hangar_rbuild.py's send_tools)
 SEED = f"{HB}/seed"
 SEED_OUT = f"{HB}/seed-out"
 SEED_IN = f"{HB}/seed-in"
@@ -63,6 +68,16 @@ SEED_OUT_STALE_S = 1800
 DISK_FULL = 2 * GB
 # What a lane holds once it has built the workspace: a busy one that holds less is still growing.
 BUILT_LANE = 22 * GB
+# What a seed saves an empty lane: a check from it took 213 s, a cold one 410 (docs/native/remote-build.md). A copy that
+# would take longer is given up for a cold build. Its speed is that of its last COPY_SEEN_S seconds: the first ones only
+# fill the memory, and a slow disk shows after.
+SEED_WORTH_S = 200
+COPY_SEEN_S = 10
+SEED_BYTES = 36 * GB  # one whose size could not be read in SIZE_WITHIN_S, which says a slow disk (36.5 GB, 31 December 2026)
+# A lane's size is measured after its runs, in the background, once in this long at most.
+SIZE_HOLDS_S = 600
+# What a run waits for the size of a seed nobody measured yet, or for those of all such lanes together.
+SIZE_WITHIN_S = 5
 
 
 def emit(tag, data):
@@ -135,10 +150,42 @@ THREADED = ("cargo", "check", "check part")
 THREADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rustc-threads.sh")
 
 
+def wrapper():
+    """The compiler's wrapper, from the one place all versions of these scripts share as long as it is the same: cargo names what
+    it builds after its path, and each new version would build the workspace's crates again."""
+    shared = f"{HB}/bin/rustc-threads.sh"
+    return shared if read(shared) == read(THREADS) and os.access(shared, os.X_OK) else THREADS
+
+
 def threads_env(payload):
     if payload.get("kind") in THREADED and payload.get("threads") != "0":
-        return {"RUSTC_WORKSPACE_WRAPPER": THREADS}
+        return {"RUSTC_WORKSPACE_WRAPPER": wrapper()}
     return {}
+
+
+def old_tools():
+    """Deletes the versions of these scripts (v/<hash>) that no call asked for since a day and that no process runs from."""
+    commands = []
+    for path in glob.glob("/proc/[0-9]*/cmdline"):
+        with contextlib.suppress(OSError):
+            with open(path, "rb") as f:
+                commands.append(f.read())
+    try:
+        versions = os.listdir(TOOLS)
+    except OSError:
+        return 0
+    for name in versions:
+        folder = f"{TOOLS}/{name}"
+        with contextlib.suppress(OSError):
+            if not any(f"{folder}/".encode() in c for c in commands) and time.time() - os.path.getmtime(folder) > TOOLS_KEPT_S:
+                shutil.rmtree(folder, ignore_errors=True)
+    return 0
+
+
+def tests_env(payload, step):
+    """What flaky.py is told of a test step: what each program took, for every lane, and whether one starts as soon as it is built."""
+    early = step.get("as_built") and payload.get("as_built") != "0"
+    return {"HANGAR_TEST_TIMES": f"{STATE}/test-times.json", **({"HANGAR_TESTS_AS_BUILT": "1"} if early else {})}
 
 
 def rustc_version():
@@ -158,6 +205,10 @@ def lane_meta(i):
         return {}
 
 
+# How often a run that waits looks at the lanes.
+QUEUE_LOOK_S = 2
+
+
 def try_lock(i):
     f = open(f"{LANES}/{i}.lock", "a")
     try:
@@ -175,30 +226,94 @@ def pc_gone():
     return any(event & select.POLLHUP for _, event in stdin.poll(0))
 
 
-def acquire(count, key, patience=None, gone=lambda: False):
-    """A lane, its lock held. All busy: waits for one, `patience` seconds at most when given -> None then, as when the
-    call that waits is `gone`."""
+def turn(payload):
+    """What takes a lane first: a release (0), a delivery's check (1), then every other run (2)."""
+    kind = str(payload.get("kind", ""))
+    if kind == "release" or str(payload.get("key", "")).startswith("release-"):
+        return 0
+    return 1 if kind.startswith("check") else 2
+
+
+def stopped(pid):
+    """Whether process `pid` is held by a signal: it takes no lane, whatever its place."""
+    return read(f"/proc/{pid}/stat").rpartition(")")[2].split()[:1] == ["T"]
+
+
+class Place:
+    """A run's place among those that wait: a file of lanes/queue, named by what goes first, and locked. The lock goes with
+    the run, however it ends, so one that is gone holds nobody. The runs of an older remote.py have no place: they take the
+    lane they find free, as they did."""
+
+    def __init__(self, first, count):
+        self.folder = f"{LANES}/queue"
+        os.makedirs(self.folder, exist_ok=True)
+        self.name = f"{first}-{time.time_ns():020d}-{os.getpid()}-{count}"
+        self.path = f"{self.folder}/{self.name}"
+        # Under another name until it is locked: the others drop a place nobody holds.
+        self.file = open(f"{self.folder}/.{self.name}", "a")
+        fcntl.flock(self.file, fcntl.LOCK_EX)
+        os.rename(f"{self.folder}/.{self.name}", self.path)
+
+    def ahead(self):
+        """For each run that goes before this one, how many lanes it may take: it waits for one of the first ones."""
+        lanes = []
+        for name in sorted(os.listdir(self.folder)):
+            if name.startswith("."):
+                continue  # not in the queue yet
+            if name >= self.name:
+                break
+            try:
+                _, _, pid, count = name.split("-")
+                pid, count = int(pid), int(count)
+                with open(f"{self.folder}/{name}", "a") as f:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    os.unlink(f"{self.folder}/{name}")  # its run is gone
+            except BlockingIOError:
+                if not stopped(pid):
+                    lanes.append(count)
+            except (OSError, ValueError):
+                continue
+        return lanes
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        try:
+            os.unlink(self.path)
+        except OSError:
+            pass
+        self.file.close()
+        return False
+
+
+def acquire(count, key, patience=None, gone=lambda: False, first=2):
+    """A lane, its lock held. All busy: waits for one in its turn (`first`, see turn(), then the longest wait), `patience`
+    seconds at most when given -> None then, as when the call that waits is `gone`."""
     os.makedirs(LANES, exist_ok=True)
     metas = [(i, lane_meta(i)) for i in range(count)]
     # its own lane first, then lanes already built (longest unused first), then empty ones
     order = sorted(metas, key=lambda m: (m[1].get("key") != key, not m[1].get("used"), m[1].get("used", 0)))
     waited = None
-    while True:
-        for i, _ in order:
-            f = try_lock(i)
-            if f:
-                if waited:
-                    say(f"lane {i} free after {time.time() - waited:.0f} s")
-                return i, f
-        if waited is None:
-            waited = time.time()
-            say(f"all {count} lanes are busy: waiting for one")
-        elif patience is not None and time.time() - waited >= patience:
-            return None
-        if gone():
-            return None
-        contact()
-        time.sleep(2)
+    with Place(first, count) as place:
+        while True:
+            # A lane that a run before this one waits for is that run's.
+            theirs = max(place.ahead(), default=0)
+            for i, _ in order:
+                f = try_lock(i) if i >= theirs else None
+                if f:
+                    if waited:
+                        say(f"lane {i} free after {time.time() - waited:.0f} s")
+                    return i, f
+            if waited is None:
+                waited = time.time()
+                say(f"all {count} lanes are busy: waiting for one")
+            elif patience is not None and time.time() - waited >= patience:
+                return None
+            if gone():
+                return None
+            contact()
+            time.sleep(QUEUE_LOOK_S)
 
 
 def busy_lanes(count, mine):
@@ -264,15 +379,85 @@ def disk():
     return st.f_bavail * st.f_frsize, st.f_blocks * st.f_frsize
 
 
-def size(path, exclude=()):
-    """Bytes on disk under path (a file hard-linked twice in it counted once), 0 when it is not there."""
+def size(path, exclude=(), within=None):
+    """Bytes on disk under path (a file hard-linked twice in it counted once), 0 when it is not there, or not read
+    `within` that many seconds. It reads every folder: minutes for a lane on a slow disk."""
     if not os.path.lexists(path):
         return 0
-    r = subprocess.run(["du", "-sB1", *(f"--exclude={x}" for x in exclude), path], capture_output=True, text=True, check=False)
     try:
+        r = subprocess.run(["du", "-sB1", *(f"--exclude={x}" for x in exclude), path], capture_output=True, text=True,
+                           check=False, timeout=within)
         return int(r.stdout.split()[0])
-    except (IndexError, ValueError):
+    except (IndexError, ValueError, subprocess.TimeoutExpired):
         return 0
+
+
+def kept_size(path):
+    """The bytes written down in `path` by an earlier measure, None when there is none."""
+    try:
+        return int(read(path) or "")
+    except ValueError:
+        return None
+
+
+def keep_size(path, found):
+    with contextlib.suppress(OSError):  # a full disk: it is measured again after the next run
+        write(path, str(found))
+
+
+def lane_size(i, within=SIZE_WITHIN_S):
+    """What lane i's target holds, as last measured: no run waits for the whole of it to be read again. One never measured
+    is read now if `within` seconds are enough, else taken for empty: room is then made for all it may write."""
+    target = f"{LANES}/{i}/target"
+    if not os.path.isdir(target):
+        return 0
+    kept = kept_size(f"{LANES}/{i}.size")
+    if kept is not None:
+        return kept
+    return size(target, within=within) if within > 0 else 0
+
+
+def seed_bytes(folder):
+    """What the seed in `folder` holds, read once and written down beside it."""
+    known = kept_size(f"{folder}/size")
+    if known is None:
+        known = size(f"{folder}/target", within=SIZE_WITHIN_S)
+        if known:
+            keep_size(f"{folder}/size", known)
+    return known or SEED_BYTES
+
+
+def measure_later(*lanes):
+    """Has these lanes' targets measured, one after the other, by a program of its own, that outlives this one and lets
+    everything else go first."""
+    due = []
+    for i in lanes:
+        try:
+            if time.time() - os.path.getmtime(f"{LANES}/{i}.size") < SIZE_HOLDS_S:
+                continue
+        except OSError:
+            pass
+        due.append(str(i))
+    if not due:
+        return
+    try:
+        subprocess.Popen(["nice", "-n", "19", "ionice", "-c", "3", sys.executable, "-B", os.path.abspath(__file__), "measure", *due],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass  # the sizes stay the ones before
+
+
+def measure(i):
+    """Writes down what lane i's target holds. One at a time for a lane: a slow one is not joined by the next."""
+    with open(f"{LANES}/{i}.measuring", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 0
+        found = size(f"{LANES}/{i}/target")
+        if found:
+            keep_size(f"{LANES}/{i}.size", found)
+    return 0
 
 
 def light_size(target):
@@ -296,10 +481,18 @@ def prune_lane(i, whole):
     paths = [target] if whole else [p for g in LIGHT for p in glob.glob(f"{target}/{g}")]
     if not paths:
         return 0
-    before = size(target)  # the whole target before and after: its hard links make each folder's own du wrong
+    # Seen on the disk's free room, not by reading the target twice; others write meanwhile, so it is a rough figure.
+    noted, kept, before = f"{LANES}/{i}.size", kept_size(f"{LANES}/{i}.size"), disk()[0]
     for path in paths:
         shutil.rmtree(path, ignore_errors=True)
-    return max(0, before - size(target))
+    freed = max(0, disk()[0] - before)
+    if whole:
+        with contextlib.suppress(OSError):
+            os.remove(noted)
+        return max(freed, kept or 0)
+    if kept is not None:
+        keep_size(noted, max(0, kept - freed))
+    return freed
 
 
 def seed_out_abandoned():
@@ -331,8 +524,9 @@ def ensure_space(own, min_gb, pct, own_whole=True):
         if free < need and seed_out_abandoned():
             with SeedLock(exclusive=True, blocking=False) as lk:
                 if lk.held:
-                    freed = size(SEED_OUT)
+                    before = disk()[0]
                     shutil.rmtree(SEED_OUT, ignore_errors=True)
+                    freed = max(0, disk()[0] - before)
                     rep["pruned"].append({"what": "seed-out", "bytes": freed})
         others = sorted((i for i in lane_dirs() if i != own), key=lambda i: (lane_meta(i).get("used") or 0, i))
         ladder = [(i, False) for i in others] + [(i, True) for i in others] + [(own, False)] + ([(own, True)] if own_whole else [])
@@ -359,8 +553,9 @@ def ensure_space(own, min_gb, pct, own_whole=True):
 
 
 def growing(own):
-    """The bytes the runs going on in the other lanes may still write: each lane up to a built one's size."""
-    more = 0
+    """The bytes the runs going on in the other lanes may still write: each lane up to a built one's size. Lanes nobody
+    measured are read within SIZE_WITHIN_S in all; those left are measured in the background, for the next run."""
+    more, unread, until = 0, [], time.monotonic() + SIZE_WITHIN_S
     for i in lane_dirs():
         if i == own:
             continue
@@ -368,7 +563,11 @@ def growing(own):
         if f:
             f.close()
         else:
-            more += max(0, BUILT_LANE - size(f"{LANES}/{i}/target"))
+            holds = lane_size(i, until - time.monotonic())
+            if not holds and os.path.isdir(f"{LANES}/{i}/target"):
+                unread.append(i)
+            more += max(0, BUILT_LANE - holds)
+    measure_later(*unread)
     return more
 
 
@@ -394,6 +593,55 @@ class LeastFree:
         self.free = min(self.free, disk()[0])
 
 
+def written(pid):
+    """The bytes a program wrote so far, those still in memory included; None when it cannot be told."""
+    for line in read(f"/proc/{pid}/io").splitlines():
+        if line.startswith("wchar:"):
+            return int(line.split()[1])
+    return None
+
+
+def copy_seed(source, target, total, every=1.0):
+    """Copies a seed's target to `target`, which is there whole or not at all: a copy that was cut would leave a build
+    half a file to trust. -> None, or why it is not there.
+
+    Shared with the seed where the disk can (Btrfs, XFS). Never by hard links: cargo writes into the files it finds
+    (fingerprints, what build scripts write), so a build in one lane would change the seed and the other lanes."""
+    coming = target + ".coming"
+    t0, seen, done = time.time(), [(0.0, 0)], 0
+    cp = subprocess.Popen(["cp", "-a", "--reflink=auto", source, coming], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                          stderr=subprocess.PIPE, text=True)
+    RUN["copy"] = cp
+    slow = None
+    try:
+        while slow is None:
+            try:
+                err = cp.communicate(timeout=every)[1]
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            t, now = time.time() - t0, written(cp.pid)
+            if now is not None:
+                done = now
+                seen.append((t, done))
+                while len(seen) > 2 and t - seen[1][0] >= COPY_SEEN_S:
+                    seen.pop(0)
+            rate = (done - seen[0][1]) / max(t - seen[0][0], 0.001)
+            left = max(0, total - done)
+            if t > SEED_WORTH_S or (now is not None and t >= COPY_SEEN_S and left > rate * (SEED_WORTH_S - t)):
+                slow = f"{done / GB:.1f} GB of about {total / GB:.1f} in {t:.0f} s, {rate / 1e6:.0f} MB/s now: longer than building them"
+    finally:
+        if slow is not None:
+            cp.kill()
+            cp.communicate()
+        RUN["copy"] = None
+    if slow is None and cp.returncode == 0:
+        os.rename(coming, target)
+        return None
+    shutil.rmtree(coming, ignore_errors=True)
+    return slow or err.strip()[-160:] or f"cp: exit {cp.returncode}"
+
+
 def lane_target(i, rustc):
     """The lane's target dir. An empty one starts from the newest seed built by this rustc: the PC's mirror pushed
     at the box's creation (seed/), or what a lane of this box built (seed-out/, made for the mirror)."""
@@ -402,7 +650,10 @@ def lane_target(i, rustc):
     if os.path.isdir(target) and read(tag) != rustc:
         say(f"lane {i}: another rustc than its last build, target cleared")
         shutil.rmtree(target, ignore_errors=True)
+    shutil.rmtree(target + ".coming", ignore_errors=True)  # a copy that was cut
     if not os.path.isdir(target):
+        with contextlib.suppress(OSError):
+            os.remove(f"{LANES}/{i}.size")
         with SeedLock(exclusive=False):
             seeds = []
             for folder in (SEED, SEED_OUT):
@@ -415,12 +666,11 @@ def lane_target(i, rustc):
             if seeds:
                 _, folder, info = max(seeds)
                 t0 = time.time()
-                cp = subprocess.run(["cp", "-a", f"{folder}/target", target], capture_output=True, text=True, check=False)
-                if cp.returncode == 0:
+                failed = copy_seed(f"{folder}/target", target, seed_bytes(folder))
+                if failed is None:
                     say(f"lane {i}: dependencies copied from {os.path.basename(folder)} (key {info.get('key')}) in {time.time() - t0:.0f} s")
-                else:  # a disk filled by other lanes since the guard: cargo meets it too, and the run says so
-                    shutil.rmtree(target, ignore_errors=True)
-                    say(f"lane {i}: the seed could not be copied ({cp.stderr.strip()[-160:]}): cold build")
+                else:  # too slow, or a disk filled by other lanes since the guard: cargo meets it too, and the run says so
+                    say(f"lane {i}: the seed is not copied ({failed}): cold build")
             else:
                 say(f"lane {i}: no seed built by {rustc.splitlines()[0] if rustc else 'this rustc'}: cold build")
         os.makedirs(target, exist_ok=True)
@@ -428,36 +678,16 @@ def lane_target(i, rustc):
     return target
 
 
-CHILD = {"proc": None}
-# How long a stopped step has to end by itself, then what it started, before they are killed.
-STEP_ENDS_S, REST_ENDS_S = 10, 2
+RUN = {"steps": None, "copy": None}  # the Together that runs and the seed being copied, for a signal
 
 
 def stop_child(signum, _frame):
-    """Ends the step that runs with everything it started: TERM to its whole group, then KILL to what is left of it."""
-    p = CHILD["proc"]
-    if p:
-        until = time.time() + STEP_ENDS_S
-        try:
-            os.killpg(p.pid, signal.SIGTERM)
-            while time.time() < until:
-                if ended(p.pid):
-                    until = min(until, time.time() + REST_ENDS_S)
-                os.killpg(p.pid, 0)
-                time.sleep(0.1)
-            os.killpg(p.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+    """Ends the steps that run with everything they started."""
+    if RUN["copy"]:
+        RUN["copy"].kill()
+    if RUN["steps"]:
+        RUN["steps"].stop()
     os._exit(128 + signum)
-
-
-def ended(pid):
-    """Whether the child `pid` is over. Not Popen.poll(): the wait() this signal interrupts holds its lock, and poll() then
-    always says that it runs."""
-    try:
-        return os.waitpid(pid, os.WNOHANG)[0] == pid
-    except ChildProcessError:
-        return False  # said once already
 
 
 def stop_with_the_pc():
@@ -485,14 +715,17 @@ def run(payload):
     for s in (signal.SIGHUP, signal.SIGTERM, signal.SIGINT):
         signal.signal(s, stop_child)
     t0 = time.time()
-    got = acquire(int(p["lanes"]), p["key"], p.get("patience"), pc_gone if p.get("watch_stdin") else lambda: False)
+    got = acquire(int(p["lanes"]), p["key"], p.get("patience"), pc_gone if p.get("watch_stdin") else lambda: False, turn(p))
     if got is None:
         emit("FULL", {"wait_s": round(time.time() - t0, 1)})
         return 75
     i, _lock = got
     wait_s = round(time.time() - t0, 1)
     if "min_free_gb" in p:
+        t1 = time.time()
         space = ensure_space(i, float(p["min_free_gb"]), float(p.get("min_free_pct") or 0))
+        if time.time() - t1 > SIZE_WITHIN_S:
+            say(f"lane {i}: {time.time() - t1:.0f} s to see that the disk has room")
         emit("DISK", {**space, "lane": i})
         if not space["ok"]:
             return 75
@@ -547,38 +780,27 @@ def run(payload):
         to_run = planned["steps"]
     if p.get("watch_stdin"):
         stop_with_the_pc()
-    steps, code = [], 0
+
+    def spawn(step):
+        e = {**env, **step.get("env", {})}
+        for name in step.get("unset", []):
+            e.pop(name, None)
+        if flaky.is_test_step(step["argv"]):
+            e.update(tests_env(p, step))
+        return {"cwd": src, "env": e, "stdin": subprocess.DEVNULL, "start_new_session": True}
+
+    # a target that failed under the check's load runs once more, alone, before its step says red (flaky.py)
+    RUN["steps"] = together.Together(to_run, spawn, say, bool(p.get("keep_going")), contact)
     with LeastFree() as least:
-        for step in to_run:
-            say(f"{step['name']}: {' '.join(step['argv'])}")
-            contact()
-            s0 = time.time()
-            e = dict(env)
-            e.update(step.get("env", {}))
-            for name in step.get("unset", []):
-                e.pop(name, None)
-            spawn = {"cwd": src, "env": e, "stdin": subprocess.DEVNULL, "start_new_session": True}
-            loaded = []
-            if flaky.is_test_step(step["argv"]):
-                # a target that failed under the check's load runs once more, alone, before the step says red (flaky.py)
-                e["HANGAR_TEST_TIMES"] = f"{STATE}/test-times.json"  # what each test program took, for every lane
-                rc, loaded, _ = flaky.run_test_step(step["argv"], say, lambda pr: CHILD.update(proc=pr), **spawn)
-            else:
-                proc = subprocess.Popen(step["argv"], **spawn)
-                CHILD["proc"] = proc
-                rc = proc.wait()
-                CHILD["proc"] = None
-            steps.append({"name": step["name"], "code": rc, "s": round(time.time() - s0, 1), **({"flaky": loaded} if loaded else {})})
-            if rc != 0:
-                code = code or rc
-                if not p.get("keep_going"):
-                    break
+        steps, code = RUN["steps"].run()
     contact()
     meta = {"key": p["key"], "worktree": p.get("worktree", ""), "used": time.time(), "kind": p.get("kind", ""),
             # only a whole-workspace test run leaves every dependency built: what a new lane's seed is taken from
             "tested": (planned is None or planned["mode"] == "full") and any(s["name"] == "test" for s in steps),
             "seed_key": seed_key(rustc, src),
             "rustc": rustc.splitlines()[0] if rustc else ""}
+    if not trim.begin(f"{LANES}/{i}", _lock, f"{STATE}/trim.log"):  # it has the lane measured once it is lighter
+        measure_later(i)
     free = disk()[0]
     try:
         write(f"{LANES}/{i}.json", json.dumps(meta))
@@ -648,12 +870,16 @@ def seed_out(lane, min_gb=20, pct=15):
         os.makedirs(f"{SEED_OUT}/target", exist_ok=True)
         if os.path.exists(f"{SEED_OUT}/hb-seed.json"):
             os.remove(f"{SEED_OUT}/hb-seed.json")
+        with contextlib.suppress(OSError):
+            os.remove(f"{SEED_OUT}/size")
         subprocess.run(["rsync", "-a", "--delete", "--delete-excluded", f"--filter=merge {STATE}/seed-rules",
                         target + "/", f"{SEED_OUT}/target/"], check=True)
         write(f"{SEED_OUT}/hb-seed.json", json.dumps(info))
     f.close()
     du = subprocess.run(["du", "-sb", f"{SEED_OUT}/target", f"{CARGO_HOME}/registry/cache", f"{CARGO_HOME}/registry/index"],
                         capture_output=True, text=True).stdout.split()
+    if du:
+        keep_size(f"{SEED_OUT}/size", du[0])
     info.update(copy_s=round(time.time() - t0, 1), target_bytes=int(du[0]) if du else 0,
                 registry_bytes=sum(int(x) for x in du[2::2]) if du else 0, disk=space)
     emit("SEED", info)
@@ -742,8 +968,14 @@ def main():
         return seed_pulled(args[0])
     if cmd == "seed-in":
         return seed_in()
+    if cmd == "measure":
+        for lane in args:
+            measure(int(lane))
+        return 0
     if cmd == "disk":
         return disk_report()
+    if cmd == "old-tools":
+        return old_tools()
     raise SystemExit(f"remote.py: unknown command {cmd}")
 
 

@@ -9,9 +9,12 @@
    typed once more, the checkout and the customer portal, and their
    refusals. Nothing leaves the browser.
 
-   &as= picks the account: pro, max, monthly (a payment failed),
+   &as= picks the account: pro, max, monthly (a payment refused),
+   refused (the same, days later), refused_free (with an earlier
+   install's free plan),
    canceling, ended, lifetime, trial, trial_ended (its cloud data kept 29
-   days more), free, none (never opened the app),
+   days more), trial_used (its sign-in had one already), free, none (never opened
+   the app),
    suspended, down (the server cannot be reached). &ref= its referral
    program (active, new, starting, waiting, top); &slow=1 makes every
    call take a second; &signin=denied comes back from "GitHub" with
@@ -31,7 +34,7 @@
   var CHALLENGE = 'hangar.mock.challenge';
   var SIGN_INS = 'hangar.mock.signins';
 
-  var SCENARIOS = ['pro', 'max', 'enterprise', 'monthly', 'canceling', 'ended', 'lifetime', 'trial', 'trial_ended', 'free', 'none', 'suspended', 'down'];
+  var SCENARIOS = ['pro', 'max', 'enterprise', 'monthly', 'refused', 'refused_free', 'canceling', 'ended', 'lifetime', 'trial', 'trial_ended', 'trial_used', 'free', 'none', 'suspended', 'down'];
   var ENT_ROLES = ['owner', 'admin', 'billing', 'member'];
   var ENTERPRISE_PRODUCTS = ['enterprise_software_monthly', 'enterprise_software_yearly', 'enterprise_cloud_monthly', 'enterprise_cloud_yearly'];
 
@@ -184,6 +187,19 @@
           payg: payg(now, { available: false, reason: 'invoice_unpaid' }) };
         computers = [computers[0]];
         break;
+      case 'refused':
+      case 'refused_free':
+        // Past the days the plan holds without its renewal: the
+        // subscription is still there. An earlier install's Free plan
+        // holds meanwhile.
+        plan = as === 'refused' ? 'none' : 'free';
+        claim = false;
+        subscription = { product: 'pro_monthly', status: 'past_due', renews_at: now - 6 * DAY, ends_at: null };
+        credits = { allowance: plan === 'free' ? { total: 30, left: 18, resets_at: startOfNextMonthUtc(now) } : null,
+          purchased_left: 0, spent_this_period: [],
+          payg: payg(now, { available: false, reason: 'invoice_unpaid' }) };
+        computers = [computers[0]];
+        break;
       case 'canceling':
         claim = false;
         until = now + 6 * DAY;
@@ -247,6 +263,18 @@
           computer('dev_d1', 'thinkpad', 'linux', '8b04d7e1', 2, 5, now),
           computer('dev_d2', 'Atelier', 'windows', '3f9a1c2e', 1, 26, now)
         ];
+        break;
+      case 'trial_used':
+        // An account with nothing yet, whose sign-in had its trial with
+        // another account: no trial to promise.
+        plan = 'none';
+        billing = false;
+        subscription = null;
+        trial = { available: false, ends_at: null };
+        created = now - 1 * DAY;
+        credits = { allowance: null, purchased_left: 0, spent_this_period: [],
+          payg: payg(now, { available: false, reason: 'first_purchase', limit: null }) };
+        computers = [];
         break;
       case 'none':
         // An account that never opened the app: nothing yet, its trial

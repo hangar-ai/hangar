@@ -11,9 +11,8 @@ and rendering, or exactly the GPU, memory, threads and disk you ask for. It is b
 the second, in credits, kept a couple of minutes for your next run, then wiped and
 destroyed.
 
-It comes with HangarAI 3.0, for the **trial, Pro and Max**. The Free plan of installs
-of 2.5.1 and earlier cannot rent machines. When all the machines are taken, the paid
-plans go first.
+It is part of the **trial, Pro and Max**. The Free plan of installs of 2.5.1 and
+earlier cannot rent machines. When all the machines are taken, the paid plans go first.
 
 ## Run something
 
@@ -69,13 +68,14 @@ folder you are in, inside the project's git repository. Its options:
 | `--any-region` | A machine anywhere a certified datacenter is, not only in Europe: your files leave Europe for this run. |
 | `--lane <name>` | A lane of its own on your machine, where its build output stays warm between runs. |
 | `--env NAME[=value]` | Sends this environment variable, beside those of `.hangar/cloud.env`; none are sent otherwise. |
-| `--accept-use-policy` | Accepts the acceptable use policy, once, before a first run. |
+| `--accept-use-policy` | Accepts the acceptable use policy, once, before a first run. Yours to type: from an agent it changes nothing, and you are asked. |
+| `--approval <id>` | Goes on with an agent's run you were asked about in HangarAI. |
 
 `hangar-ai cloud forget-cache`, in the project's folder, forgets its dependency cache
 (below).
 
 `Ctrl`+`C` stops the job and prints what it cost; a second one leaves at once. The exit
-code is the command's; otherwise 75 when no machine could be had, 77 for not enough
+code is the command's; otherwise 75 when no machine could be had or an agent's run waits for your answer, 77 for not enough
 credits or another refusal (each with a sentence saying what to do), 124 at the time
 limit, 130 when stopped.
 
@@ -165,7 +165,7 @@ with it. A run typed in a terminal names its own (32 threads unless it says), an
 models `--gpu` takes and whether your plan may rent a GPU (`--any-region`: anywhere).
 
 **Agents** can propose a machine too: they say what they need and why, and you approve
-it, unless it fits in the workspace's daily budget ([Machines for agents](#machines-for-agents)).
+it, unless it fits in your daily budget for agents ([Machines for agents](#machines-for-agents)).
 
 **With a GPU.** A run of a GPU class or spec gets the machine's GPUs: their devices, and
 `CUDA_VISIBLE_DEVICES` set to them, for its command alone. A CPU run never reaches the
@@ -444,6 +444,47 @@ One other reason a run cannot start, said with its date and costing nothing: Han
 monthly limit with its machine provider is reached, and Cloud Builds pause for everyone
 until the month ends.
 
+## Your machines
+
+A command can go to a machine of yours instead: a desktop at home, a Mac mini, a server
+you reach over SSH, once it is one of your computers or servers in HangarAI. It is the
+same thing without the rent, and without credits:
+
+```sh
+hangar-ai run -- cargo test --workspace
+hangar-ai run --on "Mac mini" --file target/release/app -- cargo build --release
+hangar-ai run --list
+```
+
+- **What goes** is what a Cloud Build sends ([What is sent](#what-is-sent)): the files git
+  lists, never `.git`, ignored files nor files named like a secret, and only those that
+  changed since the last run. The variables `.hangar/cloud.env` lists go too.
+- **Which machine.** Without `--on`, HangarAI picks: this computer while it has room (the
+  command then simply runs in your terminal), otherwise the machine with the most room. It
+  says which one and why.
+- **What stays there**: the copy and all it built, so the next run compiles only what
+  changed. One copy a project, its worktrees included; a copy nobody used for two weeks is
+  deleted. Two runs of a project on the same machine take turns.
+- **The rest of the machine comes first**: the command runs at a low priority, and within
+  the part of the machine you give to builds, when you set one.
+- **A machine that goes away** in the middle (asleep, unplugged, no network for a minute)
+  loses the run: it starts again from the beginning on another of your machines, once, and
+  says so. A command that must never run twice is not for this. `Ctrl+C` stops the command
+  there too.
+
+HangarAI has to be open here, and up to date there. The runs are listed with your Cloud
+Builds, with the machine's name where the price is.
+
+**Delivery checks.** In V4, the workspace's Orchestration settings have *Checks run on*:
+*This computer*, *My machines* or *HangarAI Cloud*. With *My machines*, each check goes
+where there is room, this computer included, and the delivery's card says which machine and
+why. A check written on Windows stays on Windows, one written on a Mac or Linux never goes
+to Windows. A machine that lacks a program the check needs hands it over. A check is green
+only when its command ran to its end and passed; when none of your machines can take it, it
+runs here. It never goes to HangarAI Cloud by itself.
+
+**For agents**: `machine_list` and `machine_run` ([Your machines](mcp.md#your-machines)).
+
 ## Machines for agents
 
 Claude Code and Codex in Hangar have four tools to pick a machine, run on it and use your project data (the
@@ -458,14 +499,38 @@ Claude Code and Codex in Hangar have four tools to pick a machine, run on it and
   the work (perf, bpftrace, userfaultfd, gdb on a running process, a kernel version), root
   only when it needs it (bpftrace, gdb attaching);
 - `cloud_run` runs a command on the machine chosen, from the agent's folder, as
-  `hangar-ai cloud run` does. Within your workspace's daily budget for agents (100
-  credits unless you set another, Settings › Cloud) it starts at once; past it,
-  **Needs you** asks you first, with the machine, the command and the most it can cost:
-  *Allow once*, *Allow more today* or *Deny*. The agent follows what it prints and gets
+  `hangar-ai cloud run` does. Within your [daily budget for agents](#your-daily-budget-for-agents)
+  it starts at once; past it, **Needs you** asks you first, with the machine, the command and
+  the most it can cost: *Allow once*, *Raise the daily budget* or *Allow more today*, or
+  *Deny*. The agent follows what it prints and gets
   its receipt at the end; the run is a row of the Cloud space like yours, where you can
   stop it. The acceptable use policy is yours to accept: an agent never does.
 - `cloud_data` lists your project's data sets, so that a run can name them
   ([Big projects](#big-projects-data-caches-results-your-image-groups)).
+
+### Your daily budget for agents
+
+**Settings › Cloud › Agents** says how many credits your agents may spend a day without
+asking you: 200 unless you choose another number, 0 to be asked each time.
+
+- It is one budget for your account: all your workspaces and all your computers draw on it.
+  A computer that is offline counts what it last knew and what it spends itself, and asks
+  you beyond.
+- While a run is under way, the most it can cost is held in the budget: its limit on the
+  rate, for the time limit, the start and the time the machine is kept, and 30 credits of
+  traffic (only traffic past those goes over it). For a default build (30 minutes, 2 minutes
+  kept) that is up to 467.5 credits. What it does not use comes back
+  when it ends, and most builds cost far less.
+- So a first build past a smaller budget asks you, and the same question offers to raise the
+  daily budget to what a build needs, once and for all.
+- An agent that types `hangar-ai cloud run` in its terminal goes through the same budget and
+  the same question as with its `cloud_run` tool. Its command stops and says it waits for
+  you; the agent hears your answer in its pane and runs it again. What you type yourself
+  starts at once, with no question.
+
+HangarAI tells the two apart by looking at what started the command on your computer. That
+keeps an agent that uses the command as it is within your budget. It is not a wall: an agent
+has your own rights on your computer, and one that meant to pass for you could.
 
 ## Credits, history and share links in V4
 

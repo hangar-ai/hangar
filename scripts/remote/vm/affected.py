@@ -63,7 +63,7 @@ TOOLING_FULL = {
 WORKSPACE_WIDE = {"workspace", "profile", "patch", "replace"}
 # What no check of the Rust workspace reads (a crate that does is found by the scan, which comes first): the docs, the
 # site, the phone app's sources (the CI builds the app with an empty dist-mobile/), the CI's workflows, the other
-# scripts, the packaging files, and a root file that is not Rust.
+# scripts, the packaging files, a root file that is not Rust, and any .md no crate owns or reads (ignored()).
 IGNORED_DIRS = {"docs", "site", "mobile", ".github", ".vscode", "nix", "scripts", "marketing", "audit"}
 IGNORED_ROOT_FILES = {"LICENSE", ".gitignore", ".dockerignore", "Dockerfile", "flake.nix", "flake.lock", "package.json",
                       "pnpm-lock.yaml", "pnpm-workspace.yaml", "sws.toml"}
@@ -159,10 +159,11 @@ def ref_owners(path, refs):
 def full_reason(path, build_scripts):
     """What makes this file change the whole workspace's build, or None."""
     name = posixpath.basename(path)
-    if name in FULL_NAMES:
-        return FULL_NAMES[name]
     if path in build_scripts:
         return "build script"
+    # A module named `build` is a file like any other: cargo's own build.rs is never under `src/`, unless the metadata says so.
+    if name in FULL_NAMES and not (name == "build.rs" and "src" in path.split("/")[:-1]):
+        return FULL_NAMES[name]
     if path in TOOLING_FULL:
         return f"remote build script that {TOOLING_FULL[path]}"
     parts = path.split("/")
@@ -173,10 +174,8 @@ def full_reason(path, build_scripts):
 
 
 def ignored(path):
-    parts = path.split("/")
-    if len(parts) == 1:
-        return path in IGNORED_ROOT_FILES or path.endswith(".md")
-    return parts[0] in IGNORED_DIRS
+    # A page of text is documentation wherever it is (public/README.md, brand/README.md).
+    return path.endswith(".md") or (path in IGNORED_ROOT_FILES if "/" not in path else path.split("/")[0] in IGNORED_DIRS)
 
 
 STR = re.compile(r'"((?:[^"\\]|\\.)*)"')

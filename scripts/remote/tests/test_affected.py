@@ -173,22 +173,23 @@ class Planning(Workspace):
 
     def test_the_steps_are_the_checks_for_those_crates_alone(self):
         r = self.plan(["crates/hangar-theme/src/palette.rs"])
-        self.assertEqual(self.names(r), ["fmt", "clippy", "without tests", "test"])
-        clippy, plain, test = (step["argv"] for step in r["steps"][1:])
+        self.assertEqual(self.names(r), ["fmt", "clippy", "without tests", "test", "Windows and Mac"])
+        clippy, plain, test, others = (step["argv"] for step in r["steps"][1:])
+        self.assertEqual(others[-8:], ["-p", "hangar-app", "-p", "hangar-kit-host", "-p", "hangar-theme", "-p", "hangar-ui"])
         self.assertEqual(clippy, ["cargo", "clippy", "-p", "hangar-app", "-p", "hangar-kit-host", "-p", "hangar-theme", "-p", "hangar-ui",
                                   "--all-targets", "--locked", "--", "-D", "warnings"])
         self.assertEqual(test, ["cargo", "test", "-p", "hangar-app", "-p", "hangar-kit-host", "-p", "hangar-theme", "-p", "hangar-ui",
                                 "--locked", "--no-fail-fast"])
-        self.assertNotIn("--workspace", clippy + plain + test)
+        self.assertNotIn("--workspace", clippy + plain + others + test)
 
     def test_the_headless_core_steps_run_only_when_core_is_affected(self):
         r = self.plan(["crates/hangar-core/src/lib.rs"])
         self.assertEqual(r["packages"], ["hangar-app", "hangar-core", "hangar-engine", "hangar-webview"])
-        self.assertEqual(self.names(r), ["fmt", "clippy", "clippy core headless", "test core headless", "clippy webview engine", "without tests", "test"])
+        self.assertEqual(self.names(r), ["fmt", "clippy", "clippy core headless", "test core headless", "clippy webview engine", "without tests", "test", "Windows and Mac"])
 
     def test_the_webview_engine_step_runs_only_when_the_webview_is_affected(self):
         r = self.plan(["crates/hangar-webview/src/lib.rs"])
-        self.assertEqual(self.names(r), ["fmt", "clippy", "clippy webview engine", "without tests", "test"])
+        self.assertEqual(self.names(r), ["fmt", "clippy", "clippy webview engine", "without tests", "test", "Windows and Mac"])
 
     def test_agent_kind_checks_cover_each_client_without_widening_the_cargo_graph(self):
         # Follow the rule's source list so adding another reader cannot silently drop coverage.
@@ -217,7 +218,7 @@ class Planning(Workspace):
 
     def test_editing_the_agent_rule_checks_the_planners_coverage_too(self):
         r = self.plan(["crates/hangar-engine/tests/agent_kind_checks.rs"])
-        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "without tests", "test"])
+        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "without tests", "test", "Windows and Mac"])
 
     def test_a_change_in_the_whole_workspace_is_the_full_check_itself(self):
         r = self.plan(["crates/hangar-core/src/lib.rs", "crates/hangar-theme/src/lib.rs", "crates/hangar-cloud/src/lib.rs",
@@ -253,7 +254,8 @@ class Planning(Workspace):
         self.assertFalse([r for r in refs if r[0] in ("", ".", "Cargo.toml")])
 
     def test_documentation_alone_checks_the_formatting_only(self):
-        r = self.plan(["docs/native/remote-build.md", "site/src/index.html", "README.md", "mobile/src/a.ts"])
+        r = self.plan(["docs/native/remote-build.md", "site/src/index.html", "README.md", "mobile/src/a.ts",
+                       "public/README.md", "brand/README.md"])
         self.assertEqual(r["mode"], "fmt")
         self.assertEqual(self.names(r), ["fmt"])
         self.assertEqual(r["packages"], [])
@@ -275,10 +277,15 @@ class Planning(Workspace):
                 target["src_path"] = f"{self.root}/crates/hangar-ui/generate.rs"
         self.assertEqual(self.plan(["crates/hangar-ui/generate.rs"], meta)["mode"], "full")
 
+    def test_a_module_named_build_is_a_file_like_any_other(self):
+        r = self.plan(["crates/hangar-theme/src/replay/build.rs"])
+        self.assertEqual(r["mode"], "affected", r["why"])
+
     def test_a_file_no_crate_reads_and_that_is_not_documentation_is_the_full_check(self):
         r = self.plan(["config/new-thing.json", "crates/hangar-theme/src/lib.rs"])
         self.assertEqual(r["mode"], "full")
         self.assertIn("config/new-thing.json", r["why"])
+        self.assertEqual(self.plan(["public/cloud-image/boot.sh"])["mode"], "full")
 
     def test_a_markdown_file_in_a_crate_belongs_to_it(self):
         self.assertEqual(self.plan(["crates/hangar-theme/README.md"])["mode"], "affected")
@@ -310,7 +317,7 @@ class Planning(Workspace):
 
     def test_the_real_steps_are_what_the_planning_expects(self):
         self.assertEqual([s["name"] for s in STEPS if s.get("only")], ["clippy core headless", "test core headless", "clippy webview engine"])
-        self.assertEqual([s["name"] for s in STEPS if "--workspace" in s["argv"]], ["clippy", "without tests", "test"])
+        self.assertEqual([s["name"] for s in STEPS if "--workspace" in s["argv"]], ["clippy", "without tests", "test", "Windows and Mac"])
 
 
 class Lockfile(Workspace):
@@ -518,7 +525,7 @@ class Tooling(Workspace):
     def test_an_edit_of_rbuild_runs_the_check_on_what_the_other_files_reach(self):
         r = self.plan(["scripts/remote/hangar_rbuild.py", "crates/hangar-theme/src/palette.rs"])
         self.assertEqual((r["mode"], r["packages"]), ("affected", ["hangar-app", "hangar-kit-host", "hangar-theme", "hangar-ui"]))
-        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "without tests", "test"])
+        self.assertEqual(self.names(r), ["fmt", "tooling tests", "clippy", "without tests", "test", "Windows and Mac"])
         self.assertIn("build tooling changed", "\n".join(r["lines"]))
 
     def test_the_tooling_that_does_not_set_how_cargo_runs_is_no_reason_for_the_full_check(self):

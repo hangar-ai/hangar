@@ -20,7 +20,7 @@ Si quelque chose ne marche pas, dis à l’agent ce que tu vois. La carte du kit
 
 | Adresse | Ce qu’elle contient |
 | --- | --- |
-| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Tout : les règles, les types, des kits complets, les guides et la référence, en anglais. Environ 57 000 tokens. |
+| [`/docs/llms-full.txt`](https://hangarai.dev/docs/llms-full.txt) | Tout : les règles, les types, des kits complets, les guides et la référence, en anglais. Environ 58 000 tokens. |
 | [`/docs/llms.txt`](https://hangarai.dev/docs/llms.txt) | La liste des pages, une ligne chacune, pour un agent qui choisit ce qu’il lit. |
 | [`/docs/hangar.d.ts`](https://hangarai.dev/docs/hangar.d.ts) | Les types de l’API. |
 | L’adresse d’une page avec `.md` | Cette page, comme `/docs/fr/guides/views.md`. |

@@ -16,6 +16,8 @@ from pathlib import Path
 import test_programs
 
 HERE = Path(__file__).resolve().parents[1]
+# Whatever room this computer has left is not what is tested.
+os.environ.update(HANGAR_RBUILD_MIN_FREE="0", HANGAR_RBUILD_MIN_FREE_PCT="0")
 
 # The box's side on a folder of its own instead of /root/hb. `BOX_OLD`: as a remote.py that knows nothing of "watch_stdin".
 BOX = """
@@ -27,7 +29,7 @@ hb = os.environ["BOX_HB"]
 for name, path in {"HB": hb, "LANES": hb + "/lanes", "STATE": hb + "/state", "SEED": hb + "/seed", "SEED_OUT": hb + "/seed-out",
                    "RUNTIME_DIR": hb + "/runtime"}.items():
     setattr(remote, name, path)
-remote.REST_ENDS_S = 0.3
+remote.together.REST_ENDS_S = 0.3
 remote.rustc_version = lambda: "rustc of the tests"
 remote.base_env = lambda color="never": dict(os.environ)
 payload = json.loads(base64.b64decode(sys.argv[1]))
@@ -94,7 +96,7 @@ def soon(what, seconds=15):
 @unittest.skipUnless(sys.platform == "linux", "the box is a Linux machine")
 class Stop(unittest.TestCase):
     def setUp(self):
-        folder = tempfile.TemporaryDirectory()
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(folder.cleanup)
         self.dir = Path(folder.name)
         self.src = self.dir / "hb/lanes/0/src"

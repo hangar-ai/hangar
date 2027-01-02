@@ -1,6 +1,8 @@
-# Your organization's sign-in
+# Your organization
 
 [← Guide](README.md)
+
+## Its sign-in
 
 An Enterprise organization can have its people sign in to HangarAI with its own provider:
 Okta, Microsoft Entra ID, Google Workspace, or any other that speaks OpenID Connect. An owner
@@ -19,3 +21,18 @@ organization's name or its slug: there is nothing to do again at your provider.
 
 If the provider says that the redirect address does not match, the one it has is not the one
 of the page: copy it again.
+
+## Its rules
+
+The same page says what its people's HangarAI may do. The rules reach each computer by
+themselves and hold until your organization changes them, or the person leaves it or signs
+out: a computer that is offline, or a sign-in to do again, does not lift them.
+
+- **Allowed agents.** An agent whose box is not ticked does not start: not in a chat, a pane,
+  a worker or a delegation. Its line in the menus is grey and says « Not allowed by your
+  organization ». Hangar Harness has a box of its own: unticking another agent does not take
+  it away. A choice saved before that box was there keeps it allowed.
+- **Permissions.** Where agents have to ask, « Allow everything » is no longer in the list of
+  a workspace's permissions.
+- **Zero-Cloud.** Nothing goes to HangarAI's hosted services, statistics and error
+  reports included.

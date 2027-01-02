@@ -111,14 +111,16 @@
       st_trial: 'Trial',
       st_free: 'Free',
       st_canceling: 'Won’t renew',
-      st_past_due: 'Payment failed',
+      st_past_due: 'Payment refused',
       st_ended: 'Ended',
       st_none: 'Nothing yet',
       renews: 'Renews on {date}',
       per_month: '{price} a month',
       per_year: '{price} a year',
       canceling_text: 'Active until {date}. Changed your mind? Renew it from Manage subscription.',
-      past_due_text: 'The last payment didn’t go through. Stripe tries again; update your card to keep HangarAI.',
+      plan_refused: 'The payment was refused',
+      past_due_text: 'Your card was not accepted for the renewal. Your subscription is still there: update your card to keep it.',
+      past_due_free: 'Your card was not accepted for the renewal. Your subscription is still there, and you are on your free plan until you update your card.',
       trial_left: '{n} days left · ends on {date}',
       trial_left_one: '1 day left · ends on {date}',
       trial_today: 'Ends today',
@@ -127,15 +129,16 @@
       trial_data: 'Your cloud data is kept until {date}. Take a plan or a pack of credits before then and it stays.',
       ended_text: 'Ended on {date}. HangarAI is locked until you subscribe again; your purchased credits are kept.',
       lifetime_text: 'The app and every update, forever.',
-      free_text: 'Thank you for using HangarAI before it was paid. Your free plan works on every computer you sign in on: the app and 30 credits a month. The statistics synced across your computers come with a paid plan.',
+      free_text: 'Thank you for using HangarAI before it was paid. Your free plan works on every computer you sign in on: the app and 30 credits a month. Hangar Mobile, your computers together and the statistics synced across them are part of it.',
       none_text: 'Nothing on this account yet. The 14-day free trial starts when you open HangarAI and sign in.',
+      used_text: 'The free trial has already been used, with this account or on one of your computers. Choose a plan to go on: it goes on this account.',
       manage: 'Manage subscription',
-      update_card: 'Update payment',
+      update_card: 'Update my card',
       invoices: 'Invoices',
       plan_computers: 'Your computers',
       offers_trial: 'Keep HangarAI after your trial',
       offers_free: 'Support HangarAI',
-      offers_free_lede: 'If HangarAI helps you, a paid plan keeps it going, and adds the synced statistics and more credits. It replaces your free plan.',
+      offers_free_lede: 'If HangarAI helps you, a paid plan keeps it going, and adds cloud machines, images, share links and more credits. It replaces your free plan.',
       offers_ended: 'Pick HangarAI up again',
       offers_none: 'Get HangarAI',
       offers_none_lede: 'Download HangarAI for a 14-day free trial, or buy a plan now: it goes on this account.',
@@ -388,7 +391,9 @@
       per_month: '{price} par mois',
       per_year: '{price} par an',
       canceling_text: 'Active jusqu’au {date}. Tu changes d’avis ? Renouvelle-la depuis Gérer l’abonnement.',
-      past_due_text: 'Le dernier paiement n’est pas passé. Stripe réessaie ; mets ta carte à jour pour garder HangarAI.',
+      plan_refused: 'Le paiement a été refusé',
+      past_due_text: 'Ta carte n’a pas été acceptée pour le renouvellement. Ton abonnement est toujours là : mets ta carte à jour pour le garder.',
+      past_due_free: 'Ta carte n’a pas été acceptée pour le renouvellement. Ton abonnement est toujours là, et tu es sur ton offre gratuite tant que ta carte n’est pas à jour.',
       trial_left: 'Encore {n} jours · se termine le {date}',
       trial_left_one: 'Encore 1 jour · se termine le {date}',
       trial_today: 'Se termine aujourd’hui',
@@ -397,15 +402,16 @@
       trial_data: 'Tes données cloud sont gardées jusqu’au {date}. Prends une offre ou un pack de crédits d’ici là, et elles restent.',
       ended_text: 'Terminée le {date}. HangarAI est verrouillé jusqu’à un nouvel abonnement ; tes crédits achetés sont conservés.',
       lifetime_text: 'L’app et toutes ses mises à jour, pour toujours.',
-      free_text: 'Merci d’avoir utilisé HangarAI avant qu’il soit payant. Ton offre gratuite fonctionne sur tous les ordinateurs où tu te connectes : l’app et 30 crédits par mois. Les statistiques synchronisées entre tes ordinateurs viennent avec une offre payante.',
+      free_text: 'Merci d’avoir utilisé HangarAI avant qu’il soit payant. Ton offre gratuite fonctionne sur tous les ordinateurs où tu te connectes : l’app et 30 crédits par mois. Hangar Mobile, tes ordinateurs reliés entre eux et leurs statistiques synchronisées en font partie.',
       none_text: 'Rien sur ce compte pour l’instant. L’essai gratuit de 14 jours commence quand tu ouvres HangarAI et te connectes.',
+      used_text: 'L’essai a déjà été utilisé, avec ce compte ou sur un de tes ordinateurs. Choisis une offre pour continuer : elle va sur ce compte.',
       manage: 'Gérer l’abonnement',
-      update_card: 'Mettre à jour le paiement',
+      update_card: 'Mettre ma carte à jour',
       invoices: 'Factures',
       plan_computers: 'Tes ordinateurs',
       offers_trial: 'Garder HangarAI après l’essai',
       offers_free: 'Soutenir HangarAI',
-      offers_free_lede: 'Si HangarAI t’aide, une offre payante le fait vivre, et ajoute les statistiques synchronisées et plus de crédits. Elle remplace ton offre gratuite.',
+      offers_free_lede: 'Si HangarAI t’aide, une offre payante le fait vivre, et ajoute les machines cloud, les images, les liens de partage et plus de crédits. Elle remplace ton offre gratuite.',
       offers_ended: 'Reprendre HangarAI',
       offers_none: 'Obtenir HangarAI',
       offers_none_lede: 'Télécharge HangarAI pour 14 jours d’essai gratuit, ou achète une offre maintenant : elle va sur ce compte.',
@@ -1779,6 +1785,12 @@
   function situation(s) {
     var plan = s.plan;
     var sub = s.subscription;
+    // The card was refused and the subscription is still there, whatever the
+    // plan is meanwhile: the card is updated, and nothing is on sale.
+    if (sub && sub.status === 'past_due' && plan !== 'enterprise' && plan !== 'lifetime') {
+      return { id: 'due', name: t('plan_refused'), chip: STR.en['plan_' + sub.product] ? t('plan_' + sub.product) : null,
+        pill: pill(t('st_past_due'), 'waiting'), text: t(plan === 'free' ? 'past_due_free' : 'past_due_text'), sub: true, due: true };
+    }
     if (plan === 'trial') {
       var end = s.until || (s.trial && s.trial.ends_at) || Date.now();
       var left = daysUntil(end);
@@ -1816,9 +1828,6 @@
       if (status === 'canceling') {
         return Object.assign(out, { pill: pill(t('st_canceling'), 'waiting'), text: t('canceling_text', { date: date((sub && sub.ends_at) || s.until || Date.now()) }) });
       }
-      if (status === 'past_due') {
-        return Object.assign(out, { pill: pill(t('st_past_due'), 'waiting'), text: t('past_due_text'), due: true });
-      }
       return Object.assign(out, {
         pill: pill(t('st_active'), 'ok'),
         text: [sub && sub.renews_at ? t('renews', { date: date(sub.renews_at) }) : null, perPrice].filter(Boolean).join(' · ')
@@ -1835,6 +1844,12 @@
         text: [t('trial_ended', { date: date(s.trial.ends_at) }),
           s.trial.data_until > Date.now() ? t('trial_data', { date: date(s.trial.data_until) }) : null].filter(Boolean).join(' '),
         offers: 'offers_trial' };
+    }
+    // Its sign-in, its mailbox or its computers had a trial already: the app
+    // would refuse another, so none is promised.
+    if (s.trial && !s.trial.available) {
+      return { id: 'trial_used', name: t('plan_none'), pill: pill(t('st_none'), 'muted'), text: t('used_text'),
+        offers: 'offers_none' };
     }
     return { id: 'none', name: t('plan_none'), pill: pill(t('st_none'), 'muted'), text: t('none_text'),
       offers: 'offers_none', lede: 'offers_none_lede' };
@@ -1854,11 +1869,11 @@
         primary: !!st.due, busy: state.busy.portal, external: true, onclick: openPortal
       }));
     }
-    if (portal) actions.push(button(t('invoices'), { busy: state.busy.portal && !st.sub, external: true, onclick: openPortal }));
+    if (portal && !st.due) actions.push(button(t('invoices'), { busy: state.busy.portal && !st.sub, external: true, onclick: openPortal }));
 
     var offers = null;
     if (st.offers) offers = offersBlock(s, st.offers, st.lede);
-    else if (st.id === 'pro' && !st.due && portal && s.subscription && s.subscription.status !== 'canceling') offers = upgradeBlock(s);
+    else if (st.id === 'pro' && portal && s.subscription && s.subscription.status !== 'canceling') offers = upgradeBlock(s);
 
     return h('section.panel.lic.lic--' + st.id, { 'aria-labelledby': 'plan-title' },
       h('div.lic__top',

@@ -462,7 +462,7 @@ class Order(unittest.TestCase):
             going.remove(p["target"])
 
         runs.one = noted
-        with mock.patch.object(flaky, "ALONE", {"d": "a port"}), mock.patch.object(flaky, "at_once", lambda: lanes), \
+        with mock.patch.object(flaky, "ALONE", {"d": "a port"}), mock.patch.object(flaky, "at_once", lambda *a: lanes), \
                 mock.patch.object(flaky, "runs_here", lambda: 1), mock.patch.object(flaky, "say_out", lambda *a: None), \
                 mock.patch.object(flaky, "note", lambda text: None):
             runs.run()
@@ -552,7 +552,7 @@ class Order(unittest.TestCase):
 
             runs.one, runs.close = one, lambda *a: None
             runs.results = dict.fromkeys(range(6))
-            with mock.patch.object(flaky, "at_once", lambda: 2), mock.patch.object(flaky, "SHARE_S", 0.01), \
+            with mock.patch.object(flaky, "at_once", lambda *a: 2), mock.patch.object(flaky, "SHARE_S", 0.01), \
                     mock.patch.object(flaky, "note", lambda text: None), mock.patch.object(flaky, "runs_here", lambda: others(done)), \
                     mock.patch.dict(os.environ, {"HANGAR_TESTS_AT_ONCE": ""}):
                 runs.run()

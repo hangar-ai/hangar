@@ -140,6 +140,7 @@ MIN_FREE_PCT = env_float("HANGAR_RBUILD_MIN_FREE_PCT", 15)
 # without (the CI's setting); they take 5 GB of a 21 GB lane, which the disk guard frees first from idle lanes.
 INCREMENTAL = os.environ.get("HANGAR_RBUILD_INCREMENTAL", "")
 THREADS = os.environ.get("HANGAR_RBUILD_THREADS", "")  # "0": one thread a crate, as the CI (vm/rustc-threads.sh)
+AS_BUILT = os.environ.get("HANGAR_RBUILD_AS_BUILT", "")  # "0": no test program before all are built (CHECK_STEPS)
 MAX_DPH = env_float("HANGAR_RBUILD_MAX_DPH", 0.36)
 MAX_STORAGE = env_float("HANGAR_RBUILD_MAX_STORAGE", 0.40)  # $ per GB-month
 MIN_THREADS = int(env_float("HANGAR_RBUILD_MIN_THREADS", 32))
@@ -167,23 +168,31 @@ UNTRACKED_MAX = 16 << 20
 # Windows only, which makes no difference to the result. The arm64 cross-check of hangar-node is left to the CI.
 # `check --affected` (vm/affected.py) runs the same steps for the affected crates: `--workspace` becomes `-p <crate>` for
 # each of them, `only` selects a crate, `only_if_files` selects changed paths, and fmt always runs.
+# `beside`: what goes on while the steps after it run (of a test step, its programs once built), and `compiles`: the crates a step
+# compiles that weigh so much that their own tests do not run meanwhile (vm/together.py). `as_built`: a test step whose programs
+# start as soon as each is built (vm/flaky.py; HANGAR_RBUILD_AS_BUILT=0: once they all are).
 CHECK_STEPS = [
-    {"name": "fmt", "argv": ["cargo", "fmt", "--all", "--check"]},
+    {"name": "fmt", "argv": ["cargo", "fmt", "--all", "--check"], "beside": True},
     {"name": "tooling tests", "argv": ["python3", "-B", "-m", "unittest", "discover", "-s", "scripts/remote/tests"],
-     "only_if_files": ["scripts", ".github/workflows/ci.yml", "crates/hangar-engine/tests/agent_kind_checks.rs"]},
+     "only_if_files": ["scripts", ".github/workflows/ci.yml", "crates/hangar-engine/tests/agent_kind_checks.rs"],
+     "beside": True},
     {"name": "clippy", "argv": ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]},
     {"name": "clippy core headless", "argv": ["cargo", "clippy", "-p", "hangar-core", "--no-default-features", "--all-targets",
                                               "--locked", "--", "-D", "warnings"], "only": "hangar-core"},
     # --no-fail-fast, as the workspace's step: cargo then lists every target that failed, which vm/flaky.py runs once more
     {"name": "test core headless", "argv": ["cargo", "test", "-p", "hangar-core", "--no-default-features", "--locked",
                                             "--no-fail-fast"],
-     "unset": ["ICED_TEST_BACKEND"], "only": "hangar-core"},
+     "unset": ["ICED_TEST_BACKEND"], "only": "hangar-core", "beside": True},
+    # It compiles hangar-core too, without its tests: 2 GB, beside the 1.3 GB of the programs above. So it has no `compiles`.
     {"name": "clippy webview engine", "argv": ["cargo", "clippy", "-p", "hangar-webview", "--all-targets", "--features", "engine",
                                                "--locked", "--", "-D", "warnings"], "only": "hangar-webview"},
     # As people get it: what only a test build has (the interface library's `test-support`) is not there. On 30 December
     # 2026 the app did not compile any more, for any system, and every check was green.
-    {"name": "without tests", "argv": ["cargo", "check", "--workspace", "--locked"]},
-    {"name": "test", "argv": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"]},
+    {"name": "without tests", "argv": ["cargo", "check", "--workspace", "--locked"], "compiles": ["hangar-core"]},
+    {"name": "test", "argv": ["cargo", "test", "--workspace", "--locked", "--no-fail-fast"], "beside": True, "as_built": True},
+    # What this system's compiler never sees: the code of the others, checked from here (scripts/remote/other-systems), while
+    # the tests run.
+    {"name": "Windows and Mac", "argv": ["python3", "-B", "scripts/remote/other-systems", "--workspace"], "compiles": ["hangar-core"]},
 ]
 # With a pool of machines, a check runs in two parts at the same time, on two of them (check_in_parts): the workspace's
 # tests, which take as long as all the rest, and the rest.
@@ -687,17 +696,59 @@ def provision_hash():
     return hashlib.sha256(open(os.path.join(VM_DIR, "provision.sh"), "rb").read()).hexdigest()[:16]
 
 
-TOOLS_THERE = "echo =$(cat /root/hb/state/provisioned 2>/dev/null); echo =$(cat /root/hb/bin/.hash 2>/dev/null)"
+# The box's scripts, a folder for each version (v/<vm_hash()>/bin): worktrees of different versions share a box, and a run reads
+# its scripts one after the other as it goes. In one folder for all, /root/hb/bin, a run found another version's flaky.py beside
+# its own together.py and died (31 December 2026). A worktree from before still uses that folder, alone; this one only puts there,
+# once, what is started from there whatever the version (STAYS).
+BOX = "/root/hb"
+STAYS = ("watchdog.sh", "rustc-threads.sh")
+# The watchdog of a machine set up before looks for this among the processes to know that a run goes on.
+SEEN_BY_WATCHDOG = "as:/root/hb/bin/remote.py"
+
+
+def box_script(command, version=None):
+    """The command line of this checkout's remote.py on the box."""
+    word = command.split()[0]
+    mark = f" {SEEN_BY_WATCHDOG} {word}" if word in ("run", "seed-out") else ""
+    return f"python3 {BOX}/v/{version or vm_hash()}/bin/remote.py {command}{mark}"
+
+
+def tools_asked(version):
+    """The shell line that says what the box has (tools_there), and that this version is still used."""
+    return (f"echo =$(cat {BOX}/state/provisioned 2>/dev/null); touch -c {BOX}/v/{version}; "
+            f"echo =$(test -f {BOX}/v/{version}/bin/remote.py && echo {version})")
+
+
+def send_tools(m):
+    """This checkout's scripts, whole or not at all: beside, then under their name. Those of a day ago that nothing uses go."""
+    for _ in range(3):
+        version, beside = vm_hash(), f"{BOX}/v/.new-{os.getpid()}-{time.time_ns()}"
+        ssh(m, f"mkdir -p {beside}/bin", timeout=30)
+        rsync(m, ["-r", "--chmod=F755", "--exclude=__pycache__", VM_DIR + "/", f"root@{m['host']}:{beside}/bin/"], "box scripts")
+        if vm_hash() == version:  # else changed here meanwhile: what went is of no version
+            break
+    else:
+        raise Unavailable("the box's scripts (scripts/remote/vm) change while they are sent")
+    r = ssh(m, f"""cd {BOX}/v && touch {beside} || exit 1
+[ -f {version}/bin/remote.py ] || rm -rf {version}
+mv -T {beside} {version} 2>/dev/null || rm -rf {beside}
+mkdir -p {BOX}/bin
+for f in {' '.join(STAYS)}; do
+  [ -e {BOX}/bin/$f ] || {{ cp {version}/bin/$f {BOX}/bin/.$f.$$ && mv {BOX}/bin/.$f.$$ {BOX}/bin/$f; }}
+done
+python3 {version}/bin/remote.py old-tools; [ -f {version}/bin/remote.py ]""", timeout=60)
+    if r.returncode != 0:
+        raise Unavailable(f"the box's scripts could not be put in place: {(r.stderr or r.stdout).strip()[-300:]}")
 
 
 def tools_there(out):
-    """What TOOLS_THERE printed: [the setup the box had, its scripts' version], "" for what it does not have."""
+    """What tools_asked() printed: [the setup the box had, this version of the scripts], "" for what it does not have."""
     return ([line[1:].strip() for line in out.splitlines() if line.startswith("=")] + ["", ""])[:2]
 
 
 def ensure_tools(m):
     """Provisioning (once per instance) and the box's scripts (whenever they change here)."""
-    r = ssh(m, TOOLS_THERE, timeout=60)
+    r = ssh(m, tools_asked(vm_hash()), timeout=60)
     if r.returncode != 0:
         raise Unavailable(f"SSH: {r.stderr.strip()[-300:]}")
     provisioned, scripts = tools_there(r.stdout)
@@ -715,13 +766,12 @@ def ensure_tools(m):
         ssh(m, f"echo {provision_hash()} > /root/hb/state/provisioned", timeout=30)
         jlog("provision", id=m["id"], s=round(time.time() - t0, 1))
     if scripts != vm_hash():
-        rsync(m, ["-r", "--chmod=F755", "--exclude=__pycache__", VM_DIR + "/", f"root@{m['host']}:/root/hb/bin/"], "box scripts")
-        ssh(m, f"echo {vm_hash()} > /root/hb/bin/.hash", timeout=30)
+        send_tools(m)
     ssh(m, "(setsid nohup bash /root/hb/bin/watchdog.sh >/dev/null 2>&1 </dev/null &) ; true", timeout=30)
 
 
 def hello(m):
-    r = ssh(m, f"python3 /root/hb/bin/remote.py hello {int(IDLE_MIN)}", timeout=60)
+    r = ssh(m, box_script(f"hello {int(IDLE_MIN)}"), timeout=60)
     info = remote_tagged(r.stdout, "HELLO") if r.returncode == 0 else None
     if info is None:
         raise Unavailable(f"the box does not answer: {(r.stderr or r.stdout).strip()[-300:]}")
@@ -830,12 +880,13 @@ def seen_machine(state):
         return None
     m = seen["machine"]
     try:
-        r = ssh(m, f"{TOOLS_THERE}; python3 /root/hb/bin/remote.py hello {int(IDLE_MIN)}", timeout=20)
+        version = vm_hash()
+        r = ssh(m, f"{tools_asked(version)}; {box_script(f'hello {int(IDLE_MIN)}', version)}", timeout=20)
         info = remote_tagged(r.stdout, "HELLO") if r.returncode == 0 else None
     except ValueError:
         return None
     if not info or info.get("retired") or not info.get("watchdog") \
-            or tools_there(r.stdout) != [provision_hash(), vm_hash()]:
+            or tools_there(r.stdout) != [provision_hash(), version]:
         return None
     threading.Thread(target=set_label, args=(m["id"], state, m.get("label"))).start()
     return m
@@ -953,7 +1004,7 @@ class SeedPush(threading.Thread):
         if (self.info.get("rustc") or "").splitlines()[:1] != [rustc]:
             say(f"seed pushed ({gb(self.sent)}) but built by {(self.info.get('rustc') or '?').splitlines()[0]}, the box has {rustc}: "
                 "cold build (another Rust); the next check refreshes the mirror")
-        r = ssh(m, "python3 /root/hb/bin/remote.py seed-in", timeout=300)
+        r = ssh(m, box_script("seed-in"), timeout=300)
         if r.returncode != 0:
             say(f"seed not installed: {(r.stderr or r.stdout).strip()[-300:]}")
             return
@@ -967,7 +1018,7 @@ def seed_pull(m, lane):
         return say("no seed mirror on this computer (HANGAR_RBUILD_MIRROR=0): nothing pulled")
     with Flock("seed.lock", "another seed pull"):
         t0 = time.time()
-        r = ssh(m, f"python3 /root/hb/bin/remote.py seed-out {int(lane)} {MIN_FREE_GB:g} {MIN_FREE_PCT:g}", timeout=1800)
+        r = ssh(m, box_script(f"seed-out {int(lane)} {MIN_FREE_GB:g} {MIN_FREE_PCT:g}"), timeout=1800)
         out = remote_tagged(r.stdout, "SEED") if r.returncode == 0 else None
         if out is None:
             raise Unavailable(f"seed-out: {(r.stderr or r.stdout).strip()[-300:]}")
@@ -994,7 +1045,7 @@ def seed_pull(m, lane):
         jlog("transfer", id=m["id"], what="seed pull", bytes=got, s=round(time.time() - t0, 1), traffic_usd=round(usd, 5),
              seed_bytes=size, key=out["key"])
         say(f"seed mirror refreshed: {gb(size)} on disk, {gb(got)} over the network in {time.time() - t0:.0f} s ({usd:.3f} $)")
-        r = ssh(m, f"python3 /root/hb/bin/remote.py seed-pulled {out.get('created', 0)!r}", timeout=300)
+        r = ssh(m, box_script(f"seed-pulled {out.get('created', 0)!r}"), timeout=300)
         done = remote_tagged(r.stdout, "PULLED") if r.returncode == 0 else None
         if done is None:
             say(f"/root/hb/seed-out left on the box (the disk guard removes it once abandoned): {(r.stderr or r.stdout).strip()[-200:]}")
@@ -1256,9 +1307,9 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
     patience = None if stay else patience_for(steps, here, tried)
     payload = base64.b64encode(json.dumps({"key": key, "worktree": top, "lanes": LANES, "patience": patience, "steps": steps, "color": color,
                                            "keep_going": keep_going, "kind": kind, "min_free_gb": MIN_FREE_GB,
-                                           "min_free_pct": MIN_FREE_PCT, "incremental": INCREMENTAL, "threads": THREADS,
+                                           "min_free_pct": MIN_FREE_PCT, "incremental": INCREMENTAL, "threads": THREADS, "as_built": AS_BUILT,
                                            "affected": changed is not None, "watch_stdin": True}).encode()).decode()
-    proc = subprocess.Popen(["ssh", *ssh_opts(m), f"root@{m['host']}", f"python3 /root/hb/bin/remote.py run {payload}"],
+    proc = subprocess.Popen(["ssh", *ssh_opts(m), f"root@{m['host']}", box_script(f"run {payload}")],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     red = RedTargets(steps)
     listening = threading.Thread(target=red.pass_on, args=(proc.stderr,), daemon=True)
@@ -1290,6 +1341,9 @@ def remote_run(kind, steps, keep_going=False, retry=True, changed=None, stay=Fal
                          need=space["need"], total=space["total"], items=space["pruned"], busy=space.get("busy", []), ok=space["ok"])
             elif tag == "LANE":
                 lane = json.loads(data)
+                if kind == "cargo" and lane["wait_s"] > 1:  # it waited, minutes at times: what goes is the worktree as it is now
+                    files, skipped = file_list(top)
+                    tree = content_tree(top)
                 t1 = time.time()
                 with tempfile.NamedTemporaryFile(prefix="files-", dir=STATE, delete=False) as lst:
                     lst.write("\0".join(files).encode("utf-8", "surrogateescape"))
@@ -1645,7 +1699,7 @@ def cmd_status():
 
 def print_box_disk(m):
     """The box's free disk, what the guard keeps free before a run, and what each lane and seed holds."""
-    r = ssh(m, "python3 /root/hb/bin/remote.py disk", timeout=60)
+    r = ssh(m, box_script("disk"), timeout=60)
     d = remote_tagged(r.stdout, "DISK") if r.returncode == 0 else None
     if d is None:
         print(f"  disk: not read ({(r.stderr or r.stdout).strip()[-160:] or 'no answer'})")

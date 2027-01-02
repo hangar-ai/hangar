@@ -12,6 +12,8 @@ from pathlib import Path
 import test_programs
 
 HERE = Path(__file__).resolve().parents[1]
+# Whatever room this computer has left is not what is tested.
+os.environ.update(HANGAR_RBUILD_MIN_FREE="0", HANGAR_RBUILD_MIN_FREE_PCT="0")
 
 # The box's side on a folder of its own instead of /root/hb.
 BOX = """
@@ -23,7 +25,7 @@ hb = os.environ["BOX_HB"]
 for name, path in {"HB": hb, "LANES": hb + "/lanes", "STATE": hb + "/state", "SEED": hb + "/seed", "SEED_OUT": hb + "/seed-out",
                    "RUNTIME_DIR": hb + "/runtime"}.items():
     setattr(remote, name, path)
-remote.REST_ENDS_S = 0.1
+remote.together.REST_ENDS_S = 0.1
 remote.rustc_version = lambda: "rustc of the tests"
 remote.base_env = lambda color="never": dict(os.environ)
 sys.exit(remote.run(sys.argv[1]))

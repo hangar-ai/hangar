@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>HangarAI on Discord</title>
+<!-- Draws messages (Components V2, the very JSON the bot sends) the way
+     Discord's dark theme draws them, from scenes.js: ?scene=<name>&w=phone|desk -->
+<style>
+:root{--side:#121214;--chat:#1a1a1e;--card:#242429;--card-line:#35353b;--line:#2e2e33;--btn:#2f2f35;--btn-line:#3c3c43;
+--text:#dfdfe2;--head:#fbfbfb;--muted:#94959c;--faint:#6f7078;--code:#121214;--blurple:#5865f2;--green:#00863a;--red:#d22d39;--link:#7bb0f5}
+*{box-sizing:border-box}
+body{margin:0;background:#000;font:400 16px/1.375 Inter,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+#frame{display:flex;background:var(--chat);overflow:hidden;position:relative}
+.desk #frame{width:1180px;min-height:640px}.phone #frame{width:390px;min-height:700px;flex-direction:column}
+aside{width:250px;background:var(--side);border-right:1px solid var(--line);flex:none;padding-bottom:60px}
+aside h1{font-size:16px;margin:0;padding:14px 16px;color:var(--head);border-bottom:1px solid var(--line)}
+.cat{font-size:14px;font-weight:500;color:var(--muted);padding:18px 16px 5px;display:flex;gap:5px;align-items:center}
+.ch{margin:1px 8px;padding:5px 8px;border-radius:8px;color:var(--muted);font-weight:500;display:flex;gap:7px;align-items:center}
+.ch svg{width:20px;height:20px;color:var(--faint);flex:none}
+.ch.on{background:#2c2c30;color:var(--head)}.ch.new{color:var(--head)}
+.ch b{margin-left:auto;background:var(--red);color:#fff;border-radius:9px;font-size:12px;line-height:16px;padding:0 5px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);color:var(--head);font-weight:600;flex:none}
+header svg{width:22px;height:22px;color:var(--faint)}
+header small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px;border-left:1px solid var(--line);padding-left:12px}
+.phone header{height:56px}.phone header .back{color:var(--head);width:24px;height:24px;margin-right:2px}.phone header small{display:none}
+.feed{padding:4px 0 18px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}
+.m{display:flex;gap:16px;padding:2px 48px 2px 16px;margin-top:17px}.phone .m{gap:12px;padding:2px 12px}.m.on{margin-top:2px}
+.m.ping{background:#2a2620;box-shadow:inset 2px 0 0 #d9a13a;padding-top:6px;padding-bottom:8px}
+.av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600;overflow:hidden}
+.m.on .av{height:0;visibility:hidden}
+.b{min-width:0;flex:1;max-width:640px}
+.n{line-height:22px;font-weight:500;color:var(--head);display:flex;gap:6px;align-items:center}
+.n i{font:600 11px/15px Inter;background:var(--blurple);border-radius:4px;padding:0 5px;color:#fff}
+.n time{font-size:12px;color:var(--muted);font-weight:400}
+.t{overflow-wrap:anywhere}.t p{margin:0}.t p+p{margin-top:8px}.t ul,.t ol{margin:4px 0;padding-left:22px}.t li{margin:3px 0}
+.t h2{font-size:20px;line-height:26px;margin:2px 0 4px;color:var(--head)}.t h3{font-size:16px;line-height:22px;margin:2px 0;color:var(--head)}
+.t .s{font-size:13px;line-height:18px;color:var(--muted)}
+.t a{color:var(--link);text-decoration:none}.t strong{color:var(--head);font-weight:600}
+code{font:13.5px/1.35 "JetBrains Mono",monospace;background:#2a2a2f;border:1px solid var(--card-line);border-radius:4px;padding:0 4px}
+pre{font:13.5px/18px "JetBrains Mono",monospace;background:var(--code);border:1px solid var(--card-line);border-radius:6px;padding:8px 10px;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.me-tag{background:#3c4070;color:#c9cdfb;border-radius:4px;padding:0 3px;font-weight:500}
+.c{background:var(--card);border:1px solid var(--card-line);border-radius:8px;padding:15px 16px;margin:4px 0;display:flex;flex-direction:column;gap:8px}
+.st{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font-size:14px;font-weight:500;line-height:18px;padding:6px 14px;min-height:32px;border-radius:8px;border:1px solid #ffffff14;color:#fff;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.phone .btn{min-height:36px;white-space:normal;text-align:left}
+.b1{background:var(--blurple)}.b2,.b5,.dots{background:var(--btn);border-color:var(--btn-line)}.b3{background:var(--green)}.b4{background:var(--red)}
+.btn svg{width:15px;height:15px;color:var(--muted)}.dots{padding:6px 10px}.dots svg{width:18px;height:18px;color:#fff}
+.sec{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}.sec>.t{flex:1;min-width:0}
+hr{border:0;border-top:1px solid var(--card-line);margin:4px 0;width:100%}hr.no{border:0;margin:0}hr.big{margin:8px 0}
+.fold{background:var(--card);border:1px solid var(--card-line);border-radius:8px;margin:4px 0;padding:0 16px}
+.c .fold{background:none;margin:0}
+.fold .it+.it{border-top:1px solid var(--card-line)}
+.fold .h{display:flex;align-items:center;gap:8px;padding:10px 0;font-size:14px;font-weight:500;color:var(--head)}
+.fold .h small{display:block;color:var(--muted);font-weight:400;font-size:13px}.fold .h svg{margin-left:auto;width:18px;height:18px;color:var(--muted)}
+.fold .in{padding:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.gal{display:grid;gap:4px;border-radius:8px;overflow:hidden}.gal.g2{grid-template-columns:1fr 1fr}.gal svg{display:block;width:100%;height:auto}
+.file{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--card-line);border-radius:8px;padding:12px 14px;max-width:420px}
+.file svg{width:26px;height:26px;color:var(--muted)}.file b{color:var(--link);font-weight:500;display:block;font-size:15px}.file small{color:var(--muted);font-size:12px}
+.thumb{width:84px;height:84px;border-radius:8px;overflow:hidden;flex:none}
+.sel{background:var(--code);border:1px solid var(--card-line);border-radius:8px;padding:9px 12px;color:var(--muted);display:flex;justify-content:space-between;max-width:420px;width:100%;font-size:15px}
+.sel svg{width:18px;height:18px}
+.re{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--card-line);border-radius:8px;padding:2px 8px;font-size:14px;margin-top:5px;color:var(--muted)}
+.typing{font-size:13px;color:var(--text);padding:10px 16px 0;display:flex;gap:8px;align-items:center}.typing u{display:inline-flex;gap:3px}.typing u i{width:6px;height:6px;border-radius:50%;background:#c7c7cc}
+.day{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px;font-weight:500;margin:16px 16px 0}.day:before,.day:after{content:"";flex:1;border-top:1px solid var(--line)}
+footer{margin:0 16px 22px;background:#222227;border:1px solid var(--line);border-radius:8px;padding:12px 16px;color:var(--faint);flex:none}
+.phone footer{margin:0 12px 24px;border-radius:22px}
+.pin{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);padding:12px 16px 0 72px}.phone .pin{padding-left:64px}.pin svg{width:13px;height:13px}
+.only svg{width:14px;height:14px}.only{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:5px;align-items:center}
+/* menu and modal */
+.menu{position:absolute;background:#28282d;border:1px solid var(--card-line);border-radius:8px;padding:8px;box-shadow:0 8px 24px #0009;min-width:220px;z-index:3}
+.menu small{display:block;color:var(--muted);font-size:13px;padding:6px 8px}.menu div{padding:8px;font-size:15px}.menu .d{color:#f77}
+.veil{position:absolute;inset:0;background:#000b;display:grid;place-items:center;z-index:2}.phone .veil{place-items:end stretch}
+.modal{width:480px;background:#242429;border:1px solid var(--card-line);border-radius:12px;padding:22px 24px}
+.phone .modal{width:100%;border-radius:16px 16px 0 0;padding:18px 16px 26px}
+.modal h1{margin:0 0 14px;font-size:20px;color:var(--head)}
+.lab{margin:0 0 16px}.lab>b{display:block;color:var(--head);font-size:16px;font-weight:500}.lab>b i{color:#f55;font-style:normal}.lab>small{display:block;color:var(--muted);font-size:13px;margin:1px 0 7px}
+.op{display:flex;gap:10px;padding:5px 0}.op u{width:20px;height:20px;border:1.5px solid #6d6e77;border-radius:50%;flex:none;margin-top:1px}.op.sq u{border-radius:5px}
+.op.on u{border:6px solid var(--blurple);background:#fff}.op.sq.on u{border-width:0;background:var(--blurple) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='M5 10.5l3.4 3.3L15 7'/%3E%3C/svg%3E")}
+.op small{display:block;color:var(--muted);font-size:13px}.op span{font-size:15px}
+.inp{background:var(--code);border:1px solid var(--card-line);border-radius:8px;padding:10px 12px;color:var(--faint);min-height:42px;margin-top:6px}.inp.tall{min-height:92px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.two .btn{justify-content:center;min-height:40px}
+</style></head><body><div id="frame"></div>
+<script src="scenes.js"></script>
+<script>
+const I={hash:'<path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',down:'<path d="M6 9l6 6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',out:'<path d="M7 17L17 7M9 7h8v8"/>',
+dots:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',file:'<path d="M6 3h8l5 5v13H6zM14 3v5h5"/>',pin:'<path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/>',back:'<path d="M15 5l-7 7 7 7"/>',eye:'<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function inline(s){return esc(s).replace(/`([^`]+)`/g,(_,c)=>`<code>${c}</code>`).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|\W)_(.+?)_(?=\W|$)/g,'$1<em>$2</em>')
+ .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a>$1</a>').replace(/&lt;@\d+&gt;/g,'<span class="me-tag">@Camille</span>').replace(/&lt;#(\w+)&gt;/g,(_,c)=>`<span class="me-tag"># ${SCENES.channels[c]||c}</span>`)
+ .replace(/&lt;t:(\d+):(\w)&gt;/g,(_,t,k)=>{const ago=Math.max(1,Math.round((SCENES.now-t)/60));return k==='R'?(ago<60?`il y a ${ago} min`:`il y a ${Math.round(ago/60)} h`):new Date(t*1000).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'})})}
+function md(src){const out=[];const lines=src.split('\n');let i=0,p=[];const flush=()=>{if(p.length)out.push('<p>'+p.map(inline).join('<br>')+'</p>');p=[]};
+ while(i<lines.length){const l=lines[i];
+  if(l.startsWith('```')){flush();const b=[];i++;while(i<lines.length&&!lines[i].startsWith('```'))b.push(lines[i++]);out.push('<pre>'+esc(b.join('\n'))+'</pre>');i++;continue}
+  let m;if(m=l.match(/^(#{1,3}) (.*)/)){flush();out.push(m[1].length<3?`<h2>${inline(m[2])}</h2>`:`<h3>${inline(m[2])}</h3>`)}
+  else if(l.startsWith('-# ')){flush();out.push(`<p class="s">${inline(l.slice(3))}</p>`)}
+  else if(/^[-*] /.test(l)){flush();const b=[];while(i<lines.length&&/^[-*] /.test(lines[i]))b.push(`<li>${inline(lines[i++].slice(2))}</li>`);out.push(`<ul>${b.join('')}</ul>`);continue}
+  else if(/^\d+\. /.test(l)){flush();const b=[];while(i<lines.length&&/^\d+\. /.test(lines[i]))b.push(`<li>${inline(lines[i++].replace(/^\d+\. /,''))}</li>`);out.push(`<ol>${b.join('')}</ol>`);continue}
+  else if(!l.trim())flush();else p.push(l);i++}
+ flush();return `<div class="t">${out.join('')}</div>`}
+const art=k=>{const a=k.includes('after');const w=k.includes('phone')?[220,300]:[440,280];const [W,H]=w;return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="${a?'#f7f4ee':'#e9e9ec'}"/><rect width="${W}" height="${H*.11}" fill="${a?'#fff':'#d4d4d9'}"/><circle cx="${W*.07}" cy="${H*.055}" r="6" fill="${a?'#c2562f':'#9a9aa2'}"/><rect x="${W*.72}" y="${H*.035}" width="${W*.2}" height="${H*.045}" rx="6" fill="${a?'#1f1b16':'#b9b9c0'}"/>${a?
+ `<rect x="${W*.07}" y="${H*.19}" width="${W*.46}" height="16" rx="4" fill="#1f1b16"/><rect x="${W*.07}" y="${H*.28}" width="${W*.36}" height="16" rx="4" fill="#1f1b16"/><rect x="${W*.07}" y="${H*.4}" width="${W*.4}" height="6" rx="3" fill="#a59c8e"/><rect x="${W*.07}" y="${H*.44}" width="${W*.33}" height="6" rx="3" fill="#a59c8e"/><rect x="${W*.07}" y="${H*.52}" width="${W*.24}" height="24" rx="8" fill="#c2562f"/><rect x="${W*.58}" y="${H*.18}" width="${W*.35}" height="${H*.46}" rx="10" fill="#d9b48a"/><circle cx="${W*.755}" cy="${H*.4}" r="${W*.09}" fill="#8c4a2c"/><rect x="${W*.07}" y="${H*.72}" width="${W*.26}" height="${H*.2}" rx="8" fill="#e6dccb"/><rect x="${W*.37}" y="${H*.72}" width="${W*.26}" height="${H*.2}" rx="8" fill="#cddbc9"/><rect x="${W*.67}" y="${H*.72}" width="${W*.26}" height="${H*.2}" rx="8" fill="#ecc9b6"/>`:
+ `<rect x="${W*.2}" y="${H*.2}" width="${W*.6}" height="12" rx="2" fill="#8b8b93"/><rect x="${W*.12}" y="${H*.32}" width="${W*.76}" height="5" fill="#b9b9c0"/><rect x="${W*.12}" y="${H*.36}" width="${W*.76}" height="5" fill="#b9b9c0"/><rect x="${W*.12}" y="${H*.4}" width="${W*.5}" height="5" fill="#b9b9c0"/><rect x="${W*.12}" y="${H*.5}" width="${W*.76}" height="${H*.34}" fill="#cfcfd5"/>`}</svg>`};
+function comp(c){switch(c.type){
+ case 1:return `<div class="row">${c.components.map(comp).join('')}</div>`;
+ case 2:return `<span class="btn b${c.style}">${esc(c.label)}${c.style===5?svg('out'):''}</span>`;
+ case 3:return `<div class="sel"><span>${esc(c.placeholder||'')}</span>${svg('down')}</div>`;
+ case 25:return `<span class="btn dots">${svg('dots')}</span>`;
+ case 9:return `<div class="sec">${md(c.components.map(t=>t.content).join('\n'))}${comp(c.accessory)}</div>`;
+ case 10:return md(c.content);
+ case 11:return `<div class="thumb">${art(c.media.url)}</div>`;
+ case 12:return `<div class="gal g${Math.min(c.items.length,2)}">${c.items.map(i=>art(i.media.url)).join('')}</div>`;
+ case 13:return `<div class="file">${svg('file')}<span><b>${esc(c.file.url.replace('attachment://',''))}</b><small>${esc(c.size||'12 Ko')}</small></span></div>`;
+ case 14:return `<hr class="${c.divider===false?'no':''} ${c.spacing===2?'big':''}">`;
+ case 17:return `<div class="c">${c.components.map(comp).join('')}</div>`;
+ case 24:return `<div class="fold">${c.items.map(i=>`<div class="it"><div class="h"><span>${esc(i.label)}${i.description?`<small>${esc(i.description)}</small>`:''}</span>${svg(i.expanded?'down':'right')}</div>${i.expanded?`<div class="in">${i.components.map(comp).join('')}</div>`:''}</div>`).join('')}</div>`;
+ case 18:{const k=c.component;const f={21:o=>`<div class="op ${o.default?'on':''}"><u></u><span>${esc(o.label)}${o.description?`<small>${esc(o.description)}</small>`:''}</span></div>`,22:o=>`<div class="op sq ${o.default?'on':''}"><u></u><span>${esc(o.label)}${o.description?`<small>${esc(o.description)}</small>`:''}</span></div>`}[k.type];
+  return `<div class="lab"><b>${esc(c.label)}${k.required!==false?' <i>*</i>':''}</b>${c.description?`<small>${esc(c.description)}</small>`:''}${f?k.options.map(f).join(''):k.type===3?comp(k):`<div class="inp ${k.style===2?'tall':''}">${esc(k.placeholder||'')}</div>`}</div>`}
+ }return `<pre>?${c.type}</pre>`}
+const who=SCENES.who;
+function msg(m){if(m.day)return `<div class="day">${m.day}</div>`;if(m.typing)return `<div class="typing"><u><i></i><i></i><i></i></u><span><strong>HangarAI</strong> écrit…</span></div>`;if(m.pin)return `<div class="pin">${svg('pin')}Message épinglé</div>`;
+ const w=who[m.who];const body=m.text?md(m.text):`<div class="st">${m.payload.components.map(comp).join('')}</div>`;
+ return `<div class="m ${m.on?'on':''} ${JSON.stringify(m.payload||'').includes('<@42>')&&!m.quiet?'ping':''}"><div class="av" style="background:${w.color}">${w.name[0]}</div><div class="b">${m.on?'':`<div class="n">${w.name}${w.app?'<i>APP</i>':''}<time>${m.at}</time></div>`}${body}${m.react?`<div><span class="re">${m.react} 1</span></div>`:''}${m.only?`<div class="only">${svg('eye')}Toi seul peux voir ce message</div>`:''}</div></div>`}
+const q=new URLSearchParams(location.search),s=SCENES.scenes[q.get('scene')],phone=q.get('w')==='phone';
+document.body.className=phone?'phone':'desk';
+const side=`<aside><h1>Atelier de Camille</h1>${SCENES.server.map(c=>c.cat?`<div class="cat">${c.cat}</div>`:`<div class="ch ${c.id===s.channel?'on':''} ${c.new?'new':''}">${svg('hash')}${c.name}${c.badge&&c.id!==s.channel?`<b>${c.badge}</b>`:''}</div>`).join('')}</aside>`;
+const ch=SCENES.server.find(c=>c.id===s.channel);
+document.getElementById('frame').innerHTML=(phone?'':side)+`<main><header>${phone?svg('back').replace('<svg','<svg class="back"'):''}${svg('hash')}${ch.name}${ch.topic?`<small>${ch.topic}</small>`:''}</header><div class="feed">${s.items.map(msg).join('')}</div><footer>Envoyer un message dans #${ch.name}</footer></main>`+
+(s.modal?`<div class="veil"><div class="modal"><h1>${esc(s.modal.title)}</h1>${s.modal.components.map(comp).join('')}<div class="two"><span class="btn b2">Annuler</span><span class="btn b1">Envoyer</span></div></div></div>`:'');
+if(s.menu){const d=[...document.querySelectorAll('.dots')].at(s.menu.nth??0),r=d.getBoundingClientRect(),e=document.createElement('div');e.className='menu';e.innerHTML=s.menu.groups.map(g=>`${g.label?`<small>${g.label}</small>`:''}${g.items.map(i=>`<div class="${i.style===2?'d':''}">${i.label}</div>`).join('')}`).join('');document.getElementById('frame').append(e);e.style.top=r.bottom+6+'px';e.style.left=Math.max(8,Math.min(r.left,innerWidth-240,r.right-220))+'px'}
+</script></body></html>

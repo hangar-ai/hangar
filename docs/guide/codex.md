@@ -45,8 +45,7 @@ the conversation, your phone or Discord (the first answer wins, the terminal's i
 context use and exact plan limits with their reset times, generated images, and the session's
 id without searching for it.
 
-**Settings › General › Attach Hangar to Codex** (under Sessions) is on by default. Off, or when
-Hangar cannot attach, the pane runs Codex's plain terminal, and Hangar works from what it sees
+Hangar attaches by itself. When it cannot, the pane runs Codex's plain terminal, and Hangar works from what it sees
 and the files Codex writes. The pane's status says why. On the plain terminal:
 
 - whether Codex is working is guessed from its output, its title and its notifications;

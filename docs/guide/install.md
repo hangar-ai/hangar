@@ -5,12 +5,13 @@
 Download the file for your system from the
 **[latest release](https://github.com/hangar-ai/hangar/releases/latest)**, under
 **Assets**. You only download once: after that, the app offers each new version and
-installs it in one click. An install of 2.x or 1.x offers 3.0 the same way.
+installs it in one click. An install of 2.x or 1.x offers the current version the same way.
+On a Mac, read its line in the table first.
 
 | System | File | Notes |
 |---|---|---|
 | Windows (x64) | [`HangarAI-Setup.exe`](https://github.com/hangar-ai/hangar/releases/latest/download/HangarAI-Setup.exe) | One small file: it downloads HangarAI, checks its signature, installs it and opens it. `Hangar.AI_<version>_x64-setup.exe` is the whole installer, for a computer without a network. Both install for your user only, without administrator rights. Its release notes say whether it is code-signed, and by whom. HTML kit tabs and PDFs use WebView2, which ships with Windows 11; on Windows 10 the installer adds it if it is missing. |
-| macOS (Apple Silicon) | `Hangar.AI_<version>_aarch64.dmg` | Signed and notarised, macOS 11 or later. Version 3.0.0 was the last release for Intel Macs. |
+| macOS (Apple Silicon) | [`Hangar.AI_3.3.1_aarch64.dmg`](https://github.com/hangar-ai/hangar/releases/download/v3.3.1/Hangar.AI_3.3.1_aarch64.dmg) | **3.3.1 is the last version for a Mac today**: the versions after it are for Windows and Linux only, so some of what this guide describes is not in it. Signed and notarised, macOS 11 or later. There is no download for Intel Macs. |
 | Linux (x86_64) | `.AppImage`, `.deb` or `.rpm` | The AppImage runs without installing (`chmod +x` it first) on distributions with glibc 2.35 or later (2022 on). HTML kit tabs and PDFs need WebKitGTK 4.1: apt and dnf install it with the `.deb` and `.rpm`; with the AppImage, install `libwebkit2gtk-4.1-0` (Debian, Ubuntu) or `webkit2gtk4.1` (Fedora) if your system lacks it. |
 
 > [!NOTE]
@@ -125,6 +126,9 @@ app's data folder (under `HANGAR_DATA_ROOT` when you set it), readable by you al
 `sign-in` and `status` say so. Treat that file as a password: whoever has it is signed in as you
 on that computer, until you sign it out.
 
+A keychain that is locked does not sign you out: HangarAI says that it is closed, with **Open**, and
+goes on once it is. If you cannot open it, sign in without it, and the file above is used.
+
 The free trial starts at the first launch of the app, with your HangarAI account; a computer
 without a screen signs in to an account that already has a plan. The command speaks English, or
 French when your system's language is French. Its exit code is 0 when it worked, 64 for a command
@@ -135,7 +139,7 @@ refusal and, for **status**, 77 too when this computer is not signed in or may n
 
 ## Coming from an earlier version
 
-Accept the update, or install 3.0 over 2.x or 1.x: it uses the same folders and the same
+Accept the update, or install the current version over 2.x or 1.x: it uses the same folders and the same
 `state.json`, so your workspaces, boards, memory, settings, shortcuts, kits and accounts are
 there. From 1.x, the kit tabs you had left open and each account's cached usage lived in the
 old web view, and are not carried over; the [changelog](../../CHANGELOG.md) lists what 2.0
@@ -181,7 +185,7 @@ A new install opens on Hangar V4 and asks one thing at a time.
    picks another one for every new project. The projects you already have keep theirs.
 
    If you had HangarAI before, you keep your window, and Hangar v3, the classic one, is one
-   click away in **Settings → Hangar version**. In the classic window, a **Set up your coding
+   click away in **Settings → General**, under **About**. In the classic window, a **Set up your coding
    agents** sheet installs the agents, with a card for each, and the new-workspace dialog
    offers Claude Code or Codex.
 2. **Connect your agents to Hangar.** Codex panes get Hangar's MCP server at every launch,
@@ -195,7 +199,7 @@ A new install opens on Hangar V4 and asks one thing at a time.
    **New orchestrator** from the command palette (`Ctrl`/`Cmd`+`Shift`+`P`), or pin an
    existing Claude Code or Codex pane from its **…** menu. Then describe the goal to it.
    **Orchestration…** in the same menu opens the workspace's settings: models,
-   permissions, check command, automatic merging, where checks run and
+   permissions, check command, **Accept by itself**, where checks run and
    the night shift ([Orchestration](orchestration.md)).
 
 The command palette lists every command. Shortcuts can be changed in
